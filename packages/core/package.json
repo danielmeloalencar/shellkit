@@ -1,0 +1,15 @@
+{
+  "name": "@shellkit/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Core agnóstico do shellkit: cliente RPC tipado da ponte shell:// (S2)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:bad": "tsc --noEmit -p tsconfig.bad.json",
+    "gentypes": "cd ../.. && TS_RS_EXPORT_DIR=$PWD/packages/core/src/generated cargo test -p shellkit-protocol"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
