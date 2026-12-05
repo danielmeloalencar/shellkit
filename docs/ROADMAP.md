@@ -11,7 +11,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; próximo S2) | 2026-12-05 |
+| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; próximo S3/M2 e store do core) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | NÃO INICIADO | |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
@@ -63,9 +63,9 @@ Saída: tudo compila; S4a com veredito por rota; ADRs propostos; gate G1 aberto 
 ### M1 Motor vivo: React no Servo e a ponte
 
 - [x] S1: bundle React renderiza num `WebView`; matriz de suporte CSS e JS medida; integração do loop com o calloop; IME num campo de busca; reinício do `WebView` após `notify_crashed` — **GO** em 2026-12-05 (`docs/spikes/S1/REPORT.md`); reinício = PARCIAL (sem gatilho público limpa para `notify_crashed` em processo único; recriar+reidratar demonstrado)
-- [ ] S2: ponte `shell://` com token de capacidade; os dois mecanismos de eventos medidos; escolha em ADR-0006
-- [ ] `shellkit-protocol` gerando os tipos TypeScript
-- [ ] `@shellkit/core` com store, cliente RPC e handshake
+- [x] S2: ponte `shell://` com token de capacidade; os dois mecanismos de eventos medidos; escolha em ADR-0006 — **GO** em 2026-12-05 (`docs/spikes/S2/REPORT.md`); critério de memória PARCIAL (crescimento do long-poll sem platô em 30 s, fecha no soak do M2); ADR-0006 ACEITO (push primário, long-poll de re-sincronização)
+- [x] `shellkit-protocol` gerando os tipos TypeScript — ts-rs 11, `packages/core/src/generated/protocol.ts` versionado (S2)
+- [ ] `@shellkit/core` com store, cliente RPC e handshake — cliente RPC + handshake + eventos prontos (S2); **store pendente**
 
 Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredito.
 
@@ -167,7 +167,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PENDENTE |
 | 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | **ACEITO** (2026-12-05) |
 | 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | **ACEITO** (2026-12-05) |
-| 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | PENDENTE |
+| 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | **ACEITO** (2026-12-05, push primário + long-poll de re-sincronização; `docs/adr/0006-transporte-de-eventos.md`) |
 | 0007 | Escopo de acessibilidade | Humano | M7 | S8 | PENDENTE |
 | 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
 | 0009 | Gates de produto (latência 6.3, memória 6.4, catálogo 7.4, invariantes 5.3) | Humano | Fim do M0 | Spec 5.3/6.x/6.y/7.3 | **ACEITO** (2026-12-05) |
@@ -180,6 +180,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
 | Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | **Gatilho disparado no S1** (animações FALHA sem frame clock; backdrop-filter e FontFaceSet ausentes): lista de restrições de design publicada em `docs/spikes/S1/REPORT.md`; patch local só se necessário, upstreamável em forma sem submissão (ADR-0010); frame clock chega no S3/M2 |
+| Crescimento de RSS do long-poll de eventos (S2) | Gate de memória de produto (6.4) reprova; shell incha em uso prolongado | Soak 60 min do M2 com crescimento monotônico no release, ou platô alto já no debug | Medido no S2: +18,9 MB/30 s correlaciona com nº de fetches (não com eventos); hipótese GC tardio do Servo; fechar no soak do M2; se leak, patch local (ADR-0010); ADR-0006 já reduz exposição (push primário) |
 | Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
 | Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
 | Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |

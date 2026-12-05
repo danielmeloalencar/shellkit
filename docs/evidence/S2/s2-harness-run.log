@@ -1,0 +1,35 @@
+[s2] assets: /home/daniel/shellkit/spikes/s2-web/dist
+[s2] url: shell://app/index.html
+[2026-12-05T20:12:10Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[s2] load_status: HeadParsed
+[s2] load_status: Complete
+[s2] load Complete (shell://app/index.html servido pelo handler)
+[s2] bundle pronto
+[s2] handshake ok
+[s2] RPC 1000 completou
+[s2] authenticate: senha correta ok, senha errada rejeitada
+[s2] sem token: rpc 403 e events 403
+[s2] RSS fase i t=5s: 276740 kB
+[s2] RSS fase i t=10s: 277504 kB
+[s2] RSS fase i t=15s: 278064 kB
+[s2] RSS fase i t=20s: 278580 kB
+[s2] RSS fase i t=25s: 279184 kB
+[s2] mecanismo (i): 1860 eventos empurrados em 30s; RSS 276136→279684 kB
+[s2] RSS fase ii t=5s: 282872 kB
+[s2] RSS fase ii t=10s: 285992 kB
+[s2] RSS fase ii t=15s: 289008 kB
+[s2] RSS fase ii t=20s: 292656 kB
+[s2] RSS fase ii t=25s: 296016 kB
+[s2] mecanismo (ii): 1848 eventos no stream em 30s; RSS 279752→298632 kB
+[s2] navegação negada: http:// (fora de shell://)
+[s2] navegação: negada=true (esperado true)
+[s2] stats: {"hello":{"protocolVersion":"1.0.0","seq":0,"tokenReceived":true},"rpc":{"count":1000,"p50":0.7300000000000182,"p95":1.3199999999999932,"p99":1.7799999999999727,"getP50":0.2999999999999545},"push":{"received":1860,"gaps":0,"expected":0},"poll":{"received":1848,"gaps":0,"expected":1848,"done":true},"auth":{"ok":true,"wrongPasswordRejected":true,"errCode":""},"noToken":{"rpc403":true,"events403":true},"nav":{"attempted":true}}
+[s2] critério RPC p99 < 5ms: true (p99=1.7799999999999727ms)
+[s2] critério push sem perda: gaps=0? true (recebidos 1860 de 1860)
+[s2] critério poll sem perda: gaps=0? true (recebidos 1848 de 1848)
+[s2] critério authenticate: true
+[s2] critério 403 sem token: true
+[s2] critério navegação negada: true
+[s2] frames totais: 4
+[s2] RSS final: 298632 kB (início fase i: 276136)
+[s2] SUCESSO (todos os critérios); t=62808ms

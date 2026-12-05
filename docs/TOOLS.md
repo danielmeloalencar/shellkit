@@ -61,7 +61,12 @@ Limitações observadas:
   definição-known-kind → `fn <símbolo>` → primeira ocorrência.
 - `bash tools/api-check.sh <projeto> <símbolo>` · confere uma linha.
 - `bash tools/evidence/no-readback.sh` · VERDE estático (runtime pendente
-  até existir `shellkitd`, M2+).
+  até existir `shellkitd`, M2+). Melhorias de 2026-12-05 (S2): exclui
+  `node_modules/` (falso positivo: `typescript.js` contém `ExportMember...`)
+  e ignora linhas de comentário (`//`, `//!`, `*`) — prosa não é chamada.
+  O `take_screenshot` dos harnesses de spike agora vive sob a feature
+  `dev-screenshot` de `shellkit-web` (restrição 3): builds de evidência
+  usam `--features dev-screenshot`.
 
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é
