@@ -20,6 +20,7 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 - Ferramentas: `doctor.sh` VERDE (0 avisos), `api-check --verify-ledger` 0 falhas, `no-readback.sh` VERDE estático · `docs/evidence/S0/tools-run.txt`
 - Issue upstream da rota A aberta e **retirada** na mesma data, por decisão humana (ADR-0010: proibido contato upstream): servo/servo#50537 fechada + corpo substituído por aviso de retirada; único comentário existente é de terceiro (não removido). Evidência: `docs/evidence/S4a/issue-withdrawn.txt`; rascunho marcado RETIRADA em `docs/spikes/S4a/upstream-issue.md`; contratos emendados (SPEC 5.1/restrição 2/linha S4a, AGENTS.md, ADR-0001/0004 com nota de subscrição parcial) · commits `f78c9aa` e `7b74a92`
 - Ambiente JS verificado: node v26.14.0, npm 11.21.3, bun, pnpm, yarn disponíveis
+- Housekeeping (sessão 3): ADR-0010 confirmado existente em `docs/adr/0010-patches-locais-sem-upstream.md` (não `0010-sem-upstream.md`; a referência pendurada foi resolvida no commit `7b74a92` — SPEC 5.1, AGENTS e ADRs apontam para o arquivo real). Issue servo/servo#50537 reconfirmada **CLOSED** via `gh issue view 50537 --repo servo/servo` (estado consultado em 2026-12-05); nada a fazer além de não reabrir/comentar
 
 ## Falhando ou pendente
 
