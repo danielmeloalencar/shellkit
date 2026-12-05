@@ -10,7 +10,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
-| M0 | Fundação e decisões baratas | M | NÃO INICIADO | |
+| M0 | Fundação e decisões baratas | M | EM ANDAMENTO | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | NÃO INICIADO | |
 | M2 | Apresentação zero-copy | G | NÃO INICIADO | |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
@@ -51,12 +51,12 @@ rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
 
 Objetivo: ambiente reproduzível, ferramentas de consulta validadas e as decisões que custam pouco agora e muito depois.
 
-- [ ] S0: SHAs em `docs/PINS.md`, codegraph validado em `docs/TOOLS.md`, builds do Servo, `smallvil` e `anvil`, `tools/doctor.sh`, `tools/api-check.sh` e `tools/evidence/no-readback.sh`
-- [ ] S4a: viabilidade da rota A por leitura de fonte (em paralelo com o S0, sem compilar)
-- [ ] ADR-0001 proposto com as duas leituras da restrição 1 e o resultado do S4a
-- [ ] ADR-0002 proposto (licença do shellkit, considerando MPL-2.0 do Servo e MIT do Smithay)
-- [ ] ADR-0004 (local dos patches) e ADR-0005 (estratégia de CI do compositor)
-- [ ] `docs/STATE.md`, `docs/API-LEDGER.md` e `docs/OPEN-QUESTIONS.md` criados
+- [ ] S0: SHAs em `docs/PINS.md`, codegraph validado em `docs/TOOLS.md`, builds do Servo, `smallvil` e `anvil`, `tools/doctor.sh`, `tools/api-check.sh` e `tools/evidence/no-readback.sh` — **PARCIAL** (veredito e bloqueios exatos em `docs/spikes/S0/REPORT.md`; falta só o build padrão com GStreamer/udev, exige `sudo`)
+- [x] S4a: viabilidade da rota A por leitura de fonte (em paralelo com o S0, sem compilar) — veredito A GO / B NO-GO / C NO-GO em `docs/spikes/S4a/REPORT.md`
+- [x] ADR-0001 proposto com as duas leituras da restrição 1 e o resultado do S4a
+- [x] ADR-0002 proposto (licença do shellkit, considerando MPL-2.0 do Servo e MIT do Smithay)
+- [x] ADR-0004 (local dos patches) e ADR-0005 (estratégia de CI do compositor)
+- [x] `docs/STATE.md`, `docs/API-LEDGER.md` e `docs/OPEN-QUESTIONS.md` criados
 
 Saída: tudo compila; S4a com veredito por rota; ADRs propostos; gate G1 aberto para o humano.
 
@@ -162,11 +162,11 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 
 | ADR | Tema | Quem decide | Quando | Informado por | Status |
 |---|---|---|---|---|---|
-| 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | PENDENTE |
-| 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | PENDENTE |
+| 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | PROPOSTO |
+| 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | PROPOSTO |
 | 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PENDENTE |
-| 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec | PENDENTE |
-| 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | PENDENTE |
+| 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | PROPOSTO |
+| 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | PROPOSTO |
 | 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | PENDENTE |
 | 0007 | Escopo de acessibilidade | Humano | M7 | S8 | PENDENTE |
 | 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
