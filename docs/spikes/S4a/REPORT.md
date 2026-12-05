@@ -136,12 +136,11 @@ importa como `EGLImage`/textura — sem readback (restrição 3 preservada).
 - Estimativa total: ~200-400 linhas de Rust (dentro do orçamento orientativo
   da restrição 2 se o gancho DOM reusar canvas; fora se for elemento
   dedicado — nesse caso o ADR-0001 precisa aprovar o excesso explicitamente).
-- Plano de upstream (SPEC 5.1, item 3): abrir issue/discussão em
-  `servo/servo` **antes de codar**, propondo (i) handler de imagem externa
-  do embedder e (ii) o gancho DOM mínimo. `gh` autenticado nesta máquina
-  (OQ-5 resolvido: conta `danielmeloalencar`), então o passo é executável
-  pelo agente no início do S4b — mas o **conteúdo** da issue depende do
-  ADR-0001 aprovado pelo humano (gate G1).
+- Plano de upstream (SPEC 5.1, item 3): issue aberta em `servo/servo` em
+  2026-12-05 (após ADR-0001 ACEITO): **https://github.com/servo/servo/issues/50537**
+  (rascunho versionado em `docs/spikes/S4a/upstream-issue.md`; `gh` autenticado
+  como `danielmeloalencar` — OQ-5 resolvido). A resposta upstream informa o
+  S4b, que só começa após a issue ter direção.
 - Patches vivem em `third_party/servo` (branch `shellkit/patches`) e são
   exportados para `patches/servo/` (ADR-0004); `referecias/` nunca é
   editado.
