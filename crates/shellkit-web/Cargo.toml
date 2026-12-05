@@ -11,8 +11,17 @@ description = "Embedding do Servo no shellkit (nasce no spike S1; cresce no S3)"
 # Features mínimas do S1: recursos embutidos + shaping (harfrust) + JIT.
 # multiprocess fica FORA (modelo shellkit: processo único, tipos Rc na
 # thread principal — SPEC 3.x).
-servo = { path = "../../referecias/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit"] }
+servo = { path = "../../referecias/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
 url = "2"
+# Loop mestre do harness (S1 passo 4): calloop 0.14.5 (mesma série do
+# registry já usada no ledger: make_ping / LoopSignal::wakeup).
+calloop = "0.14"
+# Provedor de criptografia: Servo pré-aquece TLS em Servo::new
+# (prewarm_tls) e o conector panifica sem provedor default
+# (components/net/connector.rs:400-411); servoshell instala em
+# ports/servoshell/lib.rs:44-48 (init_crypto). Mesma versão do lock do
+# Servo (rustls 0.23.46).
+rustls = { version = "0.23", features = ["aws-lc-rs"] }
 # Mesmas versões do lock do Servo (docs/API-LEDGER.md, reconferência S1):
 dpi = "0.1.2"
 image = { version = "0.25", features = ["png"] }

@@ -39,9 +39,84 @@
         background: var(--s1-accent);
         opacity: 0.85;
       }
+      .probe {
+        display: inline-block;
+        padding: 8px 12px;
+        margin: 4px 12px 4px 0;
+        background: white;
+        border: 1px solid #dcdad7;
+      }
+      /* Reaplica grid/flex DEPOIS de .probe (mesma especificidade ⇒ a
+       última vence; .probe vinha desligando o grid). */
+      .grid-probe {
+        display: grid;
+      }
+      .flex-probe {
+        display: flex;
+      }
+      section {
+        margin-bottom: 16px;
+      }
+      section h2 {
+        font-size: 14px;
+        margin: 8px 0 4px;
+        color: #63605d;
+      }
+      .flex-probe {
+        display: flex;
+        gap: 12px;
+      }
+      .cp-probe {
+        color: var(--s1-accent);
+      }
+      .tr-probe {
+        transform: translateX(10px);
+      }
+      .op-probe {
+        opacity: 0.5;
+      }
+      .br-probe {
+        border-radius: 12px;
+      }
+      .bf-probe {
+        backdrop-filter: blur(4px);
+        background: rgba(255, 255, 255, 0.6);
+      }
+      .anim-probe {
+        animation: s1-spin 2s linear infinite;
+      }
+      @keyframes s1-spin {
+        from { transform: translateX(0); }
+        to { transform: translateX(24px); }
+      }
+      .font-probe {
+        font-family: sans-serif;
+        font-size: 16px;
+      }
+      .ro-probe {
+        width: 100px;
+        background: #e8e6e3;
+      }
     </style>
   </head>
   <body>
+    <div id="root"></div>
+    <script>
+      // Diagnóstico S1 (versionado): separa "fetch do subresource falhou" de
+      // "executou e lançou exceção". O harness lê document.title na sonda.
+      window.onerror = function (msg, src, line) {
+        document.title = 'ONERROR: ' + msg + ' @ ' + (src || '?') + ':' + line;
+      };
+      window.addEventListener(
+        'error',
+        function (e) {
+          if (e.target && e.target.tagName === 'SCRIPT') {
+            document.title = 'SCRIPT-ERR: ' + e.target.getAttribute('src');
+          }
+        },
+        true
+      );
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
