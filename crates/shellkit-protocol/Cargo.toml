@@ -1,0 +1,17 @@
+[package]
+name = "shellkit-protocol"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Tipos da ponte JS<->Rust do shellkit (fonte única de verdade; gera TypeScript via ts-rs)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Gerador de tipos TypeScript em compile time (decisão S2: determinístico e
+# offline — ver docs/spikes/S2/PLAN.md e REPORT). Feature serde-json-impl
+# mapeia serde_json::Value para o tipo TS `unknown`/record.
+ts-rs = { version = "11.0.1", features = ["serde-json-impl"] }
+
+[dev-dependencies]
+# Teste de exportação das bindings TS (TS_RS_EXPORT_DIR).
