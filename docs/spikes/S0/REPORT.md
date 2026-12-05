@@ -1,16 +1,19 @@
 # Spike S0: Ambiente reproduzível
 
-Veredito: **PARCIAL**
+Veredito: **GO** (2026-12-05, sessão 2)
 
-GO em: SHAs pinados, codegraph nas duas árvores, toolchain 1.99.1, build do
-Servo **sem media**, build e execução aninhada do `smallvil`, build do `anvil`
-sem feature `udev`, as três ferramentas (`doctor.sh`, `api-check.sh`,
-`no-readback.sh`), ADR-0005 proposto.
+GO em: SHAs pinados, codegraph nas duas árvores, toolchain 1.99.1, build
+**padrão** do Servo (com GStreamer), build e execução aninhada do `smallvil`,
+build **padrão** do `anvil` (com `udev`, feature default), as três ferramentas
+(`doctor.sh` VERDE com 0 avisos, `api-check.sh`, `no-readback.sh`), ADR-0005.
 
-PARCIAL em: build **padrão** do Servo (com GStreamer) e build **padrão** do
-`anvil` (com `udev`) — ambos bloqueados por pacotes apt que exigem `sudo`,
-que nesta máquina é do humano (OQ-3). O bloqueio é exato e reproduzível
-(abaixo); nenhum outro item depende dele.
+Histórico: no fechamento da sessão 1 o veredito foi PARCIAL porque os builds
+padrão (Servo com media; anvil com `udev`) exigiam pacotes apt que dependiam
+de `sudo` (OQ-3). O humano instalou os pacotes; a lista foi corrigida
+(`libfreetype-dev` em vez de `libfreetype6-dev`; removido
+`libgstreamer-plugins-good1.0-dev`, que não existe no Debian) e `doctor.sh`
+passou a checar o módulo pkg-config correto (`libudev`, não `udev`). Com isso,
+os dois builds padrão foram refeitos e passaram — OQ-3 fechado, S0 vira GO.
 
 ## Pergunta
 
@@ -35,7 +38,9 @@ Todos com saída bruta em `docs/evidence/S0/`:
 | `git -C referecias/{servo,smithay} rev-parse HEAD` | `env.txt` | SHAs batem com `docs/PINS.md` |
 | `codegraph status` (raiz, servo, smithay) | `docs/TOOLS.md` | "Index is up to date" nas três |
 | `rustup run 1.99.1 rustc --version` | `env.txt` | `rustc 1.99.1 (58cf8f9c3 2026-10-13)` |
-| `cargo build --locked -p servoshell` (padrão) | `servo-build.log` | **FALHA**: `gstreamer-1.0.pc` não encontrado |
+| `cargo build --locked -p servoshell` (padrão) | `servo-build.log` | **FALHA (sessão 1)**: `gstreamer-1.0.pc` não encontrado |
+| `cargo build --locked -p servoshell` (padrão, **refeito na sessão 2 pós-apt**) | `servo-build-default.log` | **OK** em 9m25s; `servoshell --version` → `Servo 0.9.0-b58f3fe6cd1` |
+| `cargo build -p anvil` (default, com `udev`; **refeito na sessão 2 pós-apt**) | `smithay-anvil-udev-build.log` | **OK** em 1m59s; binário `~/.cache/shellkit/smithay-target/debug/anvil` |
 | `cargo build --locked --no-default-features --features default_base` | `servo-build-dummy-media.log` | **OK** em 9m37s; binário 2,1 GB em `~/.cache/shellkit/servo-target/debug/servoshell` |
 | `servoshell --help` | `servoshell-help.txt` | OK (binário executa) |
 | `cargo build --locked -p smallvil -p anvil` (dentro de `referecias/`) | `smithay-build.log` | **FALHA**: checkout sem `Cargo.lock`; `--locked` não pode criá-lo em árvore somente leitura |
@@ -44,22 +49,21 @@ Todos com saída bruta em `docs/evidence/S0/`:
 | `cargo build -p anvil --no-default-features --features egl,winit,x11,xwayland` | `smithay-anvil-build.log` | **OK** em 44,55s |
 | `cargo +1.99.1 build -p smallvil` (target separado) | saída do shell; binário em `~/.cache/shellkit/smithay-target-1991/` | **OK** em 1m43s |
 | `timeout 12 .../smallvil` (sessão Wayland ativa, `WAYLAND_DISPLAY=wayland-0`) | `smallvil-nested-run.txt` | **abre aninhado** via winit: xkbcommon init, seat "winit" criado; encerrado pelo timeout (esperado) |
-| `bash tools/doctor.sh` | `tools-run.txt` | **VERDE** (3 avisos: pacotes apt opcionais ausentes) |
-| `bash tools/api-check.sh --verify-ledger` | `tools-run.txt` | **0 falhas** (16+ símbolos ok; deriva de linha é informativa) |
+| `bash tools/doctor.sh` | `tools-run.txt` | **VERDE** — sessão 1: 3 avisos; sessão 2 (pós-apt + correções): **0 avisos** |
+| `bash tools/api-check.sh --verify-ledger` | `tools-run.txt` | **0 falhas** (41 símbolos ok; deriva de linha é informativa) |
 | `bash tools/evidence/no-readback.sh` | `tools-run.txt` | **VERDE** estático (runtime pendente até existir `shellkitd`) |
 
-## Bloqueios exatos (exigem `sudo`, que é do humano)
+## Bloqueios exatos da sessão 1 — RESOLVIDOS na sessão 2
 
-1. **Servo com media (build padrão):** falta `gstreamer-1.0` e demais
-   pacotes de `docs/evidence/S0/servo-apt-packages.txt`. Contorno usado:
-   `--no-default-features --features default_base` (sem media; compila e
-   roda). Para o build completo:
-   `sudo apt install $(grep -v '^#' docs/evidence/S0/servo-apt-packages.txt | tr '\n' ' ')`
-2. **anvil com `udev` (feature default):** falta `libdisplay-info`
-   (`libdisplay-info-dev` existe no repo do apt). Contorno usado: build sem
-   `udev` (`--no-default-features --features egl,winit,x11,xwayland`), que
-   cobre o uso de teste aninhado. Correção: `sudo apt install libdisplay-info-dev libudev-dev`
-   (e os demais da lista, se quiser o bootstrap completo do Servo junto).
+1. **Servo com media (build padrão):** o humano instalou os pacotes de
+   `docs/evidence/S0/servo-apt-packages.txt` (lista corrigida nesta sessão:
+   `libfreetype-dev` no lugar de `libfreetype6-dev`; removido
+   `libgstreamer-plugins-good1.0-dev`, pacote inexistente no Debian — o
+   runtime `gstreamer1.0-plugins-good` não é necessário para cabeçalhos).
+   Build padrão refeito: **OK** (`servo-build-default.log`, 9m25s).
+2. **anvil com `udev` (feature default):** `libudev-dev`/`libdisplay-info`
+   instalados; `doctor.sh` corrigido para checar `libudev` via pkg-config.
+   Build padrão refeito: **OK** (`smithay-anvil-udev-build.log`, 1m59s).
 
 ## Decisão de toolchain do workspace (SPEC 3.3)
 
@@ -77,8 +81,7 @@ registro é obrigatório).
 
 ## O que mudaria o veredito
 
-- Instalar os pacotes apt e refazer os dois builds padrão: vira **GO** sem
-  novo trabalho de spike (comandos acima).
+Nada: os dois builds padrão passaram na sessão 2; o veredito é GO.
 
 ## Impacto no spec
 

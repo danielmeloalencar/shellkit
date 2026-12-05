@@ -10,8 +10,8 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
-| M0 | Fundação e decisões baratas | M | EM ANDAMENTO | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | NÃO INICIADO | |
+| M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
+| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 iniciado) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | NÃO INICIADO | |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
@@ -51,7 +51,7 @@ rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
 
 Objetivo: ambiente reproduzível, ferramentas de consulta validadas e as decisões que custam pouco agora e muito depois.
 
-- [ ] S0: SHAs em `docs/PINS.md`, codegraph validado em `docs/TOOLS.md`, builds do Servo, `smallvil` e `anvil`, `tools/doctor.sh`, `tools/api-check.sh` e `tools/evidence/no-readback.sh` — **PARCIAL** (veredito e bloqueios exatos em `docs/spikes/S0/REPORT.md`; falta só o build padrão com GStreamer/udev, exige `sudo`)
+- [x] S0: SHAs em `docs/PINS.md`, codegraph validado em `docs/TOOLS.md`, builds do Servo, `smallvil` e `anvil`, `tools/doctor.sh`, `tools/api-check.sh` e `tools/evidence/no-readback.sh` — **GO** (sessão 2: builds padrão refeitos pós-apt, OK; veredito e evidências em `docs/spikes/S0/REPORT.md`)
 - [x] S4a: viabilidade da rota A por leitura de fonte (em paralelo com o S0, sem compilar) — veredito A GO / B NO-GO / C NO-GO em `docs/spikes/S4a/REPORT.md`
 - [x] ADR-0001 proposto com as duas leituras da restrição 1 e o resultado do S4a
 - [x] ADR-0002 proposto (licença do shellkit, considerando MPL-2.0 do Servo e MIT do Smithay)

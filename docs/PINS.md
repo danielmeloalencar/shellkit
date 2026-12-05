@@ -40,25 +40,26 @@ consulta no ledger.
 Registrados no S0 (todos executados em 2026-12-05; evidência em
 `docs/evidence/S0/`). Referências somente leitura ⇒ target externo sempre.
 
-**Servo (servoshell) — build sem media (o que funcionou):**
+**Servo (servoshell) — build padrão (com media; funciona desde a sessão 2):**
 
 ```sh
 cd referecias/servo   # rust-toolchain.toml fixa 1.99.1 (rustup usa sozinho)
 CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/servo-target \
 LIBCLANG_PATH=/home/daniel/.cache/shellkit/lib \
 PATH=/usr/lib/llvm-19/bin:$PATH \
-cargo build --locked --no-default-features --features default_base
+cargo build --locked -p servoshell
 ```
 
-- `Finished dev profile ... in 9m 37s`, binário em
-  `~/.cache/shellkit/servo-target/debug/servoshell` (evidência:
-  `servo-build-dummy-media.log`, `servoshell-help.txt`).
-- `default_base` existe exatamente para isto: `ports/servoshell/Cargo.toml:37`
-  define `default = ["default_base", "media-gstreamer"]` — sem GStreamer
-  (ausente; `gstreamer-1.0.pc` não encontrado, `servo-build.log`), o build
-  padrão falha e `default_base` compila sem ele.
-- O build **padrão** (com media) depende dos pacotes apt de
-  `docs/evidence/S0/servo-apt-packages.txt` (sudo é do humano; OQ-3).
+- `Finished dev profile ... in 9m 25s` (sessão 2, pós-apt), binário em
+  `~/.cache/shellkit/servo-target/debug/servoshell`; `servoshell --version`
+  → `Servo 0.9.0-b58f3fe6cd1` (evidência: `servo-build-default.log`).
+- Requer os pacotes apt de `docs/evidence/S0/servo-apt-packages.txt`
+  (instalados pelo humano em 2026-12-05; OQ-3 resolvido).
+- Variante **sem media** (histórico da sessão 1, ainda válida):
+  `cargo build --locked --no-default-features --features default_base`
+  — `ports/servoshell/Cargo.toml:37` define
+  `default = ["default_base", "media-gstreamer"]`; sem GStreamer só
+  `default_base` compila (`servo-build-dummy-media.log`, 9m37s).
 - Notas: `LIBCLANG_PATH` aponta para symlink em user-space
   (`~/.cache/shellkit/lib/libclang.so -> /usr/lib/x86_64-linux-gnu/libclang-19.so.1`),
   contornando a ausência do `libclang-dev` sem sudo. `mach` não foi usado:
@@ -72,19 +73,21 @@ cargo build --locked --no-default-features --features default_base
 git clone referecias/smithay ~/.cache/shellkit/build/smithay
 cd ~/.cache/shellkit/build/smithay
 CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target cargo build -p smallvil
-CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target \
-  cargo build -p anvil --no-default-features --features egl,winit,x11,xwayland
+CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target cargo build -p anvil
 ```
 
 - smallvil: `Finished ... in 28.95s` (stable 1.100.1) e também com
   `cargo +1.99.1` (`Finished ... in 1m 43s`, `smithay-target-1991/`) —
   evidência: `smithay-smallvil-build.log`.
-- anvil sem `udev`: `Finished ... in 44.55s` — evidência:
-  `smithay-anvil-build.log`. Com `udev` (default) falha em
-  `libdisplay-info-sys v0.3.0`: falta a biblioteca de sistema
-  `libdisplay-info` (`apt install libdisplay-info-dev`; o pacote existe no
-  repo — `apt-cache search libdisplay-info` — mas não está instalado).
-  Evidência do erro: `smithay-build.log`, `smithay-anvil-build.log` (1ª tentativa).
+- anvil **com `udev` (default)**: `Finished ... in 1m 59s` (sessão 2,
+  pós-apt) — evidência: `smithay-anvil-udev-build.log`. Na sessão 1 falhava
+  em `libdisplay-info-sys v0.3.0` por falta de `libdisplay-info` de sistema;
+  resolvido com `apt install libdisplay-info-dev libudev-dev` (+ demais da
+  lista). Evidência do erro antigo: `smithay-build.log`,
+  `smithay-anvil-build.log` (1ª tentativa).
+- Variante sem `udev` (histórico, ainda válida):
+  `cargo build -p anvil --no-default-features --features egl,winit,x11,xwayland`
+  (`Finished ... in 44.55s`, `smithay-anvil-build.log`).
 - Sem `Cargo.lock` versionado, as versões de dependências do Smithay são
   resolvidas em build time (o SHA do código-fonte permanece pinado em
   `docs/PINS.md`). Risco registrado no STATE.

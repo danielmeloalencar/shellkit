@@ -1,4 +1,4 @@
-== data: 2026-12-05T09:28:06Z ==
+== data: 2026-12-05T16:17:25Z (sessão 2, pós-apt) ==
 
 == tools/api-check.sh --verify-ledger ==
 [OK]   trait RenderingContext (referecias/servo/components/shared/paint/rendering_context.rs:34)
@@ -81,7 +81,7 @@ exit=0
   [OK]   índice .codegraph em referecias/servo
   [OK]   índice .codegraph em referecias/smithay
 == Pacotes apt do bootstrap do Servo (docs/evidence/S0/servo-apt-packages.txt) ==
-  [WARN] ausentes (build usa --media-stack dummy; instalar se necessário): ccache clang cmake fonts-lato gperf gstreamer1.0-tools libfreetype6-dev libges-1.0-dev libgles2-mesa-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev libgstrtspserver-1.0-dev libunwind-dev libxcb-shape0-dev libxcb-xfixes0-dev libxmu-dev llvm-dev m4 xorg-dev
+  [OK]   todos os pacotes do bootstrap instalados
 == pkg-config (dependências de build) ==
   [OK]   gl
   [OK]   egl
@@ -90,12 +90,12 @@ exit=0
   [OK]   x11
   [OK]   xkbcommon
   [OK]   dbus-1
-  [WARN] gstreamer-1.0 ausente (build sem media)
-  [WARN] udev ausente
+  [OK]   gstreamer-1.0
+  [OK]   libudev
 == Disco (target de build externo) ==
   [OK]   espaço em disco suficiente
 
-doctor: VERDE (3 aviso(s))
+doctor: VERDE (0 aviso(s))
 exit=0
 
 == tools/evidence/no-readback.sh ==

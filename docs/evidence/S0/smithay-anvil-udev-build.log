@@ -1,0 +1,28 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling libdisplay-info-sys v0.3.0
+   Compiling flate2 v1.1.11
+   Compiling pxfm v0.1.30
+   Compiling libseat v0.2.4
+   Compiling pixman v0.2.1
+   Compiling smithay v0.7.0 (/home/daniel/.cache/shellkit/build/smithay)
+   Compiling input v0.10.0
+   Compiling aliasable v0.1.3
+   Compiling byteorder-lite v0.1.0
+   Compiling libdisplay-info v0.3.0
+   Compiling png v0.18.1
+   Compiling smithay-drm-extras v0.1.0 (/home/daniel/.cache/shellkit/build/smithay/smithay-drm-extras)
+   Compiling moxcms v0.8.1
+   Compiling image v0.25.10
+   Compiling anvil v0.0.1 (/home/daniel/.cache/shellkit/build/smithay/anvil)
+warning: unused dependency `image`
+  --> anvil/Cargo.toml:12:1
+   |
+12 | image = {version = "0.25.1", default-features = false, optional = true, features = ["png"]}
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `image`
+warning: `anvil` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 59s
+exit=0
