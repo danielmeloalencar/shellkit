@@ -26,12 +26,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use http::HeaderValue;
 use net_traits::request::{BodyChunkRequest, BodyChunkResponse};
 use servo::protocol_handler::{
-    DoneChannel, FetchContext, HttpStatus, ProtocolHandler, Request, ResourceFetchTiming,
-    Response, ResponseBody,
+    DoneChannel, FetchContext, HttpStatus, ProtocolHandler, Request, ResourceFetchTiming, Response,
+    ResponseBody,
 };
-use http::HeaderValue;
 use shellkit_protocol::{
     errors, methods, HelloResult, RpcErr, RpcOk, ShellEvent, PROTOCOL_VERSION,
 };
@@ -204,16 +204,31 @@ fn drain_body(request: &mut Request) -> Vec<u8> {
         return Vec::new();
     }
     let mut out = Vec::new();
-    while let Ok(message) = rx.recv() {
+    loop {
+        let message = match rx.recv() {
+            Ok(m) => m,
+            Err(_) => break,
+        };
         match message {
-            BodyChunkResponse::Chunk(bytes) => out.extend_from_slice(&bytes),
+            BodyChunkResponse::Chunk(bytes) => {
+                out.extend_from_slice(&bytes);
+                // O protocolo pede UM chunk por pedido (fetch spec:
+                // transmit body): pedir o próximo (ou o Done) senão trava.
+                if requester.send(BodyChunkRequest::Chunk).is_err() {
+                    break;
+                }
+            }
             BodyChunkResponse::Done | BodyChunkResponse::Error => break,
         }
     }
     out
 }
 
-fn json_response(url: servo::ServoUrl, timing: ResourceFetchTiming, body: serde_json::Value) -> Response {
+fn json_response(
+    url: servo::ServoUrl,
+    timing: ResourceFetchTiming,
+    body: serde_json::Value,
+) -> Response {
     let mut response = Response::new(url, timing);
     response.status = HttpStatus::default();
     response.headers.insert(
@@ -243,7 +258,7 @@ fn error_response(
     response
 }
 
-fn mime_for(path: &PathBuf) -> &'static str {
+fn mime_for(path: &std::path::Path) -> &'static str {
     match path.extension().and_then(|e| e.to_str()).unwrap_or("") {
         "html" | "htm" => "text/html; charset=utf-8",
         "js" | "mjs" => "text/javascript; charset=utf-8",
@@ -300,18 +315,28 @@ impl ProtocolHandler for ShellProtocolHandler {
                             );
                             *response.body.lock() = ResponseBody::Done(bytes);
                             Box::pin(std::future::ready(response))
-                        },
+                        }
                         Err(_) => Box::pin(std::future::ready(error_response(
-                            url, timing, 404, errors::NOT_FOUND, "arquivo não encontrado",
+                            url,
+                            timing,
+                            404,
+                            errors::NOT_FOUND,
+                            "arquivo não encontrado",
                         ))),
                     },
                     None => Box::pin(std::future::ready(error_response(
-                        url, timing, 404, errors::NOT_FOUND, "recurso não encontrado",
+                        url,
+                        timing,
+                        404,
+                        errors::NOT_FOUND,
+                        "recurso não encontrado",
                     ))),
                 }
-            },
+            }
             ("POST", "rpc") => {
-                let name = path.strip_prefix("/rpc/").unwrap_or(&path).to_string();
+                // A URL é shell://rpc/<ns>.<método>: o host "rpc" não entra
+                // no path; o método é o path sem a barra inicial.
+                let name = path.trim_start_matches('/').to_string();
                 // Handshake isento de token (é ele quem o emite).
                 if name != methods::HELLO {
                     let Some(token) = token.filter(|t| self.state.token_valid(t)) else {
@@ -334,9 +359,11 @@ impl ProtocolHandler for ShellProtocolHandler {
                 let state = self.state.clone();
                 Box::pin(async move {
                     match state.dispatch(&name, params) {
-                        Ok(result) => {
-                            json_response(url, timing, serde_json::to_value(RpcOk::new(result)).unwrap())
-                        },
+                        Ok(result) => json_response(
+                            url,
+                            timing,
+                            serde_json::to_value(RpcOk::new(result)).unwrap(),
+                        ),
                         Err(err) => {
                             let status = if err.error.code == errors::UNAUTHORIZED {
                                 403
@@ -352,10 +379,10 @@ impl ProtocolHandler for ShellProtocolHandler {
                             *response.body.lock() =
                                 ResponseBody::Done(serde_json::to_vec(&err).unwrap());
                             response
-                        },
+                        }
                     }
                 })
-            },
+            }
             ("GET", "events") => {
                 let Some(token) = token.filter(|t| self.state.token_valid(t)) else {
                     return Box::pin(std::future::ready(error_response(
@@ -391,7 +418,7 @@ impl ProtocolHandler for ShellProtocolHandler {
                         tokio::time::sleep(EVENTS_POLL_TICK).await;
                     }
                 })
-            },
+            }
             _ => Box::pin(std::future::ready(error_response(
                 url,
                 timing,
@@ -411,7 +438,9 @@ impl ShellProtocolHandler {
         for component in PathBuf::from(path).components() {
             match component {
                 Component::Normal(part) => candidate.push(part),
-                // Recusa RootDir/ParentDir/Prefix/CurDir: sem path traversal.
+                // A raiz da URL ("/") não vira componente de disco; ignorar.
+                Component::RootDir | Component::CurDir => {}
+                // Recusa ParentDir/Prefix: sem path traversal.
                 _ => return None,
             }
         }

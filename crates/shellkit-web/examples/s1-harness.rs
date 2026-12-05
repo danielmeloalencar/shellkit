@@ -157,7 +157,9 @@ fn eval_js(
     }
 }
 
-/// Screenshot de desenvolvimento (restrição 3: só em spike/verificação).
+/// Screenshot de desenvolvimento (restrição 3: só em spike/verificação, sob
+/// a feature `dev-screenshot`).
+#[cfg(feature = "dev-screenshot")]
 fn screenshot(webview: &WebView, servo: &Servo, path: &str) {
     if let Some(parent) = std::path::Path::new(path).parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -172,7 +174,7 @@ fn screenshot(webview: &WebView, servo: &Servo, path: &str) {
         match rx.try_recv() {
             Ok(result) => break result,
             Err(_) if Instant::now() > deadline => {
-                eprintln!("[s1] FALHA: timeout no take_screenshot");
+                eprintln!("[s1] FALHA: timeout no screenshot de desenvolvimento");
                 std::process::exit(1);
             }
             Err(_) => std::thread::sleep(Duration::from_millis(1)),
@@ -191,7 +193,7 @@ fn screenshot(webview: &WebView, servo: &Servo, path: &str) {
             }
         },
         Err(err) => {
-            eprintln!("[s1] FALHA: take_screenshot: {err:?}");
+            eprintln!("[s1] FALHA: screenshot de desenvolvimento: {err:?}");
             std::process::exit(1);
         }
     }
@@ -210,6 +212,7 @@ fn main() {
     let page_url = args.first().cloned().unwrap_or_else(|| {
         "file:///home/daniel/shellkit/spikes/s1-web/dist/index.html".to_string()
     });
+    #[cfg_attr(not(feature = "dev-screenshot"), allow(unused_variables))]
     let screenshot_path = args
         .get(1)
         .cloned()
@@ -383,6 +386,7 @@ fn main() {
     }
 
     // --- Fase 4: screenshot de desenvolvimento (restrição 3: só aqui).
+    #[cfg(feature = "dev-screenshot")]
     screenshot(&webview, &servo, &screenshot_path);
 
     // --- Fase 5: IME (passo 5). Foca o campo, envia preedit (Update) e
@@ -416,6 +420,7 @@ fn main() {
             std::process::exit(1);
         }
     }
+    #[cfg(feature = "dev-screenshot")]
     screenshot(
         &webview,
         &servo,

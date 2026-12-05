@@ -20,10 +20,13 @@ violations=0
 
 echo "== (a) gate estático: $PATTERN =="
 # Varre apenas código de primeira parte (referências de fora: somente leitura,
-# não são o shellkit).
+# não são o shellkit). node_modules é dependência de terceiros (falso positivo
+# conhecido: typescript.js contém "ExportMember..."). Linhas de comentário
+# (//, //!, *) são prosa, não chamada: ignoradas.
 mapfile -t hits < <(grep -rnE "$PATTERN" crates packages examples tools \
   --include='*.rs' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.sh' \
-  2>/dev/null | grep -vE '/tests?/|_test\.|\.test\.' | grep -v '^tools/evidence/no-readback\.sh:')
+  2>/dev/null | grep -vE '/tests?/|_test\.|\.test\.|/node_modules/' | grep -v '^tools/evidence/no-readback\.sh:' \
+  | grep -vE ':[0-9]+:\s*(//|//!|\*)')
 
 if [ ${#hits[@]} -eq 0 ]; then
   echo "  [OK] nenhuma ocorrência fora de testes"

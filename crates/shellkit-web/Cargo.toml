@@ -45,3 +45,7 @@ tokio = { version = "1", features = ["time"] }
 getrandom = "0.3"
 # Segredo: session.authenticate zera o buffer da senha.
 zeroize = "1"
+[features]
+# Restrição 3 (SPEC 2): take_screenshot só sob esta feature (verificação de
+# desenvolvimento em harnesses de spike; nunca no caminho de apresentação).
+dev-screenshot = []
