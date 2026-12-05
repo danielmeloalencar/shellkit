@@ -48,6 +48,7 @@ Limitações observadas:
   `dpkg-query -W -f=''` — formato vazio é erro no dpkg atual)
 - `timeout <s> <binário>` · validado (smallvil aninhado, `servoshell --help`)
 - `ls`/`du`/`df`/`free`/`nproc`/`apt-cache search` · inspeção de ambiente
+- `cargo vendor --locked vendor` (raiz do workspace) · materializa fontes de crates externos para consulta R9.5; executado em 2026-12-05 (S3), saída em `docs/evidence/S3/cargo-vendor.log`; diretório `vendor/` é gerado (ignorado no git)
 
 ## Ferramentas do repositório (criadas no S0, validadas em `docs/evidence/S0/tools-run.txt`)
 
