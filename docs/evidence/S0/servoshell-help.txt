@@ -1,0 +1,30 @@
+== servoshell binário ==
+-rwxrwxr-x 2 daniel daniel 2159994952 dez  5 06:00 /home/daniel/.cache/shellkit/servo-target/debug/servoshell
+
+== servoshell --help (timeout 15s) ==
+servoshell [OPTIONS] URL
+
+Available positional items:
+    URL                       The url we should load.
+
+Available options:
+    -B, --bhm                 Background Hang Monitor enabled.
+        --certificate-path=</home/servo/resources/certs>
+                              Path to find SSL certificates.
+        --clean-shutdown      Do not shutdown until all threads have finished
+                              (macos only).
+        --config-dir=<~/.config/servo>
+                              Config directory following xdg spec on linux
+                              platform.
+        --content-process=<servo-ipc-channel.abcdefg>
+                              Run as a content process and connect to the given
+                              pipe.
+    -Z, --debug=<style-tree,flow-tree>
+                              A comma-separated string of debug options. Pass
+                              help to show available options.
+        --device-pixel-ratio=<1.0>
+                              Device pixels per px.
+        --devtools=<127.0.0.1:7000>  Start remote devtools server on port
+                              listening on this address. <address>:<port> and
+                              <port> are valid values.
+exit=0

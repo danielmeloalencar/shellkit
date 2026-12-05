@@ -1,0 +1,547 @@
+    Updating git repository `https://github.com/servo/stylo`
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded accesskit v0.25.2
+  Downloaded accesskit_atspi_common v0.21.1
+  Downloaded anstream v0.6.21
+  Downloaded accesskit_unix v0.24.1
+  Downloaded accesskit_winit v0.34.2
+  Downloaded anstyle-parse v0.2.7
+  Downloaded accesskit_consumer v0.39.2
+  Downloaded argon2 v0.6.0
+  Downloaded blurmock v0.1.3
+  Downloaded bpaf_derive v0.5.26
+  Downloaded bpaf v0.9.29
+  Downloaded brotli-decompressor v6.4.0
+  Downloaded dirs v7.0.0
+  Downloaded dirs-sys v0.5.0
+  Downloaded ecolor v0.38.0
+  Downloaded egui v0.38.0
+  Downloaded egui_glow v0.38.0
+  Downloaded egui-winit v0.38.0
+  Downloaded emath v0.38.0
+  Downloaded env_filter v0.1.4
+  Downloaded env_logger v0.11.8
+  Downloaded epaint v0.38.0
+  Downloaded epaint_default_fonts v0.38.0
+  Downloaded fearless_simd_macros v0.1.0
+  Downloaded fearless_simd v1.3.0
+  Downloaded gilrs-core v0.6.7
+  Downloaded gilrs v0.11.1
+  Downloaded gio-sys v0.22.11
+  Downloaded glib v0.22.11
+  Downloaded glib-macros v0.22.11
+  Downloaded glib-sys v0.22.11
+  Downloaded glifo v0.5.0
+  Downloaded gobject-sys v0.22.9
+  Downloaded gstreamer v0.25.4
+  Downloaded gstreamer-app-sys v0.25.4
+  Downloaded gstreamer-app v0.25.2
+  Downloaded gstreamer-audio-sys v0.25.4
+  Downloaded gstreamer-base v0.25.4
+  Downloaded gstreamer-audio v0.25.4
+  Downloaded gstreamer-play-sys v0.25.4
+  Downloaded gstreamer-sdp v0.25.3
+  Downloaded gstreamer-play v0.25.0
+  Downloaded gstreamer-base-sys v0.25.4
+  Downloaded gstreamer-sys v0.25.4
+  Downloaded gstreamer-video-sys v0.25.4
+  Downloaded gstreamer-webrtc v0.25.4
+  Downloaded gstreamer-sdp-sys v0.25.4
+  Downloaded gstreamer-video v0.25.4
+  Downloaded gstreamer-gl v0.25.4
+  Downloaded gstreamer-webrtc-sys v0.25.4
+  Downloaded harfrust v0.15.0
+  Downloaded gstreamer-gl-egl-sys v0.25.4
+  Downloaded gstreamer-gl-egl v0.25.0
+  Downloaded gstreamer-gl-sys v0.25.4
+  Downloaded hex v0.3.2
+  Downloaded ipnet v2.12.2
+  Downloaded jiff-static v1.0.3
+  Downloaded jiff-core v1.0.2
+  Downloaded jiff v0.2.42
+  Downloaded jiff v1.0.3
+  Downloaded kstring v2.0.5
+  Downloaded macro_rules_attribute-proc_macro v0.2.2
+  Downloaded macro_rules_attribute v0.2.2
+  Downloaded muldiv v1.0.1
+  Downloaded nix v0.30.1
+  Downloaded ocb3 v0.2.0
+  Downloaded option-ext v0.2.0
+  Downloaded openxr v0.21.1
+  Downloaded option-operations v0.6.1
+  Downloaded ordered-float v5.5.1
+  Downloaded pastey v0.2.3
+  Downloaded pbkdf2 v0.13.0
+  Downloaded openxr-sys v0.13.1
+  Downloaded mozjs_icu_collections v153.8.0
+  Downloaded mozjs_icu_normalizer v153.8.0
+  Downloaded mozjs_unicode_bidi_ffi v153.8.0
+  Downloaded rand v0.8.7
+  Downloaded resvg v0.50.0
+  Downloaded rfd v0.18.0
+  Downloaded rsa v0.10.0
+  Downloaded mozjs_collator_glue v153.8.0
+  Downloaded sha2 v0.11.1
+  Downloaded smithay-clipboard v0.7.2
+  Downloaded mozjs_icu_collator_data v153.8.0
+  Downloaded mozjs_locale_glue v153.8.0
+  Downloaded mozjs_icu_normalizer_data v153.8.0
+  Downloaded mozjs_normalizer_glue v153.8.0
+  Downloaded mozjs v0.28.0
+  Downloaded mozjs_utf16_iter v153.8.0
+  Downloaded mozjs_properties_glue v153.8.0
+  Downloaded tikv-jemallocator v0.6.1
+  Downloaded system-deps v9.0.1
+  Downloaded mozjs_utf8_iter v153.8.0
+  Downloaded taffy v0.16.1
+  Downloaded vec_map v0.8.2
+  Downloaded wasm-bindgen-shared v0.2.129
+  Downloaded wasm-bindgen-macro v0.2.129
+  Downloaded usvg v0.50.0
+  Downloaded vello_common v0.4.0
+  Downloaded wasm-bindgen v0.2.129
+  Downloaded x-wing v0.1.1
+  Downloaded vello_cpu v0.4.0
+  Downloaded wasm-bindgen-macro-support v0.2.129
+  Downloaded yoke-derive v0.8.2
+  Downloaded zbus_xml v5.2.1
+  Downloaded tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+  Downloaded mozjs_icu_collator v153.8.0
+  Downloaded mozjs_sys v153.8.0-0
+   Compiling unicode-ident v1.0.27
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.191
+   Compiling serde v1.0.229
+   Compiling pkg-config v0.3.34
+   Compiling winnow v1.0.5
+   Compiling memchr v2.8.3
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling equivalent v1.0.3
+   Compiling rand_core v0.10.1
+   Compiling log v0.4.35
+   Compiling typenum v1.20.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling getrandom v0.4.1
+   Compiling num-traits v0.2.19
+   Compiling heck v0.5.0
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling pin-project-lite v0.2.18
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling futures-core v0.3.34
+   Compiling slab v0.4.12
+   Compiling thiserror v2.0.21
+   Compiling bitflags v2.13.2
+   Compiling siphasher v1.0.4
+   Compiling hashbrown v0.17.2
+   Compiling subtle v2.6.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling version_check v0.9.5
+   Compiling phf_shared v0.14.0
+   Compiling indexmap v2.14.2
+   Compiling phf_generator v0.14.0
+   Compiling writeable v0.6.4
+   Compiling scopeguard v1.2.0
+   Compiling getrandom v0.3.4
+   Compiling litemap v0.8.3
+   Compiling cmov v0.5.4
+   Compiling futures-sink v0.3.34
+   Compiling ctutils v0.4.8
+   Compiling futures-channel v0.3.34
+   Compiling static_assertions v1.1.0
+   Compiling parking_lot_core v0.9.12
+   Compiling either v1.19.0
+   Compiling fnv v1.0.7
+   Compiling adler2 v2.0.1
+   Compiling zmij v1.0.23
+   Compiling icu_properties_data v2.1.2
+   Compiling rustversion v1.0.23
+   Compiling crc32fast v1.5.6
+   Compiling utf_types v1.0.0
+   Compiling atomic-waker v1.1.2
+   Compiling tracing-core v0.1.36
+   Compiling ident_case v1.0.1
+   Compiling vcpkg v0.2.15
+   Compiling simd-adler32 v0.3.10
+   Compiling percent-encoding v2.3.2
+   Compiling rayon-core v1.13.0
+   Compiling sha1_smol v1.0.1
+   Compiling rustc-hash v2.1.3
+   Compiling same-file v1.0.6
+   Compiling miniz_oxide v0.8.9
+   Compiling icu_locale_data v2.1.2
+   Compiling new_debug_unreachable v1.0.6
+   Compiling walkdir v2.5.1
+   Compiling futures-io v0.3.34
+   Compiling phf_codegen v0.14.0
+   Compiling core_detect v1.0.0
+   Compiling simdutf8 v0.1.5
+   Compiling flate2 v1.1.9
+   Compiling multiversion_no_op v1.0.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling precomputed-hash v0.1.1
+   Compiling generic-array v0.14.7
+   Compiling crossbeam-deque v0.8.8
+   Compiling float-cmp v0.9.0
+   Compiling utf8_iter v1.1.0
+   Compiling strict-num v0.1.1
+   Compiling arrayref v0.3.9
+   Compiling icu_normalizer_data v2.1.1
+   Compiling encoding_rs v0.8.44
+   Compiling fdeflate v0.3.7
+   Compiling khronos_api v3.1.0
+   Compiling httparse v1.10.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling core_maths v0.1.1
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling smallvec v1.16.6
+   Compiling form_urlencoded v1.2.3
+   Compiling icu_segmenter_data v2.1.1
+   Compiling atomic_refcell v0.1.14
+   Compiling syn v3.0.4
+   Compiling syn v2.0.119
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling toml_edit v0.25.21+spec-1.1.0
+   Compiling string_cache_codegen v0.11.2
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling dtoa v1.0.11
+   Compiling xml-rs v0.8.29
+   Compiling stylo v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling digest v0.10.7
+   Compiling dtoa-short v0.3.5
+   Compiling aho-corasick v1.1.5
+   Compiling libloading v0.8.9
+   Compiling regex-syntax v0.8.12
+   Compiling web_atoms v0.3.0
+   Compiling num-integer v0.1.47
+   Compiling jobserver v0.1.35
+   Compiling num_cpus v1.17.0
+   Compiling rayon v1.12.0
+   Compiling cc v1.11.3
+   Compiling png v0.18.1
+   Compiling errno v0.3.15
+   Compiling mio v1.2.5
+   Compiling proc-macro-crate v3.5.0
+   Compiling socket2 v0.6.5
+   Compiling signal-hook-registry v1.4.8
+   Compiling uuid v1.26.1
+   Compiling memmap2 v0.9.12
+   Compiling gl_generator v0.14.0
+   Compiling cpufeatures v0.2.17
+   Compiling try-lock v0.2.5
+   Compiling httpdate v1.0.3
+   Compiling want v0.3.2
+   Compiling crossbeam-channel v0.5.17
+   Compiling weezl v0.1.12
+   Compiling lazy_static v1.5.1
+   Compiling zune-core v0.5.3
+   Compiling quick-error v2.0.1
+   Compiling color_quant v1.1.0
+   Compiling base64 v0.23.1
+   Compiling num-conv v0.2.2
+   Compiling regex-automata v0.4.19
+   Compiling byteorder-lite v0.1.0
+   Compiling smallbitvec v2.6.1
+   Compiling mime v0.3.17
+   Compiling time-core v0.1.9
+   Compiling image-webp v0.2.4
+   Compiling zune-jpeg v0.5.15
+   Compiling gif v0.14.2
+   Compiling time-macros v0.2.32
+   Compiling deranged v0.5.9
+   Compiling libz-sys v1.1.33
+   Compiling freetype-sys v0.23.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling glslopt v0.1.14
+   Compiling slotmap v1.1.1
+   Compiling powerfmt v0.2.1
+   Compiling unicode-segmentation v1.13.3
+   Compiling num_threads v0.1.8
+   Compiling synstructure v0.13.2
+   Compiling darling_core v0.20.11
+   Compiling base64 v0.22.1
+   Compiling zeroize_derive v1.5.0
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck_derive v1.12.1
+   Compiling displaydoc v0.2.7
+   Compiling zerovec-derive v0.11.7
+   Compiling tracing-attributes v0.1.31
+   Compiling phf_macros v0.14.0
+   Compiling multiversion-macros v0.9.2
+   Compiling tokio-macros v2.7.2
+   Compiling cssparser-macros v0.7.1
+   Compiling derive_more-impl v2.1.1
+   Compiling zeroize v1.9.2
+   Compiling regex v1.13.2
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+   Compiling malloc_size_of_derive v0.1.3
+   Compiling hybrid-array v0.4.15
+   Compiling phf v0.14.0
+   Compiling peek-poke-derive v0.3.0
+   Compiling bytemuck v1.25.2
+   Compiling time v0.3.55
+   Compiling tracing v0.1.44
+   Compiling stylo_static_prefs v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling sha1 v0.10.6
+   Compiling serde_bytes v0.11.19
+   Compiling stylo_atoms v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling roxmltree v0.20.0
+   Compiling zerofrom v0.1.8
+   Compiling multiversion v0.9.2
+   Compiling byteorder v1.5.0
+   Compiling yoke v0.8.3
+   Compiling void v1.0.2
+   Compiling derive_more v2.1.1
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling fontconfig-parser v0.5.8
+   Compiling strum_macros v0.28.0
+   Compiling gleam v0.15.1
+   Compiling webrender_build v0.70.0
+   Compiling darling_macro v0.20.11
+   Compiling zeitstempel v0.2.2
+   Compiling darling v0.20.11
+   Compiling build-parallel v0.1.2
+   Compiling cookie v0.18.3
+   Compiling allocator-api2 v0.2.22
+   Compiling arrayvec v0.7.8
+   Compiling euclid v0.22.14
+   Compiling bytes v1.12.2
+   Compiling lock_api v0.4.14
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling font-types v0.12.7
+   Compiling unicode-bidi v0.3.18
+   Compiling polycool v0.4.0
+   Compiling parking_lot v0.12.5
+   Compiling http v1.5.0
+   Compiling kurbo v0.13.1
+   Compiling string_cache v0.11.0
+   Compiling tokio v1.54.1
+   Compiling color v0.3.3
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling guillotiere v0.7.0
+   Compiling read-fonts v0.46.0
+   Compiling app_units v0.7.8
+   Compiling hashbrown v0.16.1
+   Compiling icu_collections v2.1.1
+   Compiling cssparser v0.38.0
+   Compiling servo_arc v0.6.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling icu_locale_core v2.3.0
+   Compiling thin-vec v0.2.21
+   Compiling http-body v1.1.0
+   Compiling to_shmem_derive v0.3.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling headers-core v0.3.0
+   Compiling tendril v0.5.1
+   Compiling wr_malloc_size_of v0.2.2
+   Compiling peek-poke v0.3.0
+   Compiling peniko v0.6.1
+   Compiling headers v0.4.2
+   Compiling to_shmem v0.8.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling read-fonts v0.41.0
+   Compiling selectors v0.43.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling tiny-skia-path v0.12.0
+   Compiling unic-char-range v0.9.0
+   Compiling unic-common v0.9.0
+   Compiling fearless_simd v0.4.1
+   Compiling tinyvec v1.13.3
+   Compiling markup5ever v0.40.0
+   Compiling webrender_api v0.70.0
+   Compiling unic-ucd-version v0.9.0
+   Compiling stylo_malloc_size_of v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling unic-char-property v0.9.0
+   Compiling hashlink v0.11.1
+   Compiling svgtypes v0.16.2
+   Compiling strum v0.28.0
+   Compiling fontdb v0.24.0
+   Compiling cobs v0.3.0
+   Compiling futures-macro v0.3.34
+   Compiling itertools v0.14.0
+   Compiling roxmltree v0.21.2
+   Compiling simplecss v0.2.2
+   Compiling rand_core v0.6.4
+   Compiling unicode-script v0.5.9
+   Compiling svg_fmt v0.4.5
+   Compiling data-url v0.3.2
+   Compiling pico-args v0.5.0
+   Compiling futures-task v0.3.34
+   Compiling tracy-rs v0.1.2
+   Compiling imagesize v0.15.0
+   Compiling xmlwriter v0.1.0
+   Compiling unicode-vo v0.1.0
+   Compiling icu_provider v2.3.1
+   Compiling servo-allocator v0.9.0 (/home/daniel/shellkit/referecias/servo/components/allocator)
+   Compiling etagere v0.2.15
+   Compiling futures-util v0.3.34
+   Compiling rand v0.8.7
+   Compiling tempfile v3.23.0
+   Compiling vello_common v0.2.0
+   Compiling icu_properties v2.1.2
+   Compiling icu_locale v2.1.1
+   Compiling icu_normalizer v2.1.1
+   Compiling postcard v1.2.0
+   Compiling tiny-skia v0.12.0
+   Compiling icu_segmenter v2.1.2
+   Compiling idna_adapter v1.2.1
+   Compiling idna v1.1.0
+   Compiling unic-ucd-ident v0.9.0
+   Compiling stylo_dom v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling plane-split v0.18.0
+   Compiling uluru v3.1.0
+   Compiling stylo_derive v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling rgb v0.8.53
+   Compiling bincode v1.3.3
+   Compiling num-derive v0.4.2
+   Compiling ordered-channel v1.2.0
+   Compiling url v2.5.9
+   Compiling sha2 v0.10.9
+   Compiling thread_local v1.1.10
+   Compiling stylo_traits v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling topological-sort v0.1.0
+   Compiling target-lexicon v0.13.5
+   Compiling urlpattern v0.3.0
+   Compiling ipc-channel v0.23.1
+   Compiling taffy v0.16.1
+   Compiling keyboard-types v0.8.3
+   Compiling enumn v0.1.14
+   Compiling content-security-policy v0.9.0
+   Compiling system-deps v9.0.1
+   Compiling accesskit v0.25.2
+   Compiling cfg-expr v0.20.11
+   Compiling version-compare v0.2.1
+   Compiling skrifa v0.44.0
+   Compiling serde_json v1.0.154
+   Compiling scoped-tls v1.0.1
+   Compiling cfg_aliases v0.2.2
+   Compiling num_enum_derive v0.7.6
+   Compiling dlib v0.5.3
+   Compiling servo-config-macro v0.9.0 (/home/daniel/shellkit/referecias/servo/components/config/macro)
+   Compiling wayland-sys v0.31.11
+   Compiling const-oid v0.10.3
+   Compiling strsim v0.11.1
+   Compiling thiserror v1.0.69
+   Compiling tokio-util v0.7.20
+   Compiling thiserror-impl v1.0.69
+   Compiling cpufeatures v0.3.1
+   Compiling digest v0.11.3
+   Compiling pxfm v0.1.30
+   Compiling unicase v2.10.0
+   Compiling tower-service v0.3.3
+   Compiling mime_guess v2.0.5
+   Compiling num_enum v0.7.6
+   Compiling servo-config v0.9.0 (/home/daniel/shellkit/referecias/servo/components/config)
+   Compiling raw-window-handle v0.6.2
+   Compiling ipnet v2.12.2
+   Compiling h2 v0.4.21
+   Compiling pin-project-internal v1.2.0
+   Compiling cookie v0.16.2
+   Compiling ryu v1.0.23
+   Compiling serde_urlencoded v0.7.1
+   Compiling http-body-util v0.1.5
+   Compiling block-padding v0.4.2
+   Compiling glifo v0.3.0
+   Compiling inout v0.2.6
+   Compiling servo-embedder-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/embedder)
+   Compiling cmake v0.1.58
+   Compiling pin-project v1.2.0
+   Compiling inventory v0.3.25
+   Compiling utf8parse v0.2.2
+   Compiling dunce v1.0.5
+   Compiling fs_extra v1.3.0
+   Compiling vello_cpu v0.2.0
+   Compiling cipher v0.5.2
+   Compiling aws-lc-sys v0.47.0
+   Compiling x11-dl v2.21.0
+   Compiling glow v0.17.0
+   Compiling zerocopy v0.8.66
+   Compiling colorchoice v1.0.5
+   Compiling anstyle v1.0.14
+   Compiling anstyle-query v1.1.5
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling glib-sys v0.22.11
+   Compiling zerocopy-derive v0.8.66
+   Compiling aws-lc-rs v1.19.0
+   Compiling base64ct v1.8.3
+   Compiling anstyle-parse v1.0.0
+   Compiling gobject-sys v0.22.9
+   Compiling rustls-pki-types v1.16.0
+   Compiling itertools v0.15.0
+   Compiling moxcms v0.8.1
+   Compiling anstream v1.0.0
+   Compiling clap_lex v1.1.2
+   Compiling glob v0.3.4
+   Compiling dpi v0.1.2
+   Compiling clap_builder v4.6.10
+   Compiling surfman v0.14.0
+   Compiling toml_datetime v0.7.5+spec-1.1.0
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling hyper v1.13.0
+   Compiling untrusted v0.9.0
+   Compiling rustls v0.23.46
+   Compiling winnow v0.7.15
+   Compiling cbindgen v0.29.4
+   Compiling clap v4.6.10
+   Compiling image v0.25.10
+   Compiling pem-rfc7468 v1.0.0
+   Compiling gstreamer-sys v0.25.4
+   Compiling der v0.8.3
+warning: gstreamer-sys@0.25.4: 
+error: failed to run custom build command for `gstreamer-sys v0.25.4`
+
+Caused by:
+  process didn't exit successfully: `/home/daniel/.cache/shellkit/servo-target/debug/build/gstreamer-sys-a8d283b89551279f/build-script-build` (exit status: 1)
+  --- stdout
+  cargo:rerun-if-changed=/home/daniel/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/gstreamer-sys-0.25.4/Cargo.toml
+  cargo:rerun-if-env-changed=GSTREAMER_1.0_NO_PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_PATH
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_LIBDIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_SYSROOT_DIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR
+  cargo:warning=
+  pkg-config exited with status code 1
+  > PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 pkg-config --libs --cflags gstreamer-1.0 'gstreamer-1.0 >= 1.20'
+
+  pkg-config output:
+    Package gstreamer-1.0 was not found in the pkg-config search path.
+    Perhaps you should add the directory containing `gstreamer-1.0.pc'
+    to the PKG_CONFIG_PATH environment variable
+    Package 'gstreamer-1.0', required by 'virtual:world', not found
+    Package 'gstreamer-1.0', required by 'virtual:world', not found
+
+  The system library `gstreamer-1.0` required by crate `gstreamer-sys` was not found.
+  The file `gstreamer-1.0.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.
+  The PKG_CONFIG_PATH environment variable is not set.
+
+  HINT: if you have installed the library, try setting PKG_CONFIG_PATH to the directory containing `gstreamer-1.0.pc`.
+
+warning: build failed, waiting for other jobs to finish...

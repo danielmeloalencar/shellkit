@@ -1,0 +1,108 @@
+== data: 2026-12-05T09:28:06Z ==
+
+== tools/api-check.sh --verify-ledger ==
+[OK]   trait RenderingContext (referecias/servo/components/shared/paint/rendering_context.rs:34)
+[OK]   RenderingContext::read_to_image (referecias/servo/components/shared/paint/rendering_context.rs:45)
+[OK]   RenderingContext::gleam_gl_api (referecias/servo/components/shared/paint/rendering_context.rs:63)
+[OK]   RenderingContext::glow_gl_api (referecias/servo/components/shared/paint/rendering_context.rs:65)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): RenderingContext::create_texture em referecias/servo/components/shared/paint/rendering_context.rs
+[OK]   RenderingContext::create_texture (referecias/servo/components/shared/paint/rendering_context.rs:68)
+[OK]   RenderingContext::refresh_driver (referecias/servo/components/shared/paint/rendering_context.rs:84)
+[OK]   PaintAPI::generate_image_key_blocking (referecias/servo/components/shared/paint/lib.rs:372)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PaintAPI::add_image em referecias/servo/components/shared/paint/lib.rs
+[OK]   PaintAPI::add_image (referecias/servo/components/shared/paint/lib.rs:392)
+[OK]   trait WebRenderExternalImageApi (referecias/servo/components/shared/paint/lib.rs:553)
+[OK]   enum WebRenderImageHandlerType (referecias/servo/components/shared/paint/lib.rs:560)
+[OK]   WebRenderExternalImageIdManager::next_id (referecias/servo/components/shared/paint/lib.rs:581)
+[OK]   enum SerializableImageData (referecias/servo/components/shared/paint/lib.rs:755)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebRenderExternalImageHandlers::set_handler em referecias/servo/components/shared/paint/lib.rs
+[OK]   WebRenderExternalImageHandlers::set_handler (referecias/servo/components/shared/paint/lib.rs:626)
+[OK]   Servo::initialize_gl_accelerated_media (referecias/servo/components/servo/servo.rs:1167)
+[OK]   Servo::spin_event_loop (referecias/servo/components/servo/servo.rs:330) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): reexport do crate servo WindowRenderingContext em referecias/servo/components/servo/lib.rs
+[OK]   reexport do crate servo WindowRenderingContext (referecias/servo/components/servo/lib.rs:21) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Painter::update_images em referecias/servo/components/paint/painter.rs
+[OK]   Painter::update_images (referecias/servo/components/paint/painter.rs:1161) — linha desatualizada no ledger
+[OK]   Painter::new (referecias/servo/components/paint/painter.rs:121) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for WebGLExternalImages (referecias/servo/components/paint/webrender_external_images.rs:26) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for GLPlayerExternalImages (referecias/servo/components/media/media-thread/lib.rs:205) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for WebGpuExternalImages (referecias/servo/components/webgpu/canvas_context.rs:314) — linha desatualizada no ledger
+[OK]   WindowGLContext::initialize_image_handler (referecias/servo/components/media/media-thread/lib.rs:146)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): display_list::visit_image em referecias/servo/components/layout/display_list/mod.rs
+[OK]   display_list::visit_image (referecias/servo/components/layout/display_list/mod.rs:933)
+[OK]   ImageFragment.image_key (referecias/servo/components/layout/fragment_tree/fragment.rs:150)
+[OK]   CanvasInfo::source (referecias/servo/components/layout/replaced.rs:130)
+[OK]   VideoInfo::image_key (referecias/servo/components/layout/replaced.rs:149)
+[OK]   LayoutNode::as_canvas / as_video (referecias/servo/components/layout/dom.rs:528) — linha desatualizada no ledger
+[OK]   HTMLCanvasElement (referecias/servo/components/script/dom/html/embedded_content/htmlcanvaselement.rs:37) — linha desatualizada no ledger
+[OK]   MediaFrameRenderer (referecias/servo/components/script/dom/html/embedded_content/media_elements/media_frame_renderer.rs:72)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): webgl_thread::external_image_data em referecias/servo/components/webgl/webgl_thread.rs
+[OK]   webgl_thread::external_image_data (referecias/servo/components/webgl/webgl_thread.rs:997) — linha desatualizada no ledger
+[OK]   struct ImageKey (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:25)
+[OK]   struct ExternalImageId (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:93)
+[OK]   enum ExternalImageSource (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:96)
+[OK]   trait ExternalImageHandler (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:124)
+[OK]   enum ImageBufferKind (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:137)
+[OK]   enum ExternalImageType (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:161)
+[OK]   struct ExternalImageData (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:171)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DisplayListBuilder::push_image em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/display_list.rs
+[OK]   DisplayListBuilder::push_image (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/display_list.rs:1195)
+[OK]   webrender renderer NativeTexture (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender-0.70.1/src/renderer/external_image.rs:45)
+[OK]   smithay EGLDisplay has_import_dmabuf (referecias/smithay/src/backend/egl/display.rs:123) — linha desatualizada no ledger
+[OK]   smithay glow ImportDmaWl (referecias/smithay/src/backend/renderer/glow.rs:7)
+
+-- correções de linha (aplicar no ledger; coluna é informativa) --
+Servo::spin_event_loop: 1176 -> 330
+reexport do crate servo WindowRenderingContext: 82 -> 21
+Painter::update_images: 1165 -> 1161
+Painter::new: 155 -> 121
+impl WebRenderExternalImageApi for WebGLExternalImages: 82 -> 26
+impl WebRenderExternalImageApi for GLPlayerExternalImages: 214 -> 205
+impl WebRenderExternalImageApi for WebGpuExternalImages: 323 -> 314
+LayoutNode::as_canvas / as_video: 650 -> 528
+HTMLCanvasElement: ? -> 37
+webgl_thread::external_image_data: 1005 -> 997
+smithay EGLDisplay has_import_dmabuf: ? -> 123
+api-check: 41 ok, 8 aviso(s), 0 falha(s)
+exit=0
+
+== tools/doctor.sh ==
+== Toolchains ==
+  [OK]   rustc: rustc 1.100.1 (20ddd0171 2026-11-25)
+  [OK]   cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+  [OK]   toolchain 1.99.1 (pin do Servo): rustc 1.99.1 (58cf8f9c3 2026-10-13)
+  [OK]   python3: Python 3.13.5
+== SHAs pinados (docs/PINS.md) ==
+  [OK]   servo: b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+  [OK]   smithay: 57e69728632a5bff49a1f278d5fc1559e847e57e
+== codegraph ==
+  [OK]   codegraph: 1.6.4
+  [OK]   índice .codegraph presente na raiz
+  [OK]   índice .codegraph em referecias/servo
+  [OK]   índice .codegraph em referecias/smithay
+== Pacotes apt do bootstrap do Servo (docs/evidence/S0/servo-apt-packages.txt) ==
+  [WARN] ausentes (build usa --media-stack dummy; instalar se necessário): ccache clang cmake fonts-lato gperf gstreamer1.0-tools libfreetype6-dev libges-1.0-dev libgles2-mesa-dev libgstreamer-plugins-bad1.0-dev libgstreamer-plugins-base1.0-dev libgstreamer-plugins-good1.0-dev libgstrtspserver-1.0-dev libunwind-dev libxcb-shape0-dev libxcb-xfixes0-dev libxmu-dev llvm-dev m4 xorg-dev
+== pkg-config (dependências de build) ==
+  [OK]   gl
+  [OK]   egl
+  [OK]   fontconfig
+  [OK]   freetype2
+  [OK]   x11
+  [OK]   xkbcommon
+  [OK]   dbus-1
+  [WARN] gstreamer-1.0 ausente (build sem media)
+  [WARN] udev ausente
+== Disco (target de build externo) ==
+  [OK]   espaço em disco suficiente
+
+doctor: VERDE (3 aviso(s))
+exit=0
+
+== tools/evidence/no-readback.sh ==
+== (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
+  [OK] nenhuma ocorrência fora de testes
+== (b) gate runtime: trace de 10 s ==
+  [AVISO] NÃO EXECUTADO: exige o binário shellkitd (ainda não existe; M1+).
+
+no-readback: VERDE (estático; runtime pendente até existir shellkitd)
+exit=0

@@ -1,0 +1,189 @@
+    Updating crates.io index
+     Locking 423 packages to highest Rust 1.88 compatible versions
+      Adding criterion v0.5.1 (available: v0.8.2)
+      Adding downcast-rs v1.2.1 (available: v2.0.2)
+      Adding drm v0.14.1 (available: v0.15.0)
+      Adding generator v0.8.11 (available: v0.8.13, requires Rust 1.95)
+      Adding glam v0.33.12 (available: v0.34.3)
+      Adding glow v0.16.0 (available: v0.18.0)
+      Adding libloading v0.8.9 (available: v0.9.1)
+      Adding puffin v0.20.0 (requires Rust 1.92.0)
+      Adding puffin_http v0.13.0 (available: v0.17.0)
+      Adding rand v0.8.8 (available: v0.10.4)
+      Adding renderdoc v0.11.0 (available: v0.12.1)
+      Adding smithay-client-toolkit v0.19.2 (available: v0.21.1)
+      Adding smol_str v0.3.2 (available: v0.3.7, requires Rust 1.89)
+      Adding target-lexicon v0.13.5 (available: v0.13.6)
+      Adding thiserror v1.0.69 (available: v2.0.21)
+      Adding tracy-client v0.18.5 (available: v0.19.1)
+      Adding xkbcommon v0.8.0 (available: v0.9.0)
+ Downloading crates ...
+  Downloaded aliasable v0.1.3
+  Downloaded block2 v0.6.2
+  Downloaded cc v1.13.0
+  Downloaded dispatch2 v0.3.1
+  Downloaded find-msvc-tools v0.1.17
+  Downloaded input v0.10.0
+  Downloaded libdisplay-info v0.3.0
+  Downloaded libdisplay-info-derive v0.1.1
+  Downloaded libdisplay-info-sys v0.3.0
+  Downloaded pixman-sys v0.1.0
+  Downloaded pixman v0.2.1
+  Downloaded objc2-core-foundation v0.3.2
+  Downloaded glam v0.33.12
+  Downloaded objc2 v0.6.5
+  Downloaded objc2-foundation v0.3.2
+  Downloaded smithay-client-toolkit v0.21.1
+  Downloaded wayland-protocols-experimental v20251230.0.3
+  Downloaded winit-common v0.31.0-beta.4
+  Downloaded winit-core v0.31.0-beta.4
+  Downloaded winit v0.31.0-beta.4
+  Downloaded xkbcommon v0.9.0
+  Downloaded x11rb v0.14.0
+  Downloaded winit-x11 v0.31.0-beta.4
+  Downloaded x11rb-protocol v0.14.0
+  Downloaded winit-wayland v0.31.0-beta.4
+   Compiling cfg-if v1.0.5
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling unicode-ident v1.0.27
+   Compiling pkg-config v0.3.34
+   Compiling quote v1.0.47
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling log v0.4.35
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling smallvec v1.16.6
+   Compiling downcast-rs v1.2.1
+   Compiling libloading v0.8.9
+   Compiling scoped-tls v1.0.1
+   Compiling dlib v0.5.3
+   Compiling cc v1.13.0
+   Compiling memchr v2.8.3
+   Compiling wayland-client v0.31.15
+   Compiling tracing-core v0.1.36
+   Compiling pin-project-lite v0.2.19
+   Compiling xkeysym v0.2.1
+   Compiling thiserror v2.0.21
+   Compiling cursor-icon v1.2.0
+   Compiling target-lexicon v0.13.5
+   Compiling drm-sys v0.8.1
+   Compiling drm-fourcc v2.2.0
+   Compiling memoffset v0.9.1
+   Compiling wayland-sys v0.31.11
+   Compiling x11-dl v2.21.0
+   Compiling winnow v1.0.5
+   Compiling xcursor v0.3.12
+   Compiling keyboard-types v0.8.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling rustix v0.38.44
+   Compiling quick-xml v0.41.0
+   Compiling rustversion v1.0.23
+   Compiling serde_spanned v1.1.3
+   Compiling smol_str v0.3.2
+   Compiling raw-window-handle v0.6.2
+   Compiling dpi v0.1.2
+   Compiling linux-raw-sys v0.9.4
+   Compiling khronos_api v3.1.0
+   Compiling xkbcommon-dl v0.4.2
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling libudev-sys v0.1.4
+   Compiling io-lifetimes v1.0.11
+   Compiling cfg-expr v0.20.11
+   Compiling winit-core v0.31.0-beta.4
+   Compiling heck v0.5.0
+   Compiling version-compare v0.2.1
+   Compiling getrandom v0.4.3
+   Compiling smithay-client-toolkit v0.21.1
+   Compiling simd-adler32 v0.3.10
+   Compiling rand_core v0.10.1
+   Compiling linux-raw-sys v0.4.15
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+   Compiling libseat-sys v0.2.0
+   Compiling libloading v0.9.1
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling input-sys v1.19.0
+   Compiling semver v1.0.28
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling thiserror v1.0.69
+   Compiling paste v1.0.15
+   Compiling pixman-sys v0.1.0
+   Compiling crc32fast v1.5.6
+   Compiling wayland-backend v0.3.17
+   Compiling xml-rs v0.8.29
+   Compiling zerocopy v0.8.66
+   Compiling adler2 v2.0.1
+   Compiling gbm-sys v0.4.0
+   Compiling x11rb-protocol v0.14.0
+   Compiling percent-encoding v2.3.2
+   Compiling system-deps v7.0.8
+   Compiling cfg_aliases v0.2.2
+   Compiling wayland-scanner v0.31.11
+   Compiling winit v0.31.0-beta.4
+   Compiling num-traits v0.2.19
+   Compiling libseat v0.2.4
+   Compiling regex-syntax v0.8.12
+   Compiling ash v0.38.0+1.3.281
+   Compiling foldhash v0.2.0
+   Compiling encoding_rs v0.8.44
+   Compiling cpufeatures v0.3.1
+   Compiling portable-atomic v1.15.0
+   Compiling chacha20 v0.10.2
+   Compiling memmap2 v0.9.12
+   Compiling libdisplay-info-sys v0.3.0
+   Compiling udev v0.9.3
+   Compiling gl_generator v0.14.0
+   Compiling errno v0.3.15
+   Compiling getrandom v0.2.17
+error: failed to run custom build command for `libdisplay-info-sys v0.3.0`
+
+Caused by:
+  process didn't exit successfully: `/home/daniel/.cache/shellkit/smithay-target/debug/build/libdisplay-info-sys/9357ba1667a2e9a0/out/build_script_build` (exit status: 101)
+  --- stdout
+  cargo:rerun-if-changed=/home/daniel/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libdisplay-info-sys-0.3.0/Cargo.toml
+  cargo:rerun-if-env-changed=LIBDISPLAY_INFO_NO_PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_PATH
+  cargo:rerun-if-env-changed=PKG_CONFIG_PATH
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_LIBDIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_LIBDIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64-unknown-linux-gnu
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR_x86_64_unknown_linux_gnu
+  cargo:rerun-if-env-changed=HOST_PKG_CONFIG_SYSROOT_DIR
+  cargo:rerun-if-env-changed=PKG_CONFIG_SYSROOT_DIR
+
+  --- stderr
+
+  thread 'main' (328697) panicked at /home/daniel/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libdisplay-info-sys-0.3.0/build.rs:9:51:
+  called `Result::unwrap()` on an `Err` value: PkgConfig(
+  pkg-config exited with status code 1
+  > PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 pkg-config --libs --cflags libdisplay-info 'libdisplay-info >= 0.1.0' 'libdisplay-info < 0.4.0'
+
+  pkg-config output:
+    Package libdisplay-info was not found in the pkg-config search path.
+    Perhaps you should add the directory containing `libdisplay-info.pc'
+    to the PKG_CONFIG_PATH environment variable
+    Package 'libdisplay-info', required by 'virtual:world', not found
+    Package 'libdisplay-info', required by 'virtual:world', not found
+    Package 'libdisplay-info', required by 'virtual:world', not found
+
+  The system library `libdisplay-info` required by crate `libdisplay-info-sys` was not found.
+  The file `libdisplay-info.pc` needs to be installed and the PKG_CONFIG_PATH environment variable must contain its parent directory.
+  The PKG_CONFIG_PATH environment variable is not set.
+
+  HINT: if you have installed the library, try setting PKG_CONFIG_PATH to the directory containing `libdisplay-info.pc`.
+  )
+  note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+warning: build failed, waiting for other jobs to finish...

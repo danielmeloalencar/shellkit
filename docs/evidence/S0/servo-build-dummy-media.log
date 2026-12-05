@@ -1,0 +1,463 @@
+    Blocking waiting for file lock on package cache
+   Compiling smallvec v1.16.6
+   Compiling num-integer v0.1.47
+   Compiling glslopt v0.1.14
+   Compiling freetype-sys v0.23.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling servo-allocator v0.9.0 (/home/daniel/shellkit/referecias/servo/components/allocator)
+   Compiling tikv-jemallocator v0.6.1
+   Compiling parking_lot_core v0.9.12
+   Compiling unicode-bidi v0.3.18
+   Compiling kurbo v0.13.1
+   Compiling read-fonts v0.46.0
+   Compiling icu_normalizer v2.1.1
+   Compiling cssparser v0.38.0
+   Compiling hyper v1.13.0
+   Compiling plane-split v0.18.0
+   Compiling taffy v0.16.1
+   Compiling freetype v0.8.0
+   Compiling webrender v0.70.1
+   Compiling parking_lot v0.12.5
+   Compiling wr_glyph_rasterizer v0.70.1
+   Compiling icu_properties v2.1.2
+   Compiling aws-lc-rs v1.19.0
+   Compiling aws-lc-sys v0.47.0
+   Compiling string_cache v0.11.0
+   Compiling toml v0.9.12+spec-1.1.0
+   Compiling rustls v0.23.46
+   Compiling surfman v0.14.0
+   Compiling chacha20 v0.10.2
+   Compiling web_atoms v0.3.0
+   Compiling to_shmem v0.8.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling stylo_atoms v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling cpubits v0.1.1
+   Compiling selectors v0.43.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling darling_core v0.24.1
+   Compiling peniko v0.6.1
+   Compiling markup5ever v0.40.0
+   Compiling svgtypes v0.16.2
+   Compiling cbindgen v0.29.4
+   Compiling servo-tracing v0.9.0 (/home/daniel/shellkit/referecias/servo/components/servo_tracing)
+   Compiling vello_common v0.2.0
+   Compiling rand v0.10.4
+   Compiling spki v0.8.1
+   Compiling enumflags2_derive v0.7.12
+   Compiling stylo_malloc_size_of v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling idna_adapter v1.2.1
+   Compiling stylo_dom v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling zvariant_utils v4.2.0
+   Compiling rustc-hash v1.1.0
+   Compiling idna v1.1.0
+   Compiling parking v2.2.1
+   Compiling profiling v1.0.18
+   Compiling naga-types v30.0.2
+   Compiling pkcs8 v0.11.0
+   Compiling rustls-webpki v0.103.17
+   Compiling half v2.7.1
+   Compiling naga v30.0.2
+   Compiling wayland-backend v0.3.17
+   Compiling url v2.5.9
+   Compiling unicode-width v0.2.3
+   Compiling bit-vec v0.9.1
+   Compiling endi v1.1.1
+   Compiling servo-hyper-serde v0.9.0 (/home/daniel/shellkit/referecias/servo/components/hyper_serde)
+   Compiling hyper-util v0.1.21
+   Compiling ash v0.38.0+1.3.281
+   Compiling bit-set v0.10.0
+   Compiling codespan-reporting v0.13.1
+   Compiling polling v3.11.0
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling downcast-rs v1.2.1
+   Compiling foldhash v0.1.5
+   Compiling sys-locale v0.3.2
+   Compiling khronos-egl v6.0.0
+   Compiling glifo v0.3.0
+   Compiling stylo_traits v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling content-security-policy v0.9.0
+   Compiling urlpattern v0.3.0
+   Compiling hashbrown v0.15.5
+   Compiling stylo v0.25.0 (https://github.com/servo/stylo?rev=37a10b5fff6240ce28e0bb159ef1db62b0a8fb5b#37a10b5f)
+   Compiling zvariant_derive v5.15.1
+   Compiling wgpu-types v30.0.2
+   Compiling crypto-bigint v0.7.11
+   Compiling vello_cpu v0.2.0
+   Compiling warp v0.4.4
+   Compiling darling_macro v0.24.1
+   Compiling wgpu-hal v30.0.2
+   Compiling quick-xml v0.41.0
+   Compiling darling v0.24.1
+   Compiling paste v1.0.15
+   Compiling serde_with_macros v3.25.0
+   Compiling fixedbitset v0.5.9
+   Compiling presser v0.3.1
+   Compiling wayland-client v0.31.15
+   Compiling petgraph v0.8.3
+   Compiling clang-sys v1.9.1
+   Compiling hmac v0.13.0
+   Compiling ordered-float v5.5.1
+   Compiling icu_casemap_data v2.1.1
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling enumflags2 v0.7.12
+   Compiling alloc-stdlib v0.3.0
+   Compiling wayland-scanner v0.31.11
+   Compiling event-listener v5.4.2
+   Compiling serde_with v3.25.0
+   Compiling rtsan-standalone-sys v0.3.0
+   Compiling zcheapstr v1.4.0
+   Compiling webdriver v0.54.0
+   Compiling wgpu-core v30.0.2
+   Compiling concurrent-queue v2.5.0
+   Compiling ff v0.14.0
+   Compiling strength_reduce v0.2.4
+   Compiling litrs v1.1.0
+   Compiling regex-syntax v0.8.12
+   Compiling macro_rules_attribute-proc_macro v0.2.2
+   Compiling minimal-lexical v0.2.1
+   Compiling nom v7.1.3
+   Compiling document-features v0.2.12
+   Compiling macro_rules_attribute v0.2.2
+   Compiling transpose v0.2.3
+   Compiling zvariant v5.15.1
+   Compiling event-listener-strategy v0.5.4
+   Compiling brotli-decompressor v6.4.0
+   Compiling futures-lite v2.6.1
+   Compiling regex-automata v0.4.19
+   Compiling primal-check v0.3.4
+   Compiling signature v3.0.0
+   Compiling num-complex v0.4.6
+   Compiling syn v3.0.4
+   Compiling either v1.19.0
+   Compiling bindgen v0.72.1
+   Compiling rtsan-standalone v0.3.0
+   Compiling cexpr v0.6.0
+   Compiling itertools v0.13.0
+   Compiling icu_casemap v2.1.1
+   Compiling group v0.14.0
+   Compiling zbus_names v4.3.5
+   Compiling rustfft v6.4.1
+   Compiling regex v1.13.2
+   Compiling mozjs_utf16_iter v153.8.0
+   Compiling mozjs_utf8_iter v153.8.0
+   Compiling rtsan-standalone-macros v0.3.0
+   Compiling async-io v2.6.0
+   Compiling shlex v1.3.0
+   Compiling mozjs_icu_normalizer_data v153.8.0
+   Compiling base16ct v1.0.0
+   Compiling mozjs_icu_collections v153.8.0
+   Compiling wayland-protocols v0.32.13
+   Compiling hkdf v0.13.0
+   Compiling sec1 v0.8.1
+   Compiling keccak v0.2.2
+   Compiling sponge-cursor v0.1.0
+   Compiling async-recursion v1.2.0
+   Compiling nom v8.0.0
+   Compiling wuff-capi v0.2.0
+   Compiling icu_calendar_data v2.1.1
+   Compiling unicode-properties v0.1.5
+   Compiling async-task v4.7.1
+   Compiling filetime v0.2.30
+   Compiling elliptic-curve v0.14.3
+   Compiling async-channel v2.5.0
+   Compiling sha2 v0.11.1
+   Compiling write16 v1.0.0
+   Compiling servo-media-derive v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/servo-media-derive)
+   Compiling byte-slice-cast v1.2.3
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling icu_time_data v2.1.1
+   Compiling simd-adler32 v0.3.10
+   Compiling speexdsp-resampler v0.1.0
+   Compiling gpu-allocator v0.28.0
+   Compiling realfft v3.5.1
+   Compiling mozjs_icu_collator_data v153.8.0
+   Compiling fft-convolver v0.4.0
+   Compiling miniz_oxide v0.8.9
+   Compiling mozjs_icu_normalizer v153.8.0
+   Compiling async-signal v0.2.14
+   Compiling wuff v0.2.10
+   Compiling async-lock v3.5.0
+   Compiling mozjs_collator_glue v153.8.0
+   Compiling usvg v0.50.0
+   Compiling mozjs_normalizer_glue v153.8.0
+   Compiling mozjs_locale_glue v153.8.0
+   Compiling mozjs_properties_glue v153.8.0
+   Compiling mozjs_unicode_bidi_ffi v153.8.0
+   Compiling fontsan v0.7.0
+   Compiling xattr v1.7.0
+   Compiling piper v0.2.5
+   Compiling calendrical_calculations v0.2.4
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling yeslogic-fontconfig-sys v6.0.1
+   Compiling strck v1.0.0
+   Compiling semver v1.0.28
+   Compiling encoding_c v0.9.8
+   Compiling encoding_c_mem v0.2.6
+   Compiling ixdtf v0.6.7
+   Compiling rustix v0.38.44
+   Compiling diplomat_core v0.14.0
+   Compiling rustc_version v0.4.1
+   Compiling resvg v0.50.0
+   Compiling icu_calendar v2.1.1
+   Compiling tar v0.4.46
+   Compiling blocking v1.7.0
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling async-process v2.5.0
+   Compiling flate2 v1.1.9
+   Compiling async-executor v1.14.1
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling zbus_macros v5.19.0
+   Compiling zbus_xml v5.2.1
+   Compiling async-broadcast v0.7.2
+   Compiling servo-script-bindings v0.9.0 (/home/daniel/shellkit/referecias/servo/components/script_bindings)
+   Compiling async-trait v0.1.92
+   Compiling serde_repr v0.1.21
+   Compiling ordered-stream v0.2.0
+   Compiling thiserror v2.0.21
+   Compiling ohos-deviceinfo-sys v0.1.8
+   Compiling hex v0.4.3
+   Compiling linux-raw-sys v0.4.15
+   Compiling zbus-lockstep v0.5.2
+   Compiling ohos-deviceinfo v0.1.0
+   Compiling icu_time v2.1.1
+   Compiling mozjs_sys v153.8.0-0
+   Compiling mozjs_icu_collator v153.8.0
+   Compiling diplomat v0.14.0
+   Compiling curve25519-dalek v5.1.0
+   Compiling shake v0.1.0
+   Compiling primefield v0.14.0
+   Compiling html5ever v0.40.1
+   Compiling sha1 v0.11.0
+   Compiling icu_provider_adapters v2.1.1
+   Compiling universal-hash v0.6.1
+   Compiling libsqlite3-sys v0.36.0
+   Compiling arraystring v0.3.0
+   Compiling prettyplease v0.2.37
+   Compiling zstd-safe v8.4.0
+   Compiling jiff-core v1.0.2
+   Compiling diplomat-runtime v0.14.0
+   Compiling icu_capi v2.1.2
+   Compiling wnaf v0.14.1
+   Compiling zbus-lockstep-macros v0.5.2
+   Compiling zbus v5.19.0
+   Compiling jiff v1.0.3
+   Compiling brotli v9.1.3
+   Compiling rfc6979 v0.6.0
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling ahash v0.8.15
+   Compiling xkeysym v0.2.1
+   Compiling heck v0.4.1
+   Compiling cursor-icon v1.2.0
+   Compiling smithay-client-toolkit v0.19.2
+   Compiling calloop v0.13.0
+   Compiling object v0.37.3
+   Compiling xcursor v0.3.11
+   Compiling wayland-cursor v0.31.14
+   Compiling wayland-csd-frame v0.3.0
+   Compiling sea-query-derive v1.0.0
+   Compiling calloop-wayland-source v0.3.0
+   Compiling ecdsa v0.17.0
+   Compiling primeorder v0.14.0
+   Compiling aead v0.6.1
+   Compiling nix v0.30.1
+   Compiling module-lattice v0.2.4
+   Compiling gethostname v1.1.0
+   Compiling x11rb-protocol v0.13.2
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling gimli v0.32.3
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling fallible-iterator v0.3.0
+   Compiling ttf-parser v0.25.1
+   Compiling servo-dom-struct v0.9.0 (/home/daniel/shellkit/referecias/servo/components/dom_struct)
+   Compiling sea-query v1.0.2
+   Compiling polyval v0.7.3
+   Compiling hash2curve v0.14.0
+   Compiling zstd v0.14.5
+   Compiling owned_ttf_parser v0.25.1
+   Compiling addr2line v0.25.1
+   Compiling sha3 v0.12.0
+   Compiling ed448 v0.5.0
+   Compiling tokio-rustls v0.26.6
+   Compiling xml5ever v0.40.0
+   Compiling aes v0.9.4
+   Compiling webpki-roots v1.0.12
+   Compiling phc v0.6.1
+   Compiling futures-executor v0.3.34
+   Compiling tiny-skia-path v0.11.4
+   Compiling kem v0.3.0
+   Compiling servo-deny-public-fields v0.9.0 (/home/daniel/shellkit/referecias/servo/components/deny_public_fields)
+   Compiling servo-jstraceable-derive v0.9.0 (/home/daniel/shellkit/referecias/servo/components/jstraceable_derive)
+   Compiling fearless_simd_macros v0.1.0
+   Compiling rustc-demangle v0.1.28
+   Compiling fst v0.4.7
+   Compiling openssl-probe v0.2.2
+   Compiling data-encoding v2.11.1
+   Compiling compression-core v0.4.34
+   Compiling fearless_simd v1.3.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling unicode-general-category v1.1.0
+   Compiling mozjs v0.28.0
+   Compiling tungstenite v0.30.0
+   Compiling ab_glyph v0.2.32
+   Compiling atspi-common v0.13.0
+   Compiling compression-codecs v0.4.49
+   Compiling rusqlite v0.38.0
+   Compiling rustls-native-certs v0.8.5
+   Compiling tiny-skia v0.11.4
+   Compiling backtrace v0.3.76
+   Compiling password-hash v0.6.1
+   Compiling ml-kem v0.3.4
+   Compiling futures v0.3.34
+   Compiling ed448-goldilocks v0.14.0-pre.15
+   Compiling ghash v0.6.0
+   Compiling x25519-dalek v3.0.0
+   Compiling sea-query-rusqlite v0.8.0
+   Compiling poly1305 v0.9.1
+   Compiling mozangle v0.7.1
+   Compiling tree_magic_mini v3.2.2
+   Compiling ed25519 v3.0.0
+   Compiling crypto-primes v0.7.2
+   Compiling pkcs1 v0.8.0
+   Compiling ctr v0.10.1
+   Compiling blake2 v0.11.0
+   Compiling accesskit_consumer v0.39.2
+   Compiling winit v0.30.13
+   Compiling dbl v0.5.0
+   Compiling emath v0.38.0
+   Compiling trait-set v0.5.0
+   Compiling os_pipe v1.2.3
+   Compiling tower-layer v0.3.3
+   Compiling sync_wrapper v1.0.2
+   Compiling servo-script-webcrypto v0.9.0 (/home/daniel/shellkit/referecias/servo/components/script_webcrypto)
+   Compiling inotify-sys v0.1.8
+   Compiling servo-script-webgpu v0.9.0 (/home/daniel/shellkit/referecias/servo/components/script_webgpu)
+   Compiling wl-clipboard-rs v0.9.5
+   Compiling ecolor v0.38.0
+   Compiling tower v0.5.3
+   Compiling ocb3 v0.2.0
+   Compiling rsa v0.10.0
+   Compiling argon2 v0.6.0
+   Compiling aes-gcm v0.11.1
+   Compiling x448 v0.14.0-pre.12
+   Compiling ed25519-dalek v3.0.0
+   Compiling sctk-adwaita v0.10.1
+   Compiling chacha20poly1305 v0.11.0
+   Compiling x-wing v0.1.1
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling async-tungstenite v0.35.0
+   Compiling async-compression v0.4.54
+   Compiling atspi-proxies v0.13.0
+   Compiling accesskit_atspi_common v0.21.1
+   Compiling aes-kw v0.3.1
+   Compiling hyper-rustls v0.27.10
+   Compiling ml-dsa v0.1.2
+   Compiling p256 v0.14.0
+   Compiling p521 v0.14.0
+   Compiling p384 v0.14.0
+   Compiling xkbcommon-dl v0.4.2
+   Compiling wayland-protocols-plasma v0.3.12
+   Compiling nom-language v0.1.0
+   Compiling cshake v0.2.1
+   Compiling k12 v0.5.1
+   Compiling pbkdf2 v0.13.0
+   Compiling cbc v0.2.1
+   Compiling tokio-stream v0.1.19
+   Compiling quick_cache v0.7.0
+   Compiling libudev-sys v0.1.4
+   Compiling nohash-hasher v0.2.0
+   Compiling epaint_default_fonts v0.38.0
+   Compiling smol_str v0.2.2
+   Compiling imsz v0.4.1
+   Compiling self_cell v1.3.0
+   Compiling servo-script v0.9.0 (/home/daniel/shellkit/referecias/servo/components/script)
+   Compiling nom-rfc8288 v0.4.0
+   Compiling atspi v0.29.0
+   Compiling servo-devtools v0.9.0 (/home/daniel/shellkit/referecias/servo/components/devtools)
+   Compiling servo-webvtt v0.9.0 (/home/daniel/shellkit/referecias/servo/components/webvtt)
+   Compiling vello_common v0.4.0
+   Compiling accesskit_unix v0.24.1
+   Compiling anstyle-parse v0.2.7
+   Compiling x11rb v0.13.2
+   Compiling chardetng v1.0.0
+   Compiling jiff-core v0.1.8
+   Compiling buf-read-ext v0.4.0
+   Compiling swapper v0.1.0
+   Compiling hex v0.3.2
+   Compiling anstream v0.6.21
+   Compiling inotify v0.11.5
+   Compiling smithay-clipboard v0.7.2
+   Compiling blurmock v0.1.3
+   Compiling jiff v0.2.42
+   Compiling env_filter v0.1.4
+   Compiling gaol v0.2.1
+   Compiling rfd v0.18.0
+   Compiling gilrs v0.11.1
+   Compiling web-time v1.1.0
+   Compiling unicode_categories v0.1.1
+   Compiling option-ext v0.2.0
+   Compiling vec_map v0.8.2
+   Compiling vello_cpu v0.4.0
+   Compiling dirs-sys v0.5.0
+   Compiling gilrs-core v0.6.7
+   Compiling bpaf_derive v0.5.26
+   Compiling pollster v1.0.3
+   Compiling servoshell v0.9.0 (/home/daniel/shellkit/referecias/servo/ports/servoshell)
+   Compiling arboard v3.7.0
+   Compiling dirs v7.0.0
+   Compiling env_logger v0.11.8
+   Compiling bpaf v0.9.29
+   Compiling epaint v0.38.0
+   Compiling accesskit_winit v0.34.2
+   Compiling egui v0.38.0
+   Compiling egui-winit v0.38.0
+   Compiling egui_glow v0.38.0
+   Compiling servo-malloc-size-of v0.9.0 (/home/daniel/shellkit/referecias/servo/components/malloc_size_of)
+   Compiling servo-base v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/base)
+   Compiling servo-url v0.9.0 (/home/daniel/shellkit/referecias/servo/components/url)
+   Compiling servo-geometry v0.9.0 (/home/daniel/shellkit/referecias/servo/components/geometry)
+   Compiling servo-media-streams v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/streams)
+   Compiling servo-media-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/traits)
+   Compiling servo-timers v0.9.0 (/home/daniel/shellkit/referecias/servo/components/timers)
+   Compiling servo-xpath v0.9.0 (/home/daniel/shellkit/referecias/servo/components/xpath)
+   Compiling servo-speech-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/speech)
+   Compiling servo-media-webrtc v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/webrtc)
+   Compiling servo-pixels v0.9.0 (/home/daniel/shellkit/referecias/servo/components/pixels)
+   Compiling servo-profile-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/profile)
+   Compiling servo-media-player v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/player)
+   Compiling servo-background-hang-monitor-api v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/background_hang_monitor)
+   Compiling servo-media-audio v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/audio)
+   Compiling servo-background-hang-monitor v0.9.0 (/home/daniel/shellkit/referecias/servo/components/background_hang_monitor)
+   Compiling servo-fonts-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/fonts)
+   Compiling servo-storage-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/storage)
+   Compiling servo-profile v0.9.0 (/home/daniel/shellkit/referecias/servo/components/profile)
+   Compiling servo-embedder-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/embedder)
+   Compiling servo-webgpu-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/webgpu)
+   Compiling servo-media v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/servo-media)
+   Compiling servo-media-dummy v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/backends/dummy)
+   Compiling servo-paint-api v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/paint)
+   Compiling servo-webxr-api v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/webxr)
+   Compiling servo-bluetooth-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/bluetooth)
+   Compiling servo-default-resources v0.9.0 (/home/daniel/shellkit/referecias/servo/components/default-resources)
+   Compiling servo-wakelock v0.9.0 (/home/daniel/shellkit/referecias/servo/components/wakelock)
+   Compiling servo-webdriver-server v0.9.0 (/home/daniel/shellkit/referecias/servo/components/webdriver_server)
+   Compiling servo-bluetooth v0.9.0 (/home/daniel/shellkit/referecias/servo/components/bluetooth)
+   Compiling servo-net-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/net)
+   Compiling servo-media-thread v0.9.0 (/home/daniel/shellkit/referecias/servo/components/media/media-thread)
+   Compiling servo-webgpu v0.9.0 (/home/daniel/shellkit/referecias/servo/components/webgpu)
+   Compiling servo-canvas-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/canvas)
+   Compiling servo-webxr v0.9.0 (/home/daniel/shellkit/referecias/servo/components/webxr)
+   Compiling servo-devtools-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/devtools)
+   Compiling servo-fonts v0.9.0 (/home/daniel/shellkit/referecias/servo/components/fonts)
+   Compiling servo-storage v0.9.0 (/home/daniel/shellkit/referecias/servo/components/storage)
+   Compiling servo-webgl v0.9.0 (/home/daniel/shellkit/referecias/servo/components/webgl)
+   Compiling servo-constellation-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/constellation)
+   Compiling servo-net v0.9.0 (/home/daniel/shellkit/referecias/servo/components/net)
+   Compiling servo-canvas v0.9.0 (/home/daniel/shellkit/referecias/servo/components/canvas)
+   Compiling servo-script-traits v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/script)
+   Compiling servo-paint v0.9.0 (/home/daniel/shellkit/referecias/servo/components/paint)
+   Compiling servo-layout-api v0.9.0 (/home/daniel/shellkit/referecias/servo/components/shared/layout)
+   Compiling servo-metrics v0.9.0 (/home/daniel/shellkit/referecias/servo/components/metrics)
+   Compiling servo-constellation v0.9.0 (/home/daniel/shellkit/referecias/servo/components/constellation)
+   Compiling servo-layout v0.9.0 (/home/daniel/shellkit/referecias/servo/components/layout)
+   Compiling servo v0.9.0 (/home/daniel/shellkit/referecias/servo/components/servo)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9m 37s
