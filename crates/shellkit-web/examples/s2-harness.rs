@@ -133,6 +133,13 @@ fn eval_js(
     }
 }
 
+/// Contagem de fds abertos (/proc/self/fd) — gate de vazamento de descritores.
+fn fd_count() -> u64 {
+    std::fs::read_dir("/proc/self/fd")
+        .map(|d| d.count() as u64)
+        .unwrap_or(0)
+}
+
 /// VmRSS em kB (gate de memória: "sem crescimento").
 fn rss_kb() -> u64 {
     let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
@@ -298,6 +305,68 @@ fn main() {
         std::process::exit(1);
     }
     say!("[s2] handshake ok");
+
+    // --- M2 soak (S3): S3_SOAK_SECONDS=N → long-poll a 60 ev/s por N
+    // segundos, amostrando RSS+fds a cada 5 s (CSV em stdout). Fecha o
+    // critério de memória do M2 que o S2 deixou PARCIAL (long-poll cresceu
+    // ~0,65 MB/s em debug; agora mede-se em RELEASE por 60 min).
+    if let Some(secs) = std::env::var("S3_SOAK_SECONDS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|v| *v > 0)
+    {
+        say!("[s2] MODO SOAK: {secs}s a 60 ev/s via long-poll");
+        eval_js(
+            &webview,
+            &servo,
+            &format!("__s2.resetPoll(); __s2.runPoll({secs});"),
+            Duration::from_secs(10),
+        )
+        .expect("runPoll eval falhou");
+        let soak_start = Instant::now();
+        let mut pushed = 0u64;
+        let mut last_event = Instant::now();
+        let mut last_sample = Instant::now();
+        let rss0 = rss_kb();
+        let fds0 = fd_count();
+        println!("soak,elapsed_s,rss_kb,fd_count,pushed");
+        let _ = std::io::stdout().flush();
+        while soak_start.elapsed() < Duration::from_secs(secs) {
+            if last_event.elapsed() >= Duration::from_millis(16) {
+                last_event = Instant::now();
+                state.push_event("poll", serde_json::json!({ "i": pushed }));
+                pushed += 1;
+            }
+            if last_sample.elapsed() >= Duration::from_secs(5) {
+                last_sample = Instant::now();
+                let el = soak_start.elapsed().as_secs_f64();
+                println!("soak,{el:.1},{},{}", rss_kb(), fd_count());
+                let _ = std::io::stdout().flush();
+            }
+            pump(&mut event_loop, &servo, Duration::from_millis(4));
+        }
+        // espera o JS completar o runPoll e coleta stats finais
+        let stats = eval_js(
+            &webview,
+            &servo,
+            "JSON.stringify(window.__s2.stats.poll)",
+            Duration::from_secs(60),
+        );
+        let rss_end = rss_kb();
+        let fds_end = fd_count();
+        let el = soak_start.elapsed().as_secs_f64();
+        match &stats {
+            Ok(JSValue::String(s)) => println!("soak_stats,{s}"),
+            other => println!("soak_stats_unexpected,{other:?}"),
+        }
+        println!(
+            "soak_summary,elapsed_s={el:.1},pushed={pushed},rss0={rss0},rss_end={rss_end},rss_delta_kb={} ,fds0={fds0},fds_end={fds_end},fds_delta={}",
+            rss_end as i64 - rss0 as i64,
+            fds_end as i64 - fds0 as i64,
+        );
+        say!("[s2] soak concluído: RSS {rss0}→{rss_end} kB (Δ{} kB), fds {fds0}→{fds_end} (Δ{})", rss_end as i64 - rss0 as i64, fds_end as i64 - fds0 as i64);
+        return;
+    }
 
     // --- Fase 4: RPC 1000 chamadas (p99 medido no JS).
     eval_js(&webview, &servo, "__s2.runRpc();", Duration::from_secs(5)).expect("runRpc eval");
