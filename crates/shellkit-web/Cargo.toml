@@ -1,0 +1,18 @@
+[package]
+name = "shellkit-web"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Embedding do Servo no shellkit (nasce no spike S1; cresce no S3)"
+
+[dependencies]
+# Dependência de caminho para o checkout pinado (referecias/ é somente
+# leitura; o build usa CARGO_TARGET_DIR externo — ver docs/PINS.md).
+# Features mínimas do S1: recursos embutidos + shaping (harfrust) + JIT.
+# multiprocess fica FORA (modelo shellkit: processo único, tipos Rc na
+# thread principal — SPEC 3.x).
+servo = { path = "../../referecias/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit"] }
+url = "2"
+# Mesmas versões do lock do Servo (docs/API-LEDGER.md, reconferência S1):
+dpi = "0.1.2"
+image = { version = "0.25", features = ["png"] }

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S1 — React no Servo</title>
+    <style>
+      :root {
+        --s1-accent: #3584e4;
+      }
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        background: #f6f5f4;
+        color: #241f31;
+      }
+      #s1-app {
+        padding: 24px;
+      }
+      h1 {
+        color: var(--s1-accent);
+      }
+      .card {
+        display: flex;
+        gap: 12px;
+        border-radius: 12px;
+        background: white;
+        padding: 16px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+      .grid-probe {
+        display: grid;
+        grid-template-columns: repeat(3, 48px);
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .grid-probe > div {
+        height: 24px;
+        background: var(--s1-accent);
+        opacity: 0.85;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
