@@ -60,11 +60,13 @@ Registry do cargo: `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`.
 ## Pendentes de reconferência (linhas lidas na SPEC 3.4/3.5 em 2026-12-04)
 
 Entradas da SPEC ainda **não reconferidas** no checkout (não usar em código
-antes de reconferir + registrar aqui): `ServoBuilder`, `Servo::build`,
+antes de reconferir + registrar aqui): ~~`ServoBuilder`, `Servo::build`,
 `WebViewBuilder`, `WebView` (paint/resize/load/notify_input_event/…),
-`UserContentManager`/`UserScript`, `trait WebViewDelegate`, `trait
-ProtocolHandler`, `ProtocolRegistry::register`, `trait RefreshDriver`,
-`InputEvent::Ime`/`ImeEvent`, acessibilidade (`forward_accessibility_action`,
+`trait WebViewDelegate`, `trait ProtocolHandler`, `ProtocolRegistry::register`~~
+(**reconferidos em 2026-12-05, pré-código do S1 — ver seção
+"Reconferência pré-código do S1"**), `UserContentManager`/`UserScript`,
+`trait RefreshDriver` (**reconferido no S1**), `InputEvent::Ime`/`ImeEvent`
+(**reconferido no S1**), acessibilidade (`forward_accessibility_action`,
 `set_accessibility_active`), e todas as entradas Smithay (`EGLContext::new_shared`,
 `GlesRenderer::new`, `ImportDma`, `Bind`, `GlesTexture::from_raw`, `ExportMem`,
 `Dmabuf`, `ForeignToplevelListState`, `IdleNotifierState`,
@@ -90,3 +92,49 @@ importa dmabuf — `grep -rli "dmabuf\|ImportDma\|import_dma"` em todo
 `~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/surfman-0.14.0/src/`
 não retorna arquivo (verificado em 2026-12-05). Relevante para a rota B do
 S4a e para o plano B do S3.
+
+## Reconferência pré-código do S1 (2026-12-05)
+
+Todas conferidas no checkout pinado (servo@b58f3fe6) ou na fonte do crate no
+registry, na versão do lock de quem usa (calloop-0.14.5, presente no cache
+conforme `docs/PINS.md`). Consulta: codegraph MCP (fonte verbatim) +
+`grep -n`/`sed` para linha exata.
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `struct Servo` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub struct Servo(Rc<ServoInner>)` (`Clone`) | 995 | codegraph explore | 2026-12-05 |
+| `struct ServoBuilder` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub struct ServoBuilder { opts: Option<Box<Opts>>, preferences: Option<Box<Preferences>>, event_loop_waker: Box<dyn EventLoopWaker>, protocol_registry: ProtocolRegistry }`; `Default` em :1564 | 1557 | codegraph explore | 2026-12-05 |
+| `ServoBuilder::build` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub fn build(self) -> Servo` | 1576 | codegraph explore | 2026-12-05 |
+| `ServoBuilder::event_loop_waker` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub fn event_loop_waker(mut self, event_loop_waker: Box<dyn EventLoopWaker>) -> Self` | 1590 | codegraph explore | 2026-12-05 |
+| `ServoBuilder::protocol_registry` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub fn protocol_registry(mut self, protocol_registry: ProtocolRegistry) -> Self` | 1595 | codegraph explore | 2026-12-05 |
+| `ServoBuilder::opts` / `preferences` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `pub fn opts(mut self, opts: Opts) -> Self` (:1580); `pub fn preferences(mut self, preferences: Preferences) -> Self` (:1585) | 1580 | codegraph explore | 2026-12-05 |
+| `struct WebView` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub struct WebView(Rc<RefCell<WebViewInner>>)` (`Clone`, `PartialEq`) | 87 | codegraph explore + grep -n | 2026-12-05 |
+| `WebView::set_focused` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn set_focused(&self, focused: bool)` | 437 | grep -n + sed | 2026-12-05 |
+| `WebView::resize` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn resize(&self, new_size: PhysicalSize<u32>)` | 473 | grep -n + sed | 2026-12-05 |
+| `WebView::show` / `hide` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn show(&self)` (:508); `pub fn hide(&self)` (:516) | 508 | grep -n | 2026-12-05 |
+| `WebView::notify_theme_change` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn notify_theme_change(&self, theme: Theme)` | 524 | grep -n | 2026-12-05 |
+| `WebView::load` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn load(&self, url: Url)` | 537 | grep -n + sed | 2026-12-05 |
+| `WebView::notify_scroll_event` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn notify_scroll_event(&self, scroll: Scroll, point: WebViewPoint)` | 622 | grep -n | 2026-12-05 |
+| `WebView::notify_input_event` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn notify_input_event(&self, event: InputEvent) -> InputEventId` | 634 | grep -n + sed | 2026-12-05 |
+| `WebView::paint` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn paint(&self)` (chama `servo().paint().render(self.id())`) | 739 | grep -n + sed | 2026-12-05 |
+| `WebView::evaluate_javascript` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn evaluate_javascript<T: ToString>(&self, script: T, callback: impl FnOnce(Result<JSValue, JavaScriptEvaluationError>) + 'static)` | 750 | grep -n + sed | 2026-12-05 |
+| `WebView::take_screenshot` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn take_screenshot(&self, rect: Option<WebViewRect>, callback: impl FnOnce(Result<RgbaImage, ScreenshotCaptureError>) + 'static)` — só dev (restrição 3) | 779 | grep -n + sed | 2026-12-05 |
+| `struct WebViewBuilder` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub struct WebViewBuilder` (:1132); `new(servo: &Servo, rendering_context: Rc<dyn RenderingContext>) -> Self` (:1151); `delegate(Rc<dyn WebViewDelegate>)` (:1179); `url(Url)` (:1185); `hidpi_scale_factor(Scale<f32, DeviceIndependentPixel, DevicePixel>)` (:1191); `user_content_manager(Rc<UserContentManager>)` (:1202); `build(self) -> WebView` (:1233) | 1132 | codegraph explore | 2026-12-05 |
+| `trait WebViewDelegate` | servo@b58f3fe6 | referecias/servo/components/servo/webview_delegate.rs | `pub trait WebViewDelegate` (:931): `screen_geometry(&self, WebView) -> Option<ScreenGeometry>` (:935), `notify_cursor_changed(&self, WebView, Cursor)` (:957), `notify_new_frame_ready(&self, WebView)` (:962), `notify_crashed(&self, WebView, reason: String, backtrace: Option<String>)` (:985), `request_navigation(&self, WebView, NavigationRequest)` (:998), `load_web_resource(&self, WebView, WebResourceLoad)` (:1080), `show_notification(&self, WebView, Notification)` (:1083), `show_console_message(&self, WebView, ConsoleLogLevel, String)` (:1087) | 931 | grep -n + sed | 2026-12-05 |
+| `struct SoftwareRenderingContext` | servo@b58f3fe6 | referecias/servo/components/shared/paint/rendering_context.rs | `pub struct SoftwareRenderingContext` (:296); `new(size: PhysicalSize<u32>) -> Result<Self, Error>` (:303); `new_with_refresh_driver(size, refresh_driver: Rc<dyn RefreshDriver>) -> Result<Self, Error>` (:307); usa surfman (campo `surfman_rendering_info`) | 296 | codegraph explore + sed | 2026-12-05 |
+| `trait EventLoopWaker` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/lib.rs | `pub trait EventLoopWaker: 'static + Send + Sync` (:241); `fn wake(&self)` (:249) | 241 | grep -n | 2026-12-05 |
+| `trait RefreshDriver` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/lib.rs | `pub trait RefreshDriver` (:289); `fn observe_next_frame(&self, start_frame_callback: Box<dyn Fn() + Send + 'static>)` (:296) | 289 | grep -n | 2026-12-05 |
+| `enum InputEvent` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub enum InputEvent` (:53); variante `Ime(ImeEvent)` (:57) | 53 | grep -n + sed | 2026-12-05 |
+| `enum ImeEvent` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub enum ImeEvent` (:431): `Update(String, Option<(usize, usize)>)` (preedit + seleção), `Commit(String)`, `DeleteSurrounding { before: usize, after: usize }`, `Dismissed`; `is_terminating(&self) -> bool` | 431 | grep -n + sed | 2026-12-05 |
+| reexport do crate servo (embedder) | servo@b58f3fe6 | referecias/servo/components/servo/lib.rs | `pub use embedder_traits::{submit_resource_reader, *};` (:70 — traz `EventLoopWaker`, `InputEvent`, `ImeEvent`, `RefreshDriver`, `InputEventId` etc.); `pub use crate::servo::{Servo, ServoBuilder};` (:118); `pub use crate::webview::{WebView, WebViewBuilder};` (:122); bloco com `WebViewDelegate` (:127). servoshell importa tudo de `servo::{...}` (ports/servoshell/running_app_state.rs:30-38) | 70 | grep -n + leitura | 2026-12-05 |
+| `struct ProtocolRegistry` | servo@b58f3fe6 | referecias/servo/components/net/protocols/mod.rs | `pub struct ProtocolRegistry` (:76); `register(&mut self, scheme: &str, handler: impl ProtocolHandler + 'static) -> Result<(), ProtocolRegisterError>` (:104) — recusa `FORBIDDEN_SCHEMES` (http/https/chrome/about etc.) | 76 | grep -n + sed | 2026-12-05 |
+| `trait ProtocolHandler` | servo@b58f3fe6 | referecias/servo/components/net/protocols/mod.rs | `pub trait ProtocolHandler: Send + Sync` | 38 | grep -n + sed | 2026-12-05 |
+| calloop `make_ping` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/ping.rs | `pub fn make_ping() -> std::io::Result<(Ping, PingSource)>` (:42); `Ping` cloneável pinga o loop, `PingSource` entra no loop; doc: "simple way of waking up the event loop from an other part of your program" (:7); é o que embasa o `LoopSignal` (:8) | 42 | grep -n + leitura | 2026-12-05 |
+| calloop `LoopSignal` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `#[derive(Clone)] pub struct LoopSignal` (:819); `pub fn stop(&self)` (:838); `pub fn wakeup(&self)` (:848 — "sends a dummy event ... making the wait return early") | 819 | grep -n + sed | 2026-12-05 |
+
+Nota do S1 (passo 4): o mecanismo de acordar o calloop a partir de outra
+thread é `Ping`/`make_ping` (ou `LoopSignal::wakeup`, que o usa por baixo) —
+confirmado na fonte do calloop 0.14.5, item antes NÃO VERIFICADO na SPEC
+(seção 3.x, linha do `shellkitd`). O `EventLoopWaker` do Servo recebe um
+`Box<dyn EventLoopWaker>` cujo `wake` pode chamar `Ping::ping`/`LoopSignal::
+wakeup` (ambos `Send + Sync`/`Clone`).
