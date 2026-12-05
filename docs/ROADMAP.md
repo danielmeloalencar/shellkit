@@ -1,0 +1,191 @@
+# ROADMAP
+
+Roadmap vivo do `shellkit`. Complementa `docs/SPEC.md` (o que e como) e `docs/STATE.md` (a tarefa corrente). Este arquivo responde: em que ordem, com quais critérios de saída, e quais decisões e riscos estão em aberto.
+
+Sem datas de propósito: nada aqui foi medido, e prometer prazo sem evidência seria chute. O tamanho relativo de cada marco (P, M, G) é só uma indicação de esforço comparativo. O agente atualiza a **tabela de status** ao fim de cada sessão que muda um marco (checklist de fim de sessão do `AGENTS.md`).
+
+## Status
+
+Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque `CONCLUÍDO` com todos os critérios de saída provados por evidência em `docs/evidence/`.
+
+| Marco | Tema | Tamanho | Status | Atualizado |
+|---|---|---|---|---|
+| M0 | Fundação e decisões baratas | M | NÃO INICIADO | |
+| M1 | Motor vivo: React no Servo e a ponte | M | NÃO INICIADO | |
+| M2 | Apresentação zero-copy | G | NÃO INICIADO | |
+| M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
+| M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
+| M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
+| M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
+| M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
+| M8 | Exemplos e release candidate | M | NÃO INICIADO | |
+| M9 | Pós-1.0: Vue, Svelte, XWayland | P | NÃO INICIADO | |
+
+## Dependências
+
+```
+Trilha Rust:  M0 ──► M1 ──► M2 ──► M3 ──► M4 ──► M5 ──► M6 ──► M7 ──► M8 ──► M9
+                │                  ▲
+                └─ S4a (leitura) ──┘  informa o ADR-0001 antes do S4b
+
+Trilha JS:           M1 ──► core + MockDesktop + hooks em navegador comum ──► M7
+                     (depende só do protocolo definido no S2; roda sem compositor)
+```
+
+A trilha JS existe para não ficar parada esperando o compositor: com o protocolo do S2 definido, `@shellkit/core`, `@shellkit/react` e o `MockDesktop` evoluem em um navegador comum. Com um único agente, execute em série pela trilha Rust e intercale a trilha JS entre os spikes pesados.
+
+## Pontos de decisão do humano (gates)
+
+| Gate | Quando | O que se decide | Se for NO-GO |
+|---|---|---|---|
+| G1 | Fim do M0 | ADR-0001 (leitura da restrição 1) com o veredito do S4a; ADR-0002 (licença) | Sem ADR-0001 aprovado o S4b não começa; a leitura conservadora continua valendo |
+| G2 | Fim do M2 | Zero-copy comprovado e topologia de `WebView` (ADR-0003) | Parar: avaliar exportação dmabuf via surfman; se nada for zero-copy, o humano decide o rumo |
+| G3 | Fim do M3 | Janela cliente na cena, conforme o ADR-0001.Janela na cena + gates de produto (SPEC 6.x/6.y) + critérios de mecanismo do S4b.
+Estouro do orçamento de patch segue o fluxo da restrição 2 (decisão humana, nunca
+rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
+| G4 | Fim do M6 | Isolamento do lock provado (S7) | Bloqueia qualquer lançamento |
+
+## Marcos
+
+### M0 Fundação e decisões baratas
+
+Objetivo: ambiente reproduzível, ferramentas de consulta validadas e as decisões que custam pouco agora e muito depois.
+
+- [ ] S0: SHAs em `docs/PINS.md`, codegraph validado em `docs/TOOLS.md`, builds do Servo, `smallvil` e `anvil`, `tools/doctor.sh`, `tools/api-check.sh` e `tools/evidence/no-readback.sh`
+- [ ] S4a: viabilidade da rota A por leitura de fonte (em paralelo com o S0, sem compilar)
+- [ ] ADR-0001 proposto com as duas leituras da restrição 1 e o resultado do S4a
+- [ ] ADR-0002 proposto (licença do shellkit, considerando MPL-2.0 do Servo e MIT do Smithay)
+- [ ] ADR-0004 (local dos patches) e ADR-0005 (estratégia de CI do compositor)
+- [ ] `docs/STATE.md`, `docs/API-LEDGER.md` e `docs/OPEN-QUESTIONS.md` criados
+
+Saída: tudo compila; S4a com veredito por rota; ADRs propostos; gate G1 aberto para o humano.
+
+### M1 Motor vivo: React no Servo e a ponte
+
+- [ ] S1: bundle React renderiza num `WebView`; matriz de suporte CSS e JS medida; integração do loop com o calloop; IME num campo de busca; reinício do `WebView` após `notify_crashed`
+- [ ] S2: ponte `shell://` com token de capacidade; os dois mecanismos de eventos medidos; escolha em ADR-0006
+- [ ] `shellkit-protocol` gerando os tipos TypeScript
+- [ ] `@shellkit/core` com store, cliente RPC e handshake
+
+Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredito.
+
+### M2 Apresentação zero-copy
+
+- [ ] S3: `RenderingContext` sobre contexto EGL compartilhado; página React visível por textura; `RefreshDriver` ligado ao frame clock da saída
+- [ ] Medições: jitter contra vblank (p50, p95, p99) e frames perdidos em 60 s
+- [ ] Comparação de `WebView` por saída contra `WebView` único, com 2 saídas de resoluções diferentes
+- [ ] `tools/evidence/no-readback.sh` verde (estático e em runtime)
+- [ ] ADR-0003 (topologia) proposto com dados
+
+Saída: gate G2. É o maior risco de GL do projeto (como obter `gleam` e `glow` a partir do EGL ainda é NÃO VERIFICADO).
+[ ] SPEC 6.y: RSS ocioso/carga medido e reportado; soak de 60 min sem crescimento de RSS/fds
+
+
+### M3 Janelas de clientes na cena
+
+- [ ] S4b conforme o ADR-0001 (rota A, ou a alternativa aprovada pelo humano)
+- [ ] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica; atalhos por tabela; cursor
+- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell
+
+Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entrada, com `border-radius`, `opacity`, `transform` e `z-index` corretos (na rota A).
+[ ] SPEC 6.x: latência medida em release com cliente instrumentado; p95 dentro do alvo
+    ou NO-GO de produto reportado com números
+[ ] S4b: input sob rotate/scale chega ao cliente com erro ≤ 1 px nos cantos e centro
+    (mapeamento pelo ponto local do layout, não retângulo de tela)
+[ ] S4b: release de buffer só após o último uso pelo motor; 1.000 commits com 2–3 buffers
+    sem travar, sem corrupção, fds estáveis
+[ ] S4b: invariante de época por frame registrada em log (conteúdo nunca adiantado
+    relative à geometria/DOM que o posiciona)
+[ ] S4b: frame callbacks disparados após present, nunca no commit; cliente sem busy-loop;
+    taxa de callbacks acompanha a taxa de paint
+
+
+### M4 Sessão real
+
+- [ ] DRM, udev, libinput e libseat; modo `session` ao lado do `nested`
+- [ ] Multi-saída: `useOutputs` com um monitor, estendido e espelhado
+- [ ] CI do compositor conforme o ADR-0005
+
+Saída: o desktop de teste roda numa sessão real em hardware ou VM.
+
+### M5 Serviços de sistema e integração
+
+- [ ] S5: snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries
+- [ ] Ações em cada serviço, hooks correspondentes e `supported: false` onde o hardware falta
+- [ ] Notificações (servidor próprio), tray (StatusNotifierItem e DBusMenu), tema, night light
+- [ ] Clipboard e arrastar e soltar entre apps, com gate próprio
+- [ ] Backend de portais (FileChooser, Settings, captura)
+- [ ] Cada serviço da tabela do spec exposto por hook do catálogo (SPEC 7.3), com ação de
+    escrita testada em hardware/VM (connect Wi-Fi real, pair real, set brilho real)
+
+
+Saída: quick settings, notificações e tray funcionando em sessão real, e um app Flatpak abre o diálogo de arquivo.
+
+### M6 Segurança de sessão: login, lock, idle
+
+- [ ] S7: com a sessão travada nenhum evento chega a clientes e nenhum buffer de cliente é composto nem capturável
+- [ ] Modo `greeter` sob greetd e autenticação PAM (ADR-0008)
+- [ ] Idle com inibidores (`useIdle`)
+- [ ] Teste de que a senha nunca aparece em log
+
+Saída: gate G4 com testes automatizados de isolamento.
+
+### M7 API estável, acessibilidade, documentação
+
+- [ ] Congelar `shellkit-protocol` v1, `@shellkit/core` e `@shellkit/react`
+- [ ] `MockDesktop` completo e documentação para devs (guia de início de 15 minutos)
+- [ ] S8: acessibilidade; escopo decidido em ADR-0007
+- [ ] Catálogo SPEC 7.3 completo no MockDesktop; lint de imports prova que o gnome-like
+    não usa nada fora de @shellkit/react
+
+
+Saída: um dev novo cria o `minimal` seguindo só a documentação.
+
+### M8 Exemplos e release candidate
+
+- [ ] `examples/minimal`, `examples/gnome-like`, `examples/xfce-like`
+- [ ] `gnome-like` entrega a lista completa de funcionalidades da seção 1 do spec
+- [ ] Número de linhas registrado como métrica (não é gate)
+- [ ] Revisão de legibilidade contra a seção 7.1 do spec
+- [ ] Lista inteira da seção 1 do spec exercitada via catálogo público; soak SPEC 6.y repetido
+
+
+Saída: lista de funcionalidades inteira funcionando em sessão real.
+
+### M9 Pós-1.0 (sem prioridade)
+
+- [ ] Adaptadores Vue e Svelte sobre o `@shellkit/core`
+- [ ] XWayland
+- [ ] Itens da seção 1.1 do spec que o humano decidir promover
+
+## Registro de decisões (ADRs)
+
+| ADR | Tema | Quem decide | Quando | Informado por | Status |
+|---|---|---|---|---|---|
+| 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | PENDENTE |
+| 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | PENDENTE |
+| 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PENDENTE |
+| 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec | PENDENTE |
+| 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | PENDENTE |
+| 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | PENDENTE |
+| 0007 | Escopo de acessibilidade | Humano | M7 | S8 | PENDENTE |
+| 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
+
+## Registro de riscos
+
+| Risco | Efeito | Gatilho de alerta | Mitigação |
+|---|---|---|---|
+| Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
+| Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
+| Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | Lista de restrições de design; contribuição upstream pequena |
+| Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
+| Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
+| Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |
+| Estimativas não medidas | Planejamento enganoso | Qualquer prazo sem evidência | Roadmap sem datas; medições entram nos relatórios |
+
+## Regras de manutenção deste arquivo
+
+1. Só o agente que concluiu a evidência marca checkbox; mudou o resultado, desmarque e explique em `docs/STATE.md`.
+2. Marco novo ou critério alterado exige ADR (R5), exceto correção de texto.
+3. Descobertas que mudam a ordem (por exemplo, um NO-GO) são registradas aqui e no relatório do spike no mesmo commit.
+4. Itens fora de escopo ficam na seção 1.1 do spec; promover um deles a marco exige decisão do humano.
