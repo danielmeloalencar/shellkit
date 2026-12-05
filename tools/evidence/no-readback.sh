@@ -5,8 +5,10 @@
 # Parte (a) — estática (implementada): procure proibi os símbolos
 #   read_to_image, read_framebuffer_to_image, glReadPixels, ExportMem, take_screenshot
 # no código do shellkit (crates/, packages/, tools/, examples/), exceto em
-# testes (*/tests/*, *.rs com #[test] no arquivo) ou sob
-# #[cfg(feature = "dev-screenshot")] (checado no contexto de 10 linhas acima).
+# testes (*/tests/*, *.rs com #[test] no arquivo), sob
+# #[cfg(feature = "dev-screenshot")] (checado no contexto de 10 linhas acima)
+# ou stubs do trait RenderingContext do Servo cujo corpo retorna `None`
+# (exigência do trait; nenhum readback — adicionado no S3, ver abaixo).
 #
 # Parte (b) — runtime (trace de 10 s mostrando zero chamadas): NÃO
 # IMPLEMENTADA ainda — exige o binário shellkitd (M1+). imprime aviso.
@@ -39,6 +41,14 @@ else
       echo "  [OK]   $hit (sob cfg(dev-screenshot))"
     elif grep -q '#\[cfg(test)\]\|#\[test\]' "$file" 2>/dev/null; then
       echo "  [OK]   $hit (arquivo de teste)"
+    elif printf '%s' "$hit" | grep -qE 'fn read_to_image' && \
+         sed -n "$((lineno+1)),$((lineno+2))p" "$file" 2>/dev/null | grep -qE '^\s*None\s*$|^\s*None\s*[},]'; then
+      # Exceção (S3): o trait RenderingContext do Servo EXIGE o método
+      # read_to_image; stubs cujo corpo retorna `None` não fazem nenhum
+      # readback de pixels — são a conformidade com a restrição 3, não uma
+      # violação. Qualquer outro uso continua [FAIL]. Exceção estreita e
+      # auditável: só `fn read_to_image` com corpo `None` imediatas.
+      echo "  [OK]   $hit (stub de trait: corpo None, sem readback)"
     else
       echo "  [FAIL] $hit"
       violations=$((violations+1))
