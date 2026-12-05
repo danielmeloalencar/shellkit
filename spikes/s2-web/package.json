@@ -1,0 +1,14 @@
+{
+  "name": "s2-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Bundle de teste do spike S2 (ponte shell:// via Vite) — não é produto",
+  "scripts": {
+    "build": "vite build && sed -i 's/ type=\"module\" crossorigin//; s/ type=\"module\"//; s|<script src=\"\\./assets/|<script defer src=\"./assets/|' dist/index.html",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

@@ -32,7 +32,8 @@ export class RpcError extends Error {
 
 /** Objeto global que o mecanismo (i) de eventos usa para push por frame. */
 export interface ShellPushGlobal {
-  push: (event: ShellEvent) => void;
+  /** Um evento ou um lote coalescido do mesmo frame (SPEC 6.1). */
+  push: (event: ShellEvent | ShellEvent[]) => void;
 }
 
 declare global {
@@ -128,7 +129,17 @@ export class ShellClient {
     if (!win) {
       throw new Error("installPush requer window");
     }
-    win.__shellkit = { push: onEvent };
+    win.__shellkit = {
+      push: (event) => {
+        const list = Array.isArray(event) ? event : [event];
+        for (const e of list) {
+          // O seq avançado aqui permite que o mecanismo (ii) (long-poll)
+          // comece DEPOIS do (i) sem rever os eventos já recebidos.
+          if (e.seq > this.#seq) this.#seq = e.seq;
+          onEvent(e);
+        }
+      },
+    };
   }
 
   /**
