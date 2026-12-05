@@ -1,6 +1,8 @@
 # ADR-0002: Licença do shellkit
 
-Status: **PROPOSTO** (decisão do humano, gate G1; SPEC e OQ-2)
+Status: **ACEITO** (decisão do humano, 2026-12-05; gate G1; SPEC e OQ-2)
+Decisão registrada: Apache-2.0 no código original; patches sob a licença do
+destino; exemplos MIT.
 
 ## Contexto
 

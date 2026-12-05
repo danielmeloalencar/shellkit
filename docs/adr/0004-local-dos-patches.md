@@ -1,6 +1,7 @@
 # ADR-0004: Local e fluxo dos patches do Servo/Smithay
 
-Status: **PROPOSTO** (agente propõe, humano aprova; fim do M0)
+Status: **ACEITO** (decisão do humano, 2026-12-05; agente propõe, fim do M0)
+Decisão registrada: patches em `third_party/` + série exportada em `patches/`.
 
 ## Contexto
 

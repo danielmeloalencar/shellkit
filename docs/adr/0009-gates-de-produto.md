@@ -1,5 +1,5 @@
 # ADR-0009 — Gates de produto e catálogo público como gate
-Status: PROPOSTO (decisão do humano)
+Status: ACEITO (decisão do humano, 2026-12-05)
 Contexto: o spec mede jitter (S3), mas não fixa alvo de latência ponta-a-ponta nem
 gate de memória; o catálogo de hooks não é gate explícito; os riscos de mecanismo
 (input sob transform, release de buffer, época, pacing) não estão nos critérios do

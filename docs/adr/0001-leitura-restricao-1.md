@@ -1,6 +1,10 @@
 # ADR-0001: Leitura da restrição 1 — janelas de clientes na cena web
 
-Status: **PROPOSTO** (decisão do humano, gate G1; SPEC 2.1)
+Status: **ACEITO** (decisão do humano, 2026-12-05; gate G1; SPEC 2.1)
+Decisão registrada: leitura conservadora + rota A; exceção script/layout
+limitada a 400 linhas; preferir gancho DOM reusando o caminho canvas —
+elemento dedicado só se canvas-reuse for insuficiente (nesse caso, parar e
+voltar para aprovação de orçamento).
 Informado por: spike S4a (`docs/spikes/S4a/REPORT.md`, 2026-12-05)
 
 ## Contexto

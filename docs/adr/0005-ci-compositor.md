@@ -1,7 +1,9 @@
 # ADR-0005: Estratégia de CI do compositor
 
-Status: **PROPOSTO** (agente propõe, humano aprova; fim do M0; informado
+Status: **ACEITO** (decisão do humano, 2026-12-05; agente propõe, informado
 pelo S0)
+Decisão registrada: CI com winit aninhado em compositor headless (GL por
+software); VM com GPU virtual como fallback.
 
 ## Contexto
 

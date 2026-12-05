@@ -162,14 +162,15 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 
 | ADR | Tema | Quem decide | Quando | Informado por | Status |
 |---|---|---|---|---|---|
-| 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | PROPOSTO |
-| 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | PROPOSTO |
+| 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | **ACEITO** (2026-12-05) |
+| 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | **ACEITO** (2026-12-05) |
 | 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PENDENTE |
-| 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | PROPOSTO |
-| 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | PROPOSTO |
+| 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | **ACEITO** (2026-12-05) |
+| 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | **ACEITO** (2026-12-05) |
 | 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | PENDENTE |
 | 0007 | Escopo de acessibilidade | Humano | M7 | S8 | PENDENTE |
 | 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
+| 0009 | Gates de produto (latência 6.3, memória 6.4, catálogo 7.4, invariantes 5.3) | Humano | Fim do M0 | Spec 5.3/6.x/6.y/7.3 | **ACEITO** (2026-12-05) |
 
 ## Registro de riscos
 
