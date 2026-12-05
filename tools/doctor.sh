@@ -64,7 +64,7 @@ for p in gl egl fontconfig freetype2 x11 xkbcommon dbus-1; do
   pkg-config --exists "$p" 2>/dev/null && ok "$p" || warnf "$p ausente"
 done
 pkg-config --exists gstreamer-1.0 2>/dev/null && ok "gstreamer-1.0" || warnf "gstreamer-1.0 ausente (build sem media)"
-pkg-config --exists udev 2>/dev/null && ok "udev" || warnf "udev ausente"
+pkg-config --exists libudev 2>/dev/null && ok "libudev" || warnf "libudev ausente"
 
 echo "== Disco (target de build externo) =="
 free_kb=$(df -Pk /home/daniel/.cache 2>/dev/null | awk 'NR==2{print $4}')
