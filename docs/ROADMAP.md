@@ -11,7 +11,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 iniciado) | 2026-12-05 |
+| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; próximo S2) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | NÃO INICIADO | |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
@@ -62,7 +62,7 @@ Saída: tudo compila; S4a com veredito por rota; ADRs propostos; gate G1 aberto 
 
 ### M1 Motor vivo: React no Servo e a ponte
 
-- [ ] S1: bundle React renderiza num `WebView`; matriz de suporte CSS e JS medida; integração do loop com o calloop; IME num campo de busca; reinício do `WebView` após `notify_crashed`
+- [x] S1: bundle React renderiza num `WebView`; matriz de suporte CSS e JS medida; integração do loop com o calloop; IME num campo de busca; reinício do `WebView` após `notify_crashed` — **GO** em 2026-12-05 (`docs/spikes/S1/REPORT.md`); reinício = PARCIAL (sem gatilho público limpa para `notify_crashed` em processo único; recriar+reidratar demonstrado)
 - [ ] S2: ponte `shell://` com token de capacidade; os dois mecanismos de eventos medidos; escolha em ADR-0006
 - [ ] `shellkit-protocol` gerando os tipos TypeScript
 - [ ] `@shellkit/core` com store, cliente RPC e handshake
@@ -179,7 +179,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 |---|---|---|---|
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
-| Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | Lista de restrições de design; patch local pequeno, upstreamável em forma sem submissão (ADR-0010) |
+| Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | **Gatilho disparado no S1** (animações FALHA sem frame clock; backdrop-filter e FontFaceSet ausentes): lista de restrições de design publicada em `docs/spikes/S1/REPORT.md`; patch local só se necessário, upstreamável em forma sem submissão (ADR-0010); frame clock chega no S3/M2 |
 | Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
 | Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
 | Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |

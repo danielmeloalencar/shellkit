@@ -1,0 +1,23 @@
+[2026-12-05T18:10:53Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[s1] load_status: HeadParsed
+[s1] load_status: Complete
+[s1] load Complete
+[s1] frames pintados: 6
+[s1 calloop] ping recebido t=2127ms
+[s1] ping em processo: dispatch retornou após 0ms (timeout era 200ms)
+[s1] wake externo enviado t=2428ms (LoopSignal::wakeup)
+[s1] wake externo: dispatch retornou após 4ms (timeout era 400ms; wake às ~300ms)
+[s1] matriz completa (10 itens)
+[s1] sonda JS: {"readyState":"complete","title":"S1 — React no Servo","hasRoot":true,"heading":"S1 — React no Servo","probe":"render-ok","ticks":"3","matrix":[{"feature":"grid","status":"OK","detail":"display=grid sameRow=true secondRow=true"},{"feature":"flex","status":"OK","detail":"display=flex row=true gap=12"},{"feature":"custom-properties","status":"OK","detail":"color=rgb(53, 132, 228)"},{"feature":"transform","status":"OK","detail":"transform=matrix(1, 0, 0, 1, 10, 0)"},{"feature":"opacity","status":"OK","detail":"opacity=0.5"},{"feature":"border-radius","status":"OK","detail":"border-radius=12px"},{"feature":"backdrop-filter","status":"PARCIAL","detail":"backdrop-filter=(ausente)"},{"feature":"fontes","status":"PARCIAL","detail":"family=sans-serif size=311x40 document.fonts=false check(sans)=false"},{"feature":"ResizeObserver","status":"OK","detail":"contentRect.width=100"},{"feature":"animations","status":"FALHA","detail":"first=matrix(1, 0, 0, 1, 0.456056, 0) second=matrix(1, 0, 0, 1, 0.456056, 0) getAnimations=-1"}]}
+[s1] OK: screenshot em docs/evidence/S1/s1-harness-render.png (1024x768)
+[s1] IME: focando campo de busca
+[s1] IME: value="café IME" (esperado "café IME")
+[s1] OK: screenshot em docs/evidence/S1/s1-ime.png (1024x768)
+[s1] reinício: estado a reidratar = "café IME"
+[s1] load_status: HeadParsed
+[s1] load_status: Complete
+[s1] reinício: WebView2 load Complete
+[s1] reinício: UI recuperada, value="café IME" (igual ao estado salvo)
+[s1] nota (c): notify_crashed só dispara via ConstellationToEmbedderMsg::Panic (servo.rs:939-945); sem rota pública limpa em processo único ⇒ critério (c) PARCIAL; recriar+reidratar demonstrado.
+[s1] frames totais: 10
+[s1] SUCESSO
