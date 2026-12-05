@@ -25,3 +25,23 @@ rustls = { version = "0.23", features = ["aws-lc-rs"] }
 # Mesmas versões do lock do Servo (docs/API-LEDGER.md, reconferência S1):
 dpi = "0.1.2"
 image = { version = "0.25", features = ["png"] }
+# HeaderValue para os headers do Response (mesma série do lock do Servo).
+http = "1"
+# --- S2: ponte shell:// ---
+# Tipos da ponte (fonte única de verdade; gera TS via ts-rs).
+shellkit-protocol = { path = "../shellkit-protocol" }
+serde_json = "1"
+# Dreno do corpo POST do RPC: BodyChunkRequest/Response ficam em
+# servo-net-traits (o crate `servo` reexporta Request mas não os enums de
+# chunk — ledger "S2 reconferência"). Mesmo package/path do lock do Servo
+# (workspace dependency net_traits = servo-net-traits =0.9.0).
+net_traits = { package = "servo-net-traits", path = "../../referecias/servo/components/shared/net" }
+# Canal IPC do dreno do corpo (mesma série do lock do Servo: 0.23).
+ipc-channel = "0.23"
+# Long-poll de shell://events (o futuro do handler roda no runtime tokio
+# do net do Servo).
+tokio = { version = "1", features = ["time"] }
+# Token de capacidade: entropia real (API `getrandom::fill`, ledger S2).
+getrandom = "0.3"
+# Segredo: session.authenticate zera o buffer da senha.
+zeroize = "1"

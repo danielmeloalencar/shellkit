@@ -10,3 +10,5 @@
 //! - `take_screenshot` só existe sob verificação de desenvolvimento
 //!   (restrição 3 — nunca no caminho de apresentação);
 //! - nenhuma API fora do ledger (`docs/API-LEDGER.md`).
+
+pub mod shell_protocol;
