@@ -1,0 +1,11 @@
+[s3-top] modo: t1 (proxy: janela 1280x800, saídas A=800x800 B=480x800)
+[s3-top] janela 1280x800
+[s3-top] load_status: HeadParsed
+[s3-top] load_status: HeadParsed
+[s3-top] load_status: Complete
+[s3-top] load_status: Complete
+[s3-top] load Complete
+[s3-top] t1 (30s): submits=1777 jitter p50=0.03 p95=0.12 p99=1.69 ms; tardios=4; RSS 263876→284052 kB (Δ20176 kB); frames_delegate=3554
+S3_TOPO_JSON {"mode":"t1","submits":1777,"p50":0.031,"p95":0.117,"p99":1.686,"late":4,"rss0_kb":263876,"rss1_kb":284052,"frames":3554}
+S3 topology OK
+exit=0

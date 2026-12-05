@@ -27,8 +27,8 @@ use std::time::{Duration, Instant};
 
 use dpi::PhysicalSize;
 use servo::{
-    ConsoleLogLevel, DeviceIntRect, EventLoopWaker, JSValue, LoadStatus, RgbaImage, RefreshDriver,
-    RenderingContext, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
+    ConsoleLogLevel, DeviceIntRect, EventLoopWaker, JSValue, LoadStatus, RefreshDriver,
+    RenderingContext, RgbaImage, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
 };
 use smithay::backend::egl::EGLContext;
 use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
@@ -115,7 +115,9 @@ impl EglRenderingContext {
                 .map_err(|e| format!("make_current: {e}"))?;
         }
         let gleam_gl = unsafe {
-            gleam::gl::GlesFns::load_with(|s| smithay::backend::egl::get_proc_address(s) as *const _)
+            gleam::gl::GlesFns::load_with(|s| {
+                smithay::backend::egl::get_proc_address(s) as *const _
+            })
         };
         let glow_gl = unsafe {
             glow::Context::from_loader_function(|s| {
@@ -427,7 +429,10 @@ fn measure_phase(
                 .map_err(|e| e.to_string())
                 .unwrap();
             frame
-                .clear([0.05, 0.05, 0.07, 1.0].into(), &[Rectangle::from_size(size)])
+                .clear(
+                    [0.05, 0.05, 0.07, 1.0].into(),
+                    &[Rectangle::from_size(size)],
+                )
                 .map_err(|e| e.to_string())
                 .unwrap();
             let tex = smithay_tex.as_ref().unwrap().clone();
@@ -437,13 +442,26 @@ fn measure_phase(
                 ctx.size().height as f64,
             )));
             frame
-                .render_texture_from_to(&tex, src, dst, &damage, &[], Transform::Normal, 1.0, None, &[])
+                .render_texture_from_to(
+                    &tex,
+                    src,
+                    dst,
+                    &damage,
+                    &[],
+                    Transform::Normal,
+                    1.0,
+                    None,
+                    &[],
+                )
                 .map_err(|e| e.to_string())
                 .unwrap();
             drop(frame);
             drop(fb);
         }
-        backend.submit(Some(&damage)).map_err(|e| e.to_string()).unwrap();
+        backend
+            .submit(Some(&damage))
+            .map_err(|e| e.to_string())
+            .unwrap();
         timestamps.push(Instant::now());
 
         // frame clock: dispara os callbacks do RefreshDriver do Servo
@@ -576,10 +594,23 @@ window.__sample = function() {
         Duration::from_secs(10),
     )
     .map_err(|e| format!("sample t1: {e}"))?;
-    let s0 = match t0 { JSValue::String(s) => s, other => format!("{other:?}") };
-    let s1 = match t1 { JSValue::String(s) => s, other => format!("{other:?}") };
+    let s0 = match t0 {
+        JSValue::String(s) => s,
+        other => format!("{other:?}"),
+    };
+    let s1 = match t1 {
+        JSValue::String(s) => s,
+        other => format!("{other:?}"),
+    };
     let animating = !s0.is_empty() && s0 != s1;
-    say!("[s3] animação CSS: t0='{s0}' t1='{s1}' => {}", if animating { "ANIMANDO (frame clock OK)" } else { "CONGELADA (frame clock FALHOU)" });
+    say!(
+        "[s3] animação CSS: t0='{s0}' t1='{s1}' => {}",
+        if animating {
+            "ANIMANDO (frame clock OK)"
+        } else {
+            "CONGELADA (frame clock FALHOU)"
+        }
+    );
 
     // wrapper da textura no Smithay: vive o run todo (ver measure_phase)
     let mut smithay_tex: Option<GlesTexture> = None;

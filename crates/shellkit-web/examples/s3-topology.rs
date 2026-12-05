@@ -31,8 +31,8 @@ use std::time::{Duration, Instant};
 
 use dpi::PhysicalSize;
 use servo::{
-    ConsoleLogLevel, DeviceIntRect, EventLoopWaker, JSValue, LoadStatus, RgbaImage, RefreshDriver,
-    RenderingContext, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
+    ConsoleLogLevel, DeviceIntRect, EventLoopWaker, JSValue, LoadStatus, RefreshDriver,
+    RenderingContext, RgbaImage, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
 };
 use smithay::backend::egl::EGLContext;
 use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
@@ -108,8 +108,11 @@ impl EglRenderingContext {
             egl.make_current()
                 .map_err(|e| format!("make_current: {e}"))?;
         }
-        let gleam_gl =
-            unsafe { gleam::gl::GlesFns::load_with(|s| smithay::backend::egl::get_proc_address(s) as *const _) };
+        let gleam_gl = unsafe {
+            gleam::gl::GlesFns::load_with(|s| {
+                smithay::backend::egl::get_proc_address(s) as *const _
+            })
+        };
         let glow_gl = unsafe {
             glow::Context::from_loader_function(|s| {
                 smithay::backend::egl::get_proc_address(s) as *const _
@@ -312,9 +315,17 @@ impl WebViewDelegate for HarnessDelegate {
 }
 
 fn rss_kb() -> u64 {
-    for line in std::fs::read_to_string("/proc/self/status").unwrap_or_default().lines() {
+    for line in std::fs::read_to_string("/proc/self/status")
+        .unwrap_or_default()
+        .lines()
+    {
         if let Some(rest) = line.strip_prefix("VmRSS:") {
-            return rest.trim().trim_end_matches(" kB").trim().parse().unwrap_or(0);
+            return rest
+                .trim()
+                .trim_end_matches(" kB")
+                .trim()
+                .parse()
+                .unwrap_or(0);
         }
     }
     0
@@ -336,7 +347,10 @@ const PAGE: &str = r#"<!doctype html><html><head><style>
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mode = std::env::args().nth(1).unwrap_or_else(|| "t1".to_string());
     let t1 = mode == "t1";
-    say!("[s3-top] modo: {} (proxy: janela 1280x800, saídas A=800x800 B=480x800)", mode);
+    say!(
+        "[s3-top] modo: {} (proxy: janela 1280x800, saídas A=800x800 B=480x800)",
+        mode
+    );
 
     rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
@@ -356,12 +370,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (
             Rc::new(EglRenderingContext::new(
                 shared,
-                PhysicalSize { width: OUT_A.2 as u32, height: OUT_A.3 as u32 },
+                PhysicalSize {
+                    width: OUT_A.2 as u32,
+                    height: OUT_A.3 as u32,
+                },
                 frame_clock.clone(),
             )?),
             Some(Rc::new(EglRenderingContext::new(
                 shared,
-                PhysicalSize { width: OUT_B.2 as u32, height: OUT_B.3 as u32 },
+                PhysicalSize {
+                    width: OUT_B.2 as u32,
+                    height: OUT_B.3 as u32,
+                },
                 frame_clock.clone(),
             )?)),
         )
@@ -369,7 +389,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         (
             Rc::new(EglRenderingContext::new(
                 shared,
-                PhysicalSize { width: win.w as u32, height: win.h as u32 },
+                PhysicalSize {
+                    width: win.w as u32,
+                    height: win.h as u32,
+                },
                 frame_clock.clone(),
             )?),
             None,
@@ -487,8 +510,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let (ax, ay, aw, ah) = if t1 { OUT_A } else { (0, 0, win.w, win.h) };
             let dst_a = Rectangle::<i32, Physical>::from_loc_and_size((ax, ay), (aw, ah));
             let src_a = Rectangle::<f64, smithay::utils::Buffer>::from_size(Size::from((
-                aw as f64,
-                ah as f64,
+                aw as f64, ah as f64,
             )));
             frame
                 .render_texture_from_to(
@@ -508,8 +530,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let (bx, by, bw, bh) = OUT_B;
                 let dst_b = Rectangle::<i32, Physical>::from_loc_and_size((bx, by), (bw, bh));
                 let src_b = Rectangle::<f64, smithay::utils::Buffer>::from_size(Size::from((
-                    bw as f64,
-                    bh as f64,
+                    bw as f64, bh as f64,
                 )));
                 frame
                     .render_texture_from_to(
@@ -530,7 +551,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             drop(fb);
         }
         let damage = [Rectangle::from_size(win)];
-        backend.submit(Some(&damage)).map_err(|e| e.to_string()).unwrap();
+        backend
+            .submit(Some(&damage))
+            .map_err(|e| e.to_string())
+            .unwrap();
         timestamps.push(Instant::now());
 
         frame_clock.tick();

@@ -1,15 +1,21 @@
 # STATE
 
-Atualizado: 2026-12-05 (UTC) · Sessão: 3 (S2) · Modelo: Qwen 4 (strata-local)
+Atualizado: 2026-12-05 (UTC) · Sessão: 4 (S3) · Modelo: Qwen 4 (strata-local)
 
 ## Tarefa atual
 
-M1 — spike **S2** (a ponte aguenta?) · Status: **CONCLUÍDO = GO** (relatório em `docs/spikes/S2/REPORT.md`; critério de memória PARCIAL com justificativa; ADR-0006 ACEITO). Próximo: **S3/M2** (contexto GL compartilhado + frame clock; pré-requisito bloqueante do S4b).
+M2 — spike **S3** (zero-copy + frame clock + topologia) · Status: **GO PARCIAL**, fechando nesta sessão (relatório em `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada (WebRender→textura→Smithay, sem readback), animação CSS anda com `RefreshDriver` no frame clock (S1 fechado), jitter medido, topologia T1/T2 em proxy → **ADR-0003 PROPOSTO** (aguarda humano). Pendente de fecho: **soak M2 60 min release** (rodando em background; degraus + GC, sem platô limpo). Próximo após fecho: **S4b** (trilha JS/store + patches locais) — bloqueado pela aprovação do ADR-0003.
 
 M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
 ## Feito (com evidência)
 
+- **S3 = GO parcial** (fechamento: soak pendente): `EglRenderingContext` (implementa `servo::RenderingContext`) sobre `EGLContext::new_shared` com o `GlesRenderer` winit; WebRender pinta em FBO+textura; Smithay exibe via `GlesTexture::from_raw` + `render_texture_from_to` + `submit` — **zero-copy, sem readback** · `RefreshDriver` (`WinitFrameClock`) ligado ao loop winit destrava animação CSS (t0/t1 matrices diferentes; **S1 fechado**) · jitter release 60 s: sem carga p50/p95/p99 = 0.014/0.734/10.118 ms (3526 submits), com carga = 0.013/0.620/2.065 ms (3583 submits) · harnesses `crates/shellkit-web/examples/s3-harness.rs` e `s3-topology.rs` · evidência `docs/evidence/S3/` (smoke-run-1, full-run-dev-1, release-run-1, topology-t1/t2, no-readback, cargo-vendor) · relatório `docs/spikes/S3/REPORT.md`
+- **ADR-0003 PROPOSTO** (T2: único `WebView` cobrindo o espaço virtual; 2º WebView custa ~70 MB baseline; jitter equivalente; proxy 1 janela por limitação medida do winit 0.31-beta — 2 event loops/thread não suportados) · `docs/adr/0003-topologia-webview.md` · aguarda aprovação do humano (G2)
+- Gate `no-readback.sh` VERDE estático com exceção estreita documentada (stub `fn read_to_image`→`None`, exigido pelo trait do Servo; qualquer outro uso continua FAIL) · `docs/evidence/S3/no-readback.txt`
+- Ledger S3: ~20 entradas (EGLContext::new_shared/make_current/display/config_id/pixel_format, egl::get_proc_address, GlesRenderer::egl_context/with_context, GlesTexture::from_raw, GlesFrame::render_texture_from_to, WinitGraphicsBackend::bind/window_size/renderer, WinitEventLoop::dispatch_new_events→PumpStatus, gleam/glow loaders, surfman referência, RefreshDriver/RenderingContext traits); 2 assinaturas corrigidas pós-leitura da fonte (R1) · `docs/API-LEDGER.md` seção "S3"
+- `cargo vendor --locked vendor` validado (fontes gleam/glow/surfman do lock; R9.5) · registrado em `docs/TOOLS.md` · `vendor/` e `.target/` no `.gitignore`
+- s2-harness: modo soak (`S3_SOAK_SECONDS=N`) — long-poll 60 ev/s com amostragem CSV de RSS+fds a cada 5 s; soak 60 min release rodando (`docs/evidence/S3/soak-60min-release.log`; parcial até 1474 s: crescimento em degraus 258→404 MB com queda de ~12 MB por GC, fds 43 estáveis — **sem platô limpo**; veredito no fecho)
 - **S2 = GO** (critérios SPEC 6.2): ponte `shell://` completa — `crates/shellkit-web/src/shell_protocol.rs` (assets `shell://app/`, RPC POST com dreno IPC do corpo, long-poll `shell://events?since=`, token de capacidade por WebView com 403 sem token, `session.authenticate` com zeroize) + `crates/shellkit-protocol` (tipos única fonte; ts-rs 11 gera `packages/core/src/generated/protocol.ts`) + `packages/core` (cliente TS tipado; gate de tipos: limpo passa, arquivo com erro deliberado falha com 4 erros TS) + bundle `spikes/s2-web` (iife) + harness `s2-harness.rs` · evidência `docs/evidence/S2/` (`s2-harness-run.log` SUCESSO exit 0, `s2-results.json`) · relatório `docs/spikes/S2/REPORT.md`
 - Números do S2 (run de evidência, build debug): RPC 1000 chamadas p50=0.73/p95=1.32/**p99=1.78 ms** (sonda GET sem corpo 0.30 ms); push por eval 1860/1860 gaps 0; long-poll 1848/1848 gaps 0; 403 sem token (rpc+events); authenticate ok/errada rejeitada; navegação fora de shell:// negada pelo delegate; RSS fase i +3,5 MB/30 s, fase ii +18,9 MB/30 s (crescimento correlaciona com nº de fetches — critério de memória PARCIAL, fecha no soak do M2)
 - **ADR-0006 ACEITO** (decisor = agente, conforme ROADMAP): push por `evaluate_javascript` primário (coalescido por frame, U+2028/2029 escapados) + long-poll como re-sincronização; streaming `Receiving` documentado, não adotado · `docs/adr/0006-transporte-de-eventos.md`
@@ -29,7 +35,10 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 ## Falhando ou pendente
 
-- Critério de memória do S2 **PARCIAL**: long-poll cresce ~0,65 MB/s sem platô em 30 s (debug); correlaciona com nº de fetches, hipótese GC tardio. Fechar no soak 60 min do M2 (SPEC 6.4); risco na tabela do ROADMAP.
+- **Soak M2 60 min release em andamento** (background): 1º run interrompido por restart do servidor aos 24 min (`soak-parcial-24min.log`); run oficial reiniciado. Até 1474 s: 258→404 MB em degraus, queda de ~12 MB por GC, fds 43 estáveis; **não é platô limpo** — veredito no fecho; preencher REPORT 2.3.
+- **ADR-0003 aguarda aprovação do humano** (G2): propor T2 ou vetar (condições de reversão no próprio ADR).
+- Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
+- Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
 - `@shellkit/core` ainda sem **store** (item restante do M1 na trilha JS).
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
 - `no-readback.sh` parte runtime: pendente até existir `shellkitd` (M2+).
@@ -37,12 +46,14 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 ## Próxima ação exata
 
-**Iniciar S3/M2** (SPEC 4.4/4.6 e ROADMAP M2): `RenderingContext` sobre
-`EGLContext::new_shared` (Smithay↔WebRender) + `RefreshDriver` ligado ao
-frame clock da saída — **pré-requisito bloqueante do S4b** (não pular);
-patches locais apenas (ADR-0010). Plano: `docs/spikes/S3/PLAN.md` a criar;
-R1 antes de código (ledger: entradas Smithay já reconferidas no S0).
-Depois: S4b com patches locais e store do core (trilha JS).
+1. Aguardar o soak 60 min terminar (`docs/evidence/S3/soak-60min-release.log`;
+   linha `soak_summary` final) → preencher REPORT 2.3 com RSS/fds finais e o
+   veredito de memória do M2 (platô = PASS; monotônico = patch local ou
+   push-only conforme ADR-0006).
+2. Commit final do S3 (evidência + docs) e **parar para o humano**: aprovar
+   ou vetar o ADR-0003 (G2). Não iniciar S4b antes.
+3. Depois da aprovação: S4b (patches locais ADR-0001/0010 + store do core,
+   trilha JS).
 
 ## Decisões tomadas
 
@@ -77,7 +88,10 @@ Depois: S4b com patches locais e store do core (trilha JS).
   `SoftwareRenderingContext`/teardown do Servo a isolar.
 - Checkout do Smithay sem `Cargo.lock`: versões de dependências resolvidas em build time (código pinado por SHA, deps não) — registrado em `docs/PINS.md`; mitigação: gerar lock no clone e versioná-lo em `third_party/` (ADR-0004).
 - `api-check --verify-ledger`: deriva de número de linha é informativa (gate = 0 falhas por símbolo ausente); limitação de assinatura multilinha documentada em `docs/TOOLS.md`.
-- Rota A depende de textura GL no grupo de compartilhamento do WebRender — vira pré-requisito do S3 para o S4b (ROADMAP, registro de riscos).
+- Rota A depende de textura GL no grupo de compartilhamento do WebRender — **comprovada no S3** (contexto EGL compartilhado + `GlesTexture::from_raw`); resta para S4b/M3 a sincronização com fences (`smithay egl/fence.rs`, `renderer/sync`) no scanout real.
+- **Armadilha `GlesTexture::from_raw`**: posse da textura vai para o renderer; droppar o wrapper DELETA a textura GL. Wrapper precisa viver tanto quanto a textura (padrão nos harnesses S3).
+- **winit 0.31-beta.4**: 1 event loop por thread ("constructing multiple event loops is not supported", winit/src/event_loop.rs:48) — 2 janelas winit no mesmo processo impossíveis; topologia multi-saída física depende disso (M3+ ou patch local).
+- **Jitter medido com pacing artificial** (sleep 60 Hz): vsync físico do aninhado não habilitado; repetir a medição no compositor real (M3+) antes de tratar p99=10 ms como número de produção.
 - **ADR-0010:** sem via upstream, o patch da rota A (e futuros ajustes em
   Servo/Smithay) é manutenção 100% local — a cada atualização de pin, a
   série em `patches/` é rebaseada e revalidada (`api-check --verify-ledger`).

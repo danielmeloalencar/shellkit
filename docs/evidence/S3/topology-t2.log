@@ -1,0 +1,9 @@
+[s3-top] modo: t2 (proxy: janela 1280x800, saídas A=800x800 B=480x800)
+[s3-top] janela 1280x800
+[s3-top] load_status: HeadParsed
+[s3-top] load_status: Complete
+[s3-top] load Complete
+[s3-top] t2 (30s): submits=1773 jitter p50=0.01 p95=0.25 p99=1.89 ms; tardios=12; RSS 193900→206396 kB (Δ12496 kB); frames_delegate=1773
+S3_TOPO_JSON {"mode":"t2","submits":1773,"p50":0.010,"p95":0.250,"p99":1.893,"late":12,"rss0_kb":193900,"rss1_kb":206396,"frames":1773}
+S3 topology OK
+exit=0

@@ -364,7 +364,11 @@ fn main() {
             rss_end as i64 - rss0 as i64,
             fds_end as i64 - fds0 as i64,
         );
-        say!("[s2] soak concluído: RSS {rss0}→{rss_end} kB (Δ{} kB), fds {fds0}→{fds_end} (Δ{})", rss_end as i64 - rss0 as i64, fds_end as i64 - fds0 as i64);
+        say!(
+            "[s2] soak concluído: RSS {rss0}→{rss_end} kB (Δ{} kB), fds {fds0}→{fds_end} (Δ{})",
+            rss_end as i64 - rss0 as i64,
+            fds_end as i64 - fds0 as i64
+        );
         return;
     }
 

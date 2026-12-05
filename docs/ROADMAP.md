@@ -11,8 +11,8 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; próximo S3/M2 e store do core) | 2026-12-05 |
-| M2 | Apresentação zero-copy | G | NÃO INICIADO | |
+| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; S3 = GO parcial; resta store do core) | 2026-12-05 |
+| M2 | Apresentação zero-copy | G | EM ANDAMENTO (S3 = GO parcial: zero-copy + frame clock provados; resta soak 60 min e aprovação do ADR-0003) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
@@ -71,11 +71,12 @@ Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredi
 
 ### M2 Apresentação zero-copy
 
-- [ ] S3: `RenderingContext` sobre contexto EGL compartilhado; página React visível por textura; `RefreshDriver` ligado ao frame clock da saída
-- [ ] Medições: jitter contra vblank (p50, p95, p99) e frames perdidos em 60 s
-- [ ] Comparação de `WebView` por saída contra `WebView` único, com 2 saídas de resoluções diferentes
-- [ ] `tools/evidence/no-readback.sh` verde (estático e em runtime)
-- [ ] ADR-0003 (topologia) proposto com dados
+- [x] S3: `RenderingContext` sobre contexto EGL compartilhado; página visível por textura; `RefreshDriver` ligado ao frame clock — **GO parcial** em 2026-12-05 (`docs/spikes/S3/REPORT.md`); animação CSS anda (S1 fechado); jitter p99 = 10.1 ms sem carga / 2.1 ms com carga (release, 60 s)
+- [x] Medições: jitter (p50, p95, p99) e frames perdidos em 60 s — feito com pacing artificial de 60 Hz (vsync físico do aninhado não habilitado; repetir no compositor real, M3+)
+- [~] Comparação `WebView` por saída vs único — **PARCIAL**: proxy 1 janela/2 regiões (winit 0.31-beta não suporta 2 event loops/thread, fonte no ADR); dados em `docs/evidence/S3/topology-t*.log`
+- [~] `tools/evidence/no-readback.sh` — estático VERDE (exceção documentada: stub `read_to_image`→`None` exigido pelo trait); runtime pendente até `shellkitd`
+- [x] ADR-0003 (topologia) proposto com dados — **PROPOSTO** (`docs/adr/0003-topologia-webview.md`; T2 único WebView; aguarda aprovação do humano)
+- [ ] Soak 60 min release RSS+fds (M2/SPEC 6.4) — em andamento; growth em degraus+GC no REPORT (retirada a afirmação prematura de platô)
 
 Saída: gate G2. É o maior risco de GL do projeto (como obter `gleam` e `glow` a partir do EGL ainda é NÃO VERIFICADO).
 [ ] SPEC 6.y: RSS ocioso/carga medido e reportado; soak de 60 min sem crescimento de RSS/fds
@@ -164,7 +165,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 |---|---|---|---|---|---|
 | 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | **ACEITO** (2026-12-05) |
 | 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | **ACEITO** (2026-12-05) |
-| 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PENDENTE |
+| 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PROPOSTO (T2 único WebView; `docs/adr/0003-topologia-webview.md`) |
 | 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | **ACEITO** (2026-12-05) |
 | 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | **ACEITO** (2026-12-05) |
 | 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | **ACEITO** (2026-12-05, push primário + long-poll de re-sincronização; `docs/adr/0006-transporte-de-eventos.md`) |
@@ -180,7 +181,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
 | Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | **Gatilho disparado no S1** (animações FALHA sem frame clock; backdrop-filter e FontFaceSet ausentes): lista de restrições de design publicada em `docs/spikes/S1/REPORT.md`; patch local só se necessário, upstreamável em forma sem submissão (ADR-0010); frame clock chega no S3/M2 |
-| Crescimento de RSS do long-poll de eventos (S2) | Gate de memória de produto (6.4) reprova; shell incha em uso prolongado | Soak 60 min do M2 com crescimento monotônico no release, ou platô alto já no debug | Medido no S2: +18,9 MB/30 s correlaciona com nº de fetches (não com eventos); hipótese GC tardio do Servo; fechar no soak do M2; se leak, patch local (ADR-0010); ADR-0006 já reduz exposição (push primário) |
+| Crescimento de RSS do long-poll de eventos (S2) | Gate de memória de produto (6.4) reprova; shell incha em uso prolongado | Soak 60 min do M2 com crescimento monotônico no release, ou platô alto já no debug | Medido no S2: +18,9 MB/30 s correlaciona com nº de fetches (não com eventos); hipótese GC tardio do Servo; **soak 60 min release em andamento (S3): 1º run interrompido por restart aos 24 min; oficial até 1474 s cresce em degraus 258→404 MB com queda de ~12 MB via GC, fds estáveis em 43 — sem platô limpo; veredito no fecho**; se leak, patch local (ADR-0010); ADR-0006 já reduz exposição (push primário) |
 | Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
 | Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
 | Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |

@@ -1,0 +1,13 @@
+[s3] janela 1280x800
+[s3] contexto EGL compartilhado OK; textura=1; gleam+glow carregados
+[2026-12-05T21:53:28Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[s3] load_status: HeadParsed
+[s3] load_status: Complete
+[s3] load Complete
+[s3] animação CSS: t0='matrix(0.999929, 0.0119052, -0.0119052, 0.999929, 0, 0)' t1='matrix(0.0836102, -0.996499, 0.996499, 0.0836102, 0, 0)' => ANIMANDO (frame clock OK)
+[s3] medição sem carga (estático): submits=3526 (esperado ~3599) jitter p50=0.01ms p95=0.73ms p99=10.12ms tardios(>25ms)=40
+[s3] medição com carga (animação CSS): submits=3583 (esperado ~3599) jitter p50=0.01ms p95=0.62ms p99=2.07ms tardios(>25ms)=10
+[s3] RESUMO: animando=true frames_delegate=3876 ticks_clock=7407
+[s3] JSON: {"animating":true,"static":{"p50":0.014,"p95":0.734,"p99":10.118,"submits":3526,"expected":3599,"late":40},"load":{"p50":0.013,"p95":0.620,"p99":2.065,"submits":3583,"expected":3599,"late":10}}
+S3 harness OK
+exit=0
