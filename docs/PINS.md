@@ -1,0 +1,92 @@
+# PINS
+
+Autoridade sobre os SHAs pinados (SPEC 3.1). Conferido em 2026-12-05 com
+`git -C <caminho> rev-parse HEAD`; evidência bruta em `docs/evidence/S0/env.txt`.
+
+| Projeto | Caminho | Branch | SHA pinado | Conferido em |
+|---|---|---|---|---|
+| servo/servo | `referecias/servo` | main | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | 2026-12-05 |
+| smithay/smithay | `referecias/smithay` | master | `57e69728632a5bff49a1f278d5fc1559e847e57e` | 2026-12-05 |
+
+As árvores `referecias/` são somente leitura (não rastreadas pelo git do
+shellkit; o `.gitignore` ignora `referecias/`). Se um SHA mudar, o ledger
+inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
+
+## Toolchain
+
+- Servo pina rustc **1.99.1** (`referecias/servo/rust-toolchain.toml`,
+  `channel = "1.99.1"`). Instalado e verificado: `rustup run 1.99.1 rustc --version`
+  → `rustc 1.99.1 (58cf8f9c3 2026-10-13)` (evidência: `docs/evidence/S0/env.txt`).
+- Toolchain do sistema: rustc/cargo 1.100.1 (stable). Smithay exige
+  `rust-version = 1.88`, edition 2024 → compatível com 1.99.1 e 1.100.1.
+- Decisão da toolchain do workspace `shellkit`: no fechamento do S0, com
+  evidência de build (SPEC 3.3). Ver `docs/spikes/S0/REPORT.md`.
+
+## Fontes de crates externos (R9.5)
+
+Crates fora de `referecias/` só saem de NÃO VERIFICADO quando a fonte na
+versão do `Cargo.lock` for obtida. Em 2026-12-05 o cache do cargo
+(`~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/`) continha:
+`webrender-0.70.1`, `webrender_api-0.70.0`, `surfman-0.14.0`,
+`calloop-0.14.5`, `gleam-0.15.0/0.15.1`, `glow-0.13.1…0.18.0`,
+`mozjs_sys-153.6.0-1`. Versões exigidas pelos locks (conferidas hoje):
+servo `Cargo.lock`: `mozjs =0.28.0` (:5387), `mozjs_sys =153.8.0-0` (:5523),
+`webrender =0.70.1` (:12098), `webrender_api =0.70.0` (:12134). Ao citar um
+crate externo, conferir a versão no lock do projeto que o usa e registrar a
+consulta no ledger.
+
+## Comandos de build
+
+Registrados no S0 (todos executados em 2026-12-05; evidência em
+`docs/evidence/S0/`). Referências somente leitura ⇒ target externo sempre.
+
+**Servo (servoshell) — build sem media (o que funcionou):**
+
+```sh
+cd referecias/servo   # rust-toolchain.toml fixa 1.99.1 (rustup usa sozinho)
+CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/servo-target \
+LIBCLANG_PATH=/home/daniel/.cache/shellkit/lib \
+PATH=/usr/lib/llvm-19/bin:$PATH \
+cargo build --locked --no-default-features --features default_base
+```
+
+- `Finished dev profile ... in 9m 37s`, binário em
+  `~/.cache/shellkit/servo-target/debug/servoshell` (evidência:
+  `servo-build-dummy-media.log`, `servoshell-help.txt`).
+- `default_base` existe exatamente para isto: `ports/servoshell/Cargo.toml:37`
+  define `default = ["default_base", "media-gstreamer"]` — sem GStreamer
+  (ausente; `gstreamer-1.0.pc` não encontrado, `servo-build.log`), o build
+  padrão falha e `default_base` compila sem ele.
+- O build **padrão** (com media) depende dos pacotes apt de
+  `docs/evidence/S0/servo-apt-packages.txt` (sudo é do humano; OQ-3).
+- Notas: `LIBCLANG_PATH` aponta para symlink em user-space
+  (`~/.cache/shellkit/lib/libclang.so -> /usr/lib/x86_64-linux-gnu/libclang-19.so.1`),
+  contornando a ausência do `libclang-dev` sem sudo. `mach` não foi usado:
+  cria `.venv` dentro da árvore de referência.
+
+**Smithay (smallvil, anvil):**
+
+```sh
+# o checkout NÃO versiona Cargo.lock (git ls-files | grep -ci cargo.lock = 0)
+# e --locked não pode criá-lo dentro de referecias/ ⇒ compilar a partir de clone:
+git clone referecias/smithay ~/.cache/shellkit/build/smithay
+cd ~/.cache/shellkit/build/smithay
+CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target cargo build -p smallvil
+CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target \
+  cargo build -p anvil --no-default-features --features egl,winit,x11,xwayland
+```
+
+- smallvil: `Finished ... in 28.95s` (stable 1.100.1) e também com
+  `cargo +1.99.1` (`Finished ... in 1m 43s`, `smithay-target-1991/`) —
+  evidência: `smithay-smallvil-build.log`.
+- anvil sem `udev`: `Finished ... in 44.55s` — evidência:
+  `smithay-anvil-build.log`. Com `udev` (default) falha em
+  `libdisplay-info-sys v0.3.0`: falta a biblioteca de sistema
+  `libdisplay-info` (`apt install libdisplay-info-dev`; o pacote existe no
+  repo — `apt-cache search libdisplay-info` — mas não está instalado).
+  Evidência do erro: `smithay-build.log`, `smithay-anvil-build.log` (1ª tentativa).
+- Sem `Cargo.lock` versionado, as versões de dependências do Smithay são
+  resolvidas em build time (o SHA do código-fonte permanece pinado em
+  `docs/PINS.md`). Risco registrado no STATE.
+- Execução aninhada de smallvil: ver `docs/evidence/S0/smallvil-nested-run.txt`
+  e `docs/spikes/S0/REPORT.md`.

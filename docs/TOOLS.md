@@ -1,0 +1,71 @@
+# TOOLS
+
+Comandos validados neste ambiente — cada um foi executado de verdade em
+2026-12-05 (R1/R9: não usar comando ou flag não listado aqui).
+
+## codegraph
+
+Como é exposto neste ambiente: (a) ferramenta MCP do agente
+`codegraph_codegraph_explore` (aceita `projectPath`); (b) CLI `codegraph`
+(v1.6.4, em `~/.local/bin/codegraph`).
+
+Comandos validados:
+
+- `codegraph --version` → `1.6.4`
+- `codegraph --help` · lista subcomandos: `init`, `uninit`, `index`, `sync`,
+  `status`, `query`, `explore`, `context`, `node`, `files`, `daemon(s)`,
+  `unlock`, `callers`, `callees`
+- `codegraph status <caminho>` · estado e estatísticas do índice · executado
+  na raiz do repo, em `referecias/servo` e em `referecias/smithay` — os três
+  respondem "Index is up to date"
+- `codegraph explore --help` · `Usage: codegraph explore [options] <query...>`;
+  opções `-p, --path <path>` e `--max-files <number>`
+- MCP `codegraph_codegraph_explore` com `projectPath=/home/daniel/shellkit` ·
+  ex.: consulta "WebRenderExternalImageApi add_image ExternalImageId
+  WebRenderExternalImageIdManager next_id implementation Painter" → fonte
+  verbatim com `arquivo:linha` + caminhos de chamada (usado no S4a)
+
+Limitações observadas:
+
+- 748 arquivos de `referecias/servo` não são parseáveis (tests WPT em JS) →
+  para esses, usar `rg`/`grep`.
+- A saída de `explore` é limitada (maxFiles/characters); para texto exato de
+  assinatura, confirmar com `grep -n` ou leitura direta (R9.2) — foi o que se
+  fez para todas as linhas do ledger verificadas hoje.
+
+## Ferramentas de apoio
+
+- `rg` (ripgrep 16.0.0) · busca textual/macros · validado com `rg --version`
+- `grep -n` / `grep -rnE` · conferência exata de linha para o ledger (R1)
+- `git rev-parse HEAD`, `git status`, `git log`, `git check-ignore -v`,
+  `git clone <local> <destino>`, `git ls-files` · validados
+- `cargo --version` (1.100.1), `rustup toolchain list`, `rustup run 1.99.1 rustc --version`,
+  `cargo +1.99.1 build` · validados
+- `python3 --version` (3.13.5) · validado
+- `pkg-config --exists <modulo>` · validado (gl, egl, fontconfig, freetype2,
+  x11, xkbcommon, dbus-1 OK; gstreamer-1.0, udev, libdisplay-info ausentes)
+- `dpkg -s <pacote>` · validado (checagem de instalação; **não** usar
+  `dpkg-query -W -f=''` — formato vazio é erro no dpkg atual)
+- `timeout <s> <binário>` · validado (smallvil aninhado, `servoshell --help`)
+- `ls`/`du`/`df`/`free`/`nproc`/`apt-cache search` · inspeção de ambiente
+
+## Ferramentas do repositório (criadas no S0, validadas em `docs/evidence/S0/tools-run.txt`)
+
+- `bash tools/doctor.sh` · VERDE com 3 avisos · exit 0. Falha (exit 1) só
+  em item obrigatório (toolchains, SHAs, codegraph, python3).
+- `bash tools/api-check.sh --verify-ledger` · gate = **0 falhas**
+  (símbolo ausente do arquivo). A coluna "linha" do ledger é
+  informativa: o script imprime deriva (`símbolo: antiga -> nova`) como
+  correção sugerida; aplicar via edit. Limitações: assinatura multilinha
+  não compara literalmente (vira WARN); a escolha da linha segue
+  definição-known-kind → `fn <símbolo>` → primeira ocorrência.
+- `bash tools/api-check.sh <projeto> <símbolo>` · confere uma linha.
+- `bash tools/evidence/no-readback.sh` · VERDE estático (runtime pendente
+  até existir `shellkitd`, M2+).
+
+Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
+dentro da árvore de referência (que é somente leitura). O build direto é
+`cargo build --locked` com `CARGO_TARGET_DIR` externo (ver `docs/PINS.md`,
+seção "Comandos de build" — inclui as variantes que funcionaram:
+`--no-default-features --features default_base` para o Servo e clone
+externo para o Smithay, que não versiona `Cargo.lock`).
