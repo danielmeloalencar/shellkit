@@ -1,0 +1,45 @@
+# Retirada da issue servo/servo#50537 — decisão humana (ADR-0010)
+
+Data: 2026-12-05 (UTC) · Conta: `danielmeloalencar` · Estado final verificado.
+
+## Contexto
+
+A issue #50537 ("Expose embedder-provided external images to the WebView")
+foi aberta pelo agente em 2026-12-05 (commit `f78c9aa`, rascunho em
+`docs/spikes/S4a/upstream-issue.md`). Por decisão humana registrada no
+ADR-0010, **é proibido abrir issue/PR ou qualquer contato upstream** em
+servo/servo ou smithay; todos os problemas são resolvidos com patches locais
+em `third_party/<projeto>` + série em `patches/<projeto>/`. A issue foi
+retirada como máximo permitido em repositório alheio.
+
+## Comandos executados e saída
+
+```
+$ gh api repos/servo/servo/issues/50537/comments --jq '.[] | {id, user: .user.login, created_at}'
+{"created_at":"2026-12-05T16:28:04Z","id":7441330484,"user":"webbeef"}
+
+$ gh issue view 50537 --repo servo/servo --json state,author,title --jq '{state, author: .author.login, title}'
+{"author":"danielmeloalencar","state":"CLOSED","title":"Expose embedder-provided external images to the WebView (e.g. Wayland client surfaces as scene textures)"}
+```
+
+Estado já `CLOSED` antes desta verificação (fechamento registrado na
+sequência de retirada do humano). Único comentário existente é de
+`webbeef` (terceiro) — **não é comentário próprio, portanto não removido**
+(`gh api -X DELETE .../comments/<id>` só se aplica a comentários próprios;
+o agente não tem comentário na issue).
+
+```
+$ gh issue edit 50537 --repo servo/servo --body "Withdrawn by the author. No upstream contribution is planned; work continues locally."
+https://github.com/servo/servo/issues/50537
+
+$ gh issue view 50537 --repo servo/servo --json state,body,comments --jq '{state, body, comments: [.comments[] | .user.login]}'
+{"body":"Withdrawn by the author. No upstream contribution is planned; work continues locally.","comments":[null],"state":"CLOSED"}
+```
+
+Nenhuma nova issue foi aberta e nenhum comentário foi feito (conforme a
+decisão). Contratos emendados no mesmo commit do ADR-0010: `docs/SPEC.md`
+(restrição 2, seção 5.1 rota A item 3, linha S4a da seção 11), `AGENTS.md`,
+`docs/spikes/S4a/REPORT.md` (plano de upstream),
+`docs/spikes/S4a/upstream-issue.md` (marcado RETIRADA), notas de
+subscrição parcial em `docs/adr/0001` e `docs/adr/0004`, `docs/ROADMAP.md`
+(tabela de ADRs) e `docs/STATE.md`.

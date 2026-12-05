@@ -7,6 +7,12 @@ elemento dedicado só se canvas-reuse for insuficiente (nesse caso, parar e
 voltar para aprovação de orçamento).
 Informado por: spike S4a (`docs/spikes/S4a/REPORT.md`, 2026-12-05)
 
+> **Nota (2026-12-05, ADR-0010):** a consequência "S4b só começa com este
+> ADR aprovado + issue upstream aberta (SPEC 5.1)" está **subscrição
+> parcial**: issues upstream são proibidas; S4b começa com este ADR
+> aprovado + patch local (`third_party/servo` + série `patches/servo/`).
+> Ver `docs/adr/0010-patches-locais-sem-upstream.md`.
+
 ## Contexto
 
 A restrição 1 ("sem hole-punch") tem, na SPEC 2.1, duas leituras possíveis:

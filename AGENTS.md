@@ -59,7 +59,7 @@ O código de referência está em **`referecias/smithay`** e **`referecias/servo
 Violar qualquer uma é bug de arquitetura, não detalhe de implementação.
 
 1. **Sem hole-punch.** Nada de moldura em Rust com buraco para o conteúdo, nem página com regiões transparentes sobre clientes compostos pelo Rust. Janelas de clientes Wayland são texturas dentro do display list do WebRender (spec, seção 5). Esta é a leitura conservadora; só o **humano** pode adotar outra, por ADR-0001 (spec, seção 2.1). Você nunca relaxa esta restrição por conta própria, nem como atalho temporário.
-2. **Sem fork profundo de motor como plano A.** Preferir contribuição pequena e upstreamável, limitada a `components/servo`, `components/paint` e `components/shared/*`. Mudar `script`, `style` ou `layout` exige ADR. Orçamento orientativo: 400 linhas de Rust no patch set.
+2. **Sem fork profundo de motor como plano A.** Preferir contribuição pequena e upstreamável **em forma, sem submissão** (patch local, sem issues/PRs upstream — ADR-0010), limitada a `components/servo`, `components/paint` e `components/shared/*`. Mudar `script`, `style` ou `layout` exige ADR. Orçamento orientativo: 400 linhas de Rust no patch set.
 3. **Sem readback de pixels no caminho de apresentação.** Zero-copy é o alvo. `read_to_image`, `read_framebuffer_to_image`, `glReadPixels`, `ExportMem` e `take_screenshot` só existem sob `#[cfg(feature = "dev-screenshot")]` ou em testes.
 4. **Evidência antes de compromisso.** Spikes com go/no-go. Nunca fingir um demo.
 5. **Confirmar nomes de API na fonte pinada.** Nunca chutar assinatura (é a R1).
@@ -69,7 +69,7 @@ Violar qualquer uma é bug de arquitetura, não detalhe de implementação.
 
 As fontes pinadas são os checkouts `referecias/servo` e `referecias/smithay`. Os SHAs ficam em `docs/PINS.md` (confira com `git -C referecias/servo rev-parse HEAD` e `git -C referecias/smithay rev-parse HEAD`). Mudou o SHA? Reconfira o ledger inteiro (`tools/api-check.sh --verify-ledger`, depois que o S0 criá-lo). A chave de cada entrada do ledger é arquivo + símbolo + assinatura normalizada; o número de linha é só informativo.
 
-Mudanças em Servo ou Smithay **nunca** são feitas em `referecias/`. Elas vivem em `third_party/<projeto>` (clone local, branch `shellkit/patches`) e são exportadas como série de patches em `patches/<projeto>/`, conforme a seção 3.1 do spec (ADR-0004 confirma o fluxo).
+Mudanças em Servo ou Smithay **nunca** são feitas em `referecias/`. Elas vivem em `third_party/<projeto>` (clone local, branch `shellkit/patches`) e são exportadas como série de patches em `patches/<projeto>/`, conforme a seção 3.1 do spec (ADR-0004 confirma o fluxo). **Patch local, sem issues/PRs upstream (ADR-0010):** é proibido abrir issue, PR ou qualquer contato upstream em servo/servo ou smithay; os patches são upstreamáveis em forma, sem submissão.
 
 Toolchain: o Servo fixa Rust `1.99.1` em `rust-toolchain.toml`; o Smithay exige `rust-version = 1.88` e `edition = 2024`. Qual versão o workspace usa é decisão do S0, com evidência de build.
 

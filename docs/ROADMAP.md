@@ -171,6 +171,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0007 | Escopo de acessibilidade | Humano | M7 | S8 | PENDENTE |
 | 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
 | 0009 | Gates de produto (latência 6.3, memória 6.4, catálogo 7.4, invariantes 5.3) | Humano | Fim do M0 | Spec 5.3/6.x/6.y/7.3 | **ACEITO** (2026-12-05) |
+| 0010 | Patches locais, sem submissão upstream (proibido issue/PR em servo/servo e smithay) | Humano | Imediato (decisão 2026-12-05) | Decisão humana; issue #50537 retirada | **ACEITO** (2026-12-05) |
 
 ## Registro de riscos
 
@@ -178,7 +179,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 |---|---|---|---|
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
-| Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | Lista de restrições de design; contribuição upstream pequena |
+| Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | Lista de restrições de design; patch local pequeno, upstreamável em forma sem submissão (ADR-0010) |
 | Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
 | Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
 | Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |

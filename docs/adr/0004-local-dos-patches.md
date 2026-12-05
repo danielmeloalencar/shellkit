@@ -3,6 +3,13 @@
 Status: **ACEITO** (decisão do humano, 2026-12-05; agente propõe, fim do M0)
 Decisão registrada: patches em `third_party/` + série exportada em `patches/`.
 
+> **Nota (2026-12-05, ADR-0010):** o item 5 ("Upstream: patches
+> upstreamáveis são enviados ao projeto original (issue primeiro)") está
+> **subscrição parcial**: envio a montante e issues são proibidos; patches
+> permanecem upstreamáveis **em forma**, sem submissão. Itens 1-4 (clone,
+> exportação, build, atualização de pin) seguem valendo integralmente.
+> Ver `docs/adr/0010-patches-locais-sem-upstream.md`.
+
 ## Contexto
 
 - `referecias/servo` e `referecias/smithay` são **somente leitura** (R9/AGENTS;

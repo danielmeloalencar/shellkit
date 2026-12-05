@@ -131,16 +131,19 @@ importa como `EGLImage`/textura — sem readback (restrição 3 preservada).
   `components/media` (não permitida) e traria semântica de vídeo (pacing,
   latência) errada para janelas interativas. **NO-GO.**
 
-## Tamanho estimado do patch (rota A) e plano de upstream
+## Tamanho estimado do patch (rota A) e plano de patch local (ADR-0010)
 
 - Estimativa total: ~200-400 linhas de Rust (dentro do orçamento orientativo
   da restrição 2 se o gancho DOM reusar canvas; fora se for elemento
   dedicado — nesse caso o ADR-0001 precisa aprovar o excesso explicitamente).
-- Plano de upstream (SPEC 5.1, item 3): issue aberta em `servo/servo` em
-  2026-12-05 (após ADR-0001 ACEITO): **https://github.com/servo/servo/issues/50537**
-  (rascunho versionado em `docs/spikes/S4a/upstream-issue.md`; `gh` autenticado
-  como `danielmeloalencar` — OQ-5 resolvido). A resposta upstream informa o
-  S4b, que só começa após a issue ter direção.
+- Plano (SPEC 5.1, item 3, emendado pelo ADR-0010): **patch local, sem
+  submissão upstream** — é proibido abrir issue/PR ou qualquer contato
+  upstream. A mudança vive em `third_party/servo` (branch `shellkit/patches`)
+  e a série é exportada em `patches/servo/` (ADR-0004), upstreamável em
+  forma. Histórico: uma issue foi aberta em 2026-12-05
+  (servo/servo#50537) e **retirada na mesma data** por decisão humana
+  (ADR-0010; evidência: `docs/evidence/S4a/issue-withdrawn.txt`, rascunho
+  marcado como RETIRADA em `docs/spikes/S4a/upstream-issue.md`).
 - Patches vivem em `third_party/servo` (branch `shellkit/patches`) e são
   exportados para `patches/servo/` (ADR-0004); `referecias/` nunca é
   editado.
@@ -152,8 +155,9 @@ importa como `EGLImage`/textura — sem readback (restrição 3 preservada).
   continua viável, mas o S3 (contexto EGL compartilhado) passa a ser
   pré-requisito bloqueante do S4b — risco já registrado no ROADMAP
   ("Compartilhar contexto GL entre Smithay e WebRender").
-- Se a upstream rejeitar a variante de handler, o plano B é patch local
-  mantido em `third_party/` (decisão humana via ADR-0001/0004).
+- Se a variante de handler não for viável como proposta, o plano B é patch
+  local mantido em `third_party/` — e desde o ADR-0010 (2026-12-05) o patch
+  local é o **único** plano: não há consulta upstream (sem issue/PR).
 
 ## Impacto no spec
 

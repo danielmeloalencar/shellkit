@@ -1,8 +1,19 @@
 # Issue upstream da rota A (SPEC 5.1) — rascunho registrado
 
 Criada em 2026-12-05 via `gh issue create` após ADR-0001 ACEITO (gate G1).
-URL: **https://github.com/servo/servo/issues/50537** (registrada também em
-`docs/STATE.md` e no relatório do S4a).
+URL: https://github.com/servo/servo/issues/50537
+
+## ⚠️ RETIRADA (2026-12-05, ADR-0010)
+
+Por decisão humana registrada no `docs/adr/0010-patches-locais-sem-upstream.md`,
+issue/PR/qualquer contato upstream em servo/servo ou smithay é **proibido**.
+Esta issue foi **retirada** (fechada + corpo substituído por "Withdrawn by
+the author. No upstream contribution is planned; work continues locally.");
+nenhum comentário próprio foi feito (não há a apagar). Evidência da retirada:
+`docs/evidence/S4a/issue-withdrawn.txt`. O arquivo abaixo é mantido apenas
+como registro histórico do que foi publicado; **não é mais plano de trabalho**
+— a rota A segue com patch local em `third_party/servo` + série em
+`patches/servo/`.
 
 ---
 
