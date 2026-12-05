@@ -138,3 +138,23 @@ confirmado na fonte do calloop 0.14.5, item antes NÃO VERIFICADO na SPEC
 (seção 3.x, linha do `shellkitd`). O `EventLoopWaker` do Servo recebe um
 `Box<dyn EventLoopWaker>` cujo `wake` pode chamar `Ping::ping`/`LoopSignal::
 wakeup` (ambos `Send + Sync`/`Clone`).
+
+**Correção de caminho (aprendida no código do S1):** o módulo `sources` é
+privado; o glob `pub use self::sources::*;` (calloop-0.14.5 lib.rs:153)
+expõe `ping` na RAIZ: o caminho público é `calloop::ping::make_ping`, não
+`calloop::sources::ping::make_ping` (compiler E0603).
+
+## S1 passos 4–6 (2026-12-05)
+
+APIs adicionalmente usadas pelo harness (calloop como loop mestre, IME,
+reinício). Todas conferidas na fonte do crate/checkout na versão do lock.
+
+| `calloop EventLoop::try_new` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `impl<'l, Data> EventLoop<'l, Data> { pub fn try_new() -> crate::Result<Self> }` (:404-407); `EventLoop<'l, Data>` tem parâmetro de vida (bound `+ 'l` em `insert_source`, :101-108) | 404 | grep -n + sed | 2026-12-05 |
+| `calloop EventLoop::handle` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `pub fn handle(&self) -> LoopHandle<'l, Data>` (:434) | 434 | grep -n | 2026-12-05 |
+| `calloop LoopHandle::insert_source` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `pub fn insert_source<S, F>(&self, source: S, callback: F) -> Result<RegistrationToken, InsertError<S>> where S: EventSource + 'l, F: FnMut(S::Event, &mut S::Metadata, &mut Data) -> S::Ret + 'l` (:101-108) — callback pode BORRAR (bound `'l`, não `'static`) | 101 | grep -n + sed | 2026-12-05 |
+| `calloop EventLoop::dispatch` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `pub fn dispatch<D: Into<Option<Duration>>>(&mut self, timeout: D, data: &mut Data) -> crate::Result<()>` (:627-635); doc: "waiting at most `timeout` every time" — timeout POR dispatch, não orçamento total | 627 | grep -n + sed | 2026-12-05 |
+| `calloop EventLoop::run` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `pub fn run<F, D: Into<Option<Duration>>>(&mut self, timeout: D, data: &mut Data, cb: F) -> crate::Result<()> where F: FnMut(&mut Data)` (:657-672); LAÇO: `while !stop { dispatch(timeout); cb(); }` — com eventos frequentes o `run` NÃO retorna; o S1 usa `dispatch` em ciclo com deadline próprio (lição registrada no REPORT) | 657 | grep -n + sed | 2026-12-05 |
+| `calloop EventLoop::get_signal` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs | `pub fn get_signal(&self) -> LoopSignal` (:641-645); exemplo do próprio crate: `struct EventLoopWaker(LoopSignal)` (:692) | 641 | grep -n + sed | 2026-12-05 |
+| calloop `Ping::ping` | calloop@0.14.5 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/ping/eventfd.rs | `impl Ping { pub fn ping(&self) }` (:177-183 — impl Linux/eventfd; não há `send()`, método é `ping`) | 177 | grep -rn + sed | 2026-12-05 |
+| gatilho de `notify_crashed` | servo@b58f3fe6 | referecias/servo/components/servo/servo.rs | `ConstellationToEmbedderMsg::Panic(webview_id, reason, backtrace)` ⇒ `webview.delegate().notify_crashed(webview, reason, backtrace)` (:939-945); único gatilho — em processo único não há rota pública limpa para dispará-lo | 939 | grep -rn + sed | 2026-12-05 |
+| rustls provider default | rustls@0.23.46 (lock do Servo) | referecias/servo/ports/servoshell/lib.rs | `rustls::crypto::aws_lc_rs::default_provider().install_default()` (:44-48, `init_crypto`); obrigatório antes de `Servo::build` porque `prewarm_tls` acessa o conector, que panifica sem provider (components/net/connector.rs:400-411) | 44 | grep -n + sed | 2026-12-05 |
