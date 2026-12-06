@@ -1,0 +1,24 @@
+$ git -C third_party/servo diff --shortstat b58f3fe6cd17713d80fa1d04bc96c9d4e8072039 HEAD -- "*.rs"
+ 9 files changed, 414 insertions(+), 15 deletions(-)
+$ git -C referecias/servo apply --check --verbose <patches 0001..0003>
+ M components/paint/lib.rs
+ M components/paint/paint.rs
+ M components/paint/painter.rs
+ M components/script/dom/html/embedded_content/htmlcanvaselement.rs
+ M components/servo/lib.rs
+ M components/servo/servo.rs
+ M components/shared/embedder/lib.rs
+ M components/shared/paint/lib.rs
+?? components/paint/embedder_external_images.rs
+clone limpo pinado + git apply 0001 0002 0003: EXIT=0
+$ cargo check -j 2
+Finished dev profile [unoptimized + debuginfo] target(s) in 29.75s; EXIT=0
+$ bash tools/evidence/no-readback.sh
+no-readback: VERDE (estático; runtime pendente até existir shellkitd)
+$ command -v clients; ls /dev/dri
+/usr/bin/foot
+/usr/bin/weston-simple-dmabuf-egl
+total 0
+drwxr-xr-x  2 root root         80 dez  5 02:09 by-path
+crw-rw----+ 1 root video  226,   0 dez  5 14:55 card0
+crw-rw----+ 1 root render 226, 128 dez  5 02:09 renderD128

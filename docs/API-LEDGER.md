@@ -339,3 +339,10 @@ estado é idêntico ao da árvore pinada.
   `ServoBuilder::embedder_external_image_provider`, `Servo::paint_proxy`,
   `CrossProcessPaintApi::update_image`, `Servo::register_canvas_external_image`,
   atributo `data-shellkit-external-image` — ledger "S4b"/"S4b parte (c)" (2026-12-06).
+
+### G3 — correção local de ordem de época (PARCIAL; veredito runtime pendente)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `CrossProcessPaintApi::delay_new_frame_for_external_image` | servo@b58f3fe6 (patch local `f8e6d6f0555`) | third_party/servo/components/shared/paint/lib.rs | `pub fn delay_new_frame_for_external_image(&self, webview_id: WebViewId, pipeline_id: PipelineId, image_epoch: Epoch, image_key: ImageKey)` encaminha para `delay_new_frame_for_canvas` | 316 | diff do commit + `cargo check -j 2` | 2026-12-06 |
+| `HTMLCanvasElement::update_rendering` (external hook) | servo@b58f3fe6 (patch local `f8e6d6f0555`) | third_party/servo/components/script/dom/html/embedded_content/htmlcanvaselement.rs | com hook ativo chama `paint_api().delay_new_frame_for_external_image(..., epoch, image_key)` antes do retorno; integração de commits externos recorrentes ainda NÃO PROVADA | 480 | diff do commit + `cargo check -j 2` | 2026-12-06 |

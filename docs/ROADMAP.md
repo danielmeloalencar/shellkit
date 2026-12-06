@@ -13,7 +13,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
-| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b+c entregues: mecanismo de imagem externa + gancho `canvas-reuse` por atributo; série local `patches/servo/`, 395/600 linhas (limite ampliado por ADR-0012; 395/400 no limite antigo); **demo ponta-a-ponta com cliente real e invariantes 5.3 pendentes** — gate G3) | 2026-12-06 |
+| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b+c entregues; correção de atraso por época adicionada como patch 3; série local `patches/servo/`, 414/600 linhas; enforcement runtime e demo ponta-a-ponta com cliente real/invariantes 5.3 pendentes — gate G3 PARCIAL) | 2026-12-06 |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
@@ -83,7 +83,7 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 
 ### M3 Janelas de clientes na cena
 
-- [ ] S4b conforme o ADR-0001 (rota A, ou a alternativa aprovada pelo humano) — partes a+b+c entregues 2026-12-06 (mecanismo de imagem externa + gancho `canvas-reuse`; verificação do gancho em `docs/evidence/S4b/s4b-harness.log`; `docs/spikes/S4b/REPORT.md`); resta a demo ponta-a-ponta com cliente Wayland real e os invariantes 5.3
+- [ ] S4b conforme o ADR-0001 (rota A, ou a alternativa aprovada pelo humano) — partes a+b+c e patch local de atraso por época entregues 2026-12-06 (414/600 linhas; compilação verificada); enforcement runtime e demo ponta-a-ponta com cliente Wayland real/invariantes 5.3 pendentes; `docs/spikes/S4b/REPORT-G3.md`
 - [ ] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica; atalhos por tabela; cursor
 - [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell
 
@@ -93,11 +93,19 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 [ ] S4b: input sob rotate/scale chega ao cliente com erro ≤ 1 px nos cantos e centro
     (mapeamento pelo ponto local do layout, não retângulo de tela)
 [ ] S4b: release de buffer só após o último uso pelo motor; 1.000 commits com 2–3 buffers
-    sem travar, sem corrupção, fds estáveis
-[ ] S4b: invariante de época por frame registrada em log (conteúdo nunca adiantado
-    relative à geometria/DOM que o posiciona)
+    sem travar, sem corrupção, fds estáveis; corrupção exige fence explícito e nova
+    medição (patch local medido antes; teto 600 linhas por projeto)
+[ ] S4b: frame fica efetivamente DEFERIDO até `display_list_epoch >= image_epoch`;
+    registrar log não basta (testar imagem antecipada e liberação após display list)
 [ ] S4b: frame callbacks disparados após present, nunca no commit; cliente sem busy-loop;
     taxa de callbacks acompanha a taxa de paint
+[ ] G3 separa composição de app real via SHM (`foot`) de zero-copy dmabuf (cliente
+    dmabuf real, ex. `weston-simple-dmabuf-egl`, ou produtor sintético); SHM não prova
+    dmabuf
+[ ] G3 funde pump do Servo em cada dispatch + RefreshDriver no frame clock; GO inclui
+    "sem stall de animação/IPC"
+[ ] Input do demo pode inverter matriz manualmente; documentar que S6 usará hit-test
+    do layout/geométrico autoritativo
 
 
 ### M4 Sessão real

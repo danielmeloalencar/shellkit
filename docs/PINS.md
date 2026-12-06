@@ -12,18 +12,19 @@ As árvores `referecias/` são somente leitura (não rastreadas pelo git do
 shellkit; o `.gitignore` ignora `referecias/`). Se um SHA mudar, o ledger
 inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 
-## Clone de trabalho (`third_party/`) — S4b
+## Clone de trabalho (`third_party/`) — S4b/G3
 
 | Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
 |---|---|---|---|---|
-| servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `f02d8868fb00a8304656246d6da84e03bb71b5eb` (parte c; `5f99059866e` = partes a+b) |
+| servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `f8e6d6f0555730203fab8bd7b1f5d627c2d49908` (G3 época; `f02d8868fb0` = c; `5f99059866e` = a+b) |
 
 - Série versionada (em ordem):
   `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
-  e `patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch`
-  (sha256 em `docs/evidence/S4b/series-export-part-c.txt`; aplica na base
-  pinada, verificada em clone temporário —
-  `docs/evidence/S4b/series-apply-verify.txt`). O que **sempre** entra no git
+  `patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch`
+  e `patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch`
+  (sha256 em `docs/evidence/S4b-g3/series-sha256.txt`; aplica na base
+  pinada, verificada em clone temporário `/tmp/opencode/servo-g3-apply` —
+  log em `docs/evidence/S4b-g3/preflight.log`). O que **sempre** entra no git
   é `patches/`.
 - `third_party/` fica **fora** do git do shellkit (`.gitignore`; decisão
   ADR-0004 no primeiro patch real, 2026-12-06 — ver `docs/adr/0004-local-dos-patches.md`).
@@ -32,7 +33,8 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   git clone referecias/servo third_party/servo
   git -C third_party/servo checkout -b shellkit/patches b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
   git -C third_party/servo am /home/daniel/shellkit/patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
-  git -C third_party/servo am /home/daniel/shellkit/patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
+   git -C third_party/servo am /home/daniel/shellkit/patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
+   git -C third_party/servo am /home/daniel/shellkit/patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch
   ```
 - Exportar a série (use `-o` **absoluto**: com `git -C`, um `-o` relativo cai
   dentro do clone — armadilha ocorrida no S4b):
