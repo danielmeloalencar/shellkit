@@ -1,0 +1,404 @@
+From 5f99059866e68655f7a9a6b28add9ab6fd0f4bbc Mon Sep 17 00:00:00 2001
+From: Daniel Alencar <danielmalencar2011@gmail.com>
+Date: Sun, 6 Dec 2026 00:08:45 -0300
+Subject: [PATCH] paint: add embedder external-image handler for client
+ textures
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The embedder can now supply GL textures that already exist in the
+rendering context's shared group (e.g. Wayland client buffers imported
+as dmabuf — no readback) and have WebRender composite them into the
+scene.
+
+- components/shared/paint: new `Embedder` variant in
+  `WebRenderImageHandlerType` and the `EmbedderExternalImageProvider`
+  trait (lock/unlock bridge to the embedder).
+- components/paint: `EmbedderExternalImages` bridge registered in
+  `Painter::new`; provider plumbed through `InitialPaintState` and `Paint`.
+- components/servo: `ServoBuilder::embedder_external_image_provider` and
+  `Servo::paint_proxy` (register images via add_image/update_image/
+  delete_image), plus re-exports for the embedder.
+
+shellkit S4b (rota A). Local patch only (ADR-0010): no upstream
+submission. The canvas-reuse DOM hook and the end-to-end client demo
+are follow-ups.
+---
+ components/paint/embedder_external_images.rs | 39 ++++++++++++++++++++
+ components/paint/lib.rs                      |  8 +++-
+ components/paint/paint.rs                    | 16 +++++++-
+ components/paint/painter.rs                  | 10 +++++
+ components/servo/lib.rs                      |  7 ++++
+ components/servo/servo.rs                    | 38 ++++++++++++++++++-
+ components/shared/paint/lib.rs               | 32 ++++++++++++++++
+ 7 files changed, 144 insertions(+), 6 deletions(-)
+ create mode 100644 components/paint/embedder_external_images.rs
+
+diff --git a/components/paint/embedder_external_images.rs b/components/paint/embedder_external_images.rs
+new file mode 100644
+index 00000000000..37306416ac6
+--- /dev/null
++++ b/components/paint/embedder_external_images.rs
+@@ -0,0 +1,39 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
++
++//! Bridge between WebRender's external-image callbacks and the embedder's
++//! client-texture provider (shellkit S4b: Wayland client windows exposed as
++//! GL textures in the shared rendering context — no readback).
++
++use std::cell::RefCell;
++use std::rc::Rc;
++
++use euclid::default::Size2D;
++use paint_api::{EmbedderExternalImageProvider, ExternalImageSource, WebRenderExternalImageApi};
++
++pub struct EmbedderExternalImages {
++    provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>,
++}
++
++impl EmbedderExternalImages {
++    pub fn new(provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>) -> Self {
++        Self { provider }
++    }
++}
++
++impl WebRenderExternalImageApi for EmbedderExternalImages {
++    fn lock(&mut self, id: u64) -> (ExternalImageSource<'_>, Size2D<i32>) {
++        match self.provider.borrow_mut().lock(id) {
++            Some((texture_id, size)) => (ExternalImageSource::NativeTexture(texture_id), size),
++            // Texture not available yet: render a 0x0 placeholder instead of
++            // panicking; the provider will supply real content on the next
++            // lock once the client buffer is imported.
++            None => (ExternalImageSource::NativeTexture(0), Size2D::new(0, 0)),
++        }
++    }
++
++    fn unlock(&mut self, id: u64) {
++        self.provider.borrow_mut().unlock(id);
++    }
++}
+diff --git a/components/paint/lib.rs b/components/paint/lib.rs
+index 80698f4fdff..a7934aa0cd3 100644
+--- a/components/paint/lib.rs
++++ b/components/paint/lib.rs
+@@ -6,12 +6,12 @@
+ #![deny(clippy::unwrap_used)]
+ #![deny(clippy::panic)]
+ 
+-use std::cell::Cell;
++use std::cell::{Cell, RefCell};
+ use std::rc::Rc;
+ 
+ use crossbeam_channel::Sender;
+ use embedder_traits::{EventLoopWaker, ShutdownState};
+-use paint_api::{PaintMessage, PaintProxy};
++use paint_api::{EmbedderExternalImageProvider, PaintMessage, PaintProxy};
+ use profile_traits::{mem, time};
+ use servo_base::generic_channel::RoutedReceiver;
+ use servo_constellation_traits::EmbedderToConstellationMessage;
+@@ -21,6 +21,7 @@ pub use crate::paint::{Paint, WebRenderDebugOption};
+ #[macro_use]
+ mod tracing;
+ 
++mod embedder_external_images;
+ mod paint;
+ mod painter;
+ mod pinch_zoom;
+@@ -52,4 +53,7 @@ pub struct InitialPaintState {
+     /// An [`EventLoopWaker`] used in order to wake up the embedder when it is
+     /// time to paint.
+     pub event_loop_waker: Box<dyn EventLoopWaker>,
++    /// Embedder-provided external client textures (shellkit S4b). `None`
++    /// disables the embedder external-image handler.
++    pub embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>,
+ }
+diff --git a/components/paint/paint.rs b/components/paint/paint.rs
+index d8c298c7c93..190ed0a461c 100644
+--- a/components/paint/paint.rs
++++ b/components/paint/paint.rs
+@@ -23,8 +23,8 @@ use image::RgbaImage;
+ use log::{debug, warn};
+ use paint_api::rendering_context::RenderingContext;
+ use paint_api::{
+-    PaintMessage, PaintProxy, PainterSurfmanDetails, PainterSurfmanDetailsMap,
+-    WebRenderExternalImageIdManager, WebViewTrait,
++    EmbedderExternalImageProvider, PaintMessage, PaintProxy, PainterSurfmanDetails,
++    PainterSurfmanDetailsMap, WebRenderExternalImageIdManager, WebViewTrait,
+ };
+ use profile_traits::mem::{
+     ProcessReports, ProfilerRegistration, Report, ReportKind, perform_memory_report,
+@@ -144,6 +144,10 @@ pub struct Paint {
+     /// The [`WebRenderExternalImageIdManager`] used to generate new `ExternalImageId`s.
+     webrender_external_image_id_manager: WebRenderExternalImageIdManager,
+ 
++    /// Embedder-provided external client textures (shellkit S4b). Shared with
++    /// every [`Painter`] so each WebRender instance can resolve embedder images.
++    pub(crate) embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>,
++
+     /// A [`HashMap`] of [`PainterId`] to the Surfaman types (`Device`, `Adapter`) that
+     /// are specific to a particular [`Painter`].
+     pub(crate) painter_surfman_details_map: PainterSurfmanDetailsMap,
+@@ -240,6 +244,7 @@ impl Paint {
+             paint_receiver: state.receiver,
+             embedder_to_constellation_sender: state.embedder_to_constellation_sender.clone(),
+             webrender_external_image_id_manager,
++            embedder_external_image_provider: state.embedder_external_image_provider,
+             #[cfg(feature = "webgl")]
+             webgl_paint,
+             time_profiler_chan: state.time_profiler_chan,
+@@ -362,6 +367,13 @@ impl Paint {
+         self.webrender_external_image_id_manager.clone()
+     }
+ 
++    /// The embedder's external client-texture provider, if one was supplied.
++    pub fn embedder_external_image_provider(
++        &self,
++    ) -> Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>> {
++        self.embedder_external_image_provider.clone()
++    }
++
+     pub fn webxr_running(&self) -> bool {
+         #[cfg(feature = "webxr")]
+         {
+diff --git a/components/paint/painter.rs b/components/paint/painter.rs
+index 622e6dd5349..5682cbc5b24 100644
+--- a/components/paint/painter.rs
++++ b/components/paint/painter.rs
+@@ -63,6 +63,7 @@ use crate::refresh_driver::{AnimationRefreshDriverObserver, BaseRefreshDriver};
+ use crate::render_notifier::RenderNotifier;
+ use crate::screenshot::ScreenshotTaker;
+ use crate::web_content_animation::WebContentAnimator;
++use crate::embedder_external_images::EmbedderExternalImages;
+ #[cfg(feature = "webgl")]
+ use crate::webrender_external_images::WebGLExternalImages;
+ use crate::webview_renderer::{PinchZoomResult, ScrollResult, UnknownWebView, WebViewRenderer};
+@@ -183,6 +184,15 @@ impl Painter {
+             WebRenderImageHandlerType::WebGpu,
+         );
+ 
++        // Embedder-provided external client textures (shellkit S4b). Only
++        // registered when the embedder supplied a provider.
++        if let Some(provider) = paint.embedder_external_image_provider() {
++            external_image_handlers.set_handler(
++                Box::new(EmbedderExternalImages::new(provider)),
++                WebRenderImageHandlerType::Embedder,
++            );
++        }
++
+         WindowGLContext::initialize_image_handler(&mut external_image_handlers);
+ 
+         let embedder_to_constellation_sender = paint.embedder_to_constellation_sender.clone();
+diff --git a/components/servo/lib.rs b/components/servo/lib.rs
+index 4a824043eee..b7adf6cde53 100644
+--- a/components/servo/lib.rs
++++ b/components/servo/lib.rs
+@@ -82,6 +82,11 @@ pub use paint::WebRenderDebugOption;
+ pub use paint_api::rendering_context::{
+     OffscreenRenderingContext, RenderingContext, SoftwareRenderingContext, WindowRenderingContext,
+ };
++// Embedder external-image API (shellkit S4b, rota A): the embedder implements
++// `EmbedderExternalImageProvider`, supplies it through
++// `ServoBuilder::embedder_external_image_provider`, and registers images via
++// `Servo::paint_proxy` (`add_image`/`update_image`/`delete_image`).
++pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};
+ // Expose our profile traits for servoshell, so we can instrument code there, but don't
+ // add it as an official API.
+ #[doc(hidden)]
+@@ -105,6 +110,8 @@ pub use style_traits::CSSPixel;
+ pub use webrender_api::units::{
+     DeviceIntPoint, DeviceIntRect, DeviceIntSize, DevicePixel, DevicePoint, DeviceVector2D,
+ };
++// Image types for the embedder external-image API (shellkit S4b, rota A).
++pub use webrender_api::{ExternalImageData, ImageDescriptor, ImageKey};
+ 
+ pub use crate::clipboard_delegate::{ClipboardDelegate, StringRequest};
+ #[cfg(feature = "gamepad")]
+diff --git a/components/servo/servo.rs b/components/servo/servo.rs
+index 35ac578cf9e..8f47d9da5de 100644
+--- a/components/servo/servo.rs
++++ b/components/servo/servo.rs
+@@ -42,7 +42,9 @@ use net_traits::FetchThread;
+ use net_traits::ResourceThreads;
+ use paint::{InitialPaintState, Paint};
+ pub use paint_api::rendering_context::RenderingContext;
+-use paint_api::{CrossProcessPaintApi, PaintMessage, PaintProxy};
++use paint_api::{
++    CrossProcessPaintApi, EmbedderExternalImageProvider, PaintMessage, PaintProxy,
++};
+ use profile::{mem as profile_mem, time as profile_time};
+ use profile_traits::mem::MemoryReportResult;
+ #[cfg(feature = "multiprocess")]
+@@ -258,6 +260,9 @@ pub struct PendingHandledInputEvent {
+ struct ServoInner {
+     delegate: RefCell<Rc<dyn ServoDelegate>>,
+     paint: Rc<RefCell<Paint>>,
++    /// Channel for the embedder to generate image keys and register external
++    /// images (shellkit S4b, rota A). Exposed via [`Servo::paint_proxy`].
++    paint_proxy: PaintProxy,
+     constellation_proxy: ConstellationProxy,
+     embedder_receiver: Receiver<EmbedderMsg>,
+     net_embedder_receiver: Receiver<NetToEmbedderMsg>,
+@@ -1077,6 +1082,10 @@ impl Servo {
+             mem_profiler_chan: mem_profiler_chan.clone(),
+             shutdown_state: shutdown_state.clone(),
+             event_loop_waker: event_loop_waker.clone(),
++            // Embedder external client textures (shellkit S4b, rota A). Supplied
++            // through ServoBuilder::embedder_external_image_provider; `None`
++            // leaves the Embedder handler unregistered (no-op).
++            embedder_external_image_provider: builder.embedder_external_image_provider,
+         });
+ 
+         let protocols = Arc::new(protocols);
+@@ -1103,7 +1112,7 @@ impl Servo {
+             &paint.borrow(),
+             embedder_proxy,
+             constellation_embedder_proxy,
+-            paint_proxy,
++            paint_proxy.clone(),
+             time_profiler_chan,
+             mem_profiler_chan,
+             #[cfg(feature = "devtools")]
+@@ -1126,6 +1135,7 @@ impl Servo {
+         Servo(Rc::new(ServoInner {
+             delegate: RefCell::new(Rc::new(DefaultServoDelegate)),
+             paint,
++            paint_proxy,
+             network_manager: Rc::new(RefCell::new(NetworkManager::new(
+                 public_resource_threads.clone(),
+                 private_resource_threads.clone(),
+@@ -1212,6 +1222,14 @@ impl Servo {
+         self.0.network_manager.borrow()
+     }
+ 
++    /// Access to the [`PaintProxy`] channel. The embedder uses it to generate
++    /// image keys and register/update/delete external images (shellkit S4b,
++    /// rota A). Pair with a provider supplied through
++    /// [`ServoBuilder::embedder_external_image_provider`].
++    pub fn paint_proxy(&self) -> &PaintProxy {
++        &self.0.paint_proxy
++    }
++
+     pub fn site_data_manager(&self) -> &SiteDataManager {
+         &self.0.site_data_manager
+     }
+@@ -1559,6 +1577,8 @@ pub struct ServoBuilder {
+     preferences: Option<Box<Preferences>>,
+     event_loop_waker: Box<dyn EventLoopWaker>,
+     protocol_registry: ProtocolRegistry,
++    /// Embedder-provided external client textures (shellkit S4b, rota A).
++    embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>,
+ }
+ 
+ impl Default for ServoBuilder {
+@@ -1568,6 +1588,7 @@ impl Default for ServoBuilder {
+             preferences: Default::default(),
+             event_loop_waker: Box::new(DefaultEventLoopWaker),
+             protocol_registry: Default::default(),
++            embedder_external_image_provider: None,
+         }
+     }
+ }
+@@ -1596,6 +1617,19 @@ impl ServoBuilder {
+         self.protocol_registry = protocol_registry;
+         self
+     }
++
++    /// Provide external client textures (shellkit S4b, rota A). The embedder
++    /// implements [`EmbedderExternalImageProvider`] to expose GL textures that
++    /// already exist in the rendering context's shared group; WebRender resolves
++    /// them through the `Embedder` external-image handler. `None` (the default)
++    /// leaves the handler unregistered.
++    pub fn embedder_external_image_provider(
++        mut self,
++        provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>,
++    ) -> Self {
++        self.embedder_external_image_provider = Some(provider);
++        self
++    }
+ }
+ 
+ #[cfg(feature = "multiprocess")]
+diff --git a/components/shared/paint/lib.rs b/components/shared/paint/lib.rs
+index 7f63ee4bffa..82f3577442c 100644
+--- a/components/shared/paint/lib.rs
++++ b/components/shared/paint/lib.rs
+@@ -561,6 +561,24 @@ pub enum WebRenderImageHandlerType {
+     WebGl,
+     Media,
+     WebGpu,
++    /// Textures provided by the embedder itself (shellkit: Wayland client
++    /// windows imported as GL textures, S4b rota A).
++    Embedder,
++}
++
++/// Provider of external client textures supplied by the embedder (shellkit).
++///
++/// The embedder implements this to expose GL textures that already exist in
++/// the rendering context's shared group (e.g. Wayland client buffers imported
++/// as dmabuf, without readback). `lock` is called by WebRender right before
++/// using the texture; `unlock` after the last use — only then may the embedder
++/// recycle the underlying client buffer.
++pub trait EmbedderExternalImageProvider {
++    /// Returns the GL texture id and size for `id`, or `None` when the image
++    /// is not currently available.
++    fn lock(&mut self, id: u64) -> Option<(u32, UntypedSize2D<i32>)>;
++    /// The embedder may recycle the client buffer after this call.
++    fn unlock(&mut self, id: u64);
+ }
+ 
+ /// List of WebRender external images to be shared among all external image
+@@ -603,6 +621,8 @@ pub struct WebRenderExternalImageHandlers {
+     media_handler: Option<Box<dyn WebRenderExternalImageApi>>,
+     /// WebGPU handler.
+     webgpu_handler: Option<Box<dyn WebRenderExternalImageApi>>,
++    /// Embedder-provided external textures (shellkit client windows).
++    embedder_handler: Option<Box<dyn WebRenderExternalImageApi>>,
+     /// A [`WebRenderExternalImageIdManager`] responsible for creating new [`ExternalImageId`]s.
+     /// This is shared with the WebGL, WebGPU, and hardware-accelerated media threads and
+     /// all other instances of [`WebRenderExternalImageHandlers`] -- one per WebRender instance.
+@@ -615,6 +635,7 @@ impl WebRenderExternalImageHandlers {
+             webgl_handler: Default::default(),
+             media_handler: Default::default(),
+             webgpu_handler: Default::default(),
++            embedder_handler: Default::default(),
+             id_manager,
+         }
+     }
+@@ -632,6 +653,7 @@ impl WebRenderExternalImageHandlers {
+             WebRenderImageHandlerType::WebGl => self.webgl_handler = Some(handler),
+             WebRenderImageHandlerType::Media => self.media_handler = Some(handler),
+             WebRenderImageHandlerType::WebGpu => self.webgpu_handler = Some(handler),
++            WebRenderImageHandlerType::Embedder => self.embedder_handler = Some(handler),
+         }
+     }
+ }
+@@ -681,6 +703,13 @@ impl ExternalImageHandler for WebRenderExternalImageHandlers {
+                     source,
+                 }
+             },
++            WebRenderImageHandlerType::Embedder => {
++                let (source, size) = self.embedder_handler.as_mut().unwrap().lock(key.0);
++                ExternalImage {
++                    uv: TexelRect::new(0.0, size.height as f32, size.width as f32, 0.0),
++                    source,
++                }
++            },
+         }
+     }
+ 
+@@ -697,6 +726,9 @@ impl ExternalImageHandler for WebRenderExternalImageHandlers {
+             WebRenderImageHandlerType::WebGpu => {
+                 self.webgpu_handler.as_mut().unwrap().unlock(key.0)
+             },
++            WebRenderImageHandlerType::Embedder => {
++                self.embedder_handler.as_mut().unwrap().unlock(key.0)
++            },
+         };
+     }
+ }
+-- 
+2.47.3
+
