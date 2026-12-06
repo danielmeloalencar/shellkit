@@ -86,13 +86,23 @@ Limitações observadas:
 - `bash tools/evidence/no-readback.sh` · VERDE estático (runtime pendente
   até existir `shellkitd`, M2+). Desde 2026-12-06 varre também `patches/**/*.patch`,
   cobrindo a série local; teste negativo temporário com `glReadPixels` em um
-  patch falha como esperado (`docs/evidence/S4b/no-readback.txt`). Melhorias
-  de 2026-12-05 (S2): exclui
+  patch falha como esperado (`docs/evidence/S4b/no-readback.txt`).
+  Melhorias de 2026-12-05 (S2): exclui
   `node_modules/` (falso positivo: `typescript.js` contém `ExportMember...`)
   e ignora linhas de comentário (`//`, `//!`, `*`) — prosa não é chamada.
   O `take_screenshot` dos harnesses de spike agora vive sob a feature
   `dev-screenshot` de `shellkit-web` (restrição 3): builds de evidência
   usam `--features dev-screenshot`.
+- `bash tools/fmt-gate.sh` · gate de formatação **escopado** (2026-12-06,
+  chore S4b/G3): (a) `cargo fmt --all --check` nos crates próprios do
+  workspace; (b) `rustfmt --check --edition 2024` arquivo-a-arquivo nos
+  `.rs` patchados em `third_party/servo` (lista via
+  `git -C third_party/servo diff --name-only <pin> HEAD -- '*.rs'`).
+  Só reprova se o diff apontado for um arquivo da própria lista patchada:
+  rustfmt segue `mod` e reporta diffs de irmãos upstream preexistentes
+  (ex.: `display_list.rs`, `rendering_context.rs`), que saem como INFO e
+  **não** reprovam — upstream não é reformatado. Validado 2026-12-06:
+  VERDE com os 9 arquivos patchados (diffs de irmãos: 0).
 
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é
