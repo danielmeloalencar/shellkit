@@ -1,14 +1,16 @@
 # S4b — patch local: mecanismo de imagem externa do embedder (rota A)
 
-Veredito: **PARCIAL** — mecanismo (partes a+b) entregue, compila e a série
-aplica na base pinada; gancho canvas (parte c) adiado com análise registrada;
-invariantes da SPEC 5.3 e demo ponta-a-ponta ficam para o próximo incremento.
+Veredito: **PARCIAL** — mecanismo (partes a+b) e gancho `canvas-reuse` (parte c)
+entregues, compilam e a série aplica na base pinada; a demonstração
+ponta-a-ponta com cliente Wayland real e os invariantes da SPEC 5.3 seguem
+pendentes (gate G3).
 
 - Data: 2026-12-06 (UTC) · Sessão 7
 - Tarefa: S4b (`docs/STATE.md`), M3 — patches locais da rota A (ADR-0001/0010)
-- Orçamento (restrição 2, ≤ 400 linhas): **144 inserções / 6 remoções, 7
-  arquivos** (`git diff --stat b58f3fe6cd1..HEAD`; evidência
-  `docs/evidence/S4b/patch-commit.txt`) — folga de 256 linhas para a parte c.
+- Orçamento (restrição 2, ≤ 400 linhas de inserções): **395 inserções / 15
+  remoções, 9 arquivos** (`git diff --numstat b58f3fe6cd1..HEAD`;
+  `docs/evidence/S4b/series-apply-verify.txt`) — folga de 5 linhas.
+  Nenhum elemento dedicado: a opção 1 do ADR-0001 bastou.
 
 ## O que foi entregue (partes a+b)
 
@@ -18,9 +20,14 @@ importados como dmabuf — sem readback) e o WebRender as compõe na cena por um
 handler de imagem externa novo, `Embedder`.
 
 Commit no clone de trabalho: `third_party/servo` (branch `shellkit/patches`,
-base `b58f3fe6cd1` = pin), commit `5f99059866e68655f7a9a6b28add9ab6fd0f4bbc`.
-Série exportada: `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
-(sha256 `220a4de6…9fd`; evidência `docs/evidence/S4b/series-export.txt`).
+base `b58f3fe6cd1` = pin), commits `5f99059866e68655f7a9a6b28add9ab6fd0f4bbc`
+(a+b) e `f02d8868fb00a8304656246d6da84e03bb71b5eb` (c).
+Série exportada, em ordem:
+`patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
+e `patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch`
+(sha256 em `docs/evidence/S4b/series-export-part-c.txt`; aplicação conferida
+em clone temporário da base pinada em
+`docs/evidence/S4b/series-apply-verify.txt`).
 
 Por arquivo (diff `git show 5f99059866e`):
 
@@ -73,62 +80,84 @@ Comandos exatos e saída bruta em `docs/evidence/S4b/`:
    `read_framebuffer_to_image`/`glReadPixels`/`ExportMem`/`take_screenshot`.
    Um fixture temporário com `glReadPixels` em `patches/servo/` produziu FAIL
    e exit=1, confirmando que a série não depende mais de conferência manual.
-5. **Orçamento** — `patch-commit.txt`: 144 inserções ≤ 400 (restrição 2).
+5. **Orçamento** — `patch-commit.txt` (a+b) e `series-apply-verify.txt` (a+b+c):
+   395 inserções ≤ 400 (restrição 2).
+6. **Compilação da parte c** — `cargo-check-part-c.log`: `cargo check -j 2`
+   no workspace raiz → `Finished dev profile ... in 42.62s`, **EXIT=0**;
+   `rustfmt --check --edition 2024` limpo nos cinco arquivos patchados.
+7. **Gancho ponta-a-ponta (sem cliente real)** — `s4b-harness.log`:
+   `cargo run -p shellkit-web --example s4b-harness` com página real contendo
+   `<canvas data-shellkit-external-image="client-1">` + `getContext("2d")`:
+   `registered|ExternalImageId(1)|#1:91|320x200|client-1`, resize para
+   `400x200` com o **mesmo** id, `unregistered` na remoção do atributo e
+   re-registro com `ExternalImageId(2)`/`client-2` — **EXIT=0**. O harness
+   prova a ponte script→embedder→provider; não prova os invariantes 5.3.
+8. **Série completa** — `series-export-part-c.txt` (sha256 dos dois patches) e
+   `series-apply-verify.txt`: os dois patches aplicam **em ordem** num clone
+   limpo da base pinada (`git clone referecias/servo` + `git apply`), **EXIT=0**.
+   `api-check --verify-ledger` com as entradas da parte c: **146 ok, 0 falhas**
+   (`api-check.txt`); `no-readback.sh`: **VERDE**, incluindo `patches/**/*.patch`
+   (`no-readback.txt`).
 
 ## Invariantes da SPEC 5.3 (critérios de saída do S4b/M3)
 
 | Invariante | Estado neste incremento |
 |---|---|
-| Input ≤ 1 px sob transform | **Não demonstrado** — exige parte c + roteamento de input (S6); o mecanismo não toca input |
-| Release só após unlock | **Ganho estrutural** — `unlock` é chamado pelo WebRender após o último uso; falta demo com cliente real + sincronização com fences (risco S3) |
-| `image_epoch <= display_list_epoch` | **Não implementado** — rastreamento de época é do lado do embedder (provider); o mecanismo não impõe política |
+| Input ≤ 1 px sob transform | **Não demonstrado** — o gancho expõe o `ImageKey`; falta roteamento de input (S6) e cliente real instrumentado |
+| Release só após unlock | **Ganho estrutural** — `unlock` é chamado pelo WebRender após o último uso; o id permanece no gerenciador até o fim do frame em voo (corrigido no harness); falta demo com cliente real + fences (risco S3) |
+| `image_epoch <= display_list_epoch` | **Não implementado** — o provider publica epochs por `paint_proxy().update_image`; o gancho não impõe a ordem |
 | Frame callbacks após present | **Não implementado** — integração com o frame clock do compositor (M3) |
 
-Ou seja: o mecanismo é pré-requisito, não prova. Os critérios de saída do M3
-(gate G3) provam-se na demo ponta-a-ponta, no incremento seguinte.
+Ou seja: mecanismo + gancho são pré-requisitos, não prova. Os critérios de saída
+do M3 (gate G3) provam-se na demo ponta-a-ponta, incremento seguinte.
 
-## Parte (c) — gancho canvas: análise e adiamento
+## Parte (c) — gancho `canvas-reuse` (entregue, opção 1 do ADR-0001)
 
-Objetivo: casar a imagem externa do embedder com um nó do DOM (canvas-reuse —
-preferência do ADR-0001) para que o display list a compova.
+Um atributo em `<canvas>` — `data-shellkit-external-image="rotulo"` — marca o
+elemento. Nenhum elemento dedicado foi criado e `layout` não foi alterado:
+o display list continua publicando o mesmo `ImageKey` que o canvas já usava.
 
-**Bloqueio identificado:** o `ImageKey` do canvas é gerado em `script`
-(`image_cache().get_image_key()`; `htmlcanvaselement.rs:208-222`) e vive em
-`layout` (`CanvasInfo::source`; `replaced.rs:130`; consumo em
-`display_list::visit_image`). O embedder não tem rota pública para obtê-lo:
+Fluxo (pontas verificadas no harness `s4b-harness`):
 
-- via JS: `ImageKey` não é exposto a script;
-- via PaintAPI: `generate_image_key_blocking` gera uma chave **nova**, mas
-  nenhum nó do display list a referencia → nada compõe;
-- via handler WebGL: é a rota B do S4a — **NO-GO** (surfman 0.14.0 não
-  importa dmabuf; ledger, "Entradas adicionais do S4a").
+1. `HTMLCanvasElement::set_rendering_context` cria o `ImageKey` como sempre. Com
+   o atributo presente, **não** chama `rendering_context.set_image_key`: isso
+   impede que o canvas sobrescreva o registro externo com pixels raw.
+2. `Window::send_to_embedder` envia `EmbedderMsg::CanvasExternalImage` com
+   `ImageKey`, rótulo e tamanho em pixels do dispositivo.
+3. `ServoInner::register_canvas_external_image` aloca um `ExternalImageId`
+   `Embedder`, registra o `ImageKey` no WebRender como
+   `SerializableImageData::External` e notifica
+   `EmbedderExternalImageProvider::registered(id, key, size, label)`.
+4. O `image_key` permanece em `HTMLCanvasData` → `LayoutNode::as_canvas` →
+   `display_list::visit_image`: a textura do cliente entra na cena pelo mesmo
+   caminho de sempre, com `border-radius`/`opacity`/`transform` do CSS.
+5. Remoção do atributo (ou `unbind_from_tree`) envia
+   `UnregisterCanvasExternalImage`; o provedor é notificado e o caminho raw do
+   canvas é restaurado com um `ImageKey` **novo** (evita add+delete da mesma
+   chave no canvas thread). O `ExternalImageId` permanece no gerenciador
+   porque o WebRender pode ainda fazer `unlock` de um frame em voo — removê-lo
+   causava `Tried to get unknown external image` (bug encontrado e corrigido
+   pelo harness).
+6. `width`/`height` reafirmam o registro com o mesmo id e o novo tamanho
+   (`CrossProcessPaintApi::update_image`).
+7. `HTMLCanvasElement::update_rendering` não pede ao renderer que espere por
+   upload raw enquanto o gancho está ativo — o conteúdo é do embedder, que
+   deve publicar epochs pelo próprio `paint_proxy().update_image(...)`.
 
-Opções para (c) — ambas dentro do ADR-0001 (exceção `script`/`layout` ≤ 400
-linhas; orçamento atual: 144 usados):
-
-1. **Gancho mínimo script/layout** (preferido pelo ADR-0001): expor o
-   `ImageKey` do canvas ao embedder (ex.: nova paint message, ou consulta
-   embedder→script na criação/atualização do elemento canvas). Exige ADR?
-   Não — o ADR-0001 já aprovou explicitamente esta exceção, limitada ao
-   orçamento; exceder 400 linhas exigiria revisão do ADR.
-2. **Elemento dedicado**: o ADR-0001 manda **parar e pedir aprovação de
-   orçamento ao humano** — só se a opção 1 se mostrar insuficiente.
-
-**Decisão desta sessão:** adiar (c) para o próximo incremento (R4 — uma tarefa
-por vez). (a)+(b) formam um incremento coerente, compilável e exportável;
-(c) exige desenhar a ponte embedder↔`ImageKey` (toque em `script`, área que o
-ADR aprova mas que merece atenção dedicada e evidência própria). Fazer (c)
-meia-boca nesta sessão arriscaria violar R3/R7. A análise acima fica registrada
-para a próxima sessão não repeating o trabalho.
+A ponte usa três mensagens novas em `EmbedderMsg` (serializáveis), dois
+métodos default novos em `EmbedderExternalImageProvider` e duas APIs públicas
+em `Servo` (`register_canvas_external_image`/`unregister_canvas_external_image`).
+A rota B (handler WebGL) continua **NO-GO** e não foi reaproveitada como atalho.
 
 ## Próximos passos (em ordem)
 
-1. **S4b parte (c):** desenhar + implementar o gancho canvas-reuse mínimo
-   (opção 1 acima; ≤ 400 linhas no total do patch set).
-2. **Demo ponta-a-ponta:** cliente Wayland real (ex.: `foot`) → import dmabuf
-   → textura no grupo compartilhado → canvas → composição; medir os invariantes
-   5.3 (input ≤ 1 px, release/unlock, época, frame callbacks) — critérios do
-   gate G3.
+1. ~~**S4b parte (c):** gancho canvas-reuse mínimo~~ — **FEITO** nesta sessão
+   (opção 1; 395/400 linhas; sem elemento dedicado).
+2. **Demo ponta-a-ponta:** cliente Wayland real (ex.: `foot`, presente em
+   `/usr/bin/foot`; sessão `wayland-0` ativa) → import de buffer → textura no
+   grupo compartilhado → canvas → composição; medir os invariantes 5.3
+   (input ≤ 1 px, release/unlock, época, frame callbacks) — critérios do gate
+   G3. Exige spike próprio: compositor Wayland mínimo + cliente instrumentado.
 3. **Fences no scanout real** (risco herdado do S3; compositor real, M3/M4).
 
 ## Infraestrutura registrada junto

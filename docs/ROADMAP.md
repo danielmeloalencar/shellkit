@@ -13,7 +13,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
-| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b: mecanismo de imagem externa do embedder; série local `patches/servo/`, 144/400 linhas; parte c + demo pendentes) | 2026-12-06 |
+| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b+c entregues: mecanismo de imagem externa + gancho `canvas-reuse` por atributo; série local `patches/servo/`, 395/400 linhas; **demo ponta-a-ponta com cliente real e invariantes 5.3 pendentes** — gate G3) | 2026-12-06 |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
@@ -83,7 +83,7 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 
 ### M3 Janelas de clientes na cena
 
-- [ ] S4b conforme o ADR-0001 (rota A, ou a alternativa aprovada pelo humano) — partes a+b entregues 2026-12-06 (mecanismo de imagem externa do embedder; `docs/spikes/S4b/REPORT.md`); restam parte c (gancho canvas) e demo ponta-a-ponta
+- [ ] S4b conforme o ADR-0001 (rota A, ou a alternativa aprovada pelo humano) — partes a+b+c entregues 2026-12-06 (mecanismo de imagem externa + gancho `canvas-reuse`; verificação do gancho em `docs/evidence/S4b/s4b-harness.log`; `docs/spikes/S4b/REPORT.md`); resta a demo ponta-a-ponta com cliente Wayland real e os invariantes 5.3
 - [ ] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica; atalhos por tabela; cursor
 - [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell
 

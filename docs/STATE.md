@@ -1,16 +1,16 @@
 # STATE
 
-Atualizado: 2026-12-06 (UTC) · Sessão: 7 (S4b: mecanismo do patch local)
+Atualizado: 2026-12-06 (UTC) · Sessão: 8 (S4b: gancho `canvas-reuse`)
 
 ## Tarefa atual
 
-M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. Parte (c) (gancho canvas) adiada com análise (sem rota limpa para o `ImageKey` do canvas sem tocar `script`/`layout` — exceção aprovada pelo ADR-0001 ≤ 400 linhas; handler WebGL = rota B NO-GO). **Tarefa atual: S4b parte (c) + demo ponta-a-ponta** (invariantes 5.3, gate G3). Nada upstream (ADR-0010).
+M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas; `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Tarefa atual: demo ponta-a-ponta com cliente Wayland real** (invariantes 5.3, gate G3). Nada upstream (ADR-0010).
 
 M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
 ## Feito (com evidência)
 
-- **S4b partes (a+b) = mecanismo entregue (PARCIAL)**: imagem externa do embedder no Servo patchado — `WebRenderImageHandlerType::Embedder`, trait `EmbedderExternalImageProvider` (lock/unlock), bridge `EmbedderExternalImages` (placeholder 0x0, sem panic), registro condicional em `Painter::new`, `ServoBuilder::embedder_external_image_provider` + `Servo::paint_proxy` + reexports; commit `5f99059866e` (`third_party/servo`, branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` (sha256 `220a4de6…`) aplica na base (`git -C referecias/servo apply --check`); 144/400 linhas (restrição 2); `cargo check -j 2` exit=0, 0 erros, nenhum warning do código novo; ledger seção "S4b" (10 entradas) + gate `api-check --verify-ledger` 124 ok/0 falhas; no-readback VERDE varrendo código e `patches/**/*.patch`, com teste negativo da série · evidência `docs/evidence/S4b/` (`patch-commit.txt`, `series-export.txt`, `cargo-check.log`, `api-check.txt`, `no-readback.txt`) · relatório `docs/spikes/S4b/REPORT.md` · infra: `third_party/` fora do git (`.gitignore`; decisão ADR-0004 no primeiro patch real), `shellkit-web` depende de `third_party/servo` (`servo`+`net_traits`, mesma árvore — lockfile)
+- **S4b partes (a+b+c) = mecanismo + gancho entregues (PARCIAL)**: imagem externa do embedder no Servo patchado — `WebRenderImageHandlerType::Embedder`, trait `EmbedderExternalImageProvider` (lock/unlock + registered/unregistered), bridge `EmbedderExternalImages` (placeholder 0x0, sem panic), registro condicional em `Painter::new`, `ServoBuilder::embedder_external_image_provider` + `Servo::paint_proxy` + reexports; gancho `data-shellkit-external-image` em `<canvas>` reusa o `ImageKey` existente (sem elemento dedicado, sem tocar `layout`) e casou-o ao `ExternalImageId` `Embedder`; commits `5f99059866e` (a+b) e `f02d8868fb0` (c) em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` + `0002-*.patch` aplica na base em clone temporário; 395/400 linhas (restrição 2); `cargo check -j 2` exit=0; harness `s4b-harness` (`docs/evidence/S4b/s4b-harness.log`, EXIT=0) com registered/resize/unregistered/re-register; ledger seções "S4b" e "S4b parte (c)"; `api-check --verify-ledger` 146 ok/0 falhas; `no-readback` VERDE varrendo código e `patches/**/*.patch` · evidência `docs/evidence/S4b/` · relatório `docs/spikes/S4b/REPORT.md` · infra: `third_party/` fora do git (`.gitignore`; ADR-0004), `shellkit-web` depende de `third_party/servo` (`servo`+`net_traits`+`euclid`, mesma árvore — lockfile)
 - **S3 = GO parcial** (fechamento: soak pendente): `EglRenderingContext` (implementa `servo::RenderingContext`) sobre `EGLContext::new_shared` com o `GlesRenderer` winit; WebRender pinta em FBO+textura; Smithay exibe via `GlesTexture::from_raw` + `render_texture_from_to` + `submit` — **zero-copy, sem readback** · `RefreshDriver` (`WinitFrameClock`) ligado ao loop winit destrava animação CSS (t0/t1 matrices diferentes; **S1 fechado**) · jitter release 60 s: sem carga p50/p95/p99 = 0.014/0.734/10.118 ms (3526 submits), com carga = 0.013/0.620/2.065 ms (3583 submits) · harnesses `crates/shellkit-web/examples/s3-harness.rs` e `s3-topology.rs` · evidência `docs/evidence/S3/` (smoke-run-1, full-run-dev-1, release-run-1, topology-t1/t2, no-readback, cargo-vendor) · relatório `docs/spikes/S3/REPORT.md`
 - **ADR-0003 ACEITO 2026-12-05** (humano; T2: único `WebView` cobrindo o espaço virtual; 2º WebView custa ~70 MB baseline; jitter equivalente; proxy 1 janela por limitação medida do winit 0.31-beta — 2 event loops/thread não suportados; **limitação do proxy e condição de reversão no M4 com DRM multi-saída real registradas no ADR**) · `docs/adr/0003-topologia-webview.md` · G2 fechado
 - **Store do `@shellkit/core` CONCLUÍDA** (`packages/core/src/store.ts`): `ShellStore` com `getSnapshot`/`subscribe` estáveis para `useSyncExternalStore`, `subscribeSelected` (recorte muda só quando o valor muda), `hydrate` (cópia profunda congelada do snapshot do `shell.hello`), `apply` e `consume` (patches `state.replace`/`set`/`remove`, seq duplicata ignorado, lacuna ⇒ `unavailable` + `onGap`, eventos de domínio só avançam o seq), `StoreError` tipado · 10 testes `node --test` em `packages/core/test/store.test.mjs`; `npm run typecheck` limpo; `typecheck:bad` ainda falha com 4 erros (gate negativo preservado); `api-check --verify-ledger`: 114 ok/0 falhas · evidência `docs/evidence/M1/core-store.txt`; ledger com 6 entradas próprias seção M1
@@ -42,18 +42,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
 - Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
-- **S4b PARCIAL**: mecanismo (partes a+b) entregue e verificado; restam a parte (c) (gancho canvas-reuse — análise e opções em `docs/spikes/S4b/REPORT.md`) e a demo ponta-a-ponta com cliente real (invariantes 5.3, gate G3). Os invariantes 5.3 **não** são provados pelo mecanismo sozinho: ele é pré-requisito, não prova.
+- **S4b PARCIAL**: mecanismo (a+b) e gancho `canvas-reuse` (c) entregues e verificados; resta ** apenas** a demo ponta-a-ponta com cliente Wayland real (invariantes 5.3, gate G3). Os invariantes 5.3 **não** são provados pelo mecanismo/gancho: são pré-requisitos, não prova. `foot` e `weston-terminal` existem em `/usr/bin` e há sessão `wayland-0`, mas integrar um compositor mínimo + cliente instrumentado é spike separado (R4/R10).
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
 - `no-readback.sh` parte runtime: pendente até existir `shellkitd` (M2+).
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
 
 ## Próxima ação exata
 
-1. **S4b parte (c) (tarefa corrente, uma por sessão R4/R10):** gancho
-   canvas-reuse mínimo (exceção `script`/`layout` do ADR-0001, ≤ 400 linhas no
-   total do patch set — 144 já usados) + demo ponta-a-ponta com cliente
-   Wayland real medindo os invariantes 5.3 (gate G3); **nenhum** issue/PR/
-   upstream (ADR-0010). Análise e opções em `docs/spikes/S4b/REPORT.md`.
+1. **Demo ponta-a-ponta (tarefa corrente, spike separado R4/R10):** cliente
+   Wayland real (`foot`/`weston-terminal` disponíveis) → import de buffer →
+   textura no grupo compartilhado → `ImageKey` do canvas → composição; medir
+   os invariantes 5.3 (input ≤ 1 px, release/unlock, época, frame callbacks)
+   para fechar o gate G3. Exige compositor Wayland mínimo e cliente
+   instrumentado; planejar orçamento antes de começar. **Nenhum** issue/PR/
+   upstream (ADR-0010). Plano em `docs/spikes/S4b/REPORT.md`.
 2. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
    realista quando `shellkitd` existir (ADR-0011).
 3. Revalidar T2 no M4 com DRM multi-saída real (condição de reversão do
@@ -68,7 +70,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 - Gate G1 decidido pelo humano (2026-12-05): ver ADRs ACEITOS acima.
 - **ADR-0010 ACEITO (2026-12-05):** proibido issue/PR/qualquer contato upstream em servo/servo ou smithay; patches **locais** em `third_party/<projeto>` (branch `shellkit/patches`) + série em `patches/<projeto>/`, upstreamáveis em forma, sem submissão. Issue #50537 retirada. Consequência aceita: revalidar/rebasear a série a cada atualização de pin; MPL-2.0 segue valendo nos arquivos patchados. Restrição 2 (≤ 400 linhas, áreas permitidas) continua valendo.
 - **ADR-0004 — decisão do primeiro patch real (2026-12-06, S4b):** `third_party/` fica **fora** do git do shellkit (`.gitignore`); o clone é recriável de `referecias/` @ pin + série `patches/servo/` (comandos em `docs/PINS.md` e `docs/evidence/S4b/series-export.txt`). O que sempre entra no git é `patches/`, como prevê o ADR.
-- **S4b parte (c) adiada (2026-12-06, análise no relatório):** não há rota limpa para casar a imagem externa do embedder com o `ImageKey` do canvas sem tocar `script`/`layout` (opção 1 do relatório — dentro do ADR-0001, ≤ 400 linhas) ou criar elemento dedicado (exigiria aprovação humana de orçamento — ADR-0001 manda parar). Handler WebGL = rota B NO-GO (S4a). (a)+(b) fecham como incremento coerente/compilável/exportável (R4).
+- **S4b parte (c) = opção 1 do ADR-0001 (2026-12-06):** atributo `data-shellkit-external-image` em `<canvas>` casou o `ImageKey` existente ao `ExternalImageId` `Embedder`. Elemento dedicado **não** foi necessário (não houve pedido de aprovação de orçamento). Handler WebGL = rota B NO-GO (S4a), não usado como atalho. Patch set: 395/400 linhas.
 - Builds padrão (com media/udev) são o estado corrente do ambiente; contornos da sessão 1 (`default_base`, anvil sem udev) ficam só como histórico.
 
 ## Riscos novos
@@ -108,11 +110,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   Servo/Smithay) é manutenção 100% local — a cada atualização de pin, a
   série em `patches/` é rebaseada e revalidada (`api-check --verify-ledger`).
   Custo aceito pelo humano; automatizável.
-- **S4b/mecanismo sem rota DOM:** o handler `Embedder` só compõe quando um nó
-  do display list referencia o `ImageKey` — até a parte (c), registrar imagem
-  não tem efeito visual; risco de tratar o mecanismo como "pronto" sem demo.
-  Mitigação: os invariantes 5.3 e o gate G3 só fecham com a demo ponta-a-ponta
-  (próxima sessão).
+- **S4b/gancho sem cliente real:** o `ImageKey` do canvas já chega ao handler
+  `Embedder` e o provider recebe registered/resize/unregistered (harness), mas
+  nenhum cliente Wayland foi ligado à textura ainda. Risco de tratar o gancho
+  como prova dos invariantes 5.3. Mitigação: gate G3 só fecha com a demo
+  ponta-a-ponta (próxima sessão); `foot`/`weston` disponíveis no ambiente.
+- **S4b/unlock após remoção:** o `ExternalImageId` é mantido no gerenciador
+  após unregister para não panificar o `unlock` de um frame em voo; isso deixa
+  uma entrada por canvas removido no mapa do handler (vazamento pequeno e
+  limitado). Se a demo com milhares de janelas mostrar crescimento, revisar
+  com ADR/novo patch.
 - **S4b/lockfile:** as deps de path do servo no `shellkit-web` (`servo` e
   `net_traits`) precisam vir da **mesma** árvore (`third_party/servo`); misturar
   `referecias/` e `third_party/` gera "package collision in the lockfile"
