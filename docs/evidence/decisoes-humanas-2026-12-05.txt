@@ -59,3 +59,21 @@ ao final deste arquivo no commit seguinte (evidência bruta: `git push` e
 - Próxima sessão: patches locais do S4b (ADR-0001/0010) em `third_party/` e
   `patches/`. Nada upstream (sem issue, PR ou contato com servo/servo e
   smithay, ADR-0010).
+
+## 3. Push dos commits locais — verificação bruta
+
+$ timeout 120 git push origin main
+To https://github.com/danielmeloalencar/shellkit.git
+   f2dd8a4..e689926  main -> main
+push_exit=0
+
+$ git rev-parse HEAD
+e689926b64a667f9bf5a9adf3070a2d3d234092b
+
+$ timeout 60 git ls-remote origin refs/heads/main
+e689926b64a667f9bf5a9adf3070a2d3d234092b	refs/heads/main
+
+$ git status --short
+(vazio — arvore limpa apos o commit das decisoes)
+
+carimbo: 2026-12-06T01:44:34Z
