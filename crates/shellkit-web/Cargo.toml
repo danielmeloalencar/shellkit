@@ -56,6 +56,9 @@ gleam = "0.15"
 glow = "0.17"
 # Erro do trait RenderingContext (surfman::Error) — mesma versão do lock.
 surfman = "0.14"
+# Tamanho não tipado do `EmbedderExternalImageProvider::lock` (euclid 0.22.14
+# no lock do Servo); usado pelo harness S4b para implementar o provider.
+euclid = "0.22"
 # winit: tipo PumpStatus do dispatch_new_events (mesma versão do lock do
 # Smithay; ledger "S3").
 winit = "0.31.0-beta.4"

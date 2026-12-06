@@ -1,0 +1,47 @@
+ac31b9fbdd4a9e1b8c803090c77d62a758673e13ff8363cb9952a7a6bed1c094  patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+784c22acff327f67726a589a9ef3618ffbfd145554b5022502c62b40bc9e3c5f  patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
+Checking patch components/paint/embedder_external_images.rs...
+Checking patch components/paint/lib.rs...
+Checking patch components/paint/paint.rs...
+Checking patch components/paint/painter.rs...
+Checking patch components/servo/lib.rs...
+Checking patch components/servo/servo.rs...
+Checking patch components/shared/paint/lib.rs...
+Checking patch components/script/dom/html/embedded_content/htmlcanvaselement.rs...
+Checking patch components/servo/lib.rs...
+error: while searching for:
+};
+// Embedder external-image API (shellkit S4b, rota A): the embedder implements
+// `EmbedderExternalImageProvider`, supplies it through
+// `ServoBuilder::embedder_external_image_provider`, and registers images via
+// `Servo::paint_proxy` (`add_image`/`update_image`/`delete_image`).
+pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};
+// Expose our profile traits for servoshell, so we can instrument code there, but don't
+// add it as an official API.
+
+error: patch failed: components/servo/lib.rs:84
+error: components/servo/lib.rs: patch does not apply
+Checking patch components/servo/servo.rs...
+error: while searching for:
+pub use paint_api::rendering_context::RenderingContext;
+use paint_api::{
+    CrossProcessPaintApi, EmbedderExternalImageProvider, PaintMessage, PaintProxy,
+};
+use profile::{mem as profile_mem, time as profile_time};
+use profile_traits::mem::MemoryReportResult;
+
+error: patch failed: components/servo/servo.rs:44
+error: components/servo/servo.rs: patch does not apply
+Checking patch components/shared/embedder/lib.rs...
+Checking patch components/shared/paint/lib.rs...
+error: while searching for:
+    fn lock(&mut self, id: u64) -> Option<(u32, UntypedSize2D<i32>)>;
+    /// The embedder may recycle the client buffer after this call.
+    fn unlock(&mut self, id: u64);
+}
+
+/// List of WebRender external images to be shared among all external image
+
+error: patch failed: components/shared/paint/lib.rs:579
+error: components/shared/paint/lib.rs: patch does not apply
+APPLY_EXIT=1

@@ -16,11 +16,15 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 
 | Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
 |---|---|---|---|---|
-| servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `5f99059866e68655f7a9a6b28add9ab6fd0f4bbc` |
+| servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `f02d8868fb00a8304656246d6da84e03bb71b5eb` (parte c; `5f99059866e` = partes a+b) |
 
-- Série versionada: `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
-  (sha256 em `docs/evidence/S4b/series-export.txt`; aplica na base pinada —
-  `git apply --check`). O que **sempre** entra no git é `patches/`.
+- Série versionada (em ordem):
+  `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
+  e `patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch`
+  (sha256 em `docs/evidence/S4b/series-export-part-c.txt`; aplica na base
+  pinada, verificada em clone temporário —
+  `docs/evidence/S4b/series-apply-verify.txt`). O que **sempre** entra no git
+  é `patches/`.
 - `third_party/` fica **fora** do git do shellkit (`.gitignore`; decisão
   ADR-0004 no primeiro patch real, 2026-12-06 — ver `docs/adr/0004-local-dos-patches.md`).
   Clone recriável:
@@ -28,6 +32,7 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   git clone referecias/servo third_party/servo
   git -C third_party/servo checkout -b shellkit/patches b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
   git -C third_party/servo am /home/daniel/shellkit/patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+  git -C third_party/servo am /home/daniel/shellkit/patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
   ```
 - Exportar a série (use `-o` **absoluto**: com `git -C`, um `-o` relativo cai
   dentro do clone — armadilha ocorrida no S4b):

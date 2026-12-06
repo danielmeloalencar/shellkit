@@ -1,0 +1,487 @@
+From f02d8868fb00a8304656246d6da84e03bb71b5eb Mon Sep 17 00:00:00 2001
+From: Daniel Alencar <danielmalencar2011@gmail.com>
+Date: Sun, 6 Dec 2026 02:43:04 -0300
+Subject: [PATCH 2/2] script(S4b): hook canvas ImageKey to embedder external
+ image
+
+---
+ .../embedded_content/htmlcanvaselement.rs     | 108 ++++++++++++++-
+ components/servo/lib.rs                       |   7 +-
+ components/servo/servo.rs                     | 124 +++++++++++++++++-
+ components/shared/embedder/lib.rs             |   8 +-
+ components/shared/paint/lib.rs                |  19 ++-
+ 5 files changed, 254 insertions(+), 12 deletions(-)
+
+diff --git a/components/script/dom/html/embedded_content/htmlcanvaselement.rs b/components/script/dom/html/embedded_content/htmlcanvaselement.rs
+index 36170064552..fb9b9f6038d 100644
+--- a/components/script/dom/html/embedded_content/htmlcanvaselement.rs
++++ b/components/script/dom/html/embedded_content/htmlcanvaselement.rs
+@@ -6,6 +6,7 @@ use std::cell::Cell;
+ use std::rc::Rc;
+ 
+ use dom_struct::dom_struct;
++use embedder_traits::EmbedderMsg;
+ use euclid::default::Size2D;
+ use html5ever::{LocalName, Prefix, local_name, ns};
+ use js::context::NoGC;
+@@ -28,6 +29,7 @@ use servo_media::streams::MediaStreamType;
+ use servo_media::streams::registry::MediaStreamId;
+ use style::attr::AttrValue;
+ use webrender_api::ImageKey;
++use webrender_api::units::DeviceIntSize;
+ 
+ use crate::canvas_context::{CanvasContext, RenderingContext};
+ #[cfg(feature = "webgl")]
+@@ -59,7 +61,7 @@ use crate::dom::imagebitmaprenderingcontext::ImageBitmapRenderingContext;
+ use crate::dom::mediastream::MediaStream;
+ use crate::dom::mediastreamtrack::MediaStreamTrack;
+ use crate::dom::node::virtualmethods::VirtualMethods;
+-use crate::dom::node::{Node, NodeDamage, NodeTraits};
++use crate::dom::node::{BindContext, Node, NodeDamage, NodeTraits, UnbindContext};
+ use crate::dom::offscreencanvas::OffscreenCanvas;
+ use crate::dom::values::UNSIGNED_LONG_MAX;
+ #[cfg(feature = "webgl")]
+@@ -91,6 +93,9 @@ pub(crate) struct HTMLCanvasElement {
+     /// itself which will take care of cleaning it up.
+     #[no_trace]
+     image_key: Cell<Option<ImageKey>>,
++
++    /// Whether the shellkit external-image hook is active for this canvas.
++    external_image_active: Cell<bool>,
+ }
+ 
+ impl HTMLCanvasElement {
+@@ -105,6 +110,7 @@ impl HTMLCanvasElement {
+             callback_id: Cell::new(0),
+             blob_callbacks: DomRefCell::new(FxHashMap::default()),
+             image_key: Default::default(),
++            external_image_active: Cell::new(false),
+         }
+     }
+ 
+@@ -135,6 +141,52 @@ impl HTMLCanvasElement {
+         Size2D::new(self.Width(), self.Height())
+     }
+ 
++    fn external_image_label(&self) -> Option<String> {
++        self.upcast::<Element>()
++            .get_attribute_string_value(&LocalName::from("data-shellkit-external-image"))
++    }
++
++    fn notify_external_image_registered(&self, label: &str) {
++        let Some(image_key) = self.image_key.get() else {
++            return;
++        };
++        let size = self.get_size();
++        let window = self.owner_window();
++        window.send_to_embedder(EmbedderMsg::CanvasExternalImage(
++            window.webview_id(),
++            image_key,
++            label.to_owned(),
++            DeviceIntSize::new(size.width as i32, size.height as i32),
++        ));
++    }
++
++    fn notify_external_image_unregistered(&self) {
++        if !self.external_image_active.get() {
++            return;
++        }
++        self.external_image_active.set(false);
++        let Some(image_key) = self.image_key.get() else {
++            return;
++        };
++        let window = self.owner_window();
++        window.send_to_embedder(EmbedderMsg::UnregisterCanvasExternalImage(
++            window.webview_id(),
++            image_key,
++        ));
++    }
++
++    /// Restore the normal raw-canvas path after the hook is removed. A fresh
++    /// `ImageKey` is allocated so the canvas thread never receives the same
++    /// key twice (which would add and immediately delete it).
++    fn restore_raw_image(&self, no_gc: &NoGC) {
++        let image_key = self.owner_window().image_cache().get_image_key();
++        self.image_key.set(image_key);
++        if let (Some(image_key), Some(context)) = (image_key, self.context()) {
++            context.set_image_key(image_key);
++        }
++        self.upcast::<Node>().dirty(no_gc, NodeDamage::Other);
++    }
++
+     pub(crate) fn origin_is_clean(&self) -> bool {
+         match *self.context_mode.borrow() {
+             Some(ref context) => context.origin_is_clean(),
+@@ -219,7 +271,12 @@ impl HTMLCanvasElement {
+         };
+         self.image_key.set(image_key);
+         if let Some(image_key) = image_key {
+-            rendering_context.set_image_key(image_key);
++            if let Some(label) = self.external_image_label() {
++                self.external_image_active.set(true);
++                self.notify_external_image_registered(&label);
++            } else {
++                rendering_context.set_image_key(image_key);
++            }
+         }
+     }
+ 
+@@ -397,8 +454,8 @@ impl HTMLCanvasElement {
+             Some(context) => context.get_image_data(),
+             None => {
+                 let size = self.get_size();
+-                if size.is_empty() ||
+-                    pixels::compute_rgba8_byte_length_if_within_limit(
++                if size.is_empty()
++                    || pixels::compute_rgba8_byte_length_if_within_limit(
+                         size.width as usize,
+                         size.height as usize,
+                     )
+@@ -423,6 +480,12 @@ impl HTMLCanvasElement {
+     pub(crate) fn update_rendering(&self, epoch: Epoch) -> Option<ImageKey> {
+         let context = self.context()?;
+         let image_key = self.image_key.get()?;
++        // While the hook is active the embedder owns the image contents: there
++        // is no raw canvas upload to wait for, so never ask the renderer to
++        // delay the frame for one.
++        if self.external_image_active.get() {
++            return None;
++        }
+         let pending = match &*context {
+             RenderingContext::Placeholder(..) => false,
+             RenderingContext::Context2d(context) => context.update_rendering(epoch),
+@@ -720,11 +783,48 @@ impl VirtualMethods for HTMLCanvasElement {
+             &local_name!("width") | &local_name!("height") => {
+                 self.recreate_contexts_after_resize();
+                 self.upcast::<Node>().dirty(cx.no_gc(), NodeDamage::Other);
++                if self.external_image_active.get() {
++                    if let Some(label) = self.external_image_label() {
++                        self.notify_external_image_registered(&label);
++                    }
++                }
++            },
++            _ if attr.local_name() == &LocalName::from("data-shellkit-external-image") => {
++                if mutation.is_removal() {
++                    self.notify_external_image_unregistered();
++                    self.restore_raw_image(cx.no_gc());
++                } else if let Some(label) = self.external_image_label() {
++                    if self.external_image_active.get() {
++                        self.notify_external_image_unregistered();
++                    }
++                    self.external_image_active.set(true);
++                    self.notify_external_image_registered(&label);
++                }
+             },
+             _ => {},
+         };
+     }
+ 
++    fn bind_to_tree(&self, cx: &mut js::context::JSContext, context: &BindContext) {
++        self.super_type().unwrap().bind_to_tree(cx, context);
++        if context.tree_connected
++            && !self.external_image_active.get()
++            && self.image_key.get().is_some()
++        {
++            if let Some(label) = self.external_image_label() {
++                self.external_image_active.set(true);
++                self.notify_external_image_registered(&label);
++            }
++        }
++    }
++
++    fn unbind_from_tree(&self, cx: &mut js::context::JSContext, context: &UnbindContext) {
++        self.super_type().unwrap().unbind_from_tree(cx, context);
++        if !context.tree_connected {
++            self.notify_external_image_unregistered();
++        }
++    }
++
+     fn attribute_affects_presentational_hints(&self, attr: AttrRef<'_>) -> bool {
+         match attr.local_name() {
+             &local_name!("width") | &local_name!("height") => true,
+diff --git a/components/servo/lib.rs b/components/servo/lib.rs
+index b7adf6cde53..84b6d2cc396 100644
+--- a/components/servo/lib.rs
++++ b/components/servo/lib.rs
+@@ -84,8 +84,9 @@ pub use paint_api::rendering_context::{
+ };
+ // Embedder external-image API (shellkit S4b, rota A): the embedder implements
+ // `EmbedderExternalImageProvider`, supplies it through
+-// `ServoBuilder::embedder_external_image_provider`, and registers images via
+-// `Servo::paint_proxy` (`add_image`/`update_image`/`delete_image`).
++// `ServoBuilder::embedder_external_image_provider`. Canvas image keys are
++// registered through `Servo::register_canvas_external_image`; the raw paint
++// channel remains available through `Servo::paint_proxy`.
+ pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};
+ // Expose our profile traits for servoshell, so we can instrument code there, but don't
+ // add it as an official API.
+@@ -111,7 +112,7 @@ pub use webrender_api::units::{
+     DeviceIntPoint, DeviceIntRect, DeviceIntSize, DevicePixel, DevicePoint, DeviceVector2D,
+ };
+ // Image types for the embedder external-image API (shellkit S4b, rota A).
+-pub use webrender_api::{ExternalImageData, ImageDescriptor, ImageKey};
++pub use webrender_api::{ExternalImageData, ExternalImageId, ImageDescriptor, ImageKey};
+ 
+ pub use crate::clipboard_delegate::{ClipboardDelegate, StringRequest};
+ #[cfg(feature = "gamepad")]
+diff --git a/components/servo/servo.rs b/components/servo/servo.rs
+index 8f47d9da5de..8639e41f850 100644
+--- a/components/servo/servo.rs
++++ b/components/servo/servo.rs
+@@ -30,7 +30,7 @@ use ipc_channel::ipc::{self, IpcSender};
+ use layout::LayoutFactoryImpl;
+ #[cfg(feature = "multiprocess")]
+ use layout_api::ScriptThreadFactory;
+-use log::{Log, Metadata, Record, debug, warn};
++use log::{Log, Metadata, Record, debug, error, warn};
+ use media::{GlApi, NativeDisplay, WindowGLContext};
+ use net::embedder::NetToEmbedderMsg;
+ #[cfg(feature = "multiprocess")]
+@@ -44,6 +44,7 @@ use paint::{InitialPaintState, Paint};
+ pub use paint_api::rendering_context::RenderingContext;
+ use paint_api::{
+     CrossProcessPaintApi, EmbedderExternalImageProvider, PaintMessage, PaintProxy,
++    SerializableImageData, WebRenderImageHandlerType,
+ };
+ use profile::{mem as profile_mem, time as profile_time};
+ use profile_traits::mem::MemoryReportResult;
+@@ -118,6 +119,11 @@ use crate::webview_delegate::{
+     AllowOrDenyRequest, AuthenticationRequest, BluetoothDeviceSelectionRequest, EmbedderControl,
+     FilePicker, NavigationRequest, PermissionRequest, ProtocolHandlerRegistration, WebResourceLoad,
+ };
++use webrender_api::units::DeviceIntSize;
++use webrender_api::{
++    ExternalImageData, ExternalImageId, ExternalImageType, ImageBufferKind, ImageDescriptor,
++    ImageKey,
++};
+ 
+ #[cfg(all(
+     feature = "media-gstreamer",
+@@ -263,6 +269,8 @@ struct ServoInner {
+     /// Channel for the embedder to generate image keys and register external
+     /// images (shellkit S4b, rota A). Exposed via [`Servo::paint_proxy`].
+     paint_proxy: PaintProxy,
++    /// External image ids allocated for canvas hooks (shellkit S4b).
++    embedder_external_image_ids: RefCell<std::collections::HashMap<ImageKey, ExternalImageId>>,
+     constellation_proxy: ConstellationProxy,
+     embedder_receiver: Receiver<EmbedderMsg>,
+     net_embedder_receiver: Receiver<NetToEmbedderMsg>,
+@@ -537,6 +545,95 @@ impl ServoInner {
+         }
+     }
+ 
++    fn register_canvas_external_image(
++        &self,
++        image_key: ImageKey,
++        size: DeviceIntSize,
++        label: &str,
++    ) -> Result<ExternalImageId, ()> {
++        if let Some(&external_image_id) = self.embedder_external_image_ids.borrow().get(&image_key)
++        {
++            // Re-assertion (canvas resize): keep the id, update the descriptor
++            // and notify the provider with the new size.
++            self.paint_proxy.cross_process_paint_api.update_image(
++                image_key,
++                ImageDescriptor {
++                    format: webrender_api::ImageFormat::BGRA8,
++                    size,
++                    stride: None,
++                    offset: 0,
++                    flags: webrender_api::ImageDescriptorFlags::empty(),
++                },
++                SerializableImageData::External(ExternalImageData {
++                    id: external_image_id,
++                    channel_index: 0,
++                    image_type: ExternalImageType::TextureHandle(ImageBufferKind::Texture2D),
++                    normalized_uvs: false,
++                }),
++                None,
++            );
++            if let Some(provider) = self.paint.borrow().embedder_external_image_provider() {
++                provider
++                    .borrow_mut()
++                    .registered(external_image_id, image_key, size, label);
++            }
++            return Ok(external_image_id);
++        }
++
++        let Some(provider) = self.paint.borrow().embedder_external_image_provider() else {
++            error!("canvas external image requested without an embedder provider");
++            return Err(());
++        };
++        let external_image_id = self
++            .paint
++            .borrow()
++            .webrender_external_image_id_manager()
++            .next_id(WebRenderImageHandlerType::Embedder);
++        self.paint_proxy.cross_process_paint_api.add_image(
++            image_key,
++            ImageDescriptor {
++                format: webrender_api::ImageFormat::BGRA8,
++                size,
++                stride: None,
++                offset: 0,
++                flags: webrender_api::ImageDescriptorFlags::empty(),
++            },
++            SerializableImageData::External(ExternalImageData {
++                id: external_image_id,
++                channel_index: 0,
++                image_type: ExternalImageType::TextureHandle(ImageBufferKind::Texture2D),
++                normalized_uvs: false,
++            }),
++            false,
++        );
++        provider
++            .borrow_mut()
++            .registered(external_image_id, image_key, size, label);
++        self.embedder_external_image_ids
++            .borrow_mut()
++            .insert(image_key, external_image_id);
++        Ok(external_image_id)
++    }
++
++    fn unregister_canvas_external_image(&self, image_key: ImageKey) {
++        if let Some(external_image_id) = self
++            .embedder_external_image_ids
++            .borrow_mut()
++            .remove(&image_key)
++        {
++            if let Some(provider) = self.paint.borrow().embedder_external_image_provider() {
++                provider
++                    .borrow_mut()
++                    .unregistered(external_image_id, image_key);
++            }
++            // WebRender may still unlock a frame referencing this id; removing
++            // it here panics in `WebRenderExternalImageHandlers::unlock`.
++            self.paint_proxy
++                .cross_process_paint_api
++                .delete_image(image_key);
++        }
++    }
++
+     fn handle_embedder_message(&self, message: EmbedderMsg) {
+         match message {
+             EmbedderMsg::Status(webview_id, status_text) => {
+@@ -869,6 +966,14 @@ impl ServoInner {
+                     webview.process_accessibility_tree_update(tree_update, epoch);
+                 }
+             },
++            EmbedderMsg::CanvasExternalImage(_, image_key, label, size) => {
++                if let Err(()) = self.register_canvas_external_image(image_key, size, &label) {
++                    warn!("Failed to register canvas external image");
++                }
++            },
++            EmbedderMsg::UnregisterCanvasExternalImage(_, image_key) => {
++                self.unregister_canvas_external_image(image_key);
++            },
+         }
+     }
+ 
+@@ -1136,6 +1241,7 @@ impl Servo {
+             delegate: RefCell::new(Rc::new(DefaultServoDelegate)),
+             paint,
+             paint_proxy,
++            embedder_external_image_ids: Default::default(),
+             network_manager: Rc::new(RefCell::new(NetworkManager::new(
+                 public_resource_threads.clone(),
+                 private_resource_threads.clone(),
+@@ -1230,6 +1336,22 @@ impl Servo {
+         &self.0.paint_proxy
+     }
+ 
++    /// Register a canvas `image_key` as an embedder-owned external image.
++    pub fn register_canvas_external_image(
++        &self,
++        image_key: ImageKey,
++        size: DeviceIntSize,
++        label: &str,
++    ) -> Result<ExternalImageId, ()> {
++        self.0
++            .register_canvas_external_image(image_key, size, label)
++    }
++
++    /// Remove an embedder canvas registration and delete its WebRender image.
++    pub fn unregister_canvas_external_image(&self, image_key: ImageKey) {
++        self.0.unregister_canvas_external_image(image_key);
++    }
++
+     pub fn site_data_manager(&self) -> &SiteDataManager {
+         &self.0.site_data_manager
+     }
+diff --git a/components/shared/embedder/lib.rs b/components/shared/embedder/lib.rs
+index 26ac5b9e618..31ec49f07a5 100644
+--- a/components/shared/embedder/lib.rs
++++ b/components/shared/embedder/lib.rs
+@@ -44,11 +44,11 @@ use style::queries::values::PrefersColorScheme;
+ use style_traits::CSSPixel;
+ use url::Url;
+ use uuid::Uuid;
+-use webrender_api::ExternalScrollId;
+ use webrender_api::units::{
+     Au, DeviceIntPoint, DeviceIntRect, DeviceIntSize, DevicePixel, DevicePoint, DeviceRect,
+     DeviceVector2D, LayoutPoint, LayoutRect, LayoutSize, LayoutVector2D,
+ };
++use webrender_api::{ExternalScrollId, ImageKey};
+ 
+ pub use crate::embedder_controls::*;
+ pub use crate::geolocation::*;
+@@ -572,6 +572,12 @@ pub enum EmbedderMsg {
+     InputEventsHandled(WebViewId, Vec<InputEventOutcome>),
+     /// Send the embedder an accessibility tree update.
+     AccessibilityTreeUpdate(WebViewId, TreeUpdate, Epoch),
++    /// A `<canvas>` marked for an embedder-owned external image. The payload
++    /// is the canvas `ImageKey`, the value of the shellkit hook attribute and
++    /// the canvas size in device pixels (shellkit S4b, rota A).
++    CanvasExternalImage(WebViewId, ImageKey, String, DeviceIntSize),
++    /// The canvas hook was removed or its element left the tree.
++    UnregisterCanvasExternalImage(WebViewId, ImageKey),
+ }
+ 
+ impl Debug for EmbedderMsg {
+diff --git a/components/shared/paint/lib.rs b/components/shared/paint/lib.rs
+index 82f3577442c..48c03f69ba8 100644
+--- a/components/shared/paint/lib.rs
++++ b/components/shared/paint/lib.rs
+@@ -38,7 +38,7 @@ use servo_base::generic_channel::{
+     self, GenericCallback, GenericReceiver, GenericSender, GenericSharedMemory, SendError,
+ };
+ pub use webrender_api::ExternalImageSource;
+-use webrender_api::units::{DevicePixel, LayoutVector2D, TexelRect};
++use webrender_api::units::{DeviceIntSize, DevicePixel, LayoutVector2D, TexelRect};
+ use webrender_api::{
+     BuiltDisplayList, BuiltDisplayListDescriptor, ExternalImage, ExternalImageData,
+     ExternalImageHandler, ExternalImageId, ExternalScrollId, FontInstanceFlags, FontInstanceKey,
+@@ -239,8 +239,8 @@ impl CrossProcessPaintApi {
+         callback: Option<Box<dyn Fn(PaintMessage) + Send + 'static>>,
+     ) -> Self {
+         let callback = GenericCallback::new(move |msg| {
+-            if let Some(ref handler) = callback &&
+-                let Ok(paint_message) = msg
++            if let Some(ref handler) = callback
++                && let Ok(paint_message) = msg
+             {
+                 handler(paint_message);
+             }
+@@ -579,6 +579,19 @@ pub trait EmbedderExternalImageProvider {
+     fn lock(&mut self, id: u64) -> Option<(u32, UntypedSize2D<i32>)>;
+     /// The embedder may recycle the client buffer after this call.
+     fn unlock(&mut self, id: u64);
++    /// A canvas was marked for this embedder image. `label` is the value of
++    /// the canvas hook attribute; `key` is the canvas `ImageKey` used by the
++    /// display list.
++    fn registered(
++        &mut self,
++        _id: ExternalImageId,
++        _key: ImageKey,
++        _size: DeviceIntSize,
++        _label: &str,
++    ) {
++    }
++    /// The canvas hook was removed or its element left the tree.
++    fn unregistered(&mut self, _id: ExternalImageId, _key: ImageKey) {}
+ }
+ 
+ /// List of WebRender external images to be shared among all external image
+-- 
+2.47.3
+

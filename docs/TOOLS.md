@@ -47,7 +47,20 @@ Limitações observadas:
 - `git -C <alvo> apply --check --verbose <patch>` · verificação **somente
   leitura** de que a série aplica na árvore alvo (usada contra
   `referecias/servo` na base pinada — a referência nunca é escrita); exit 0 =
-  aplica (S4b, 2026-12-06)
+  aplica (S4b, 2026-12-06). Para série com **mais de um patch**, `apply --check`
+  contra a árvore limpa falha no 2º (ele espera o 1º aplicado): clonar a base
+  para `/tmp/opencode/` e rodar `git apply p1 p2` **de verdade** no clone
+  (validado em `docs/evidence/S4b/series-apply-verify.txt`).
+- `rustfmt --edition 2024 <arquivos>` e `rustfmt --check --edition 2024
+  <arquivos>` · formatação/verificação dos arquivos patchados do Servo (usa
+  `rustfmt.toml` da árvore: `style_edition = 2024`); `rustfmt` sem `--edition`
+  falha em `let chains` do próprio Servo. Cuidado: passar `components/servo/lib.rs`
+  faz o rustfmt seguir e reformatar **submódulos** (`geoclue.rs`, `webview.rs`,
+  `display_list.rs`, ...) — restaurar os não intencionais com `git checkout --`.
+- `cargo run -p shellkit-web --example s4b-harness -- <url>` · harness do
+  gancho canvas-reuse; prova `registered`/resize/`unregistered`/re-register
+  num `<canvas data-shellkit-external-image>` real, sem cliente Wayland
+  (`docs/evidence/S4b/s4b-harness.log`)
 - `cargo --version` (1.100.1), `rustup toolchain list`, `rustup run 1.99.1 rustc --version`,
   `cargo +1.99.1 build` · validados
 - `python3 --version` (3.13.5) · validado

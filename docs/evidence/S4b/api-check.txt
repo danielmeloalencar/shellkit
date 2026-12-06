@@ -1,4 +1,3 @@
-# api-check --verify-ledger — S4b (coletado em 2026-12-06T03:29:08Z)
 [OK]   trait RenderingContext (referecias/servo/components/shared/paint/rendering_context.rs:34)
 [OK]   RenderingContext::read_to_image (referecias/servo/components/shared/paint/rendering_context.rs:45)
 [OK]   RenderingContext::gleam_gl_api (referecias/servo/components/shared/paint/rendering_context.rs:63)
@@ -165,9 +164,36 @@
 [OK]   EmbedderExternalImages::new (third_party/servo/components/paint/embedder_external_images.rs:20)
 [OK]   Paint::embedder_external_image_provider (third_party/servo/components/paint/paint.rs:371)
 [OK]   InitialPaintState::embedder_external_image_provider (third_party/servo/components/paint/lib.rs:58)
-[OK]   ServoBuilder::embedder_external_image_provider (third_party/servo/components/servo/servo.rs:1626)
-[OK]   Servo::paint_proxy (third_party/servo/components/servo/servo.rs:1229)
-[OK]   reexport EmbedderExternalImageProvider PaintProxy SerializableImageData (third_party/servo/components/servo/lib.rs:89)
+[OK]   ServoBuilder::embedder_external_image_provider (third_party/servo/components/servo/servo.rs:1750)
+[OK]   Servo::paint_proxy (third_party/servo/components/servo/servo.rs:1337)
+[OK]   reexport EmbedderExternalImageProvider PaintProxy SerializableImageData (third_party/servo/components/servo/lib.rs:90)
+[OK]   Element::get_attribute_string_value (third_party/servo/components/script/dom/element/attributes/accessors.rs:104)
+[OK]   Window::webview_id (third_party/servo/components/script/dom/window/window.rs:2077) — linha desatualizada no ledger
+[OK]   Window::image_cache (third_party/servo/components/script/dom/window/window.rs:57) — linha desatualizada no ledger
+[OK]   Window::send_to_embedder (third_party/servo/components/script/dom/window/window.rs:961) — linha desatualizada no ledger
+[OK]   ImageCache::get_image_key (third_party/servo/components/shared/net/image_cache.rs:222)
+[OK]   VirtualMethods::bind_to_tree / unbind_from_tree (third_party/servo/components/script/dom/node/virtualmethods.rs:160) — linha desatualizada no ledger
+[OK]   BindContext / UnbindContext (third_party/servo/components/script/dom/node/context.rs:58) — linha desatualizada no ledger
+[OK]   AttributeMutation::is_removal (third_party/servo/components/script/dom/element/element.rs:6118)
+[OK]   EmbedderMsg::CanvasExternalImage (third_party/servo/components/shared/embedder/lib.rs:578)
+[OK]   EmbedderMsg::UnregisterCanvasExternalImage (third_party/servo/components/shared/embedder/lib.rs:580)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): EmbedderExternalImageProvider::registered / unregistered em third_party/servo/components/shared/paint/lib.rs
+[OK]   EmbedderExternalImageProvider::registered / unregistered (third_party/servo/components/shared/paint/lib.rs:594) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CrossProcessPaintApi::update_image em third_party/servo/components/shared/paint/lib.rs
+[OK]   CrossProcessPaintApi::update_image (third_party/servo/components/shared/paint/lib.rs:411)
+[OK]   PaintProxy.cross_process_paint_api (third_party/servo/components/shared/paint/lib.rs:58)
+[OK]   Paint::webrender_external_image_id_manager (third_party/servo/components/paint/paint.rs:366)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Servo::register_canvas_external_image em third_party/servo/components/servo/servo.rs
+[OK]   Servo::register_canvas_external_image (third_party/servo/components/servo/servo.rs:548) — linha desatualizada no ledger
+[OK]   Servo::unregister_canvas_external_image (third_party/servo/components/servo/servo.rs:618) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ServoBuilder::embedder_external_image_provider em third_party/servo/components/servo/servo.rs
+[OK]   ServoBuilder::embedder_external_image_provider (third_party/servo/components/servo/servo.rs:1750)
+[OK]   reexport ExternalImageId do crate servo (third_party/servo/components/servo/lib.rs:42) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): euclid::default::Size2D em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/lib.rs
+[OK]   euclid::default::Size2D (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/lib.rs:31) — linha desatualizada no ledger
+[OK]   ImageFormat (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:186)
+[OK]   DeviceIntSize (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/units.rs:370) — linha desatualizada no ledger
+[OK]   ExternalImageId (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:128) — linha desatualizada no ledger
 
 -- correções de linha (aplicar no ledger; coluna é informativa) --
 Servo::spin_event_loop: 1176 -> 330
@@ -200,5 +226,17 @@ winit::event_loop::pump_events::PumpStatus: 112 -> 106
 struct Response / campo body: 97 -> 44
 enum ResponseBody: 8 -> 47
 ShellStore: 190 -> 60
-api-check: 124 ok, 45 aviso(s), 0 falha(s)
-gate exit=0
+Window::webview_id: 537 -> 2077
+Window::image_cache: 666 -> 57
+Window::send_to_embedder: 3924 -> 961
+VirtualMethods::bind_to_tree / unbind_from_tree: 151 -> 160
+BindContext / UnbindContext: 8 -> 58
+EmbedderExternalImageProvider::registered / unregistered: 585 -> 594
+Servo::register_canvas_external_image: 1342 -> 548
+Servo::unregister_canvas_external_image: 1353 -> 618
+reexport ExternalImageId do crate servo: 115 -> 42
+euclid::default::Size2D: 105 -> 31
+DeviceIntSize: 32 -> 370
+ExternalImageId: 93 -> 128
+api-check: 146 ok, 50 aviso(s), 0 falha(s)
+EXIT=0

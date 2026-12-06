@@ -241,12 +241,46 @@ Métodos do `ProtocolHandler` e tipos de request/response usados pela ponte
 | `EmbedderExternalImages::new` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/embedder_external_images.rs | `pub fn new(provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>) -> Self` | 20 | diff | 2026-12-06 |
 | `Paint::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/paint.rs | getter devolvendo `Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>` (clone do campo; `None` = embedder não informou provider) | 371 | diff + grep -n | 2026-12-06 |
 | `InitialPaintState::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/lib.rs | campo `pub embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>` (ServoBuilder → Paint) | 58 | diff | 2026-12-06 |
-| `ServoBuilder::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | método de builder; recebe `provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>`; default `None` deixa o handler não registrado | 1626 | diff + grep -n | 2026-12-06 |
-| `Servo::paint_proxy` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn paint_proxy(&self) -> &PaintProxy` — o embedder registra imagens pelo canal PaintProxy (add_image/update_image/delete_image) | 1229 | diff + grep -n | 2026-12-06 |
-| reexport `EmbedderExternalImageProvider` `PaintProxy` `SerializableImageData` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/lib.rs | `pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};` | 89 | grep -n | 2026-12-06 |
+| `ServoBuilder::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | método de builder; recebe `provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>`; default `None` deixa o handler não registrado | 1750 | diff + grep -n | 2026-12-06 |
+| `Servo::paint_proxy` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn paint_proxy(&self) -> &PaintProxy` — o embedder registra imagens pelo canal PaintProxy (add_image/update_image/delete_image) | 1337 | diff + grep -n | 2026-12-06 |
+| reexport `EmbedderExternalImageProvider` `PaintProxy` `SerializableImageData` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/lib.rs | `pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};` | 90 | grep -n | 2026-12-06 |
 
 Registro condicional do handler (comportamento, não API nova): em
 `third_party/servo/components/paint/painter.rs:189-195`, `Painter::new`
 registra `EmbedderExternalImages` como handler `Embedder` somente quando
 `paint.embedder_external_image_provider()` devolve Some — sem provider, o
 estado é idêntico ao da árvore pinada.
+
+## S4b parte (c) — gancho `canvas-reuse` (2026-12-06)
+
+> Fonte = árvore de trabalho `third_party/servo` (branch `shellkit/patches`,
+> base `b58f3fe6cd1`); consulta com `grep -n`/leitura direta e validação por
+> `cargo check`. A coluna linha é informativa. `LocalName::from(&str)` segue o
+> uso já existente em `components/script/dom/document/document.rs:6155`.
+> Nenhuma API de `style`/`layout` foi acrescentada: o display list continua
+> consumindo o `ImageKey` do canvas exatamente como antes.
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `Element::get_attribute_string_value` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/element/attributes/accessors.rs | `pub(crate) fn get_attribute_string_value(&self, local_name: &LocalName) -> Option<String>` | 104 | grep -n + leitura | 2026-12-06 |
+| `Window::webview_id` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/window/window.rs | `pub(crate) fn webview_id(&self) -> WebViewId` | 537 | grep -n | 2026-12-06 |
+| `Window::image_cache` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/window/window.rs | `pub(crate) fn image_cache(&self) -> Arc<dyn ImageCache>` | 666 | grep -n | 2026-12-06 |
+| `Window::send_to_embedder` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/window/window.rs | `pub(crate) fn send_to_embedder(&self, msg: EmbedderMsg)` | 3924 | grep -n | 2026-12-06 |
+| `ImageCache::get_image_key` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/net/image_cache.rs | `fn get_image_key(&self) -> Option<ImageKey>` | 222 | grep -n | 2026-12-06 |
+| `VirtualMethods::bind_to_tree` / `unbind_from_tree` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/node/virtualmethods.rs | `fn bind_to_tree(&self, cx: &mut JSContext, context: &BindContext)` e `fn unbind_from_tree(&self, cx: &mut JSContext, context: &UnbindContext)` | 151 / 160 | grep -n + leitura | 2026-12-06 |
+| `BindContext` / `UnbindContext` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/node/context.rs | structs com campo `tree_connected: bool` | 8 / 58 | grep -n + leitura | 2026-12-06 |
+| `AttributeMutation::is_removal` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/script/dom/element/element.rs | `pub(crate) fn is_removal(&self) -> bool` | 6118 | grep -n | 2026-12-06 |
+| `EmbedderMsg::CanvasExternalImage` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/embedder/lib.rs | `CanvasExternalImage(WebViewId, ImageKey, String, DeviceIntSize)` | 578 | grep -n | 2026-12-06 |
+| `EmbedderMsg::UnregisterCanvasExternalImage` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/embedder/lib.rs | `UnregisterCanvasExternalImage(WebViewId, ImageKey)` | 580 | grep -n | 2026-12-06 |
+| `EmbedderExternalImageProvider::registered` / `unregistered` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/paint/lib.rs | `fn registered(&mut self, id: ExternalImageId, key: ImageKey, size: DeviceIntSize, label: &str)` e `fn unregistered(&mut self, id: ExternalImageId, key: ImageKey)` (defaults vazios) | 585 / 594 | grep -n + leitura | 2026-12-06 |
+| `CrossProcessPaintApi::update_image` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/paint/lib.rs | `pub fn update_image(&self, key: ImageKey, descriptor: ImageDescriptor, data: SerializableImageData, epoch: Option<Epoch>)` | 411 | grep -n | 2026-12-06 |
+| `PaintProxy.cross_process_paint_api` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/paint/lib.rs | campo `pub cross_process_paint_api: CrossProcessPaintApi` | 58 | grep -n | 2026-12-06 |
+| `Paint::webrender_external_image_id_manager` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/paint.rs | `pub fn webrender_external_image_id_manager(&self) -> WebRenderExternalImageIdManager` | 366 | grep -n | 2026-12-06 |
+| `Servo::register_canvas_external_image` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn register_canvas_external_image(&self, image_key: ImageKey, size: DeviceIntSize, label: &str) -> Result<ExternalImageId, ()>` | 1342 | grep -n + leitura | 2026-12-06 |
+| `Servo::unregister_canvas_external_image` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn unregister_canvas_external_image(&self, image_key: ImageKey)` | 1353 | grep -n | 2026-12-06 |
+| `ServoBuilder::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn embedder_external_image_provider(mut self, provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>) -> Self` | 1750 | grep -n + leitura | 2026-12-06 |
+| reexport `ExternalImageId` do crate servo | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/lib.rs | `pub use webrender_api::{ExternalImageData, ExternalImageId, ImageDescriptor, ImageKey};` | 115 | grep -n | 2026-12-06 |
+| `euclid::default::Size2D` | euclid@0.22.14 (lock do Servo :1530) | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/lib.rs | `pub type Size2D<T> = Size2D<T, UnknownUnit>` | 105 | grep -n | 2026-12-06 |
+| `ImageFormat` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs | `pub enum ImageFormat` (BGRA8/RGBA8) | 186 | grep -n | 2026-12-06 |
+| `DeviceIntSize` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/units.rs | `pub type DeviceIntSize = Size2D<i32, DevicePixel>` | 32 | grep -n | 2026-12-06 |
+| `ExternalImageId` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs | `pub struct ExternalImageId(pub u64)` | 93 | grep -n | 2026-12-06 |

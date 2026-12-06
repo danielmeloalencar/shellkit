@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><title>S4b canvas hook</title></head>
+  <body>
+    <canvas id="client" width="320" height="200" data-shellkit-external-image="client-1"></canvas>
+    <script>
+      // O ImageKey só nasce quando o contexto é criado.
+      document.getElementById("client").getContext("2d");
+    </script>
+  </body>
+</html>
