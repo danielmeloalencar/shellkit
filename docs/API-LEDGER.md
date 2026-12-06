@@ -207,3 +207,14 @@ Métodos do `ProtocolHandler` e tipos de request/response usados pela ponte
 | `struct NavigationRequest` | servo@b58f3fe6 | referecias/servo/components/servo/webview_delegate.rs | `pub struct NavigationRequest { pub url: Url, .. }` (:32); `pub fn allow(mut self)` (:41); `pub fn deny(mut self)` (:51); Drop sem resposta ⇒ allow (:61-71) — SEMPRE responder | 32 | grep -n + sed | 2026-12-05 |
 | `ProtocolRegistry::with_internal_protocols` | servo@b58f3fe6 | referecias/servo/components/net/protocols/mod.rs | `pub fn with_internal_protocols() -> Self` (:87-97): registry pré-populado com data/blob/file; ponto de partida recomendado para embutir handlers próprios (o S2 usa e registra `shell` sobre ele) | 87 | grep -n + sed | 2026-12-05 |
 | ts-rs (gerador TS) | ts-rs@11.0.1 / 12.0.1 (registry local) | ~/.cargo/registry/cache/*/ts-rs-11.0.1.crate, ts-rs-12.0.1.crate | proc-macro `#[derive(TS)]` + `ts::export_to_file`/`export_as_str`; gera TS em compile time (offline, determinístico); alternativas no cache: schemars 0.9/1.2 (+ json-schema-to-typescript exigiria npm), specta ausente | ? | ls registry cache | 2026-12-05 |
+
+## M1 / S4b — store do `@shellkit/core` (API própria; fonte = arquivo versionado, não referência externa)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta (ferramenta e comando) | verificado em |
+|---|---|---|---|---|---|---|
+| `ShellStore` | shellkit@local | packages/core/src/store.ts | `export class ShellStore` com `getSnapshot`/`subscribe` para useSyncExternalStore | 190 | codegraph explore + leitura direta | 2026-12-05 |
+| `ShellStore.getSnapshot` | shellkit@local | packages/core/src/store.ts | `getSnapshot = (): ShellState => this.#current` (identidade estável) | 203 | leitura direta | 2026-12-05 |
+| `ShellStore.consume` | shellkit@local | packages/core/src/store.ts | `consume(event: ShellEvent): void` (seq, lacunas e patches) | 266 | leitura direta | 2026-12-05 |
+| `StatePatch` | shellkit@local | packages/core/src/store.ts | `export type StatePatch` (3 variantes: replace, set, remove) | 40 | leitura direta | 2026-12-05 |
+| `patchFromEvent` | shellkit@local | packages/core/src/store.ts | `export function patchFromEvent(event: ShellEvent): StatePatch or null` | 154 | leitura direta | 2026-12-05 |
+| `StoreError` | shellkit@local | packages/core/src/store.ts | `export class StoreError extends Error` (`code`, `message`) | 51 | leitura direta | 2026-12-05 |

@@ -8,6 +8,18 @@ import type { HelloResult, RpcErr, RpcOk, ShellEvent } from "./generated/protoco
 
 export type { HelloResult, RpcErr, RpcOk, ShellEvent };
 
+/** Store externa (subscribe/getSnapshot) e contrato de patches de estado. */
+export { ShellStore, StoreError, patchFromEvent } from "./store.ts";
+export type {
+  GapInfo,
+  Path,
+  ShellState,
+  ShellStoreOptions,
+  Snapshot,
+  StatePatch,
+  StoreStatus,
+} from "./store.ts";
+
 /** Union do envelope de resposta (SPEC 6.1). */
 export type RpcResponse = RpcOk | RpcErr;
 
@@ -21,12 +33,11 @@ export function isRpcOk(response: RpcResponse): response is RpcOk {
 export const TOKEN_HEADER = "x-shellkit-token";
 
 export class RpcError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-  ) {
+  readonly code: string;
+  constructor(code: string, message: string) {
     super(message);
     this.name = "RpcError";
+    this.code = code;
   }
 }
 

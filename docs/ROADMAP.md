@@ -11,7 +11,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; S3 = GO parcial; **store do core em curso**) | 2026-12-05 |
+| M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | EM ANDAMENTO (S3 = GO parcial: zero-copy + frame clock provados, jitter medido; soak PARCIAL enquadrado pelo ADR-0011; **G2 FECHADO**: ADR-0003 ACEITO, OQ-6 resolvida) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
@@ -65,7 +65,7 @@ Saída: tudo compila; S4a com veredito por rota; ADRs propostos; gate G1 aberto 
 - [x] S1: bundle React renderiza num `WebView`; matriz de suporte CSS e JS medida; integração do loop com o calloop; IME num campo de busca; reinício do `WebView` após `notify_crashed` — **GO** em 2026-12-05 (`docs/spikes/S1/REPORT.md`); reinício = PARCIAL (sem gatilho público limpa para `notify_crashed` em processo único; recriar+reidratar demonstrado)
 - [x] S2: ponte `shell://` com token de capacidade; os dois mecanismos de eventos medidos; escolha em ADR-0006 — **GO** em 2026-12-05 (`docs/spikes/S2/REPORT.md`); critério de memória PARCIAL (crescimento do long-poll sem platô em 30 s, fecha no soak do M2); ADR-0006 ACEITO (push primário, long-poll de re-sincronização)
 - [x] `shellkit-protocol` gerando os tipos TypeScript — ts-rs 11, `packages/core/src/generated/protocol.ts` versionado (S2)
-- [ ] `@shellkit/core` com store, cliente RPC e handshake — cliente RPC + handshake + eventos prontos (S2); **store pendente**
+- [x] `@shellkit/core` com store, cliente RPC e handshake — cliente RPC + handshake + eventos (S2) e **store entregue 2026-12-05** (`packages/core/src/store.ts`, 10 testes; evidência `docs/evidence/M1/core-store.txt`)
 
 Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredito.
 

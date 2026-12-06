@@ -4,7 +4,7 @@ Atualizado: 2026-12-05 (UTC) · Sessão: 5 (decisões humanas + início da trilh
 
 ## Tarefa atual
 
-M2 — spike **S3** (zero-copy + frame clock + topologia) · **FECHADO** (`docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy. **Decisões humanas registradas nesta sessão (2026-12-05):** **ADR-0003 ACEITO** (T2, único `WebView` cobrindo o espaço virtual; revalidar no M4 com DRM multi-saída real, condição de reversão no ADR) e **ADR-0011 ACEITO** (emenda a SPEC 6.4: warm-up ~30 min, pós-warm-up ≤ ~3 MB/h, teto do harness ~500 MB, gate de produto re-medido em RELEASE com push primário quando existir `shellkitd`); **OQ-6 RESOLVIDA**. Gate G2 fechado; **S4b desbloqueado**. Tarefa corrente: **store do `@shellkit/core`** (trilha JS) — uma tarefa por sessão (R4/R10); patches locais do S4b (ADR-0010) ficam para a próxima sessão. Nada upstream.
+M2 — spike **S3** (zero-copy + frame clock + topologia) · **FECHADO** (`docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy. **Decisões humanas registradas nesta sessão (2026-12-05):** **ADR-0003 ACEITO** (T2, único `WebView` cobrindo o espaço virtual; revalidar no M4 com DRM multi-saída real, condição de reversão no ADR) e **ADR-0011 ACEITO** (emenda a SPEC 6.4: warm-up ~30 min, pós-warm-up ≤ ~3 MB/h, teto do harness ~500 MB, gate de produto re-medido em RELEASE com push primário quando existir `shellkitd`); **OQ-6 RESOLVIDA**. Gate G2 fechado; **S4b desbloqueado**. **Store do `@shellkit/core` CONCLUÍDA nesta sessão** (10 testes, tipagem limpa, gate negativo com 4 erros; evidência em `docs/evidence/M1/core-store.txt`). Próxima tarefa (próxima sessão, R4/R10): patches locais do S4b (ADR-0001/0010). Nada upstream.
 
 M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
@@ -12,6 +12,7 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 - **S3 = GO parcial** (fechamento: soak pendente): `EglRenderingContext` (implementa `servo::RenderingContext`) sobre `EGLContext::new_shared` com o `GlesRenderer` winit; WebRender pinta em FBO+textura; Smithay exibe via `GlesTexture::from_raw` + `render_texture_from_to` + `submit` — **zero-copy, sem readback** · `RefreshDriver` (`WinitFrameClock`) ligado ao loop winit destrava animação CSS (t0/t1 matrices diferentes; **S1 fechado**) · jitter release 60 s: sem carga p50/p95/p99 = 0.014/0.734/10.118 ms (3526 submits), com carga = 0.013/0.620/2.065 ms (3583 submits) · harnesses `crates/shellkit-web/examples/s3-harness.rs` e `s3-topology.rs` · evidência `docs/evidence/S3/` (smoke-run-1, full-run-dev-1, release-run-1, topology-t1/t2, no-readback, cargo-vendor) · relatório `docs/spikes/S3/REPORT.md`
 - **ADR-0003 ACEITO 2026-12-05** (humano; T2: único `WebView` cobrindo o espaço virtual; 2º WebView custa ~70 MB baseline; jitter equivalente; proxy 1 janela por limitação medida do winit 0.31-beta — 2 event loops/thread não suportados; **limitação do proxy e condição de reversão no M4 com DRM multi-saída real registradas no ADR**) · `docs/adr/0003-topologia-webview.md` · G2 fechado
+- **Store do `@shellkit/core` CONCLUÍDA** (`packages/core/src/store.ts`): `ShellStore` com `getSnapshot`/`subscribe` estáveis para `useSyncExternalStore`, `subscribeSelected` (recorte muda só quando o valor muda), `hydrate` (cópia profunda congelada do snapshot do `shell.hello`), `apply` e `consume` (patches `state.replace`/`set`/`remove`, seq duplicata ignorado, lacuna ⇒ `unavailable` + `onGap`, eventos de domínio só avançam o seq), `StoreError` tipado · 10 testes `node --test` em `packages/core/test/store.test.mjs`; `npm run typecheck` limpo; `typecheck:bad` ainda falha com 4 erros (gate negativo preservado); `api-check --verify-ledger`: 114 ok/0 falhas · evidência `docs/evidence/M1/core-store.txt`; ledger com 6 entradas próprias seção M1
 - **Decisões humanas de 2026-12-05 registradas com evidência** em `docs/evidence/decisoes-humanas-2026-12-05.txt` (comandos, hashes, push verificado); commit próprio e `git status` limpo · **ADR-0011 ACEITO** (`docs/adr/0011-gate-memoria-warmup.md`), SPEC 6.4 emendada por referência explícita ao ADR, OQ-6 resolvida
 - Gate `no-readback.sh` VERDE estático com exceção estreita documentada (stub `fn read_to_image`→`None`, exigido pelo trait do Servo; qualquer outro uso continua FAIL) · `docs/evidence/S3/no-readback.txt`
 - Ledger S3: ~20 entradas (EGLContext::new_shared/make_current/display/config_id/pixel_format, egl::get_proc_address, GlesRenderer::egl_context/with_context, GlesTexture::from_raw, GlesFrame::render_texture_from_to, WinitGraphicsBackend::bind/window_size/renderer, WinitEventLoop::dispatch_new_events→PumpStatus, gleam/glow loaders, surfman referência, RefreshDriver/RenderingContext traits); 2 assinaturas corrigidas pós-leitura da fonte (R1) · `docs/API-LEDGER.md` seção "S3"
@@ -40,21 +41,19 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
 - Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
-- `@shellkit/core` ainda sem **store** (item restante do M1 na trilha JS) — **tarefa corrente desta sessão**; verificável por `npx tsc --noEmit -p packages/core/tsconfig.json` e teste de store.
+- **M1 concluído**: store do `@shellkit/core` entregue e verificada nesta sessão. Restam os patches locais do S4b (mecanismo, M3) para a próxima sessão.
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
 - `no-readback.sh` parte runtime: pendente até existir `shellkitd` (M2+).
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
 
 ## Próxima ação exata
 
-1. **Store do `@shellkit/core`** (trilha JS, M1): store externa
-   `subscribe`/`getSnapshot` sobre o snapshot do `shell.hello` + patches de
-   eventos, com teste tipado; commit próprio.
-2. Próxima sessão: **patches locais do S4b** (ADR-0001/0010) em
-   `third_party/` + `patches/`; **nenhum** issue/PR/upstream.
-3. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
-   realista quando `shellkitd` existir (ADR-0011); revalidar T2 no M4 com DRM
-   multi-saída real (ADR-0003).
+1. Próxima sessão (uma tarefa, R4/R10): **patches locais do S4b**
+   (ADR-0001/0010) em `third_party/` + `patches/`; **nenhum** issue/PR/upstream.
+2. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
+   realista quando `shellkitd` existir (ADR-0011).
+3. Revalidar T2 no M4 com DRM multi-saída real (condição de reversão do
+   ADR-0003).
 
 ## Decisões tomadas
 

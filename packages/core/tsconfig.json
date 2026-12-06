@@ -6,8 +6,9 @@
     "lib": ["ES2020", "DOM"],
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["src/index.ts", "src/generated/**/*.ts"]
+  "include": ["src/index.ts", "src/store.ts", "src/generated/**/*.ts"]
 }
