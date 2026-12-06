@@ -264,16 +264,16 @@ Não atingir = GO técnico com NO-GO de produto: parar, reportar os números, hu
 
 ### 6.4 Gate de produto: memória e fds
 
-- RSS de `shellkitd` + processos do Servo medido em ocioso (60 s) e sob carga (60 s);
-- soak de 60 min: RSS e contagem de fds estáveis, sem tendência monotônica de crescimento;
-- teto absoluto de RSS só existe depois de ADR com a primeira medição real (M2). Até lá o gate é "sem crescimento", não um número estimado.
+Regra vigente (emenda de 2026-12-05, **ADR-0011**, decisão humana; registro no §15 v0.5):
 
-> **Emenda de 2026-12-05 (ADR-0011):** não exigir estabilidade literal desde
-> t=0. Janela de warm-up de ~30 min pode subir; pós-warm-up, inclinação
-> ≤ ~3 MB/h e sem subida sustentada além do platô + margem; teto do harness de
-> referência = platô medido + margem (~500 MB). O gate de produto acima é
-> re-medido em RELEASE, com push primário (ADR-0006) e carga realista, quando
-> existir `shellkitd`.
+- RSS de `shellkitd` + processos do Servo medido em **RELEASE**, em ocioso (60 s) e sob carga (60 s), com **push primário (ADR-0006)** e **carga realista**, quando existir `shellkitd`;
+- soak de 60 min do **harness de referência**: a janela de warm-up de ~30 min **pode subir**; após ela, RSS e contagem de fds devem ficar planos dentro da tolerância — **inclinação ≤ ~3 MB/h** e **sem subida sustentada além do platô + margem**;
+- teto absoluto de RSS só existe depois de ADR com a primeira **medição real de produto**; até lá, o teto prático do harness de referência é o **platô medido + margem (~500 MB)**;
+- **não exigir estabilidade literal desde t=0**. É proibido maquiar a medição (reduzir carga/resolução, readback ou `glFinish` escondido).
+
+A redação anterior ("RSS e contagem de fds estáveis, sem tendência monotônica
+de crescimento" desde t=0) foi substituída pelo ADR-0011; o gate de produto
+continua em aberto até existir `shellkitd`.
 
 ## 7. API do framework (React)
 
@@ -489,6 +489,12 @@ Limitações observadas: <o que o codegraph não responde bem e qual ferramenta 
 ```
 
 ## 15. Registro de revisões
+
+**v0.5 (2026-12-05), emenda da 6.4 por decisão humana (ADR-0011).**
+
+- **6.4 reescrita:** não exigir estabilidade literal desde t=0. Warm-up de ~30 min pode subir; pós-warm-up, inclinação ≤ ~3 MB/h e sem subida sustentada além do platô + margem; teto prático do harness de referência = platô medido + margem (~500 MB); gate de produto re-medido em RELEASE, com push primário (ADR-0006) e carga realista, quando existir `shellkitd`.
+- **Decisões correlatas:** ADR-0003 ACEITO (T2, único `WebView`; limitação do proxy e revalidação no M4 com DRM multi-saída real) e ADR-0011 ACEITO; OQ-6 RESOLVIDA; gate G2 fechado no ROADMAP.
+- **Nada VERIFICADO alterado:** medições do S3, ledgers e fatos das seções 3–5 permanecem como na v0.4.
 
 **v0.4 (2026-12-05), correção editorial e de gates (sem alterar fatos VERIFICADOS).**
 

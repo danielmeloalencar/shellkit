@@ -1,10 +1,10 @@
 # STATE
 
-Atualizado: 2026-12-05 (UTC) · Sessão: 5 (decisões humanas + início da trilha JS)
+Atualizado: 2026-12-05 (UTC) · Sessão: 6 (fechamento do relatório + S4b)
 
 ## Tarefa atual
 
-M2 — spike **S3** (zero-copy + frame clock + topologia) · **FECHADO** (`docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy. **Decisões humanas registradas nesta sessão (2026-12-05):** **ADR-0003 ACEITO** (T2, único `WebView` cobrindo o espaço virtual; revalidar no M4 com DRM multi-saída real, condição de reversão no ADR) e **ADR-0011 ACEITO** (emenda a SPEC 6.4: warm-up ~30 min, pós-warm-up ≤ ~3 MB/h, teto do harness ~500 MB, gate de produto re-medido em RELEASE com push primário quando existir `shellkitd`); **OQ-6 RESOLVIDA**. Gate G2 fechado; **S4b desbloqueado**. **Store do `@shellkit/core` CONCLUÍDA nesta sessão** (10 testes, tipagem limpa, gate negativo com 4 erros; evidência em `docs/evidence/M1/core-store.txt`). Próxima tarefa (próxima sessão, R4/R10): patches locais do S4b (ADR-0001/0010). Nada upstream.
+M2 — spike **S3** (zero-copy + frame clock + topologia) · **FECHADO** (`docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy. **Decisões humanas registradas nesta sessão (2026-12-05):** **ADR-0003 ACEITO** (T2, único `WebView` cobrindo o espaço virtual; revalidar no M4 com DRM multi-saída real, condição de reversão no ADR) e **ADR-0011 ACEITO** (emenda a SPEC 6.4: warm-up ~30 min, pós-warm-up ≤ ~3 MB/h, teto do harness ~500 MB, gate de produto re-medido em RELEASE com push primário quando existir `shellkitd`); **OQ-6 RESOLVIDA**. Gate G2 fechado; **S4b desbloqueado**. **Store do `@shellkit/core` CONCLUÍDA nesta sessão** (10 testes, tipagem limpa, gate negativo com 4 erros; evidência em `docs/evidence/M1/core-store.txt`). **Correção de fechamento nesta sessão:** ADR-0003/0011 ACEITOS com alternativas registradas, SPEC 6.4 reescrita e §15 v0.5, M1 e M2 CONCLUÍDOS no ROADMAP, cabeçalho da evidência corrigido para M1/trilha JS. **Tarefa atual: S4b — patches locais** (`third_party/` + `patches/`, ADR-0010, ≤ 400 linhas, canvas-reuse preferido, invariantes da SPEC 5.3 como critérios). Nada upstream.
 
 M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
@@ -48,8 +48,9 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 ## Próxima ação exata
 
-1. Próxima sessão (uma tarefa, R4/R10): **patches locais do S4b**
-   (ADR-0001/0010) em `third_party/` + `patches/`; **nenhum** issue/PR/upstream.
+1. **S4b (tarefa corrente, uma por sessão R4/R10):** patches locais da rota A
+   (ADR-0001/0010) em `third_party/` + `patches/`; **nenhum** issue/PR/upstream;
+   orçamento ≤ 400 linhas; preferir canvas-reuse; invariantes 5.3 como critérios.
 2. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
    realista quando `shellkitd` existir (ADR-0011).
 3. Revalidar T2 no M4 com DRM multi-saída real (condição de reversão do

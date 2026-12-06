@@ -12,7 +12,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
-| M2 | Apresentação zero-copy | G | EM ANDAMENTO (S3 = GO parcial: zero-copy + frame clock provados, jitter medido; soak PARCIAL enquadrado pelo ADR-0011; **G2 FECHADO**: ADR-0003 ACEITO, OQ-6 resolvida) | 2026-12-05 |
+| M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
@@ -73,13 +73,12 @@ Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredi
 
 - [x] S3: `RenderingContext` sobre contexto EGL compartilhado; página visível por textura; `RefreshDriver` ligado ao frame clock — **GO parcial** em 2026-12-05 (`docs/spikes/S3/REPORT.md`); animação CSS anda (S1 fechado); jitter p99 = 10.1 ms sem carga / 2.1 ms com carga (release, 60 s)
 - [x] Medições: jitter (p50, p95, p99) e frames perdidos em 60 s — feito com pacing artificial de 60 Hz (vsync físico do aninhado não habilitado; repetir no compositor real, M3+)
-- [~] Comparação `WebView` por saída vs único — **PARCIAL**: proxy 1 janela/2 regiões (winit 0.31-beta não suporta 2 event loops/thread, fonte no ADR); dados em `docs/evidence/S3/topology-t*.log`
-- [~] `tools/evidence/no-readback.sh` — estático VERDE (exceção documentada: stub `read_to_image`→`None` exigido pelo trait); runtime pendente até `shellkitd`
+- [x] Comparação `WebView` por saída vs único — **PARCIAL (proxy, não 2 saídas físicas)**: 1 janela/2 regiões (winit 0.31-beta não suporta 2 event loops/thread, fonte no ADR); dados em `docs/evidence/S3/topology-t*.log`; **T2 aceito por ADR-0003**, com revalidação no M4 como condição de reversão
+- [x] `tools/evidence/no-readback.sh` — **estático VERDE** (exceção documentada: stub `read_to_image`→`None` exigido pelo trait); trace runtime fica para `shellkitd` (fora do gate G2)
 - [x] ADR-0003 (topologia) com dados — **ACEITO pelo humano 2026-12-05** (`docs/adr/0003-topologia-webview.md`; T2 único WebView; limitação do proxy e reversão no M4 com DRM multi-saída real registradas)
 - [x] Soak 60 min release RSS+fds (M2/SPEC 6.4) — **PARCIAL com ressalva, enquadrado pelo ADR-0011** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após 30 min (2,6 MB/h ≤ ~3 MB/h), 0 quedas em 719 amostras; warm-up aceito, teto do harness ~500 MB; **gate de produto em aberto até `shellkitd`** (RELEASE, push primário, carga realista); OQ-6 resolvida
 
-Saída: gate G2 (fechado 2026-12-05: zero-copy provado, T2 aceito). Nota histórica: obter `gleam`/`glow` do EGL era NÃO VERIFICADO no início do M2 — verificado no S3 (Rota A).
-[ ] SPEC 6.4: RSS ocioso/carga medido e reportado **em RELEASE com push primário e carga realista quando existir `shellkitd`** (ADR-0011); soak de referência feito, sem subida sustentada pós-warm-up
+Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter medido, soak enquadrado). Nota histórica: obter `gleam`/`glow` do EGL era NÃO VERIFICADO no início do M2 — verificado no S3 (Rota A). **Remanescentes fora do gate G2, registrados para M3+/M4:** revalidar T2 com DRM multi-saída real (ADR-0003); trace runtime de `no-readback.sh` e gate de produto da SPEC 6.4 em RELEASE com push primário e carga realista quando existir `shellkitd` (ADR-0011).
 
 
 ### M3 Janelas de clientes na cena

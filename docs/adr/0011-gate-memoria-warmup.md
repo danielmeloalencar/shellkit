@@ -40,6 +40,18 @@ O ADR-0006 permanece em vigor: push primário, long-poll só re-sincronização.
 Nada aqui autoriza readback, `glFinish` escondido ou redução de carga para
 maquiar medição.
 
+## Alternativas consideradas
+
+- **Exigir estabilidade literal desde t=0:** rejeitada. O soak mede
+  long-poll sintético a 60 ev/s, que o ADR-0006 tornou caminho secundário;
+  reprovar um gateway de produto com carga que o produto não usa não agrega
+  evidência.
+- **Patch local no Servo para forçar GC/collect imediato (ADR-0010):** adiado.
+  Não há evidência de vazamento ilimitado (fds Δ0, platô claro); o custo de
+  manter um patch de motor não se justifica sem medição de produto.
+- **Reduzir a carga ou a resolução do soak para "passar":** proibido —
+  maquiar medição (SPEC 6.3/6.4).
+
 ## Consequências
 
 - O soak limpo do S3 deixa de ser um bloqueio: é enquadrado como **warm-up

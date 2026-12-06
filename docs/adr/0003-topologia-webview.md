@@ -85,6 +85,18 @@ de duas saídas** — em particular não cobre taxas de refresh heterogêneas ne
 dessincronia de apresentação entre monitores. Este é o ponto que a condição de
 reversão abaixo endereça; a decisão foi aceita com essa limitação explícita.
 
+## Alternativas consideradas
+
+- **T1 (um WebView por saída):** aceita custo de ~70 MB por WebView e exige
+  sincronização por `seq` para conteúdo que atravessa saídas; descartada
+  porque o jitter medido é equivalente e o custo de memória se multiplica.
+- **Híbrido (cena única + WebViews auxiliares por saída):** descartado por
+  adicionar o custo de T1 sem eliminar a sincronização; não há evidência de
+  ganho no proxy do S3.
+- **T2 (adotado):** uma cena recortada por saída, sem sincronização de
+  árvores; custo por saída adicional ≈ 0, com a limitação de evidência
+  registrada acima.
+
 ## Condição de reversão (acordada com o humano em 2026-12-05)
 
 **Revalidar no M4 com DRM multi-saída real.** Se, no compositor real, o recorte
