@@ -39,6 +39,15 @@ Limitações observadas:
 - `grep -n` / `grep -rnE` · conferência exata de linha para o ledger (R1)
 - `git rev-parse HEAD`, `git status`, `git log`, `git check-ignore -v`,
   `git clone <local> <destino>`, `git ls-files` · validados
+- `git format-patch <base>..HEAD -o <dir>` · exporta a série de patches
+  (S4b, 2026-12-06; saída em `docs/evidence/S4b/series-export.txt`).
+  **Armadilha:** com `git -C <clone>`, o `-o` **relativo** é resolvido contra
+  o clone (a série cai dentro de `third_party/servo/patches/`); use `-o`
+  absoluto. `git -C third_party/servo status` confirma o clone limpo depois.
+- `git -C <alvo> apply --check --verbose <patch>` · verificação **somente
+  leitura** de que a série aplica na árvore alvo (usada contra
+  `referecias/servo` na base pinada — a referência nunca é escrita); exit 0 =
+  aplica (S4b, 2026-12-06)
 - `cargo --version` (1.100.1), `rustup toolchain list`, `rustup run 1.99.1 rustc --version`,
   `cargo +1.99.1 build` · validados
 - `python3 --version` (3.13.5) · validado
