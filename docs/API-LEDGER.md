@@ -284,3 +284,58 @@ estado é idêntico ao da árvore pinada.
 | `ImageFormat` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs | `pub enum ImageFormat` (BGRA8/RGBA8) | 186 | grep -n | 2026-12-06 |
 | `DeviceIntSize` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/units.rs | `pub type DeviceIntSize = Size2D<i32, DevicePixel>` | 32 | grep -n | 2026-12-06 |
 | `ExternalImageId` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs | `pub struct ExternalImageId(pub u64)` | 93 | grep -n | 2026-12-06 |
+
+## G3 — demo ponta-a-ponta (adicionado em 2026-12-06, antes do código)
+
+> Fonte = `referecias/smithay` @ pin `57e69728632a5bff49a1f278d5fc1559e847e57e`
+> (somente leitura) + `referecias/smithay/examples/minimal.rs` (exemplo canônico
+> do compositor aninhado, compila no S0) + `third_party/servo` @ patch S4b.
+> Consulta: `codegraph explore` + `grep -n` + leitura direta (R9.1/R9.2).
+> Nenhuma API nova em `third_party/`; as assinaturas abaixo são as que o
+> `g3-harness.rs` usa. A coluna linha é informativa.
+
+### Smithay — compositor aninhado (padrão `minimal.rs`)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `Display::new` / `Display::handle` | smithay@57e69728 (reexport) | referecias/smithay/examples/minimal.rs | `let mut display: Display<App> = Display::new()?; let dh = display.handle();` (chamadas exatas do exemplo) | 143-144 | leitura do exemplo pinado | 2026-12-06 |
+| `CompositorState::new` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `CompositorState::new::<App>(&dh)` | 146 | leitura | 2026-12-06 |
+| `ShmState::new` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `ShmState::new::<App>(&dh, vec![])` | 147 | leitura | 2026-12-06 |
+| `SeatState::new` / `new_wl_seat` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `SeatState::new()`; `seat_state.new_wl_seat(&dh, "winit")` | 148-149 | leitura | 2026-12-06 |
+| `XdgShellState::new` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `XdgShellState::new::<App>(&dh)` | 154 | leitura | 2026-12-06 |
+| `DataDeviceState::new` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `DataDeviceState::new::<App>(&dh)` | 157 | leitura | 2026-12-06 |
+| `ListeningSocket::bind` / `accept` | smithay@57e69728 (reexport) | referecias/smithay/examples/minimal.rs | `ListeningSocket::bind("wayland-5")?`; `listener.accept()?` | 162 / 239 | leitura | 2026-12-06 |
+| `Display::insert_client` | smithay@57e69728 (reexport) | referecias/smithay/examples/minimal.rs | `display.handle().insert_client(stream, Arc::new(ClientState::default()))?` | 242-245 | leitura | 2026-12-06 |
+| `Display::dispatch_clients` / `flush_clients` | smithay@57e69728 (reexport) | referecias/smithay/examples/minimal.rs | `display.dispatch_clients(&mut state)?`; `display.flush_clients()?` | 249-250 | leitura | 2026-12-06 |
+| traits `CompositorHandler`/`ShmHandler`/`XdgShellHandler`/`SeatHandler`/`DataDeviceHandler`/`BufferHandler` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | implementações exatas do exemplo (`compositor_state`, `client_compositor_state`, `commit`, `shm_state`, `xdg_shell_state`, `new_toplevel`, `seat_state`, `focus_changed`, `cursor_image`, `data_device_state`, `buffer_destroyed`) | 44-120 | leitura | 2026-12-06 |
+| `on_commit_buffer_handler` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `on_commit_buffer_handler::<Self>(surface)` | 97 | leitura | 2026-12-06 |
+| `with_surface_tree_downward` / `send_frames_surface_tree` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `with_surface_tree_downward(surface, (), |...|, |surf, states, ()| { for cb in states.cached_state.get::<SurfaceAttributes>().current().frame_callbacks.drain(..) { cb.done(time); } }, |...| true)` | 259-279 | leitura | 2026-12-06 |
+| `Seat::add_keyboard` / `KeyboardHandle::input` / `set_focus` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | `seat.add_keyboard(Default::default(), 200, 200)?`; `keyboard.input::<(), _>(&mut state, key_code, state, 0.into(), InputTime::now(), \|_,_,_\| FilterResult::Forward)`; `keyboard.set_focus(&mut state, Some(surface), 0.into())` | 169 / 179-189 / 194 | leitura | 2026-12-06 |
+| `WinitEvent::Input` / `InputEvent` | smithay@57e69728 | referecias/smithay/examples/minimal.rs | match em `InputEvent::Keyboard { event }` e `InputEvent::PointerMotionAbsolute { .. }` | 176-198 | leitura | 2026-12-06 |
+| `smithay::reexports::{wayland_server, wayland_protocols}` | smithay@57e69728 | referecias/smithay/src/reexports.rs | `pub use wayland_server;` (e `wayland_protocols` ) | 29 / 23 | grep -n | 2026-12-06 |
+
+### Smithay — dmabuf e textura
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `DmabufState::new` | smithay@57e69728 | referecias/smithay/src/wayland/dmabuf/mod.rs | `pub fn new() -> DmabufState` | 584 | codegraph + leitura | 2026-12-06 |
+| `DmabufState::create_global` | smithay@57e69728 | referecias/smithay/src/wayland/dmabuf/mod.rs | `pub fn create_global<D>(&mut self, display: &DisplayHandle, formats: impl IntoIterator<Item = Format>) -> DmabufGlobal where D: GlobalDispatch<..., DmabufGlobalData> + BufferHandler + DmabufHandler + 'static` | 594-606 | codegraph + leitura | 2026-12-06 |
+| `trait DmabufHandler` | smithay@57e69728 | referecias/smithay/src/wayland/dmabuf/mod.rs | `fn dmabuf_state(&mut self) -> &mut DmabufState`; `fn dmabuf_imported(&mut self, global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier)` | 990-1000 | codegraph + leitura | 2026-12-06 |
+| `get_dmabuf` | smithay@57e69728 | referecias/smithay/src/wayland/dmabuf/mod.rs | `pub fn get_dmabuf(buffer: &wl_buffer::WlBuffer) -> Result<&Dmabuf, UnmanagedResource>` | 1025-1027 | codegraph + leitura | 2026-12-06 |
+| `trait ImportDma` | smithay@57e69728 | referecias/smithay/src/backend/renderer/mod.rs | `fn import_dmabuf(&mut self, dmabuf: &Dmabuf, damage: Option<&[Rectangle<i32, BufferCoord>]>) -> Result<Self::TextureId, Self::Error>`; `fn dmabuf_formats(&self) -> FormatSet` | 665-669 / 645-647 | codegraph + leitura | 2026-12-06 |
+| `impl ImportDma for GlesRenderer` | smithay@57e69728 | referecias/smithay/src/backend/renderer/gles/mod.rs | `fn import_dmabuf(...) -> Result<GlesTexture, GlesError>` — usa `create_image_from_dmabuf` + `import_egl_image`, cacheia em `dmabuf_cache` | 1277-1325 | codegraph + leitura | 2026-12-06 |
+| `GlesTexture::tex_id` | smithay@57e69728 | referecias/smithay/src/backend/renderer/gles/texture.rs | `pub fn tex_id(&self) -> ffi::types::GLuint` — inválida quando o wrapper é dropped | 46-48 | codegraph + leitura | 2026-12-06 |
+| `RendererSurfaceState::buffer` | smithay@57e69728 | referecias/smithay/src/backend/renderer/utils/wayland.rs | `pub fn buffer(&self) -> Option<&Buffer>` | 316-318 | codegraph + leitura | 2026-12-06 |
+| `Buffer` (release) | smithay@57e69728 | referecias/smithay/src/backend/renderer/utils/wayland.rs | `#[derive(Clone)] pub struct Buffer` com `Arc<InnerBuffer>`; `impl Drop for InnerBuffer { self.buffer.release(); }` — soltar o último clone emite `wl_buffer.release` | 59-84 | codegraph + leitura | 2026-12-06 |
+
+### Reuso já verificado (S3/S4b, não repetir consulta)
+
+- `GlesRenderer`/`backend::winit::{init, WinitGraphicsBackend, WinitEventLoop, WinitEvent}`,
+  `backend.bind()/submit/window_size/renderer`, `GlesRenderer::egl_context`,
+  `EGLContext::new_shared/make_current/display`, `GlesTexture::from_raw`,
+  `Frame::render_texture_from_to`, `RefreshDriver::observe_next_frame`,
+  `RenderingContext` — ledger "S3" (2026-12-05).
+- `EmbedderExternalImageProvider::{lock,unlock,registered,unregistered}`,
+  `ServoBuilder::embedder_external_image_provider`, `Servo::paint_proxy`,
+  `CrossProcessPaintApi::update_image`, `Servo::register_canvas_external_image`,
+  atributo `data-shellkit-external-image` — ledger "S4b"/"S4b parte (c)" (2026-12-06).
