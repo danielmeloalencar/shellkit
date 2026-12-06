@@ -6,12 +6,13 @@ publish = false
 description = "Embedding do Servo no shellkit (nasce no spike S1; cresce no S3)"
 
 [dependencies]
-# Dependência de caminho para o checkout pinado (referecias/ é somente
-# leitura; o build usa CARGO_TARGET_DIR externo — ver docs/PINS.md).
+# Dependência de caminho para o clone de trabalho do checkout pinado
+# (third_party/servo, branch shellkit/patches — ADR-0004; referecias/ segue
+# somente leitura). O build usa CARGO_TARGET_DIR externo — ver docs/PINS.md.
 # Features mínimas do S1: recursos embutidos + shaping (harfrust) + JIT.
 # multiprocess fica FORA (modelo shellkit: processo único, tipos Rc na
 # thread principal — SPEC 3.x).
-servo = { path = "../../referecias/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
+servo = { path = "../../third_party/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
 url = "2"
 # Loop mestre do harness (S1 passo 4): calloop 0.14.5 (mesma série do
 # registry já usada no ledger: make_ping / LoopSignal::wakeup).
@@ -33,9 +34,9 @@ shellkit-protocol = { path = "../shellkit-protocol" }
 serde_json = "1"
 # Dreno do corpo POST do RPC: BodyChunkRequest/Response ficam em
 # servo-net-traits (o crate `servo` reexporta Request mas não os enums de
-# chunk — ledger "S2 reconferência"). Mesmo package/path do lock do Servo
-# (workspace dependency net_traits = servo-net-traits =0.9.0).
-net_traits = { package = "servo-net-traits", path = "../../referecias/servo/components/shared/net" }
+# chunk — ledger "S2 reconferência"). Mesmo package/path do workspace do Servo
+# patchado (third_party/servo — ADR-0004), para não colidir com o crate `servo`.
+net_traits = { package = "servo-net-traits", path = "../../third_party/servo/components/shared/net" }
 # Canal IPC do dreno do corpo (mesma série do lock do Servo: 0.23).
 ipc-channel = "0.23"
 # Long-poll de shell://events (o futuro do handler roda no runtime tokio
