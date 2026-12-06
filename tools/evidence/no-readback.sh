@@ -4,8 +4,8 @@
 #
 # Parte (a) — estática (implementada): procure proibi os símbolos
 #   read_to_image, read_framebuffer_to_image, glReadPixels, ExportMem, take_screenshot
-# no código do shellkit (crates/, packages/, tools/, examples/), exceto em
-# testes (*/tests/*, *.rs com #[test] no arquivo), sob
+# no código do shellkit (crates/, packages/, tools/, examples/) e na série de
+# patches (patches/), exceto em testes (*/tests/*, *.rs com #[test] no arquivo), sob
 # #[cfg(feature = "dev-screenshot")] (checado no contexto de 10 linhas acima)
 # ou stubs do trait RenderingContext do Servo cujo corpo retorna `None`
 # (exigência do trait; nenhum readback — adicionado no S3, ver abaixo).
@@ -21,12 +21,12 @@ PATTERN='read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_scr
 violations=0
 
 echo "== (a) gate estático: $PATTERN =="
-# Varre apenas código de primeira parte (referências de fora: somente leitura,
-# não são o shellkit). node_modules é dependência de terceiros (falso positivo
-# conhecido: typescript.js contém "ExportMember..."). Linhas de comentário
-# (//, //!, *) são prosa, não chamada: ignoradas.
-mapfile -t hits < <(grep -rnE "$PATTERN" crates packages examples tools \
-  --include='*.rs' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.sh' \
+# Varre código de primeira parte e a série versionada de patches (referências
+# de fora: somente leitura, não são o shellkit). node_modules é dependência de
+# terceiros (falso positivo conhecido: typescript.js contém "ExportMember...").
+# Linhas de comentário (//, //!, *) são prosa, não chamada: ignoradas.
+mapfile -t hits < <(grep -rnE "$PATTERN" crates packages examples tools patches \
+  --include='*.rs' --include='*.ts' --include='*.tsx' --include='*.js' --include='*.sh' --include='*.patch' \
   2>/dev/null | grep -vE '/tests?/|_test\.|\.test\.|/node_modules/' | grep -v '^tools/evidence/no-readback\.sh:' \
   | grep -vE ':[0-9]+:\s*(//|//!|\*)')
 

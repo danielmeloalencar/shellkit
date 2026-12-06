@@ -1,3 +1,7 @@
+# S4b — gate no-readback sobre código e série de patches
+# coletado em 2026-12-06 (UTC)
+
+$ bash tools/evidence/no-readback.sh
 == (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
   [OK]   crates/shellkit-web/examples/s3-topology.rs:225:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
   [OK]   crates/shellkit-web/examples/s3-harness.rs:238:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
@@ -6,8 +10,21 @@
   [AVISO] NÃO EXECUTADO: exige o binário shellkitd (ainda não existe; M1+).
 
 no-readback: VERDE (estático; runtime pendente até existir shellkitd)
-gate exit=0
+exit=0
 
-== verificacao extra: a serie patchada nao contem simbolos da restricao 3 ==
-$ grep -nE "read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot" patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
-(exit=1 — 1 = nenhuma ocorrencia; o gate estatico acima so varre crates/packages/examples/tools, entao a serie foi verificada a mao)
+# Teste negativo: fixture temporário patches/servo/9999-no-readback-negative-test.patch
+# continha uma linha adicionada "+    glReadPixels();"; foi removido após a run.
+$ bash tools/evidence/no-readback.sh
+== (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
+  [OK]   crates/shellkit-web/examples/s3-topology.rs:225:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s3-harness.rs:238:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s1-harness.rs:168:    webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+  [FAIL] patches/servo/9999-no-readback-negative-test.patch:8:+    glReadPixels();
+== (b) gate runtime: trace de 10 s ==
+  [AVISO] NÃO EXECUTADO: exige o binário shellkitd (ainda não existe; M1+).
+
+no-readback: VERMELHO (1 violação(ões) estática(s))
+exit=1 (esperado)
+
+$ test ! -e patches/servo/9999-no-readback-negative-test.patch
+exit=0 (fixture removido)

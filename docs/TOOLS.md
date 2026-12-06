@@ -71,7 +71,10 @@ Limitações observadas:
   definição-known-kind → `fn <símbolo>` → primeira ocorrência.
 - `bash tools/api-check.sh <projeto> <símbolo>` · confere uma linha.
 - `bash tools/evidence/no-readback.sh` · VERDE estático (runtime pendente
-  até existir `shellkitd`, M2+). Melhorias de 2026-12-05 (S2): exclui
+  até existir `shellkitd`, M2+). Desde 2026-12-06 varre também `patches/**/*.patch`,
+  cobrindo a série local; teste negativo temporário com `glReadPixels` em um
+  patch falha como esperado (`docs/evidence/S4b/no-readback.txt`). Melhorias
+  de 2026-12-05 (S2): exclui
   `node_modules/` (falso positivo: `typescript.js` contém `ExportMember...`)
   e ignora linhas de comentário (`//`, `//!`, `*`) — prosa não é chamada.
   O `take_screenshot` dos harnesses de spike agora vive sob a feature

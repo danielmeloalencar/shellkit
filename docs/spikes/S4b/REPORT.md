@@ -68,10 +68,11 @@ Comandos exatos e saída bruta em `docs/evidence/S4b/`:
    falhas** (45 avisos pré-existentes de assinatura multilinha; nenhuma entrada
    S4b com aviso).
 4. **Restrição 3 (no-readback)** — `no-readback.txt`: gate estático VERDE
-   (runtime pendente até `shellkitd`, como já registrado); verificação extra:
-   a série não contém `read_to_image`/`read_framebuffer_to_image`/
-   `glReadPixels`/`ExportMem`/`take_screenshot` (o gate varre apenas
-   `crates/packages/examples/tools`, então a série foi conferida à mão).
+   (runtime pendente até `shellkitd`, como já registrado), varrendo código e
+   `patches/**/*.patch`; a série não contém `read_to_image`/
+   `read_framebuffer_to_image`/`glReadPixels`/`ExportMem`/`take_screenshot`.
+   Um fixture temporário com `glReadPixels` em `patches/servo/` produziu FAIL
+   e exit=1, confirmando que a série não depende mais de conferência manual.
 5. **Orçamento** — `patch-commit.txt`: 144 inserções ≤ 400 (restrição 2).
 
 ## Invariantes da SPEC 5.3 (critérios de saída do S4b/M3)
