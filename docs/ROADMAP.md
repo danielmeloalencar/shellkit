@@ -11,8 +11,8 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | Marco | Tema | Tamanho | Status | Atualizado |
 |---|---|---|---|---|
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
-| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; S3 = GO parcial; resta store do core) | 2026-12-05 |
-| M2 | Apresentação zero-copy | G | EM ANDAMENTO (S3 = GO parcial: zero-copy + frame clock provados, jitter medido; soak limpo PARCIAL com ressalva; resta aprovação do ADR-0003 e OQ-6) | 2026-12-05 |
+| M1 | Motor vivo: React no Servo e a ponte | M | EM ANDAMENTO (S1 = GO; S2 = GO; S3 = GO parcial; **store do core em curso**) | 2026-12-05 |
+| M2 | Apresentação zero-copy | G | EM ANDAMENTO (S3 = GO parcial: zero-copy + frame clock provados, jitter medido; soak PARCIAL enquadrado pelo ADR-0011; **G2 FECHADO**: ADR-0003 ACEITO, OQ-6 resolvida) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | NÃO INICIADO | |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
@@ -39,7 +39,7 @@ A trilha JS existe para não ficar parada esperando o compositor: com o protocol
 | Gate | Quando | O que se decide | Se for NO-GO |
 |---|---|---|---|
 | G1 | Fim do M0 | ADR-0001 (leitura da restrição 1) com o veredito do S4a; ADR-0002 (licença) | Sem ADR-0001 aprovado o S4b não começa; a leitura conservadora continua valendo |
-| G2 | Fim do M2 | Zero-copy comprovado e topologia de `WebView` (ADR-0003) | Parar: avaliar exportação dmabuf via surfman; se nada for zero-copy, o humano decide o rumo |
+| G2 | Fim do M2 | Zero-copy comprovado e topologia de `WebView` (ADR-0003) | Parar: avaliar exportação dmabuf via surfman; se nada for zero-copy, o humano decide o rumo | **FECHADO 2026-12-05:** rota A GO, ADR-0003 ACEITO (T2), ADR-0011 ACEITO |
 | G3 | Fim do M3 | Janela cliente na cena, conforme o ADR-0001.Janela na cena + gates de produto (SPEC 6.x/6.y) + critérios de mecanismo do S4b.
 Estouro do orçamento de patch segue o fluxo da restrição 2 (decisão humana, nunca
 rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
@@ -75,11 +75,11 @@ Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredi
 - [x] Medições: jitter (p50, p95, p99) e frames perdidos em 60 s — feito com pacing artificial de 60 Hz (vsync físico do aninhado não habilitado; repetir no compositor real, M3+)
 - [~] Comparação `WebView` por saída vs único — **PARCIAL**: proxy 1 janela/2 regiões (winit 0.31-beta não suporta 2 event loops/thread, fonte no ADR); dados em `docs/evidence/S3/topology-t*.log`
 - [~] `tools/evidence/no-readback.sh` — estático VERDE (exceção documentada: stub `read_to_image`→`None` exigido pelo trait); runtime pendente até `shellkitd`
-- [x] ADR-0003 (topologia) proposto com dados — **PROPOSTO** (`docs/adr/0003-topologia-webview.md`; T2 único WebView; aguarda aprovação do humano)
-- [~] Soak 60 min release RSS+fds (M2/SPEC 6.4) — **PARCIAL com ressalva** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após 30 min (2,6 MB/h), mas 0 quedas em 719 amostras e Δ+245 MB impedem PASS literal; gate de produto em aberto até `shellkitd`; OQ-6 registrada
+- [x] ADR-0003 (topologia) com dados — **ACEITO pelo humano 2026-12-05** (`docs/adr/0003-topologia-webview.md`; T2 único WebView; limitação do proxy e reversão no M4 com DRM multi-saída real registradas)
+- [x] Soak 60 min release RSS+fds (M2/SPEC 6.4) — **PARCIAL com ressalva, enquadrado pelo ADR-0011** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após 30 min (2,6 MB/h ≤ ~3 MB/h), 0 quedas em 719 amostras; warm-up aceito, teto do harness ~500 MB; **gate de produto em aberto até `shellkitd`** (RELEASE, push primário, carga realista); OQ-6 resolvida
 
-Saída: gate G2. É o maior risco de GL do projeto (como obter `gleam` e `glow` a partir do EGL ainda é NÃO VERIFICADO).
-[ ] SPEC 6.y: RSS ocioso/carga medido e reportado; soak de 60 min sem crescimento de RSS/fds
+Saída: gate G2 (fechado 2026-12-05: zero-copy provado, T2 aceito). Nota histórica: obter `gleam`/`glow` do EGL era NÃO VERIFICADO no início do M2 — verificado no S3 (Rota A).
+[ ] SPEC 6.4: RSS ocioso/carga medido e reportado **em RELEASE com push primário e carga realista quando existir `shellkitd`** (ADR-0011); soak de referência feito, sem subida sustentada pós-warm-up
 
 
 ### M3 Janelas de clientes na cena
@@ -165,7 +165,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 |---|---|---|---|---|---|
 | 0001 | Leitura da restrição 1 (cena web contra camadas com descritor de efeitos) | Humano | G1, antes do S4b | S4a | **ACEITO** (2026-12-05) |
 | 0002 | Licença do shellkit | Humano | G1, antes do primeiro código do `shellkitd` | Licenças do Servo (MPL-2.0) e do Smithay (MIT) | **ACEITO** (2026-12-05) |
-| 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | PROPOSTO (T2 único WebView; `docs/adr/0003-topologia-webview.md`) |
+| 0003 | Topologia de `WebView` | Agente propõe, humano aprova | G2 | S3 | **ACEITO (2026-12-05)** (T2 único WebView; reversão no M4 com DRM multi-saída real; `docs/adr/0003-topologia-webview.md`) |
 | 0004 | Local e fluxo dos patches | Agente propõe, humano aprova | Fim do M0 | Seção 3.1 do spec + S0 | **ACEITO** (2026-12-05) |
 | 0005 | Estratégia de CI do compositor | Agente propõe, humano aprova | Fim do M0 | S0 | **ACEITO** (2026-12-05) |
 | 0006 | Transporte de eventos da ponte | Agente | Fim do M1 | S2 | **ACEITO** (2026-12-05, push primário + long-poll de re-sincronização; `docs/adr/0006-transporte-de-eventos.md`) |
@@ -173,6 +173,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0008 | Login via greetd | Agente propõe, humano aprova | M6 | S5 e S7 | PENDENTE |
 | 0009 | Gates de produto (latência 6.3, memória 6.4, catálogo 7.4, invariantes 5.3) | Humano | Fim do M0 | Spec 5.3/6.x/6.y/7.3 | **ACEITO** (2026-12-05) |
 | 0010 | Patches locais, sem submissão upstream (proibido issue/PR em servo/servo e smithay) | Humano | Imediato (decisão 2026-12-05) | Decisão humana; issue #50537 retirada | **ACEITO** (2026-12-05) |
+| 0011 | Gate de memória: warm-up, teto empírico e re-medição de produto (emenda SPEC 6.4) | Humano | Imediato (decisão 2026-12-05) | S3 (soak limpo) + OQ-6 | **ACEITO** (2026-12-05) (`docs/adr/0011-gate-memoria-warmup.md`) |
 
 ## Registro de riscos
 
@@ -181,7 +182,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
 | Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | **Gatilho disparado no S1** (animações FALHA sem frame clock; backdrop-filter e FontFaceSet ausentes): lista de restrições de design publicada em `docs/spikes/S1/REPORT.md`; patch local só se necessário, upstreamável em forma sem submissão (ADR-0010); frame clock chega no S3/M2 |
-| Crescimento de RSS do long-poll de eventos (S2) | Gate de memória de produto (6.4) reprova; shell incha em uso prolongado | Soak 60 min do M2 com crescimento monotônico no release, ou platô alto já no debug | Medido no S2: +18,9 MB/30 s correlaciona com nº de fetches (não com eventos); hipótese GC tardio do Servo; **soak limpo (S3, `soak-60min-clean.log`): 3600 s exit 0, fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após ~30 min (2,618 MB/h na última meia hora), mas 0 quedas em 719 amostras e +245 MB no total — PARCIAL com ressalva, não PASS literal; runs 1/2 sobrepostos descartados; OQ-6 pede decisão humana; gate de produto §6.4 só com `shellkitd`**; se leak, patch local (ADR-0010); ADR-0006 já reduz exposição (push primário) |
+| Crescimento de RSS do long-poll de eventos (S2) | Gate de memória de produto (6.4) reprova; shell incha em uso prolongado | Soak 60 min do M2 com crescimento monotônico no release, ou platô alto já no debug | Medido no S2: +18,9 MB/30 s correlaciona com nº de fetches (não com eventos); hipótese GC tardio do Servo; **soak limpo (S3, `soak-60min-clean.log`): 3600 s exit 0, fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após ~30 min (2,618 MB/h), 0 quedas em 719 amostras — PARCIAL como curva, mas **não reprova**: OQ-6 resolvida e ADR-0011 aceitou warm-up + teto ~500 MB; gate de produto §6.4 re-medido em RELEASE com push primário e carga realista quando existir `shellkitd`; se falhar, patch local (ADR-0010) ou decisão humana**; se leak, patch local (ADR-0010); ADR-0006 já reduz exposição (push primário) |
 | Servo evolui rápido (branch main) | API do embedding quebra entre SHAs | `api-check --verify-ledger` falha após atualizar o pin | SHAs pinados; atualização só por tarefa dedicada com revisão do ledger |
 | Acessibilidade imatura | Produto não atende "desktop completo" | S8 sem leitor de tela lendo o painel | ADR-0007 com o escopo e a limitação documentada |
 | Agente sem teto de tentativas | Gasto sem progresso | Spike passa do orçamento da R10 | Relatório PARCIAL obrigatório; humano decide ampliar |

@@ -268,6 +268,13 @@ Não atingir = GO técnico com NO-GO de produto: parar, reportar os números, hu
 - soak de 60 min: RSS e contagem de fds estáveis, sem tendência monotônica de crescimento;
 - teto absoluto de RSS só existe depois de ADR com a primeira medição real (M2). Até lá o gate é "sem crescimento", não um número estimado.
 
+> **Emenda de 2026-12-05 (ADR-0011):** não exigir estabilidade literal desde
+> t=0. Janela de warm-up de ~30 min pode subir; pós-warm-up, inclinação
+> ≤ ~3 MB/h e sem subida sustentada além do platô + margem; teto do harness de
+> referência = platô medido + margem (~500 MB). O gate de produto acima é
+> re-medido em RELEASE, com push primário (ADR-0006) e carga realista, quando
+> existir `shellkitd`.
+
 ## 7. API do framework (React)
 
 **Princípio:** o dev só importa `@shellkit/react`. Um Provider global (Context API), hooks por domínio, componentes de superfície. Nenhum conhecimento de DBus, Wayland ou DRM.

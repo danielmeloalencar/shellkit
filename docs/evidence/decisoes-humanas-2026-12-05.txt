@@ -1,0 +1,61 @@
+# Decisões humanas — 2026-12-05 (sessão 5)
+
+Fonte: mensagem do usuário nesta sessão (decisões sobre S3/M2). Registradas em
+pt-BR; identificadores/ADRs em inglês conforme convenção.
+
+$ date -u '+%Y-%m-%dT%H:%M:%SZ'
+(ver carimbo abaixo, acrescentado no comando de commit)
+
+## 1. ADR-0003 — ACEITO
+
+Decisão: **WebView ÚNICO cobrindo o espaço virtual das saídas (T2)**.
+
+Condição de reversão (texto do humano): "revalidar no M4 com DRM multi-saída
+real (o proxy não mediu vblank físico de 2 saídas); se o recorte por saída
+custar caro ou houver dessincronia, revisitar por ADR. Registrar a limitação
+do proxy no ADR."
+
+Registrado em `docs/adr/0003-topologia-webview.md`: Status ACEITO; seção
+"Limitação da evidência" (proxy de uma janela dividida em duas regiões; winit
+0.31-beta, `winit/src/event_loop.rs:48`; sem vblank físico de duas saídas) e
+seção "Condição de reversão" (M4 com DRM multi-saída real; novo ADR, nunca
+reversão silenciosa — R5). Gate G2 fechado no ROADMAP.
+
+## 2. OQ-6 — RESOLVIDO; ADR-0011 criado
+
+Decisão: aceitar **warm-up limitado + teto empírico**. Criado o
+`docs/adr/0011-gate-memoria-warmup.md`, que emenda a SPEC 6.4 por referência
+explícita (R5):
+
+(a) janela de warm-up (~30 min) pode subir;
+(b) pós-warm-up deve ser plano dentro de tolerância: inclinação ≤ ~3 MB/h, sem
+    subida sustentada além do platô + margem;
+(c) teto absoluto do harness de referência = platô medido + margem (~500 MB);
+(d) gate de produto da SPEC 6.4 re-medido em RELEASE com push primário
+    (ADR-0006) e carga realista quando existir `shellkitd`.
+
+Não exigir estabilidade literal desde t=0. ADR-0006 mantido: push primário,
+long-poll só re-sincronização.
+
+Dados que embasam a decisão (`docs/evidence/S3/clean-analysis.txt`):
+
+amostras=719 rss_inicial=199,5MB rss_final=435,2MB max=435,2MB@3351s quedas=0
+rss_medio_1800-3600=434,7MB
+inclinacao_1800-3600=2,618 MB/h
+soak_summary,elapsed_s=3600.0,pushed=224430,rss0=200328,rss_end=445636,rss_delta_kb=245308 ,fds0=43,fds_end=43,fds_delta=0
+exit=0
+
+OQ-6 marcada RESOLVIDA em `docs/OPEN-QUESTIONS.md`; STATE e ROADMAP atualizados.
+
+## 3. Push dos commits locais
+
+A executar após o commit destas decisões. Registro de verificação acrescentado
+ao final deste arquivo no commit seguinte (evidência bruta: `git push` e
+`git rev-parse`, sem edição do conteúdo acima).
+
+## 4. Sequência seguinte (R4/R10)
+
+- Tarefa desta sessão: store do `@shellkit/core` (trilha JS).
+- Próxima sessão: patches locais do S4b (ADR-0001/0010) em `third_party/` e
+  `patches/`. Nada upstream (sem issue, PR ou contato com servo/servo e
+  smithay, ADR-0010).

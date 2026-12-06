@@ -1,7 +1,7 @@
 # ADR-0003: Topologia de `WebView` — único `WebView` cobrindo o espaço virtual das saídas
 
-Status: **PROPOSTO** (agente propõe, humano aprova — tabela de decisões do
-ROADMAP; G2 depende deste ADR)
+Status: **ACEITO (2026-12-05, decisão humana; G2 fechado)** — proposto pelo
+agente no S3 e aprovado pelo humano, com condição de reversão registrada abaixo.
 
 ## Contexto
 
@@ -63,9 +63,9 @@ Leitura:
 
 ## Decisão
 
-**Propor T2: um único `WebView` cobrindo o espaço virtual das saídas**, com
+**T2 adotado: um único `WebView` cobrindo o espaço virtual das saídas**, com
 recorte por saída no Smithay (`render_texture_from_to` com sub-retângulo de
-origem, já provado no S3). Consequências:
+origem, já provado no S3). Decisão humana de 2026-12-05. Consequências:
 
 - O Rust (Smithay) mantém o frame clock de cada saída e o scanout por saída;
   um único `RefreshDriver` do Servo é alimentado por qualquer vblank (a cena
@@ -75,7 +75,24 @@ origem, já provado no S3). Consequências:
 - Risco aceito: isolação de falha — um crash do shell derruba todas as saídas
   (mitigação já prevista: UI de emergência + reinício do shell, SPEC P1/P2).
 
-## Condições que mudariam a decisão (vetar este ADR)
+## Limitação da evidência (registrada por decisão humana)
+
+A medição do S3 é um **proxy de uma janela dividida em duas regiões**, não duas
+saídas físicas: o winit 0.31-beta não permite dois event loops na mesma thread
+(`winit/src/event_loop.rs:48`). O proxy mede o custo de render por WebView
+(Servo/WebRender) e o recorte por sub-retângulo, mas **não mediu vblank físico
+de duas saídas** — em particular não cobre taxas de refresh heterogêneas nem
+dessincronia de apresentação entre monitores. Este é o ponto que a condição de
+reversão abaixo endereça; a decisão foi aceita com essa limitação explícita.
+
+## Condição de reversão (acordada com o humano em 2026-12-05)
+
+**Revalidar no M4 com DRM multi-saída real.** Se, no compositor real, o recorte
+por saída custar caro ou houver dessincronia entre saídas, **revisitar a
+topologia por novo ADR** (não reverta este ADR silenciosamente — R5). O proxy
+do S3 não é evidência suficiente para fechar a questão do vblank físico.
+
+Condições adicionais que também exigem revisão por ADR:
 
 - Produto exigir **conteúdo independente por saída** (cada monitor com sua
   própria cena de shell, não recortes de uma cena) → T1, aceitando o custo de

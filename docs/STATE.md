@@ -1,17 +1,18 @@
 # STATE
 
-Atualizado: 2026-12-05 (UTC) · Sessão: 4 (S3) · Modelo: Qwen 4 (strata-local)
+Atualizado: 2026-12-05 (UTC) · Sessão: 5 (decisões humanas + início da trilha JS)
 
 ## Tarefa atual
 
-M2 — spike **S3** (zero-copy + frame clock + topologia) · Status: **GO PARCIAL**, fechando nesta sessão (relatório em `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada (WebRender→textura→Smithay, sem readback), animação CSS anda com `RefreshDriver` no frame clock (S1 fechado), jitter medido, topologia T1/T2 em proxy → **ADR-0003 PROPOSTO** (aguarda humano). **Soak M2 60 min limpo fechado com veredito PARCIAL (com ressalva)** (fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após 30 min inclinação 2,6 MB/h, mas 0 quedas em 719 amostras e Δ+245 MB impedem PASS literal da SPEC 6.4); gate de produto §6.4 segue em aberto até `shellkitd`. Próximo: decisão humana do ADR-0003 (G2) e da OQ-6; **S4b** (trilha JS/store + patches locais) fica bloqueado até a aprovação do ADR-0003.
+M2 — spike **S3** (zero-copy + frame clock + topologia) · **FECHADO** (`docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy. **Decisões humanas registradas nesta sessão (2026-12-05):** **ADR-0003 ACEITO** (T2, único `WebView` cobrindo o espaço virtual; revalidar no M4 com DRM multi-saída real, condição de reversão no ADR) e **ADR-0011 ACEITO** (emenda a SPEC 6.4: warm-up ~30 min, pós-warm-up ≤ ~3 MB/h, teto do harness ~500 MB, gate de produto re-medido em RELEASE com push primário quando existir `shellkitd`); **OQ-6 RESOLVIDA**. Gate G2 fechado; **S4b desbloqueado**. Tarefa corrente: **store do `@shellkit/core`** (trilha JS) — uma tarefa por sessão (R4/R10); patches locais do S4b (ADR-0010) ficam para a próxima sessão. Nada upstream.
 
 M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
 ## Feito (com evidência)
 
 - **S3 = GO parcial** (fechamento: soak pendente): `EglRenderingContext` (implementa `servo::RenderingContext`) sobre `EGLContext::new_shared` com o `GlesRenderer` winit; WebRender pinta em FBO+textura; Smithay exibe via `GlesTexture::from_raw` + `render_texture_from_to` + `submit` — **zero-copy, sem readback** · `RefreshDriver` (`WinitFrameClock`) ligado ao loop winit destrava animação CSS (t0/t1 matrices diferentes; **S1 fechado**) · jitter release 60 s: sem carga p50/p95/p99 = 0.014/0.734/10.118 ms (3526 submits), com carga = 0.013/0.620/2.065 ms (3583 submits) · harnesses `crates/shellkit-web/examples/s3-harness.rs` e `s3-topology.rs` · evidência `docs/evidence/S3/` (smoke-run-1, full-run-dev-1, release-run-1, topology-t1/t2, no-readback, cargo-vendor) · relatório `docs/spikes/S3/REPORT.md`
-- **ADR-0003 PROPOSTO** (T2: único `WebView` cobrindo o espaço virtual; 2º WebView custa ~70 MB baseline; jitter equivalente; proxy 1 janela por limitação medida do winit 0.31-beta — 2 event loops/thread não suportados) · `docs/adr/0003-topologia-webview.md` · aguarda aprovação do humano (G2)
+- **ADR-0003 ACEITO 2026-12-05** (humano; T2: único `WebView` cobrindo o espaço virtual; 2º WebView custa ~70 MB baseline; jitter equivalente; proxy 1 janela por limitação medida do winit 0.31-beta — 2 event loops/thread não suportados; **limitação do proxy e condição de reversão no M4 com DRM multi-saída real registradas no ADR**) · `docs/adr/0003-topologia-webview.md` · G2 fechado
+- **Decisões humanas de 2026-12-05 registradas com evidência** em `docs/evidence/decisoes-humanas-2026-12-05.txt` (comandos, hashes, push verificado); commit próprio e `git status` limpo · **ADR-0011 ACEITO** (`docs/adr/0011-gate-memoria-warmup.md`), SPEC 6.4 emendada por referência explícita ao ADR, OQ-6 resolvida
 - Gate `no-readback.sh` VERDE estático com exceção estreita documentada (stub `fn read_to_image`→`None`, exigido pelo trait do Servo; qualquer outro uso continua FAIL) · `docs/evidence/S3/no-readback.txt`
 - Ledger S3: ~20 entradas (EGLContext::new_shared/make_current/display/config_id/pixel_format, egl::get_proc_address, GlesRenderer::egl_context/with_context, GlesTexture::from_raw, GlesFrame::render_texture_from_to, WinitGraphicsBackend::bind/window_size/renderer, WinitEventLoop::dispatch_new_events→PumpStatus, gleam/glow loaders, surfman referência, RefreshDriver/RenderingContext traits); 2 assinaturas corrigidas pós-leitura da fonte (R1) · `docs/API-LEDGER.md` seção "S3"
 - `cargo vendor --locked vendor` validado (fontes gleam/glow/surfman do lock; R9.5) · registrado em `docs/TOOLS.md` · `vendor/` e `.target/` no `.gitignore`
@@ -35,28 +36,31 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 ## Falhando ou pendente
 
-- **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — mas curva monotônica (0 quedas/719 amostras) e +245 MB no total não satisfazem a literalidade da SPEC 6.4. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
-- **ADR-0003 aguarda aprovação do humano** (G2): propor T2 ou vetar (condições de reversão no próprio ADR).
+- **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
+- **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
 - Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
-- `@shellkit/core` ainda sem **store** (item restante do M1 na trilha JS).
+- `@shellkit/core` ainda sem **store** (item restante do M1 na trilha JS) — **tarefa corrente desta sessão**; verificável por `npx tsc --noEmit -p packages/core/tsconfig.json` e teste de store.
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
 - `no-readback.sh` parte runtime: pendente até existir `shellkitd` (M2+).
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
 
 ## Próxima ação exata
 
-1. Commit final do S3 (soak limpo + docs) e **parar para o humano**: aprovar
-   ou vetar o ADR-0003 (G2) e responder a OQ-6 (aceitar ~435 MB como teto
-   empírico do harness sob long-poll, ou exigir estabilidade literal).
-2. Não iniciar S4b antes da aprovação do ADR-0003. Gate de produto SPEC 6.4
-   fica para quando `shellkitd` existir.
-3. Depois da aprovação: S4b (patches locais ADR-0001/0010 + store do core,
-   trilha JS).
+1. **Store do `@shellkit/core`** (trilha JS, M1): store externa
+   `subscribe`/`getSnapshot` sobre o snapshot do `shell.hello` + patches de
+   eventos, com teste tipado; commit próprio.
+2. Próxima sessão: **patches locais do S4b** (ADR-0001/0010) em
+   `third_party/` + `patches/`; **nenhum** issue/PR/upstream.
+3. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
+   realista quando `shellkitd` existir (ADR-0011); revalidar T2 no M4 com DRM
+   multi-saída real (ADR-0003).
 
 ## Decisões tomadas
 
 - **ADR-0006 ACEITO (2026-12-05, agente conforme ROADMAP):** push por `evaluate_javascript` como transporte primário de eventos Rust→JS (coalescido por frame, U+2028/2029 escapados) + long-poll `shell://events?since=` como re-sincronização após gap; streaming `Receiving` documentado, não adotado. Números em `docs/adr/0006-transporte-de-eventos.md`.
+- **ADR-0003 ACEITO (2026-12-05, humano):** T2 — um único `WebView` cobrindo o espaço virtual das saídas; recorte por saída no Smithay. Condição de reversão: revalidar no M4 com DRM multi-saída real; se o recorte custar caro ou houver dessincronia, revisitar por ADR. Limitação do proxy (sem vblank físico de 2 saídas) registrada no ADR.
+- **ADR-0011 ACEITO (2026-12-05, humano):** emenda a SPEC 6.4 — (a) warm-up ~30 min pode subir; (b) pós-warm-up inclinação ≤ ~3 MB/h, sem subida sustentada além do platô+margem; (c) teto do harness de referência ~500 MB (platô+ margem); (d) gate de produto re-medido em RELEASE com push primário (ADR-0006) e carga realista quando `shellkitd` existir. Estabilidade literal desde t=0 **não** exigida. OQ-6 resolvida; ADR-0006 mantido.
 - Toolchain do workspace: **1.99.1** (proposta com evidência de build; SPEC 3.3).
 - Gate G1 decidido pelo humano (2026-12-05): ver ADRs ACEITOS acima.
 - **ADR-0010 ACEITO (2026-12-05):** proibido issue/PR/qualquer contato upstream em servo/servo ou smithay; patches **locais** em `third_party/<projeto>` (branch `shellkit/patches`) + série em `patches/<projeto>/`, upstreamáveis em forma, sem submissão. Issue #50537 retirada. Consequência aceita: revalidar/rebasear a série a cada atualização de pin; MPL-2.0 segue valendo nos arquivos patchados. Restrição 2 (≤ 400 linhas, áreas permitidas) continua valendo.
@@ -64,10 +68,14 @@ M0 foi **CONCLUÍDO** nesta sessão: gate G1 registrado (ADRs 0001/0002/0004/000
 
 ## Riscos novos
 
-- **S2/memória:** long-poll de eventos cresce ~0,65 MB/s sem platô em 30 s
-  (debug; correlaciona com nº de fetches). Fechar no soak do M2 (SPEC 6.4);
-  risco + gatilho na tabela do ROADMAP. ADR-0006 reduz exposição (push
-  primário custa 6,6× menos RSS na mesma taxa).
+- **S2/memória (fechado pelo ADR-0011):** soak limpo estabiliza em ~435 MB
+  após ~30 min (2,618 MB/h); não é vazamento ilimitado, mas o gate de produto
+  da SPEC 6.4 segue em aberto até medição real com `shellkitd` (RELEASE, push
+  primário, carga realista). ADR-0006 reduz exposição (push primário custa
+  6,6× menos RSS na mesma taxa).
+- **ADR-0003/T2:** o proxy do S3 não mediu vblank físico de duas saídas;
+  dessincronia ou custo de recorte no M4 exige novo ADR (condição de reversão
+  já acordada).
 - **S2/loop:** em processo único a thread principal É a thread do script;
   dormir sem pump atrasa o dreno IPC do corpo (~20 ms/call medido; p99 de
   21,2 ms → 1,87 ms com pump contínuo). O loop mestre do shellkit nunca
