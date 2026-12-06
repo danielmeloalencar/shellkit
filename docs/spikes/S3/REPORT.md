@@ -3,8 +3,10 @@
 Status: **GO parcial** (2026-12-05) — rota A zero-copy comprovada ponta a
 ponta (WebRender→textura→Smithay sem readback), frame clock destrava animação
 CSS, jitter medido (p99 ≤ 10.1 ms em 60 s, release), topologia T1/T2 medida em
-proxy (ADR-0003 PROPOSTO). Pendente de fechamento nesta sessão: soak M2 de
-60 min (rodando; crescimento em degraus com GC registrado abaixo) e veredito final.
+proxy (ADR-0003 PROPOSTO). Soak M2 de 60 min refeito em condições limpas e **fechado com veredito
+PARCIAL (com ressalva)**: fds e eventos perfeitos, RSS estabiliza em ~435 MB
+após ~30 min, mas a curva é monotônica (zero quedas) e não satisfaz
+literalmente a SPEC 6.4. Gate de produto permanece em aberto até `shellkitd`.
 
 Veredito por critério de saída (SPEC, linha S3):
 
@@ -16,7 +18,7 @@ Veredito por critério de saída (SPEC, linha S3):
 | Jitter vs vblank + frames perdidos em 60 s (com/sem carga) | **GO** (pacing 60 Hz artificial; ver limitações) |
 | `no-readback.sh` | **GO estático**; runtime pendente até `shellkitd` (M2+) |
 | Topologia T1 vs T2 com dados → ADR-0003 | **PARCIAL** (proxy 1 janela; winit não suporta 2 event loops/thread — medida, não suposta) |
-| Soak M2 60 min release RSS+fds | **EM ANDAMENTO** (degraus + GC; fecha no fim) |
+| Soak M2 60 min release RSS+fds | **PARCIAL (com ressalva)** — run limpo exit 0, fds Δ0, 0 gaps, RSS estabiliza ~435 MB após 30 min; curva monotônica (0 quedas) impede PASS literal (SPEC 6.4) |
 
 ## 1. O que foi provado (evidência bruta)
 
@@ -119,31 +121,45 @@ Limitação honesta: winit 0.31.0-beta.4 não permite 2 event loops/thread
 (Servo/WebRender por WebView, texturas, quads, recorte por sub-retângulo) é o
 custo que o ADR-0003 pondera; o que não cobre é vblank físico de 2 saídas.
 
-### 2.3 Soak M2 (60 min, release, RSS+fds) — `soak-60min-release.log`
+### 2.3 Soak M2 (60 min, release, RSS+fds) — `soak-60min-clean.log`
 
-**EM ANDAMENTO** no momento deste relatório. Um primeiro run foi interrompido
-por restart do servidor aos 24 min (`docs/evidence/S3/soak-parcial-24min.log`);
-o run oficial (`soak-60min-release.log`) foi reiniciado e está em curso.
-Tendência parcial do run oficial (amostras a cada 5 s, 60 ev/s via long-poll):
+**Histórico honesto dos runs (R2/R3):**
 
-| t (s) | RSS (kB) | observação |
-|---|---|---|
-| 115 | 258 676 | fase inicial |
-| 240 | 327 312 | +68 636/125 s |
-| 360 | 350 428 | desaceleração temporária |
-| 480 | 354 356 | quase platô |
-| 600 | 386 632 | novo degrau (+32 MB) |
-| 720 | 400 660 | degrau menor |
-| 835 | 403 956 | alto parcial |
-| 1474 | 392 280 | **queda de ~12 MB** (GC coletou) |
+| run | arquivo | condição | uso |
+|---|---|---|---|
+| 1 | `soak-run1-sobreposto.log` | 18:59–19:52 (local), ~53 min; sobreposto ao run 2 de 19:27 a 19:52 | **DESCARTADO** como evidência de gate |
+| 2 | `soak-60min-release.log` | 19:27–20:27 (local), 60 min completos; primeiros ~25 min sobrepostos ao run 1 | **DESCARTADO** como gate limpo; janela isolada 2400–3600 s plana (422 832→424 328 kB, fds 43) serve só de dado de apoio |
+| 3 | `soak-60min-clean.log` | iniciado `2026-12-05T23:34:02Z`, `S3_SOAK_SECONDS=3600 timeout 3660`, processo único (binário PID 1154590, `pgrep` antes/depois), binário recompilado (`clean-build.log`), `exit=0` | **OFICIAL** — fonte do veredito |
 
-fds estáveis em 43 em TODAS as amostras (sem vazamento de descritores). O
-padrão é **crescimento em degraus com quedas periódicas**, compatível com a
-hipótese do S2 (GC tardio do Servo), mas **não é platô limpo**: a afirmação
-anterior de "platô" aos 360 s foi prematura e está retirada. Veredito final de
-memória depende do fecho dos 60 min — se a linha de tendência entre 600 s e
-3600 s for horizontal/sawtooth estável, PASS; se monotonamente crescente sem
-recuperação, reprova (patch local ou push-only, ADR-0006).
+**Números do run 3** (`soak_summary`, `soak_stats`, `clean-analysis.txt`):
+
+| métrica | valor |
+|---|---|
+| duração | 3600,0 s, `exit=0` |
+| eventos | 224 430 recebidos, **0 gaps** |
+| RSS inicial → final | 200 328 → 445 636 kB (+245 308 kB) |
+| RSS médio 1800–3600 s | 434 715 kB (~424,7 MiB) |
+| inclinação 1800–3600 s | 2,618 MB/h (~1,3 MB em 30 min) |
+| quedas em 719 amostras | **0** (curva estritamente monotônica) |
+| fds | 43 → 43 (Δ0) |
+
+Leitura: a memória **não é ilimitada** — estabiliza em ~435 MB a partir de
+~30 min e cresce só ~1,3 MB na última meia hora; fds não vazam e nenhum evento
+se perde. Por outro lado, a curva é estritamente monotônica (zero quedas) e o
+RSS sobe 245 MB no total, então **não satisfaz literalmente** "RSS e contagem
+de fds estáveis, sem tendência monotônica de crescimento" (SPEC 6.4, linha 268).
+O padrão é compatível com warm-up/alcance de heap do Servo sob long-poll
+contínuo a 60 ev/s — cenário de **pior caso**, já que o ADR-0006 tornou o push
+primário e o long-poll apenas re-sincronização.
+
+**Veredito: PARCIAL (com ressalva).** Não declaro PASS limpo no gate literal;
+também não há evidência de leak ilimitado. O gate de produto da SPEC 6.4 (RSS
+de `shellkitd` + processos do Servo em ocioso/carga e soak sem crescimento)
+continua **em aberto** até existir `shellkitd`. Recomendação ao humano (OQ-6):
+aceitar ~435 MB como teto empírico do harness, manter o ADR-0006 (push
+primário) e registrar o teto por ADR quando houver medição real de produto; se
+a estabilidade literal desde t=0 for exigida, aplicar patch local (ADR-0010)
+ou eliminar o long-poll de carga contínua.
 
 ## 3. Decisões e consequências
 
@@ -175,7 +191,9 @@ recuperação, reprova (patch local ou push-only, ADR-0006).
 
 ## 5. Próximo passo
 
-- Fechar o soak (60 min) e preencher 2.3 com o número final + veredito de
-  memória do M2.
-- Atualizar STATE/ROADMAP (M2: S3 feito; ADR-0003 PROPOSTO aguardando humano).
+- Soak limpo fechado: veredito PARCIAL em 2.3; decidir OQ-6 (aceitar teto
+  empírico ~435 MB) e medir o gate de produto da SPEC 6.4 quando `shellkitd`
+  existir.
+- Atualizar STATE/ROADMAP (M2: S3 GO parcial; ADR-0003 PROPOSTO aguardando
+  humano).
 - S4b (trilha JS/store) só depois da aprovação do ADR-0003 pelo humano.

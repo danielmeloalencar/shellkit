@@ -1,0 +1,5 @@
+# rebuild do binario do soak antes do run limpo
+$ CARGO_TARGET_DIR=/home/daniel/shellkit/.target cargo build --release -j 2 -p shellkit-web --example s2-harness
+Finished `release` profile [optimized] target(s) in 2m 45s
+# pgrep antes do start: nenhum s2-harness
+# pgrep depois do start: 1154587 (wrapper), 1154589 (timeout), 1154590 (binario)

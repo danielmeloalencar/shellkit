@@ -1,0 +1,10 @@
+# análise do soak limpo (soak-60min-clean.log)
+# comando: awk -F, sobre linhas ^soak,
+amostras=719 rss_inicial=199,5MB rss_final=435,2MB max=435,2MB@3351s quedas=0
+rss_medio_1800-3600=434,7MB
+inclinacao_1800-3600=2,618 MB/h
+---
+soak_stats,{"received":224430,"gaps":0,"expected":0,"done":false}
+soak_summary,elapsed_s=3600.0,pushed=224430,rss0=200328,rss_end=445636,rss_delta_kb=245308 ,fds0=43,fds_end=43,fds_delta=0
+[s2] soak concluído: RSS 200328→445636 kB (Δ245308 kB), fds 43→43 (Δ0)
+exit=0
