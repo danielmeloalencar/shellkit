@@ -13,7 +13,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
-| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b+c entregues: mecanismo de imagem externa + gancho `canvas-reuse` por atributo; série local `patches/servo/`, 395/400 linhas; **demo ponta-a-ponta com cliente real e invariantes 5.3 pendentes** — gate G3) | 2026-12-06 |
+| M3 | Janelas de clientes na cena | G | **EM ANDAMENTO** (S4b partes a+b+c entregues: mecanismo de imagem externa + gancho `canvas-reuse` por atributo; série local `patches/servo/`, 395/600 linhas (limite ampliado por ADR-0012; 395/400 no limite antigo); **demo ponta-a-ponta com cliente real e invariantes 5.3 pendentes** — gate G3) | 2026-12-06 |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
@@ -41,8 +41,8 @@ A trilha JS existe para não ficar parada esperando o compositor: com o protocol
 | G1 | Fim do M0 | ADR-0001 (leitura da restrição 1) com o veredito do S4a; ADR-0002 (licença) | Sem ADR-0001 aprovado o S4b não começa; a leitura conservadora continua valendo |
 | G2 | Fim do M2 | Zero-copy comprovado e topologia de `WebView` (ADR-0003) | Parar: avaliar exportação dmabuf via surfman; se nada for zero-copy, o humano decide o rumo | **FECHADO 2026-12-05:** rota A GO, ADR-0003 ACEITO (T2), ADR-0011 ACEITO |
 | G3 | Fim do M3 | Janela cliente na cena, conforme o ADR-0001.Janela na cena + gates de produto (SPEC 6.x/6.y) + critérios de mecanismo do S4b.
-Estouro do orçamento de patch segue o fluxo da restrição 2 (decisão humana, nunca
-rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
+Orçamento de patch: 600 linhas por projeto (ADR-0012); estouro segue o fluxo da
+restrição 2 (decisão humana, nunca rebaixamento silencioso). | Critério de parada da seção 5.1 do spec |
 | G4 | Fim do M6 | Isolamento do lock provado (S7) | Bloqueia qualquer lançamento |
 
 ## Marcos
@@ -173,6 +173,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0009 | Gates de produto (latência 6.3, memória 6.4, catálogo 7.4, invariantes 5.3) | Humano | Fim do M0 | Spec 5.3/6.x/6.y/7.3 | **ACEITO** (2026-12-05) |
 | 0010 | Patches locais, sem submissão upstream (proibido issue/PR em servo/servo e smithay) | Humano | Imediato (decisão 2026-12-05) | Decisão humana; issue #50537 retirada | **ACEITO** (2026-12-05) |
 | 0011 | Gate de memória: warm-up, teto empírico e re-medição de produto (emenda SPEC 6.4) | Humano | Imediato (decisão 2026-12-05) | S3 (soak limpo) + OQ-6 | **ACEITO** (2026-12-05) (`docs/adr/0011-gate-memoria-warmup.md`) |
+| 0012 | Orçamento orientativo de patch: 600 linhas de Rust por patch set, por projeto (emenda SPEC 2/2.2, AGENTS, ADR-0001) | Humano | Decisão 2026-12-06 | S4b: gancho `canvas-reuse` em 395/400; demo G3 e invariantes 5.3 pendentes | **ACEITO** (2026-12-06) (`docs/adr/0012-orcamento-600.md`) |
 
 ## Registro de riscos
 

@@ -1,0 +1,26 @@
+Medição do orçamento de patch na decisão humana de 2026-12-06 (ADR-0012).
+Sessão somente de documentação: sem código, sem builds, sem spikes.
+
+$ PIN=$(git -C referecias/servo rev-parse HEAD); echo "PIN_SERVO=$PIN"; git -C third_party/servo diff --shortstat "$PIN" HEAD -- '*.rs'
+PIN_SERVO=b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+ 9 files changed, 395 insertions(+), 15 deletions(-)
+Exit code: 0
+
+$ PIN_S=$(git -C referecias/smithay rev-parse HEAD); echo "PIN_SMITHY=$PIN_S"; git -C third_party/smithay diff --shortstat "$PIN_S" HEAD -- '*.rs'
+PIN_SMITHY=57e69728632a5bff49a1f278d5fc1559e847e57e
+fatal: cannot change to '/home/daniel/shellkit/third_party/smithay': Arquivo ou diretório inexistente
+Exit code: 128
+
+$ ls -la third_party
+total 12
+drwxrwxr-x  3 daniel daniel 4096 dez  5 23:08 .
+drwxrwxr-x 14 daniel daniel 4096 dez  6 00:23 ..
+drwxrwxr-x 19 daniel daniel 4096 dez  6 00:24 servo
+
+Interpretação:
+- Servo: 395 linhas alteradas (inserções+remoções) sobre o pin
+  b58f3fe6cd17713d80fa1d04bc96c9d4e8072039 — dentro de 600.
+- Smithay: clone local ausente; comando NÃO EXECUTÁVEL (não é medição
+  de zero linhas obtida por git). Não existe patch set local de Smithay
+  nesta data (ADR-0004: clone recriável a partir de referecias/smithay).
+- Nenhum build, teste, spike, issue ou PR foi executado nesta sessão.

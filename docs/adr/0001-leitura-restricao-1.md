@@ -13,6 +13,14 @@ Informado por: spike S4a (`docs/spikes/S4a/REPORT.md`, 2026-12-05)
 > aprovado + patch local (`third_party/servo` + série `patches/servo/`).
 > Ver `docs/adr/0010-patches-locais-sem-upstream.md`.
 
+> **Nota (2026-12-06, ADR-0012):** a cláusula de orçamento de 400 linhas
+> desta decisão foi **emendada** pelo ADR-0012 para **600 linhas de Rust por
+> patch set, por projeto de referência**, medida por
+> `git diff --shortstat <pin> HEAD -- '*.rs'` em `third_party/<projeto>`.
+> O texto histórico abaixo é preservado; áreas permitidas, a exceção mínima
+> de `script`/`layout` e a proibição de fork profundo permanecem.
+> Ver `docs/adr/0012-orcamento-600.md`.
+
 ## Contexto
 
 A restrição 1 ("sem hole-punch") tem, na SPEC 2.1, duas leituras possíveis:
