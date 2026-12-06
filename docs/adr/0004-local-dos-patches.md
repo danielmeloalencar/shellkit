@@ -10,6 +10,14 @@ Decisão registrada: patches em `third_party/` + série exportada em `patches/`.
 > exportação, build, atualização de pin) seguem valendo integralmente.
 > Ver `docs/adr/0010-patches-locais-sem-upstream.md`.
 
+> **Nota (2026-12-06, primeiro patch real — S4b):** a decisão em aberto
+> ("`third_party/` pode ficar fora do git do shellkit … decidir no primeiro
+> patch real") está **tomada**: `third_party/` fica **fora** do git do
+> shellkit (`.gitignore`); o clone é recriável de `referecias/` @ pin + série
+> `patches/servo/` (comandos em `docs/PINS.md` e
+> `docs/evidence/S4b/series-export.txt`). O que sempre entra no git é
+> `patches/`, como prevê o item 2 da decisão.
+
 ## Contexto
 
 - `referecias/servo` e `referecias/smithay` são **somente leitura** (R9/AGENTS;

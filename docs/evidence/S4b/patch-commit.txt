@@ -1,0 +1,83 @@
+# S4b — commit do patch local (third_party/servo)
+# coletado em 2026-12-06T03:24:59Z
+
+== clone de trabalho ==
+$ git -C third_party/servo branch --show-current
+shellkit/patches
+$ git -C third_party/servo rev-parse HEAD
+5f99059866e68655f7a9a6b28add9ab6fd0f4bbc
+$ git -C third_party/servo rev-parse b58f3fe6cd17713d80fa1d04bc96c9d4e8072039  # base pinada (docs/PINS.md)
+b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+$ git -C third_party/servo status --short   # limpo
+(vazio = limpo)
+
+== commit ==
+$ git -C third_party/servo log -1
+commit 5f99059866e68655f7a9a6b28add9ab6fd0f4bbc
+Author: Daniel Alencar <danielmalencar2011@gmail.com>
+Date:   Sun Dec 6 00:08:45 2026 -0300
+
+    paint: add embedder external-image handler for client textures
+    
+    The embedder can now supply GL textures that already exist in the
+    rendering context's shared group (e.g. Wayland client buffers imported
+    as dmabuf — no readback) and have WebRender composite them into the
+    scene.
+    
+    - components/shared/paint: new `Embedder` variant in
+      `WebRenderImageHandlerType` and the `EmbedderExternalImageProvider`
+      trait (lock/unlock bridge to the embedder).
+    - components/paint: `EmbedderExternalImages` bridge registered in
+      `Painter::new`; provider plumbed through `InitialPaintState` and `Paint`.
+    - components/servo: `ServoBuilder::embedder_external_image_provider` and
+      `Servo::paint_proxy` (register images via add_image/update_image/
+      delete_image), plus re-exports for the embedder.
+    
+    shellkit S4b (rota A). Local patch only (ADR-0010): no upstream
+    submission. The canvas-reuse DOM hook and the end-to-end client demo
+    are follow-ups.
+
+$ git -C third_party/servo show --stat HEAD
+commit 5f99059866e68655f7a9a6b28add9ab6fd0f4bbc
+Author: Daniel Alencar <danielmalencar2011@gmail.com>
+Date:   Sun Dec 6 00:08:45 2026 -0300
+
+    paint: add embedder external-image handler for client textures
+    
+    The embedder can now supply GL textures that already exist in the
+    rendering context's shared group (e.g. Wayland client buffers imported
+    as dmabuf — no readback) and have WebRender composite them into the
+    scene.
+    
+    - components/shared/paint: new `Embedder` variant in
+      `WebRenderImageHandlerType` and the `EmbedderExternalImageProvider`
+      trait (lock/unlock bridge to the embedder).
+    - components/paint: `EmbedderExternalImages` bridge registered in
+      `Painter::new`; provider plumbed through `InitialPaintState` and `Paint`.
+    - components/servo: `ServoBuilder::embedder_external_image_provider` and
+      `Servo::paint_proxy` (register images via add_image/update_image/
+      delete_image), plus re-exports for the embedder.
+    
+    shellkit S4b (rota A). Local patch only (ADR-0010): no upstream
+    submission. The canvas-reuse DOM hook and the end-to-end client demo
+    are follow-ups.
+
+ components/paint/embedder_external_images.rs | 39 ++++++++++++++++++++++++++++
+ components/paint/lib.rs                      |  8 ++++--
+ components/paint/paint.rs                    | 16 ++++++++++--
+ components/paint/painter.rs                  | 10 +++++++
+ components/servo/lib.rs                      |  7 +++++
+ components/servo/servo.rs                    | 38 +++++++++++++++++++++++++--
+ components/shared/paint/lib.rs               | 32 +++++++++++++++++++++++
+ 7 files changed, 144 insertions(+), 6 deletions(-)
+
+== orcamento (restrição 2: <= 400 linhas) ==
+$ git -C third_party/servo diff --stat b58f3fe6cd1..HEAD
+ components/paint/embedder_external_images.rs | 39 ++++++++++++++++++++++++++++
+ components/paint/lib.rs                      |  8 ++++--
+ components/paint/paint.rs                    | 16 ++++++++++--
+ components/paint/painter.rs                  | 10 +++++++
+ components/servo/lib.rs                      |  7 +++++
+ components/servo/servo.rs                    | 38 +++++++++++++++++++++++++--
+ components/shared/paint/lib.rs               | 32 +++++++++++++++++++++++
+ 7 files changed, 144 insertions(+), 6 deletions(-)

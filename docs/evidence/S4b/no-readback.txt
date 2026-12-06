@@ -1,0 +1,13 @@
+== (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
+  [OK]   crates/shellkit-web/examples/s3-topology.rs:225:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s3-harness.rs:238:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s1-harness.rs:168:    webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+== (b) gate runtime: trace de 10 s ==
+  [AVISO] NÃO EXECUTADO: exige o binário shellkitd (ainda não existe; M1+).
+
+no-readback: VERDE (estático; runtime pendente até existir shellkitd)
+gate exit=0
+
+== verificacao extra: a serie patchada nao contem simbolos da restricao 3 ==
+$ grep -nE "read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot" patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+(exit=1 — 1 = nenhuma ocorrencia; o gate estatico acima so varre crates/packages/examples/tools, entao a serie foi verificada a mao)

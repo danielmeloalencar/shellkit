@@ -1,0 +1,30 @@
+# S4b — exportação da série de patches (patches/servo/)
+# coletado em 2026-12-06T03:25:22Z
+
+== comando canonico (usa -o ABSOLUTO: com git -C, -o relativo cai dentro do clone) ==
+$ git -C third_party/servo format-patch b58f3fe6cd17713d80fa1d04bc96c9d4e8072039..HEAD -o /home/daniel/shellkit/patches/servo/
+
+$ ls -la patches/servo/
+total 28
+drwxrwxr-x 2 daniel daniel  4096 dez  6 00:24 .
+drwxrwxr-x 3 daniel daniel  4096 dez  6 00:23 ..
+-rw-rw-r-- 1 daniel daniel 17748 dez  6 00:24 0001-paint-add-embedder-external-image-handler-for-client.patch
+
+$ sha256sum patches/servo/0001-*.patch
+220a4de67d52c54a07b882fc3aa6ec83e1f4f28171b3662a756b42429cd989fd  patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+
+== a serie aplica na base pinada? (git apply --check e somente leitura) ==
+$ git -C referecias/servo apply --check --verbose /home/daniel/shellkit/patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+Checking patch components/paint/embedder_external_images.rs...
+Checking patch components/paint/lib.rs...
+Checking patch components/paint/paint.rs...
+Checking patch components/paint/painter.rs...
+Checking patch components/servo/lib.rs...
+Checking patch components/servo/servo.rs...
+Checking patch components/shared/paint/lib.rs...
+APPLY-CHECK: OK (serie aplica na base pinada b58f3fe6cd1)
+
+== recomposicao do clone (flujo ADR-0004; third_party/ fica FORA do git do shellkit) ==
+git clone referecias/servo third_party/servo
+git -C third_party/servo checkout -b shellkit/patches b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+git -C third_party/servo am /home/daniel/shellkit/patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch

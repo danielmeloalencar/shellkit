@@ -208,7 +208,7 @@ Métodos do `ProtocolHandler` e tipos de request/response usados pela ponte
 | `ProtocolRegistry::with_internal_protocols` | servo@b58f3fe6 | referecias/servo/components/net/protocols/mod.rs | `pub fn with_internal_protocols() -> Self` (:87-97): registry pré-populado com data/blob/file; ponto de partida recomendado para embutir handlers próprios (o S2 usa e registra `shell` sobre ele) | 87 | grep -n + sed | 2026-12-05 |
 | ts-rs (gerador TS) | ts-rs@11.0.1 / 12.0.1 (registry local) | ~/.cargo/registry/cache/*/ts-rs-11.0.1.crate, ts-rs-12.0.1.crate | proc-macro `#[derive(TS)]` + `ts::export_to_file`/`export_as_str`; gera TS em compile time (offline, determinístico); alternativas no cache: schemars 0.9/1.2 (+ json-schema-to-typescript exigiria npm), specta ausente | ? | ls registry cache | 2026-12-05 |
 
-## M1 / S4b — store do `@shellkit/core` (API própria; fonte = arquivo versionado, não referência externa)
+## M1 — store do `@shellkit/core` (API própria; fonte = arquivo versionado, não referência externa)
 
 | símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta (ferramenta e comando) | verificado em |
 |---|---|---|---|---|---|---|
@@ -218,3 +218,35 @@ Métodos do `ProtocolHandler` e tipos de request/response usados pela ponte
 | `StatePatch` | shellkit@local | packages/core/src/store.ts | `export type StatePatch` (3 variantes: replace, set, remove) | 40 | leitura direta | 2026-12-05 |
 | `patchFromEvent` | shellkit@local | packages/core/src/store.ts | `export function patchFromEvent(event: ShellEvent): StatePatch or null` | 154 | leitura direta | 2026-12-05 |
 | `StoreError` | shellkit@local | packages/core/src/store.ts | `export class StoreError extends Error` (`code`, `message`) | 51 | leitura direta | 2026-12-05 |
+
+## S4b — patch local: mecanismo de imagem externa do embedder (adicionado em 2026-12-06)
+
+> Fonte = árvore de trabalho `third_party/servo` (branch `shellkit/patches`,
+> base `b58f3fe6cd1` = pin, commit do patch `5f99059866e`; ADR-0004/0010).
+> Consulta: leitura do diff de `git -C third_party/servo show 5f99059866e` +
+> `grep -n` na árvore patchada; todos os símbolos verificados por
+> `cargo check` (0 erros; nenhum warning do código novo —
+> `docs/evidence/S4b/cargo-check.log`). A série
+> `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
+> aplica na base pinada (`git apply --check`; evidência
+> `docs/evidence/S4b/series-export.txt`). A coluna linha é informativa e
+> refere-se à árvore patchada (não à referência somente leitura).
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `trait EmbedderExternalImageProvider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/paint/lib.rs | `fn lock(&mut self, id: u64) -> Option<(u32, UntypedSize2D<i32>)>` (id da textura GL + tamanho, ou `None` quando indisponível) e `fn unlock(&mut self, id: u64)` (só após este o embedder pode reciclar o buffer do cliente) | 576 | diff + grep -n | 2026-12-06 |
+| `enum WebRenderImageHandlerType` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/shared/paint/lib.rs | variantes `WebGl`, `Media`, `WebGpu`, `Embedder` (Embedder é nova do S4b; na árvore de referência pinada o conjunto era fechado) | 560 | diff + grep -n | 2026-12-06 |
+| `struct EmbedderExternalImages` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/embedder_external_images.rs | bridge WebRender↔embedder; campo `provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>` | 15 | diff | 2026-12-06 |
+| `impl WebRenderExternalImageApi for EmbedderExternalImages` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/embedder_external_images.rs | `fn lock(&mut self, id: u64) -> (ExternalImageSource<'_>, Size2D<i32>)` → `ExternalImageSource::NativeTexture(texture_id)` quando o provider devolve Some; placeholder 0x0 (`NativeTexture(0)`, sem panic) quando None; `fn unlock(&mut self, id: u64)` delega ao provider | 19 (trait impl em 25) | diff | 2026-12-06 |
+| `EmbedderExternalImages::new` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/embedder_external_images.rs | `pub fn new(provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>) -> Self` | 20 | diff | 2026-12-06 |
+| `Paint::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/paint.rs | getter devolvendo `Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>` (clone do campo; `None` = embedder não informou provider) | 371 | diff + grep -n | 2026-12-06 |
+| `InitialPaintState::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/paint/lib.rs | campo `pub embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>` (ServoBuilder → Paint) | 58 | diff | 2026-12-06 |
+| `ServoBuilder::embedder_external_image_provider` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | método de builder; recebe `provider: Rc<RefCell<dyn EmbedderExternalImageProvider>>`; default `None` deixa o handler não registrado | 1626 | diff + grep -n | 2026-12-06 |
+| `Servo::paint_proxy` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/servo.rs | `pub fn paint_proxy(&self) -> &PaintProxy` — o embedder registra imagens pelo canal PaintProxy (add_image/update_image/delete_image) | 1229 | diff + grep -n | 2026-12-06 |
+| reexport `EmbedderExternalImageProvider` `PaintProxy` `SerializableImageData` | servo@b58f3fe6 (patch S4b) | third_party/servo/components/servo/lib.rs | `pub use paint_api::{EmbedderExternalImageProvider, PaintProxy, SerializableImageData};` | 89 | grep -n | 2026-12-06 |
+
+Registro condicional do handler (comportamento, não API nova): em
+`third_party/servo/components/paint/painter.rs:189-195`, `Painter::new`
+registra `EmbedderExternalImages` como handler `Embedder` somente quando
+`paint.embedder_external_image_provider()` devolve Some — sem provider, o
+estado é idêntico ao da árvore pinada.

@@ -12,6 +12,40 @@ As árvores `referecias/` são somente leitura (não rastreadas pelo git do
 shellkit; o `.gitignore` ignora `referecias/`). Se um SHA mudar, o ledger
 inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 
+## Clone de trabalho (`third_party/`) — S4b
+
+| Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
+|---|---|---|---|---|
+| servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `5f99059866e68655f7a9a6b28add9ab6fd0f4bbc` |
+
+- Série versionada: `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
+  (sha256 em `docs/evidence/S4b/series-export.txt`; aplica na base pinada —
+  `git apply --check`). O que **sempre** entra no git é `patches/`.
+- `third_party/` fica **fora** do git do shellkit (`.gitignore`; decisão
+  ADR-0004 no primeiro patch real, 2026-12-06 — ver `docs/adr/0004-local-dos-patches.md`).
+  Clone recriável:
+  ```sh
+  git clone referecias/servo third_party/servo
+  git -C third_party/servo checkout -b shellkit/patches b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+  git -C third_party/servo am /home/daniel/shellkit/patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+  ```
+- Exportar a série (use `-o` **absoluto**: com `git -C`, um `-o` relativo cai
+  dentro do clone — armadilha ocorrida no S4b):
+  `git -C third_party/servo format-patch <base>..HEAD -o /home/daniel/shellkit/patches/servo/`
+- Build patchado (`shellkit-web` depende de `third_party/servo` — `servo` e
+  `net_traits` da **mesma** árvore, senão colisão no lockfile):
+  ```sh
+  cd /home/daniel/shellkit
+  CARGO_TARGET_DIR=/home/daniel/shellkit/.target \
+  LIBCLANG_PATH=/home/daniel/.cache/shellkit/lib \
+  PATH=/usr/lib/llvm-19/bin:$PATH \
+  cargo check -j 2
+  ```
+  (`-j 2`: PC sobrecarregado por LLM local; evitar compilações pesadas em paralelo.)
+- Atualização de pin: rebasear a série sobre o novo SHA, reaplicar, reconfirmar
+  o ledger (`tools/api-check.sh --verify-ledger`) e refazer o `cargo check`
+  (ADR-0004 item 4; ADR-0010: rebase 100% local, sem upstream).
+
 ## Toolchain
 
 - Servo pina rustc **1.99.1** (`referecias/servo/rust-toolchain.toml`,
