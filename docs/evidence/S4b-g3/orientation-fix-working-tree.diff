@@ -1,0 +1,15 @@
+diff --git a/components/shared/paint/lib.rs b/components/shared/paint/lib.rs
+index 09eb6df9a4c..5870abbe0ba 100644
+--- a/components/shared/paint/lib.rs
++++ b/components/shared/paint/lib.rs
+@@ -731,7 +731,9 @@ impl ExternalImageHandler for WebRenderExternalImageHandlers {
+             WebRenderImageHandlerType::Embedder => {
+                 let (source, size) = self.embedder_handler.as_mut().unwrap().lock(key.0);
+                 ExternalImage {
+-                    uv: TexelRect::new(0.0, size.height as f32, size.width as f32, 0.0),
++                    // Wayland buffers imported by Smithay have a top-left origin.
++                    // Do not apply the vertical flip used by WebGL framebuffers.
++                    uv: TexelRect::new(0.0, 0.0, size.width as f32, size.height as f32),
+                     source,
+                 }
+             },

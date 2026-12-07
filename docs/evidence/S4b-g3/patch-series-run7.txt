@@ -1,0 +1,9 @@
+$ git -C third_party/servo rev-parse HEAD
+31aa799f67b674220d35f7466ccc4ecb183abaae
+$ git -C third_party/servo diff --shortstat b58f3fe6cd17713d80fa1d04bc96c9d4e8072039 HEAD -- *.rs
+ 9 files changed, 416 insertions(+), 15 deletions(-)
+$ sha256sum patches/servo/*.patch
+8644a9c10641233c3169307371d2dc9e95dbff7685531661b15c6cb89c1da753  patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+dd784818e9839475cb77d6b7233b77bfac87c99e102747eb65147274a2a8bf37  patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
+ba8d0bd6b4fe319ff0c4dd6f3991ae2e64f70371463bfc338576e52b205ffcbc  patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch
+02887f9d8561cc7051aca5737a6ed1effd8d58999f26d7cecb037b2b5ca73a15  patches/servo/0004-paint-use-top-left-uvs-for-embedder-textures.patch

@@ -1,0 +1,15 @@
+== (a) cargo fmt --all --check (crates próprios) ==
+  [OK] crates próprios formatados
+== (b) rustfmt --check nos arquivos patched de third_party/servo ==
+  [OK]   components/paint/embedder_external_images.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/paint.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/painter.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/pipeline_details.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/script/dom/html/embedded_content/htmlcanvaselement.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/servo.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/webview_delegate.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/shared/embedder/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/shared/paint/lib.rs (diffs de irmãos upstream ignorados: 0)
+fmt-gate: VERDE

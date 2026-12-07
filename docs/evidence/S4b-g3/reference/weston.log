@@ -1,0 +1,64 @@
+Date: 2026-12-06 -03
+[22:36:10.500] weston 14.0.2
+               https://wayland.freedesktop.org
+               Bug reports to: https://gitlab.freedesktop.org/wayland/weston/issues/
+               Build: 14.0.2
+[22:36:10.500] Command line: weston --no-config --backend=headless --renderer=gl --socket=shellkit-weston-ref --width=640 --height=480 --idle-time=0
+[22:36:10.500] OS: Linux, 6.12.118+deb13-amd64, #1 SMP PREEMPT_DYNAMIC Debian 6.12.118-1 (2026-11-20), x86_64
+[22:36:10.500] Flight recorder: enabled
+[22:36:10.500] Starting with no config file.
+[22:36:10.500] Output repaint window is 7 ms maximum.
+[22:36:11.702] Loading module '/usr/lib/x86_64-linux-gnu/libweston-14/headless-backend.so'
+[22:36:11.731] Loading module '/usr/lib/x86_64-linux-gnu/libweston-14/gl-renderer.so'
+[22:36:11.778] Using rendering device: /dev/dri/renderD128
+[22:36:11.778] EGL version: 1.5
+[22:36:11.779] EGL vendor: NVIDIA
+[22:36:11.779] EGL client APIs: OpenGL_ES OpenGL
+[22:36:11.779] EGL features:
+               EGL Wayland extension: no
+               context priority: yes
+               buffer age: yes
+               partial update: yes
+               swap buffers with damage: yes
+               configless context: yes
+               surfaceless context: yes
+               dmabuf support: modifiers
+[22:36:11.848] GL version: OpenGL ES 3.2 NVIDIA 620.70.10
+[22:36:11.848] GLSL version: OpenGL ES GLSL ES 3.20
+[22:36:11.848] GL vendor: NVIDIA Corporation
+[22:36:11.848] GL renderer: NVIDIA GeForce RTX 3060/PCIe/SSE2
+[22:36:11.901] GL ES 3.2 - renderer features:
+               read-back format: ARGB8888
+               glReadPixels supports y-flip: no
+               glReadPixels supports PBO: yes
+               wl_shm 10 bpc formats: yes
+               wl_shm 16 bpc formats: yes
+               wl_shm half-float formats: no
+               internal R and RG formats: yes
+               OES_EGL_image_external: yes
+[22:36:11.902] Using GL renderer
+[22:36:11.902] Registered plugin API 'weston_windowed_output_api_headless_v2' of size 16
+[22:36:11.902] Color manager: no-op
+                 protocol support: no
+[22:36:11.902] Output 'headless' attempts EOTF mode SDR and colorimetry mode default.
+[22:36:11.902] Output 'headless' using color profile: stock sRGB color profile
+[22:36:11.902] Output 'headless' enabled with head(s) headless
+[22:36:11.902] Compositor capabilities:
+               arbitrary surface rotation: yes
+               screen capture uses y-flip: yes
+               cursor planes: no
+               arbitrary resolutions: no
+               view mask clipping: yes
+               explicit sync: yes
+               color operations: no
+               presentation clock: CLOCK_MONOTONIC_RAW, id 4
+               presentation clock resolution: 0.000000001 s
+[22:36:11.926] Loading module '/usr/lib/x86_64-linux-gnu/weston/desktop-shell.so'
+[22:36:11.952] launching '/usr/libexec/weston-keyboard'
+[22:36:11.955] launching '/usr/libexec/weston-desktop-shell'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-copy'
+could not load cursor 'dnd-none'
+could not load cursor 'dnd-none'
+[22:36:15.552] caught signal 15
+[22:36:15.552] BUG: finalizing a layer with views still on it.

@@ -1,0 +1,49 @@
+== (a) cargo fmt --all --check (crates próprios) ==
+Diff in /home/daniel/shellkit/crates/shellkit-web/examples/g3-harness.rs:52:
+ };
+ use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
+ use smithay::backend::renderer::utils::{
+[31m-    Buffer as SurfaceBuffer, on_commit_buffer_handler, with_renderer_surface_state,
+(B[m[32m+    on_commit_buffer_handler, with_renderer_surface_state, Buffer as SurfaceBuffer,
+(B[m };
+[31m-use smithay::backend::renderer::{BufferType, Frame, ImportAll, ImportDma, Renderer, buffer_type};
+(B[m[32m+use smithay::backend::renderer::{buffer_type, BufferType, Frame, ImportAll, ImportDma, Renderer};
+(B[m use smithay::backend::winit::{self, WinitEvent};
+ use smithay::input::keyboard::{FilterResult, KeyboardHandle};
+ use smithay::input::pointer::{ButtonEvent, MotionEvent, PointerHandle};
+Diff in /home/daniel/shellkit/crates/shellkit-web/examples/g3-harness.rs:67:
+ use smithay::utils::{Physical, Point, Rectangle, Serial, Size, Transform};
+ use smithay::wayland::buffer::BufferHandler;
+ use smithay::wayland::compositor::{
+[31m-    CompositorClientState, CompositorHandler, CompositorState, SurfaceAttributes, TraversalAction,
+(B[m[31m-    with_states, with_surface_tree_downward,
+(B[m[32m+    with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
+(B[m[32m+    CompositorState, SurfaceAttributes, TraversalAction,
+(B[m };
+ use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
+ use smithay::wayland::output::{OutputHandler, OutputManagerState};
+Diff in /home/daniel/shellkit/crates/shellkit-web/examples/g3-harness.rs:75:
+ use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
+[31m-use smithay::wayland::selection::SelectionHandler;
+(B[m use smithay::wayland::selection::data_device::{
+     DataDeviceHandler, DataDeviceState, WaylandDndGrabHandler,
+ };
+Diff in /home/daniel/shellkit/crates/shellkit-web/examples/g3-harness.rs:80:
+[32m+use smithay::wayland::selection::SelectionHandler;
+(B[m use smithay::wayland::shell::xdg::{
+     PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
+ };
+  [FAIL] crates próprios fora do padrão rustfmt
+== (b) rustfmt --check nos arquivos patched de third_party/servo ==
+  [OK]   components/paint/embedder_external_images.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/paint.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/painter.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/paint/pipeline_details.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/script/dom/html/embedded_content/htmlcanvaselement.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/servo.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/servo/webview_delegate.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/shared/embedder/lib.rs (diffs de irmãos upstream ignorados: 0)
+  [OK]   components/shared/paint/lib.rs (diffs de irmãos upstream ignorados: 0)
+fmt-gate: FAIL

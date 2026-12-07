@@ -1,0 +1,22 @@
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ estado inicial é loading, imutável e com identidade estável (0.96075ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.49752ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.39248ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.238601ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.12375ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.15648ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.15621ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.11729ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.19847ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.18075ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.158339
