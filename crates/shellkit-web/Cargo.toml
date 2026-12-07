@@ -47,9 +47,10 @@ getrandom = "0.3"
 # Segredo: session.authenticate zera o buffer da senha.
 zeroize = "1"
 # --- S3: contexto EGL compartilhado + GL + compositor aninhado ---
-# Smithay: backend winit (aninhado) + EGL + renderer GLES. Mesmas features
-# mínimas para o harness S3 (sem wayland_frontend no harness; só exibição).
-smithay = { path = "../../referecias/smithay", default-features = false, features = ["backend_winit", "backend_egl", "renderer_gl", "use_system_lib"] }
+# Smithay: backend winit (aninhado) + EGL + renderer GLES. G3 adiciona
+# wayland_frontend (compositor aninhado com socket próprio para clientes
+# reais: foot SHM, weston-simple-dmabuf-egl dmabuf).
+smithay = { path = "../../referecias/smithay", default-features = false, features = ["backend_winit", "backend_egl", "renderer_gl", "use_system_lib", "wayland_frontend"] }
 # GL bindings: gleam (Rc<dyn Gl> para Servo/WebRender) e glow (Arc para
 # RenderingContext). Versões alinhadas ao Servo (ver Cargo.lock / ledger).
 gleam = "0.15"
@@ -62,6 +63,18 @@ euclid = "0.22"
 # winit: tipo PumpStatus do dispatch_new_events (mesma versão do lock do
 # Smithay; ledger "S3").
 winit = "0.31.0-beta.4"
+# --- G3: demo ponta-a-ponta (examples g3-*) ---
+# Tipos de imagem do WebRender para o publish de imagens externas
+# (Epoch/ImageFormat/ExternalImageType não são reexportados pelo crate servo;
+# mesma versão 0.70.0 já no Cargo.lock — ledger "G3 reconferência").
+webrender_api = "0.70"
+# `Epoch` do paint API NÃO é o webrender_api::Epoch (é do crate interno
+# servo-base; components/shared/base/lib.rs:91 — ledger "G3 reconferência").
+servo-base = { path = "../../third_party/servo/components/shared/base" }
+# Cliente Wayland sintético do g3-input-client (wl_pointer; 0.31.15 no lock).
+wayland-client = "0.31"
+# xdg_shell do lado do cliente (0.32.13 no lock; feature client).
+wayland-protocols = { version = "0.32", features = ["client"] }
 [features]
 # Restrição 3 (SPEC 2): take_screenshot só sob esta feature (verificação de
 # desenvolvimento em harnesses de spike; nunca no caminho de apresentação).
