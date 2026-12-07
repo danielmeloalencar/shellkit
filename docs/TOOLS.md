@@ -103,6 +103,15 @@ Limitações observadas:
   (ex.: `display_list.rs`, `rendering_context.rs`), que saem como INFO e
   **não** reprovam — upstream não é reformatado. Validado 2026-12-06:
   VERDE com os 9 arquivos patchados (diffs de irmãos: 0).
+  Em 2026-12-07 (G3) o gate ficou VERDE com 11 arquivos:
+  `fmt-gate-run10b.log`. Para formatar só os exemplos do `shellkit-web`
+  use `cargo fmt -p shellkit-web` (o cargo fmt desta toolchain **não** aceita
+  `--example`; `rustfmt --edition 2024 <arquivo>` sozinho não aplica o
+  `rustfmt.toml` do workspace e pode divergir do gate).
+- `git format-patch -1 HEAD --stdout > patches/servo/000N-....patch` · exporta
+  um commit do clone `third_party/servo` com cabeçalho `From`/autoria, exigido
+  por `git am` no preflight (`preflight-run9.log`). Um `git diff` direto não
+  serve para `git am`.
 
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é

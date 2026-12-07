@@ -1,0 +1,438 @@
+From 6dbc35c717385135a91c72ba4a5d889565484018 Mon Sep 17 00:00:00 2001
+From: Daniel Alencar <danielmalencar2011@gmail.com>
+Date: Mon, 7 Dec 2026 17:14:45 -0300
+Subject: [PATCH] spike(S4b): enforce external image epochs
+
+---
+ components/paint/paint.rs            |  14 +++-
+ components/paint/painter.rs          | 117 +++++++++++++++++++++++----
+ components/paint/pipeline_details.rs |   9 ++-
+ components/servo/servo.rs            |  18 +++++
+ components/servo/webview_delegate.rs |   7 +-
+ components/shared/paint/lib.rs       |  34 ++++++++
+ 6 files changed, 176 insertions(+), 23 deletions(-)
+
+diff --git a/components/paint/paint.rs b/components/paint/paint.rs
+index 190ed0a461c..c6a4ccb4613 100644
+--- a/components/paint/paint.rs
++++ b/components/paint/paint.rs
+@@ -89,8 +89,8 @@ pub struct WebGLPaint {
+ impl WebGLPaint {
+     fn shutdown(&self) {
+         self.webgl_threads.exit();
+-        if let Some(webgl_join_handle) = self.webgl_join_handle.take() &&
+-            webgl_join_handle.join().is_err()
++        if let Some(webgl_join_handle) = self.webgl_join_handle.take()
++            && webgl_join_handle.join().is_err()
+         {
+             warn!("Could not join WebGLThread.");
+         }
+@@ -146,7 +146,8 @@ pub struct Paint {
+ 
+     /// Embedder-provided external client textures (shellkit S4b). Shared with
+     /// every [`Painter`] so each WebRender instance can resolve embedder images.
+-    pub(crate) embedder_external_image_provider: Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>,
++    pub(crate) embedder_external_image_provider:
++        Option<Rc<RefCell<dyn EmbedderExternalImageProvider>>>,
+ 
+     /// A [`HashMap`] of [`PainterId`] to the Surfaman types (`Device`, `Adapter`) that
+     /// are specific to a particular [`Painter`].
+@@ -395,6 +396,13 @@ impl Paint {
+         self.webgpu_image_map.get_or_init(Default::default).clone()
+     }
+ 
++    pub fn take_installed_root_epochs(&self) -> Vec<(WebViewId, u32)> {
++        self.painters
++            .iter()
++            .flat_map(|painter| painter.borrow_mut().take_installed_root_epochs())
++            .collect()
++    }
++
+     pub fn webviews_needing_repaint(&self) -> Vec<WebViewId> {
+         self.painters
+             .iter()
+diff --git a/components/paint/painter.rs b/components/paint/painter.rs
+index 5682cbc5b24..560ebd05d03 100644
+--- a/components/paint/painter.rs
++++ b/components/paint/painter.rs
+@@ -51,23 +51,31 @@ use webrender_api::{
+     self, BuiltDisplayList, BuiltDisplayListDescriptor, ColorF, DirtyRect, DisplayListPayload,
+     DocumentId, DynamicProperties, Epoch as WebRenderEpoch, ExternalScrollId, FontInstanceFlags,
+     FontInstanceKey, FontInstanceOptions, FontInstancePlatformOptions, FontKey, FontVariation,
+-    ImageData, ImageKey, NativeFontHandle, PipelineId as WebRenderPipelineId, PropertyBinding,
+-    PropertyBindingKey, PropertyValue, ReferenceFrameKind, RenderReasons, SampledScrollOffset,
+-    SpaceAndClipInfo, SpatialId, TransformStyle,
++    ImageData, ImageDescriptor, ImageKey, NativeFontHandle, PipelineId as WebRenderPipelineId,
++    PropertyBinding, PropertyBindingKey, PropertyValue, ReferenceFrameKind, RenderReasons,
++    SampledScrollOffset, SpaceAndClipInfo, SpatialId, TransformStyle,
+ };
+ use wr_malloc_size_of::MallocSizeOfOps;
+ 
+ use crate::Paint;
++use crate::embedder_external_images::EmbedderExternalImages;
+ use crate::paint::{RepaintReason, WebRenderDebugOption};
+ use crate::refresh_driver::{AnimationRefreshDriverObserver, BaseRefreshDriver};
+ use crate::render_notifier::RenderNotifier;
+ use crate::screenshot::ScreenshotTaker;
+ use crate::web_content_animation::WebContentAnimator;
+-use crate::embedder_external_images::EmbedderExternalImages;
+ #[cfg(feature = "webgl")]
+ use crate::webrender_external_images::WebGLExternalImages;
+ use crate::webview_renderer::{PinchZoomResult, ScrollResult, UnknownWebView, WebViewRenderer};
+ 
++struct DeferredExternalImage {
++    webview_id: WebViewId,
++    key: ImageKey,
++    descriptor: ImageDescriptor,
++    data: SerializableImageData,
++    epoch: Epoch,
++}
++
+ /// A [`Painter`] is responsible for all of the painting to a particular [`RenderingContext`].
+ /// This holds all of the WebRender specific data structures and state necessary for painting
+ /// and handling events that happen to `WebView`s that use a particular [`RenderingContext`].
+@@ -123,6 +131,12 @@ pub(crate) struct Painter {
+     /// `ScriptThread` display list construction.
+     pub(crate) frame_delayer: FrameDelayer,
+ 
++    /// Embedder images whose epoch is ahead of their root display list.
++    deferred_external_images: Vec<DeferredExternalImage>,
++
++    /// Root display list epochs installed since the last embedder update.
++    installed_root_epochs: Vec<(WebViewId, u32)>,
++
+     /// The channel on which messages can be sent to the constellation.
+     embedder_to_constellation_sender: Sender<EmbedderToConstellationMessage>,
+ 
+@@ -302,6 +316,8 @@ impl Painter {
+             webrender_gl,
+             last_mouse_move_position: None,
+             frame_delayer: Default::default(),
++            deferred_external_images: Vec::new(),
++            installed_root_epochs: Vec::new(),
+             animation_image_cache: FxHashMap::default(),
+             web_content_animator: WebContentAnimator::new(
+                 paint.event_loop_waker.clone_box(),
+@@ -727,8 +743,8 @@ impl Painter {
+                 },
+             );
+ 
+-            let scaled_webview_rect = webview_renderer.rect /
+-                webview_renderer.device_pixels_per_page_pixel_not_including_pinch_zoom();
++            let scaled_webview_rect = webview_renderer.rect
++                / webview_renderer.device_pixels_per_page_pixel_not_including_pinch_zoom();
+             builder.push_iframe(
+                 LayoutRect::from_untyped(&scaled_webview_rect.to_untyped()),
+                 LayoutRect::from_untyped(&scaled_webview_rect.to_untyped()),
+@@ -831,9 +847,9 @@ impl Painter {
+         let mut flags = renderer.get_debug_flags();
+         let flag = match option {
+             WebRenderDebugOption::Profiler => {
+-                webrender::DebugFlags::PROFILER_DBG |
+-                    webrender::DebugFlags::GPU_TIME_QUERIES |
+-                    webrender::DebugFlags::GPU_SAMPLE_QUERIES
++                webrender::DebugFlags::PROFILER_DBG
++                    | webrender::DebugFlags::GPU_TIME_QUERIES
++                    | webrender::DebugFlags::GPU_SAMPLE_QUERIES
+             },
+             WebRenderDebugOption::TextureCacheDebug => webrender::DebugFlags::TEXTURE_CACHE_DBG,
+             WebRenderDebugOption::RenderTargetDebug => webrender::DebugFlags::RENDER_TARGET_DBG,
+@@ -953,6 +969,7 @@ impl Painter {
+         let starting_epoch = Epoch(0);
+         let details = webview_renderer.ensure_pipeline_details(pipeline_id.into());
+         details.display_list_epoch = Some(starting_epoch);
++        details.installed_display_list_epoch = Some(starting_epoch);
+ 
+         let mut txn = Transaction::new();
+         txn.set_display_list(starting_epoch.into(), (pipeline_id, Default::default()));
+@@ -1074,10 +1091,11 @@ impl Painter {
+         );
+         details.viewport_scale = Some(display_list_info.viewport_details.hidpi_scale_factor);
+ 
+-        let epoch = display_list_info.epoch.into();
++        let epoch: WebRenderEpoch = display_list_info.epoch.into();
++        details.installed_display_list_epoch = Some(Epoch(epoch.0));
+         let first_reflow = display_list_info.first_reflow;
+-        if details.first_paint_metric == PaintMetricState::Waiting &&
+-            display_list_info
++        if details.first_paint_metric == PaintMetricState::Waiting
++            && display_list_info
+                 .paint_timing_report
+                 .contains(PaintTimingReport::FirstPaint)
+         {
+@@ -1085,8 +1103,8 @@ impl Painter {
+                 PaintMetricState::Seen(epoch, first_reflow, display_list_info.paint_timing_info);
+         }
+ 
+-        if details.first_contentful_paint_metric == PaintMetricState::Waiting &&
+-            display_list_info
++        if details.first_contentful_paint_metric == PaintMetricState::Waiting
++            && display_list_info
+                 .paint_timing_report
+                 .contains(PaintTimingReport::FirstContentfulPaint)
+         {
+@@ -1123,6 +1141,10 @@ impl Painter {
+         transaction.set_display_list(epoch, (pipeline_id, built_display_list));
+ 
+         self.update_transaction_with_all_scroll_offsets(&mut transaction);
++        if is_root_pipeline {
++            self.apply_deferred_external_images(webview_id, Epoch(epoch.0), &mut transaction);
++            self.installed_root_epochs.push((webview_id, epoch.0));
++        }
+         self.send_transaction(transaction);
+     }
+ 
+@@ -1168,6 +1190,46 @@ impl Painter {
+         }
+     }
+ 
++    fn root_display_list_has_reached(&self, webview_id: WebViewId, epoch: Epoch) -> bool {
++        let Some(webview) = self.webview_renderers.get(&webview_id) else {
++            return false;
++        };
++        let Some(root_pipeline_id) = webview.root_pipeline_id else {
++            return false;
++        };
++        webview
++            .pipelines
++            .get(&root_pipeline_id)
++            .and_then(|pipeline| pipeline.installed_display_list_epoch)
++            .is_some_and(|installed_epoch| installed_epoch >= epoch)
++    }
++
++    fn apply_deferred_external_images(
++        &mut self,
++        webview_id: WebViewId,
++        display_list_epoch: Epoch,
++        txn: &mut Transaction,
++    ) {
++        let deferred = std::mem::take(&mut self.deferred_external_images);
++        for update in deferred {
++            if update.webview_id != webview_id || update.epoch > display_list_epoch {
++                self.deferred_external_images.push(update);
++                continue;
++            }
++            debug!(
++                "Installing deferred external image {:?} at epoch {:?} for {webview_id:?}",
++                update.key, update.epoch
++            );
++            self.frame_delayer.update_image(update.key, update.epoch);
++            txn.update_image(
++                update.key,
++                update.descriptor,
++                update.data.into(),
++                &DirtyRect::All,
++            );
++        }
++    }
++
+     pub(crate) fn update_images(&mut self, updates: SmallVec<[ImageUpdate; 1]>) {
+         let mut txn = Transaction::new();
+         for update in updates {
+@@ -1187,6 +1249,8 @@ impl Painter {
+                 ImageUpdate::DeleteImage(key) => {
+                     txn.delete_image(key);
+                     self.frame_delayer.delete_image(key);
++                    self.deferred_external_images
++                        .retain(|update| update.key != key);
+                     self.animation_image_cache.remove(&key);
+                 },
+                 ImageUpdate::UpdateImage(key, desc, data, epoch) => {
+@@ -1195,6 +1259,23 @@ impl Painter {
+                     }
+                     txn.update_image(key, desc, data.into(), &DirtyRect::All)
+                 },
++                ImageUpdate::UpdateExternalImage(webview_id, key, desc, data, epoch) => {
++                    if !self.root_display_list_has_reached(webview_id, epoch) {
++                        debug!(
++                            "Deferring external image {key:?} at epoch {epoch:?} for {webview_id:?}"
++                        );
++                        self.deferred_external_images.push(DeferredExternalImage {
++                            webview_id,
++                            key,
++                            descriptor: desc,
++                            data,
++                            epoch,
++                        });
++                        continue;
++                    }
++                    self.frame_delayer.update_image(key, epoch);
++                    txn.update_image(key, desc, data.into(), &DirtyRect::All)
++                },
+                 ImageUpdate::UpdateImageForAnimation(image_key, desc) => {
+                     let Some(image) = self.animation_image_cache.get(&image_key) else {
+                         error!("Could not find image key in image cache.");
+@@ -1432,8 +1513,8 @@ impl Painter {
+     }
+ 
+     pub(crate) fn set_page_zoom(&mut self, webview_id: WebViewId, new_zoom: f32) {
+-        if let Some(webview_renderer) = self.webview_renderers.get_mut(&webview_id) &&
+-            webview_renderer.set_page_zoom(Scale::new(new_zoom))
++        if let Some(webview_renderer) = self.webview_renderers.get_mut(&webview_id)
++            && webview_renderer.set_page_zoom(Scale::new(new_zoom))
+         {
+             webview_renderer.webview.notify_viewport_updated();
+         }
+@@ -1584,6 +1665,10 @@ impl Painter {
+         }
+     }
+ 
++    pub(crate) fn take_installed_root_epochs(&mut self) -> Vec<(WebViewId, u32)> {
++        std::mem::take(&mut self.installed_root_epochs)
++    }
++
+     pub(crate) fn webviews_needing_repaint(&self) -> Vec<WebViewId> {
+         if self.needs_repaint() {
+             self.webview_renderers
+diff --git a/components/paint/pipeline_details.rs b/components/paint/pipeline_details.rs
+index 603aa116417..f2bf5c72075 100644
+--- a/components/paint/pipeline_details.rs
++++ b/components/paint/pipeline_details.rs
+@@ -66,10 +66,14 @@ pub(crate) struct PipelineDetails {
+     /// have done so will it be discarded.
+     pub exited: PipelineExitSource,
+ 
+-    /// The [`Epoch`] of the latest display list received for this `Pipeline` or `None` if no
+-    /// display list has been received.
++    /// The [`Epoch`] announced by script before building the next display list.
++    /// Screenshot readiness uses this optimistic value while waiting for the list.
+     pub display_list_epoch: Option<Epoch>,
+ 
++    /// The epoch of the display list actually installed in WebRender. Unlike
++    /// `display_list_epoch`, this never runs ahead of the scene used for a frame.
++    pub installed_display_list_epoch: Option<Epoch>,
++
+     /// Paint-driven animations associated with this [`PipelineDetails`]. Currently only text caret
+     /// is handled this way.
+     ///
+@@ -106,6 +110,7 @@ impl PipelineDetails {
+             container_timing_candidates: VecDeque::new(),
+             exited: PipelineExitSource::empty(),
+             display_list_epoch: None,
++            installed_display_list_epoch: None,
+             animations: Default::default(),
+         }
+     }
+diff --git a/components/servo/servo.rs b/components/servo/servo.rs
+index 8639e41f850..85e887bdf17 100644
+--- a/components/servo/servo.rs
++++ b/components/servo/servo.rs
+@@ -439,6 +439,15 @@ impl ServoInner {
+     }
+ 
+     fn send_new_frame_ready_messages(&self) {
++        let installed_root_epochs = self.paint.borrow().take_installed_root_epochs();
++        for (webview_id, epoch) in installed_root_epochs {
++            if let Some(webview) = self.get_webview_handle(webview_id) {
++                webview
++                    .delegate()
++                    .notify_display_list_installed(webview, epoch);
++            }
++        }
++
+         let webviews_needing_repaint = self.paint.borrow().webviews_needing_repaint();
+ 
+         for webview in webviews_needing_repaint
+@@ -1336,6 +1345,15 @@ impl Servo {
+         &self.0.paint_proxy
+     }
+ 
++    /// Allocate an ID for a new embedder-owned texture generation.
++    pub fn next_embedder_external_image_id(&self) -> ExternalImageId {
++        self.0
++            .paint
++            .borrow()
++            .webrender_external_image_id_manager()
++            .next_id(WebRenderImageHandlerType::Embedder)
++    }
++
+     /// Register a canvas `image_key` as an embedder-owned external image.
+     pub fn register_canvas_external_image(
+         &self,
+diff --git a/components/servo/webview_delegate.rs b/components/servo/webview_delegate.rs
+index cda5ab9ebf8..50fd3f47f99 100644
+--- a/components/servo/webview_delegate.rs
++++ b/components/servo/webview_delegate.rs
+@@ -326,8 +326,8 @@ impl InterceptedWebResourceLoad {
+ 
+ impl Drop for InterceptedWebResourceLoad {
+     fn drop(&mut self) {
+-        if !self.finished &&
+-            let Err(error) = self
++        if !self.finished
++            && let Err(error) = self
+                 .response_sender
+                 .send(WebResourceResponseMsg::FinishLoad)
+         {
+@@ -958,6 +958,9 @@ pub trait WebViewDelegate {
+     /// The favicon of the currently loaded page in this [`WebView`] has changed. The new
+     /// favicon [`Image`](embedder_traits::Image) can accessed via [`WebView::favicon`].
+     fn notify_favicon_changed(&self, _webview: WebView) {}
++    /// Notify the embedder that a root display list epoch was installed.
++    /// Embedder-owned external images use this to synchronize resource updates.
++    fn notify_display_list_installed(&self, _webview: WebView, _epoch: u32) {}
+     /// Notify the embedder that it needs to present a new frame.
+     fn notify_new_frame_ready(&self, _webview: WebView) {}
+     /// The navigation history of this [`WebView`] has changed. The navigation history is represented
+diff --git a/components/shared/paint/lib.rs b/components/shared/paint/lib.rs
+index 5870abbe0ba..688b5fe83e1 100644
+--- a/components/shared/paint/lib.rs
++++ b/components/shared/paint/lib.rs
+@@ -433,6 +433,25 @@ impl CrossProcessPaintApi {
+         );
+     }
+ 
++    /// Update an embedder-owned image only when the root display list that
++    /// positions it has reached `epoch`. A future update is retained by Paint.
++    pub fn update_external_image(
++        &self,
++        webview_id: WebViewId,
++        key: ImageKey,
++        descriptor: ImageDescriptor,
++        data: SerializableImageData,
++        epoch: Epoch,
++    ) {
++        self.update_images(
++            key.into(),
++            [ImageUpdate::UpdateExternalImage(
++                webview_id, key, descriptor, data, epoch,
++            )]
++            .into(),
++        );
++    }
++
+     pub fn delete_image(&self, key: ImageKey) {
+         self.update_images(key.into(), [ImageUpdate::DeleteImage(key)].into());
+     }
+@@ -779,6 +798,14 @@ pub enum ImageUpdate {
+         SerializableImageData,
+         Option<Epoch>,
+     ),
++    /// Update an embedder-owned image in the transaction of its root display list.
++    UpdateExternalImage(
++        WebViewId,
++        ImageKey,
++        ImageDescriptor,
++        SerializableImageData,
++        Epoch,
++    ),
+     /// Update an [`ImageDescriptor`] for an existing image. This is used primarily
+     /// to modify the data offset for image animations.
+     UpdateImageForAnimation(ImageKey, ImageDescriptor),
+@@ -800,6 +827,13 @@ impl Debug for ImageUpdate {
+                 .field(image_desc)
+                 .field(epoch)
+                 .finish(),
++            Self::UpdateExternalImage(webview_id, image_key, image_desc, _, epoch) => f
++                .debug_tuple("UpdateExternalImage")
++                .field(webview_id)
++                .field(image_key)
++                .field(image_desc)
++                .field(epoch)
++                .finish(),
+             Self::UpdateImageForAnimation(image_key, image_desc) => f
+                 .debug_tuple("UpdateAnimation")
+                 .field(image_key)
+-- 
+2.47.3
+
