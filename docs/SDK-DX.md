@@ -1,106 +1,123 @@
-# SDK-DX — a camada "júnior-friendly" do @shellkit/react
+# SDK-DX v2 — capacidades primeiro, componentes opcionais
 
-Complementa SPEC 7.1–7.4. O catálogo de hooks (7.2) continua a fonte única do contrato;
-este doc define a **camada de experiência** por cima: presets, componentes prontos, slots,
-headless e escape hatches. Mesmo modelo do domicile (a página web É o desktop; componentes
-são pacotes npm), porém com baterias incluídas para que um júnior componha um desktop
-completo sem tocar em Wayland/DBus/DRM.
+Complementa SPEC 7.1–7.4. O contrato é o **catálogo de capacidades** (§3): toda função/hook
+pública que um desktop completo precisa. Componentes prontos (§4) são conveniência opcional,
+headless-first, nunca o único acesso a uma capacidade. O dev escreve lógica livremente
+(Context API, estado, efeitos); a DX remove a necessidade de conhecer o mecanismo, não a lógica.
 
 ## 1. Princípios
-- **Disclosure progressivo:** 3 camadas sobre o MESMO contrato, não APIs paralelas.
-- **Defaults que funcionam:** zero-config produz um desktop usável.
-- **Convenção > configuração;** props/slots para ajustar; headless para restilizar tudo.
-- **Tipado e honesto:** todo hook tem `status` e `supported:false` (nunca lança).
-- **Mock parity:** a mesma árvore roda em `<MockDesktop>` no navegador, sem compositor.
-- **Sem beco sem saída:** escape hatch (`shell.rpc`, layout fn, chrome custom) sempre disponível.
+- **Capacidades primeiro:** toda capacidade = função imperativa pública (`getInstalledApps()`)
+  + hook reativo (`useApps()`) sobre o MESMO core/store. O dev escolhe; nenhuma exige componente.
+- **Lógica é do dev:** Context API, providers próprios, estado local, efeitos — liberados e esperados.
+- **Construir do zero é caminho de primeira classe:** um desktop 100% com componentes próprios do
+  dev, usando só funções/hooks, é tão suportado quanto usar presets.
+- **Tipado e honesto:** `status`, `supported:false`/`has*()` para hardware ausente; nunca lança.
+- **Mock parity:** toda função/hook roda em `<MockDesktop>` no navegador.
+- **Sem beco sem saída:** `shell.rpc(rota,args)` tipado para o que não estiver no catálogo.
 
-## 2. As três camadas
-### Camada 0 — desktop em 1 linha
-```tsx
-import { Desktop } from "@shellkit/react";
-export default () => <Desktop preset="floating" theme="auto" />;
-```
-Presets: `floating`, `tiling`, `gnome`, `minimal`.
-
-### Camada 1 — compor componentes prontos
-```tsx
-<Desktop theme="auto" accent="#0bbf8e">
-  <Output>
-    <Wallpaper src="/wall.jpg" />
-    <Windows />
-    <Layer z={10}>
-      <Panel position="top">
-        <Launcher.Button /><WorkspaceSwitcher /><Tray />
-        <QuickSettings.Trigger /><Clock format="HH:mm" />
-      </Panel>
-      <Dock position="bottom" favorites={["firefox", "foot"]} />
-    </Layer>
-    <Layer z={20}>
-      <Launcher /><QuickSettings /><NotificationCenter /><AltTab /><OSD />
-    </Layer>
-    <LockScreen />
-  </Output>
-</Desktop>
-```
-Slots e headless sem sair da camada:
-```tsx
-<Panel position="top" height={36} blur>
-  <Panel.Start><Launcher.Button /></Panel.Start>
-  <Panel.Center><Clock /></Panel.Center>
-  <Panel.End><Tray /><QuickSettings.Trigger /></Panel.End>
-</Panel>
-<QuickSettings asChild>{({ wifi, audio, battery }) => <MeuPainel … />}</QuickSettings>
+## 2. Forma da API
+```ts
+// imperativo (fora ou dentro de React)
+const apps = await getInstalledApps();      // {id,name,description?,icon,categories,exec}[]
+const nets = await getWifiNetworks();       // {ssid,signal,security,known,active}[]
+await connectWifi("MinhaRede", "senha");
+await setNightLight({ enabled: true, temperature: 4000 });
+// reativo (dentro de React)
+const { apps, status } = useApps({ query: "term" });
+const wifi = useWifi();                     // {present,enabled,networks,active,connect,...}
+// lógica do dev, livre
+const MyCtx = createContext(...); function MyProvider(){ const a = useApps(); ... }
 ```
 
-### Camada 2 — hooks, headless, escape hatches
-```tsx
-const { windows, focus, setGeometry } = useWindows({ workspace: "current" });
-<WindowFrame window={w} chrome="custom">…</WindowFrame>
-<Windows layout={(wins, area) => myTiling(wins, area)} />
-import { shell } from "@shellkit/core";
-await shell.windows.setGeometry(id, rect);
-defineDesktop({ windowRules: […], focus: "click", keybindings: { "Super+Return": "launch:foot" } });
-```
+## 3. Catálogo de capacidades (o contrato)
+Presença/suporte em tudo: `has*()`/`supported`. [P] = proposto além do SPEC 7.2 (vira contrato por ADR).
 
-## 3. Componente pronto → hook por baixo (o que o júnior NÃO implementa)
-| Recurso | Componente | Hook | Escape hatch |
+### A. Apps e lançamento
+| Capacidade | Função | Hook | Ações |
 |---|---|---|---|
-| Janelas/decoração | `<Windows/>`,`<WindowFrame>` | useWindows | chrome="custom", setGeometry |
-| Barra/dock | `<Panel>`,`<Dock>` | slots | asChild |
-| Launcher/IME | `<Launcher>` | useApps | render-prop |
-| Quick settings | `<QuickSettings>` | useNetwork/useAudio/useBrightness/useTheme | headless |
-| Notificações/tray | `<NotificationCenter>`,`<Tray>` | useNotifications/useTray | render-prop |
-| Alt-tab/workspaces | `<AltTab>`,`<WorkspaceSwitcher>` | useWorkspaces | custom |
-| Lock/OSD | `<LockScreen>`,`<OSD>` | useSession/useIdle | custom |
-| Tema | `<Desktop theme accent>` + CSS vars | useTheme | tokens |
+| Apps instalados (nome,ícone,categorias,descrição,exec) | getInstalledApps(), searchApps(q), getApp(id) | useApps({query,category}) | launchApp(id), launchWithFiles(id,files), pinApp/unpinApp |
+| Recentes / rodando | getRecentApps(), getRunningApps() | useRecentApps() | — |
+| Ícone | getAppIcon(id,size) | — | — |
 
-## 4. Temas e tokens
-CSS variables + `<Desktop theme accent>`; claro/escuro/auto; tokens de raio/espaço/tipografia.
-Fontes do sistema (FontFaceSet ausente no Servo — lição S1); não depender de @font-face dinâmico.
+### B. Janelas e workspaces
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Janelas (id,título,appId,workspace,saída,geometria,estado,urgência,pid,ícone) | getWindows(), getWindow(id), getFocusedWindow() | useWindows(filtro), useFocusedWindow() | focus,close,minimize,maximize,fullscreen,moveToWorkspace,moveToOutput,setGeometry,raise |
+| Workspaces | getWorkspaces(), getActiveWorkspace() | useWorkspaces() | create,remove,activate,rename |
 
-## 5. MockDesktop
-`@shellkit/react/testing` expõe `<MockDesktop state={…}>`: mesma árvore, no navegador, sem
-compositor. Todo hook e componente do catálogo tem paridade no mock + teste. É o que permite
-ao júnior desenvolver e ao CI rodar sem GPU.
+### C. Monitores, brilho, night light, tema, wallpaper
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Monitores (modos,escala,posição,ativo,make/model) | getOutputs() | useOutputs() | setLayout('single'\|'extend'\|'mirror'\|custom), setMode,setScale,setPosition,enable,setPrimary |
+| Brilho | getBrightness(out?), hasBacklight() | useBrightness(out?) | setBrightness(v) |
+| Night light (filtro azul) | getNightLight() | useNightLight() | setNightLight({enabled,temperature,schedule}) |
+| Tema claro/escuro/acento | getTheme() | useTheme() | setScheme('light'\|'dark'\|'auto'), setAccent |
+| Wallpaper | getWallpaper(out?) | useWallpaper() | setWallpaper(out,path,mode) |
 
-## 6. Extensibilidade
-Componentes são pacotes npm (`<Panel><WeatherWidget/></Panel>`); slots registry; políticas
-declarativas via `defineDesktop`; layouts como função pura; `shell.rpc(rota,args)` tipado para
-qualquer coisa não coberta. Nunca há teto.
+### D. Rede: conectividade, Wi-Fi, LAN
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Internet/conectividade | getConnectivity() {online,level,type} | useConnectivity() | — |
+| Presença de hardware | hasWifi(), hasEthernet() | — | — |
+| Wi-Fi dispositivo | getWifiDevice() | useWifi() | setWifiEnabled(bool) |
+| Redes Wi-Fi | scanWifi(), getWifiNetworks(), getSavedNetworks() | useWifi() | connectWifi(ssid,senha?), disconnectWifi(), forgetWifi(ssid) |
+| Ethernet/LAN | getEthernetDevices() {connected,carrier,speed} | useEthernet() | — |
 
-## 7. Gates de DX (mensuráveis)
-- Um dev novo cria o `minimal` seguindo só o guia de 15 min.
-- O `gnome-like` importa APENAS `@shellkit/react` (lint de imports em CI).
-- Todo hook do catálogo 7.2 tem paridade no MockDesktop + teste + exemplo documentado.
-- Nenhuma feature da seção 1 do SPEC exige conhecimento de Wayland/DBus.
-- Ações de escrita exigem teste real em hardware/VM (SPEC 7.4), não só mock.
+### E. Bluetooth
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Presença/estado | hasBluetooth(), getBluetooth() {powered,discovering} | useBluetooth() | setPowered(bool), startDiscovery/stopDiscovery |
+| Dispositivos (tipo,pareado,conectado,bateria) | getBluetoothDevices() | useBluetooth() | pair,connect,disconnect,forget |
 
-## 8. Estabilidade e non-goals
-Congela em M7 (shellkit-protocol v1 + core + react); evolução aditiva. **Sem novos patches no
-Servo para a camada DX** (ADR-0013; orçamento 590/600): DX é JS/TS puro sobre o core. Vue/Svelte
-e XWayland ficam pós-1.0 (M9).
+### F. Áudio
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Saídas/entradas/padrão/streams | hasAudio(), getAudio() | useAudio() | setVolume(node,v), mute, setDefaultOutput/Input, moveStream |
+| Streams por app | getAudioStreams() | useAudio() | setStreamVolume, setStreamMute |
 
-## 9. Contrato vs proposto
-Camadas 0/1/2, catálogo de componentes, slots/asChild, MockDesktop parity e os gates da §7 são
-CONTRATO a partir do ADR-0014. Nomes de componentes podem ser refinados por ADR antes de M7;
-a cobertura (toda feature da seção 1 alcançável) não pode encolher.
+### G. Energia
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Bateria/AC | hasBattery(), getBattery() | usePower() | — |
+| Perfil de energia | getPowerProfile() | usePower() | setPowerProfile('balanced'\|'performance'\|'power-saver') |
+
+### H. Notificações, tray, clipboard
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Notificações | getNotifications(), getDnd() | useNotifications() | dismiss,invoke(id,action),clear,setDnd, notify({title,body,icon,actions}) |
+| Tray | getTrayItems(), getTrayMenu(id) | useTray() | activate,secondaryActivate,scroll,triggerMenu |
+| Clipboard | getClipboard() {mimetypes,content} | useClipboard() | copy,paste,clear |
+
+### I. Sessão, idle, input, atalhos
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Sessão/usuário | getSession(), getUser() | useSession() | lock,unlock(senha),logout,suspend,reboot,poweroff |
+| Idle | getIdle() | useIdle({after,onIdle}) | inhibit() |
+| Teclado/ponteiro | getKeyboardLayouts(), getPointerConfig() | useInput() | setLayout,setRepeat,setPointerSpeed,setNaturalScroll |
+| Atalhos | registerShortcut(chord,fn) | useShortcut(chord,fn) | unregister |
+
+### J. [P] Propostos (comuns em desktops; viram contrato por ADR)
+| Capacidade | Função | Hook | Ações |
+|---|---|---|---|
+| Mídia (MPRIS) | getMediaPlayers() | useMedia() | playPause,next,prev,seek |
+| Captura | screenshot(target), startScreencast() | — | stopScreencast() |
+| Arquivos/portais | openFilePicker(), saveFilePicker(), openWith(app,files) | — | — |
+| Lugares XDG | getPlaces() | usePlaces() | — |
+| Drag-and-drop | — | useDrag/useDrop | — |
+
+## 4. Componentes prontos = opcionais, headless-first
+`<Desktop preset>`, `<Panel>`, `<Dock>`, `<Launcher>`, `<QuickSettings>`, `<NotificationCenter>`,
+`<Tray>`, `<AltTab>`, `<LockScreen>`, `<OSD>` existem como conveniência. Regras: (a) todo componente
+é construível do zero com as funções/hooks do §3; (b) nenhum componente é o único acesso a uma
+capacidade; (c) customização = construir seu próprio componente com os dados, não "alguns estilos";
+(d) headless/asChild para quem quer só o comportamento.
+
+## 5. MockDesktop e gates
+- `<MockDesktop state>`: paridade de TODA função/hook do §3 + teste + exemplo.
+- Gate novo: um example **from-scratch** entrega um desktop completo usando APENAS funções/hooks +
+  componentes próprios do dev (zero componentes prontos). Prova o poder.
+- `gnome-like` importa só `@shellkit/react`; guia de 15 min; nenhuma feature exige Wayland/DBus.
+- Ações de escrita: teste real em hardware/VM (SPEC 7.4).
+
+## 6. Estabilidade
+Congela em M7; evolução aditiva; [P] entra por ADR. Sem patch Servo para DX (ADR-0013).
