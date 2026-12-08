@@ -13,7 +13,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M0 | Fundação e decisões baratas | M | **CONCLUÍDO** | 2026-12-05 |
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
-| M3 | Janelas de clientes na cena | G | **FECHADO 2026-12-07** (gate G3 GO: `foot` SHM e weston dmabuf na cena, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px, callbacks pós-present; série 0001–0005, 590/600 linhas; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
+| M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
 | M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
@@ -74,11 +74,11 @@ Saída: critérios das seções 6.2 e 11 do spec; relatórios S1 e S2 com veredi
 - [x] S3: `RenderingContext` sobre contexto EGL compartilhado; página visível por textura; `RefreshDriver` ligado ao frame clock — **GO parcial** em 2026-12-05 (`docs/spikes/S3/REPORT.md`); animação CSS anda (S1 fechado); jitter p99 = 10.1 ms sem carga / 2.1 ms com carga (release, 60 s)
 - [x] Medições: jitter (p50, p95, p99) e frames perdidos em 60 s — feito com pacing artificial de 60 Hz (vsync físico do aninhado não habilitado; repetir no compositor real, M3+)
 - [x] Comparação `WebView` por saída vs único — **PARCIAL (proxy, não 2 saídas físicas)**: 1 janela/2 regiões (winit 0.31-beta não suporta 2 event loops/thread, fonte no ADR); dados em `docs/evidence/S3/topology-t*.log`; **T2 aceito por ADR-0003**, com revalidação no M4 como condição de reversão
-- [x] `tools/evidence/no-readback.sh` — **estático VERDE** (exceção documentada: stub `read_to_image`→`None` exigido pelo trait); trace runtime fica para `shellkitd` (fora do gate G2)
+- [x] `tools/evidence/no-readback.sh` — estático VERDE no M2; **estático + runtime gleam/glow VERDE no harness G3/run14** (controle negativo com duas leituras detectadas e 10 s sem chamadas). Repetir no `shellkitd` quando existir; o runtime não fez parte do gate G2 histórico
 - [x] ADR-0003 (topologia) com dados — **ACEITO pelo humano 2026-12-05** (`docs/adr/0003-topologia-webview.md`; T2 único WebView; limitação do proxy e reversão no M4 com DRM multi-saída real registradas)
 - [x] Soak 60 min release RSS+fds (M2/SPEC 6.4) — **PARCIAL com ressalva, enquadrado pelo ADR-0011** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): fds Δ0, 224430 eventos/0 gaps, RSS estabiliza ~435 MB após 30 min (2,6 MB/h ≤ ~3 MB/h), 0 quedas em 719 amostras; warm-up aceito, teto do harness ~500 MB; **gate de produto em aberto até `shellkitd`** (RELEASE, push primário, carga realista); OQ-6 resolvida
 
-Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter medido, soak enquadrado). Nota histórica: obter `gleam`/`glow` do EGL era NÃO VERIFICADO no início do M2 — verificado no S3 (Rota A). **Remanescentes fora do gate G2, registrados para M3+/M4:** revalidar T2 com DRM multi-saída real (ADR-0003); trace runtime de `no-readback.sh` e gate de produto da SPEC 6.4 em RELEASE com push primário e carga realista quando existir `shellkitd` (ADR-0011).
+Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter medido, soak enquadrado). Nota histórica: obter `gleam`/`glow` do EGL era NÃO VERIFICADO no início do M2 — verificado no S3 (Rota A). **Remanescentes fora do gate G2:** revalidar T2 com DRM multi-saída real no M4 (ADR-0003); gate de produto da SPEC 6.4 em RELEASE com push primário e carga realista quando existir `shellkitd` (ADR-0011). O trace runtime de `no-readback.sh`, antes adiado, foi implementado e passou no harness G3/run14; será repetido no `shellkitd`.
 
 
 ### M3 Janelas de clientes na cena
@@ -91,15 +91,20 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 [ ] SPEC 6.x: latência medida em release com cliente instrumentado; p95 dentro do alvo
     ou NO-GO de produto reportado com números
 [x] S4b: input sob rotate/scale chega ao cliente com erro ≤ 1 px nos cantos e centro
-    (mapeamento pelo ponto local do layout, não retângulo de tela; 0,00 px em run10)
+    (mapeamento pelo ponto local do layout, não retângulo de tela; 0,00 px em run14)
 [x] S4b: release de buffer só após o último uso pelo motor; 1.000 commits com 3 buffers
     sem travar, sem corrupção, fds estáveis; nenhum fence necessário (590/600 linhas)
 [x] S4b: frame fica efetivamente DEFERIDO até `display_list_epoch >= image_epoch`;
-    provado por pixels azul→azul→vermelho em run10, não apenas por logs
+    provado por pixels azul→azul→vermelho em run14, não apenas por logs
 [x] S4b: frame callbacks disparados após present, nunca no commit; cliente sem busy-loop;
     taxa de callbacks acompanha a taxa de paint
 [x] G3 separa composição de app real via SHM (`foot`) de zero-copy dmabuf
     (`weston-simple-dmabuf-egl`); SHM não foi contado como prova dmabuf
+[x] G3/run14 mostra `foot` com resposta e texto, dmabuf, input e época nos quatro
+    quadrantes da mesma captura; sondas por região + validação visual humana
+    (`g3-all-panels-run14.png`, `visual-validation-run14.txt`)
+[x] SPEC 2/no-readback no harness: estático + trace runtime de 10 s nos loaders
+    gleam/glow, controle negativo com duas detecções e apresentação com zero
 [x] G3 funde pump do Servo em cada dispatch + RefreshDriver no frame clock; GO inclui
     "sem stall de animação/IPC" (animação e 119 RPC ativas no soak)
 [x] Input do demo inverte matriz manualmente; registrado que S6 usará hit-test
@@ -180,6 +185,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0010 | Patches locais, sem submissão upstream (proibido issue/PR em servo/servo e smithay) | Humano | Imediato (decisão 2026-12-05) | Decisão humana; issue #50537 retirada | **ACEITO** (2026-12-05) |
 | 0011 | Gate de memória: warm-up, teto empírico e re-medição de produto (emenda SPEC 6.4) | Humano | Imediato (decisão 2026-12-05) | S3 (soak limpo) + OQ-6 | **ACEITO** (2026-12-05) (`docs/adr/0011-gate-memoria-warmup.md`) |
 | 0012 | Orçamento orientativo de patch: 600 linhas de Rust por patch set, por projeto (emenda SPEC 2/2.2, AGENTS, ADR-0001) | Humano | Decisão 2026-12-06 | S4b: gancho `canvas-reuse` em 395/400; demo G3 e invariantes 5.3 pendentes | **ACEITO** (2026-12-06) (`docs/adr/0012-orcamento-600.md`) |
+| 0013 | S6/P1 sem novos patches no Servo; se API faltar, PARAR e pedir novo ADR de orçamento | Agente | Decisão 2026-12-07 | G3 fechado com série em 590/600 | **ACEITO** (2026-12-07) (`docs/adr/0013-s6-sem-novo-patch-servo.md`) |
 
 ## Registro de riscos
 

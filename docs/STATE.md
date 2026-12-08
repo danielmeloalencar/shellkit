@@ -1,16 +1,16 @@
 # STATE
 
-Atualizado: 2026-12-07 (UTC) · Sessão: 11 (G3/M3 fechado com GO; próximo marco M4)
+Atualizado: 2026-12-07 (UTC) · Sessão: 12 (G3/M3 revalidado na run14; próximo spike S6)
 
 ## Tarefa atual
 
-M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 FECHADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run10-full.log`, EXIT=0): `foot` SHM, dmabuf real, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. Série Servo 0001–0005, 590/600 linhas, sem contato upstream (ADR-0010). **Tarefa atual: M4 (sessão real).**
+M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **Tarefa atual: S6 (input/foco de produção), seguido de P1; M4 só depois.**
 
 M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
 ## Feito (com evidência)
 
-- **G3 = GO / M3 FECHADO (2026-12-07):** suíte completa `shm dmabuf soak epoch input`, `EXIT=0`, em `docs/evidence/S4b-g3/run10-full.log` + `run10-exit.txt`. `foot` reagiu a teclado/ponteiro (`foot-keyboard-response commits=3->26`, eventos `wl_keyboard`/`wl_pointer` em `client-shm.stderr.log`, captura `g3-shm.png`); `weston-simple-dmabuf-egl` comprovou zero-copy (`dmabuf-stats ... kind=dmabuf`, `g3-dmabuf.png`); soak com três buffers SHM terminou `commits=1000 callbacks=1000 releases=999 corrupcao=0 max_pending=1 release_antes_unlock=0`, pixel final exato `[136,184,232]` e animação/RPC ativos; época com texturas reais ficou azul com imagem vermelha antecipada e virou vermelha somente após a display list compatível; input 0,00 px em cinco pontos. Patch Servo 0005 (`6dbc35c7`), série 590/600 linhas, preflight em clone limpo (`preflight-run9.log`). Relatório completo em `docs/spikes/S4b/REPORT-G3.md`.
+- **G3 = GO / M3 REVALIDADO (2026-12-07, run14):** suíte `shm dmabuf soak epoch input all`, `EXIT=0`, em `docs/evidence/S4b-g3/run14-full.log` + `run14-full-exit.txt`. `foot` reagiu a teclado/ponteiro (`3->26` commits na fase SHM; `32->53`, delta 21, na `all`); dmabuf isolado teve `38317` pixels coloridos e `kind=dmabuf`; soak terminou `1000/1000/999` commits/callbacks/releases, `corrupcao=0`, `max_pending=1`, `release_antes_unlock=0`, fds 63→63 e pixel final exato; época ficou azul até a display list compatível e input teve 0,00 px em cinco pontos. A captura imutável `g3-all-panels-run14.png` (SHA-256 `9f758ddd…cf36`) mostra foot+texto, dmabuf, input e época simultaneamente e foi validada pelo humano (`visual-validation-run14.txt`). `no-readback-run14.log` fecha estático + runtime: duas leituras detectadas no controle negativo gleam/glow e zero em 10 s/542 submits. Série 0001–0005 reaplicada sobre o pin produziu árvore idêntica à de trabalho (`integrity-final-run14.txt`), 590/600 linhas. Build, testes Rust, clippy, fmt, ledger (203 ok/0 falhas), 10 testes JS e typecheck passaram; relatório em `docs/spikes/S4b/REPORT-G3.md`.
 - **G3 iniciado, PARCIAL (2026-12-06, histórico):** plano emendado em `docs/spikes/S4b/PLAN-g3.md`; patch Servo `f8e6d6f0555` tenta agendar o hook externo no `FrameDelayer`, série de 3 patches aplica à base pinada, `cargo check -j 2` exit 0, total Servo 414/600 linhas. Inspeção confirma que o atraso é iniciado em `HTMLCanvasElement::update_rendering`; NÃO está provado que cada commit externo subsequente percorra esse caminho, logo época runtime não provada. G3 completo NÃO EXECUTADO (nenhum harness/compositor/cliente rodado). Relatório em `docs/spikes/S4b/REPORT-G3.md`; evidência em `docs/evidence/S4b-g3/`.
 
 - **S4b partes (a+b+c) = mecanismo + gancho entregues (PARCIAL)**: imagem externa do embedder no Servo patchado — `WebRenderImageHandlerType::Embedder`, trait `EmbedderExternalImageProvider` (lock/unlock + registered/unregistered), bridge `EmbedderExternalImages` (placeholder 0x0, sem panic), registro condicional em `Painter::new`, `ServoBuilder::embedder_external_image_provider` + `Servo::paint_proxy` + reexports; gancho `data-shellkit-external-image` em `<canvas>` reusa o `ImageKey` existente (sem elemento dedicado, sem tocar `layout`) e casou-o ao `ExternalImageId` `Embedder`; commits `5f99059866e` (a+b) e `f02d8868fb0` (c) em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` + `0002-*.patch` aplica na base em clone temporário; 395/400 linhas no limite da época, 395/600 sob o ADR-0012 (restrição 2); `cargo check -j 2` exit=0; harness `s4b-harness` (`docs/evidence/S4b/s4b-harness.log`, EXIT=0) com registered/resize/unregistered/re-register; ledger seções "S4b" e "S4b parte (c)"; `api-check --verify-ledger` 146 ok/0 falhas; `no-readback` VERDE varrendo código e `patches/**/*.patch` · evidência `docs/evidence/S4b/` · relatório `docs/spikes/S4b/REPORT.md` · infra: `third_party/` fora do git (`.gitignore`; ADR-0004), `shellkit-web` depende de `third_party/servo` (`servo`+`net_traits`+`euclid`, mesma árvore — lockfile)
@@ -46,26 +46,33 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
 - Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
-- **G3 (histórico resolvido):** as pendências anteriores de época, 1.000 commits, input e separação SHM/dmabuf foram executadas e fechadas como GO em 2026-12-07; não devem seguir registradas como PARCIAL. Ressalvas que seguem para M4: jitter com pacing artificial, input injetado (S6 fará hit-test) e `no-readback` runtime sem `shellkitd`.
+- **G3 (histórico resolvido):** época, 1.000 commits, input, separação SHM/dmabuf, composição simultânea e `no-readback` runtime foram executados e fechados como GO na run14. Runs 11–13 continuam só como histórico de sondas insuficientes; não sustentam o veredito. Ressalvas que seguem: jitter com pacing artificial (M4) e input injetado/matriz manual (S6 fará hit-test autoritativo).
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
-- `no-readback.sh` parte runtime: pendente até existir `shellkitd` (M2+).
+- `no-readback.sh`: estático + runtime gleam/glow **FECHADO no harness G3** (`no-readback-run14.log`, EXIT=0; controle negativo com duas detecções e trace normal com zero). Repetir no `shellkitd` quando existir como validação de produto; não é mais uma pendência do G3.
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
 
 ## Próxima ação exata
 
-1. **Iniciar M4 (sessão real):** o gate G3 está fechado; começar pelo spike de
-   sessão real/DRM conforme `docs/ROADMAP.md`, preservando as restrições 1–6.
-2. Medir jitter com vsync físico em M4 e revalidar T2 com DRM multi-saída real
-   (condição de reversão do ADR-0003); não tratar os números de 60 Hz do
-   `run10-full.log` como número de produção.
-3. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
-   realista quando `shellkitd` existir (ADR-0011).
+1. **Iniciar S6 (entrada e foco de produção):** rotear teclado/mouse entre shell
+   e cliente, usar hit-test da geometria lógica autoritativa, cursor via
+   `notify_cursor_changed` e atalhos globais por tabela; medir latência. Não
+   reutilizar a inversão manual do demo como implementação de produção.
+2. Cumprir o **ADR-0013**: S6/P1 sem novos patches no Servo e somente com APIs
+   já registradas. Se faltar API, PARAR, registrar em OPEN-QUESTIONS e pedir ADR
+   humano; não consumir/estourar as 10 linhas de folga por conta própria.
+3. Depois de S6, executar P1 (esqueleto andante); só então iniciar M4 (DRM,
+   multi-saída), medir jitter com vsync físico e revalidar T2 (ADR-0003). Os
+   números de 60 Hz da `run14-full.log` não são números de produção.
+4. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
+   realista quando `shellkitd` existir (ADR-0011); repetir também o trace
+   `no-readback` nesse binário.
 
 ## Decisões tomadas
 
 - **ADR-0006 ACEITO (2026-12-05, agente conforme ROADMAP):** push por `evaluate_javascript` como transporte primário de eventos Rust→JS (coalescido por frame, U+2028/2029 escapados) + long-poll `shell://events?since=` como re-sincronização após gap; streaming `Receiving` documentado, não adotado. Números em `docs/adr/0006-transporte-de-eventos.md`.
 - **ADR-0003 ACEITO (2026-12-05, humano):** T2 — um único `WebView` cobrindo o espaço virtual das saídas; recorte por saída no Smithay. Condição de reversão: revalidar no M4 com DRM multi-saída real; se o recorte custar caro ou houver dessincronia, revisitar por ADR. Limitação do proxy (sem vblank físico de 2 saídas) registrada no ADR.
 - **ADR-0011 ACEITO (2026-12-05, humano):** emenda a SPEC 6.4 — (a) warm-up ~30 min pode subir; (b) pós-warm-up inclinação ≤ ~3 MB/h, sem subida sustentada além do platô+margem; (c) teto do harness de referência ~500 MB (platô+ margem); (d) gate de produto re-medido em RELEASE com push primário (ADR-0006) e carga realista quando `shellkitd` existir. Estabilidade literal desde t=0 **não** exigida. OQ-6 resolvida; ADR-0006 mantido.
+- **ADR-0013 ACEITO (2026-12-07, agente):** S6 e P1 **sem novos patches no Servo**; usar somente a série 0001–0005 (590/600 linhas) e as APIs já registradas. Se faltar API, PARAR, registrar em `docs/OPEN-QUESTIONS.md` e pedir novo ADR de orçamento ao humano — nunca estourar 600 em silêncio (`docs/adr/0013-s6-sem-novo-patch-servo.md`).
 - **ADR-0012 ACEITO (2026-12-06, humano):** orçamento orientativo de patch = **600 linhas de Rust por patch set, por projeto** (Servo e Smithay), medido por `git diff --shortstat <pin> HEAD -- '*.rs'` em `third_party/<projeto>`. Mantém áreas permitidas (`components/servo`, `paint`, `shared/*`), só o gancho mínimo de `script`/`layout` já aprovado no ADR-0001 e a proibição de fork profundo; estouro ⇒ PARAR, relatório PARCIAL e decisão humana por novo ADR. Emenda a cláusula ≤400 do ADR-0001 (nota acrescentada, texto histórico preservado) e atualiza SPEC 2/2.2, AGENTS e ROADMAP. Número 0012 porque 0011 já é o ADR do gate de memória. `docs/adr/0012-orcamento-600.md`.
 - Toolchain do workspace: **1.99.1** (proposta com evidência de build; SPEC 3.3).
 - Gate G1 decidido pelo humano (2026-12-05): ver ADRs ACEITOS acima.
@@ -112,8 +119,8 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   série em `patches/` é rebaseada e revalidada (`api-check --verify-ledger`).
   Custo aceito pelo humano; automatizável.
 - **S4b/gancho com cliente real (resolvido no G3):** `foot` e o cliente dmabuf
-  foram ligados às texturas e os invariantes 5.3 medidos na suíte run10. O
-  gancho sozinho continua não sendo prova — a prova é o log/captura da demo.
+  foram ligados às texturas e os invariantes 5.3 medidos na suíte run14. O
+  gancho sozinho continua não sendo prova — a prova é o log/captura validada.
 - **S4b/unlock após remoção:** o `ExternalImageId` é mantido no gerenciador
   após unregister para não panificar o `unlock` de um frame em voo; isso deixa
   uma entrada por canvas removido no mapa do handler (vazamento pequeno e
@@ -125,6 +132,6 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   (mesmo nome+versão, paths diferentes). Smithay segue em `referecias/`
   (workspace distinto, sem colisão).
 - **ADR-0012/orçamento 600:** série final do Servo mede 590/600 linhas
-  (`patch-series-run9.txt`); folga de 10. Estouro em M4 é porta de decisão
-  humana, não margem para fork profundo: PARAR com relatório PARCIAL e novo
-  ADR (SPEC 2.2).
+  (`integrity-final-run14.txt`); folga de 10. Estouro em S6/P1/M4 é porta de
+  decisão humana, não margem para fork profundo: PARAR com relatório PARCIAL e
+  novo ADR (SPEC 2.2 e ADR-0013).
