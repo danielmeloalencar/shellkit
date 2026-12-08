@@ -1018,7 +1018,11 @@ impl Harness {
                 if let WinitEvent::Input(event) = event {
                     match event {
                         InputEvent::Keyboard { event } => host_inputs.push(HostInput::Key {
-                            code: u32::from(event.key_code()),
+                            // key_code() do Smithay já é keycode XKB (evdev+8);
+                            // o roteador e code_for_evdev esperam evdev, então
+                            // subtrai 8. Sem isto a digitação sai embaralhada
+                            // (dupla soma de 8 e modificadores detectados errados).
+                            code: u32::from(event.key_code()).saturating_sub(8),
                             state: event.state(),
                         }),
                         InputEvent::PointerMotionAbsolute { event } => {
@@ -2165,19 +2169,63 @@ fn servo_modifiers(modifiers: KeyModifiers) -> Modifiers {
     result
 }
 
+/// Caractere base (sem shift) do layout US para o keycode evdev. O Servo aplica
+/// os modificadores recebidos para produzir o texto final (shift → maiúscula).
+fn base_char_for_evdev(code: u32) -> Option<char> {
+    Some(match code {
+        2..=11 => b"1234567890"[(code - 2) as usize] as char,
+        16 => 'q',
+        17 => 'w',
+        18 => 'e',
+        19 => 'r',
+        20 => 't',
+        21 => 'y',
+        22 => 'u',
+        23 => 'i',
+        24 => 'o',
+        25 => 'p',
+        30 => 'a',
+        31 => 's',
+        32 => 'd',
+        33 => 'f',
+        34 => 'g',
+        35 => 'h',
+        36 => 'j',
+        37 => 'k',
+        38 => 'l',
+        44 => 'z',
+        45 => 'x',
+        46 => 'c',
+        47 => 'v',
+        48 => 'b',
+        49 => 'n',
+        50 => 'm',
+        12 => '-',
+        13 => '=',
+        26 => '[',
+        27 => ']',
+        39 => ';',
+        40 => '\'',
+        41 => '`',
+        43 => '\\',
+        51 => ',',
+        52 => '.',
+        53 => '/',
+        57 => ' ',
+        _ => return None,
+    })
+}
+
 fn key_for_evdev(code: u32) -> Key {
+    if let Some(c) = base_char_for_evdev(code) {
+        return Key::Character(c.to_string().into());
+    }
     match code {
-        2..=11 => {
-            let digits = b"1234567890";
-            Key::Character((digits[(code - 2) as usize] as char).to_string().into())
-        }
-        16 => Key::Character("q".into()),
-        30 => Key::Character("a".into()),
-        31 => Key::Character("s".into()),
-        46 => Key::Character("c".into()),
-        57 => Key::Character(" ".into()),
+        1 => Key::Named(servo::NamedKey::Escape),
+        14 => Key::Named(servo::NamedKey::Backspace),
+        15 => Key::Named(servo::NamedKey::Tab),
         28 => Key::Named(servo::NamedKey::Enter),
-        12 => Key::Character("-".into()),
+        58 => Key::Named(servo::NamedKey::CapsLock),
         _ => Key::default(),
     }
 }
@@ -2195,12 +2243,48 @@ fn code_for_evdev(code: u32) -> Code {
         10 => Code::Digit9,
         11 => Code::Digit0,
         16 => Code::KeyQ,
+        17 => Code::KeyW,
+        18 => Code::KeyE,
+        19 => Code::KeyR,
+        20 => Code::KeyT,
+        21 => Code::KeyY,
+        22 => Code::KeyU,
+        23 => Code::KeyI,
+        24 => Code::KeyO,
+        25 => Code::KeyP,
         30 => Code::KeyA,
         31 => Code::KeyS,
+        32 => Code::KeyD,
+        33 => Code::KeyF,
+        34 => Code::KeyG,
+        35 => Code::KeyH,
+        36 => Code::KeyJ,
+        37 => Code::KeyK,
+        38 => Code::KeyL,
+        44 => Code::KeyZ,
+        45 => Code::KeyX,
         46 => Code::KeyC,
-        57 => Code::Space,
-        28 => Code::Enter,
+        47 => Code::KeyV,
+        48 => Code::KeyB,
+        49 => Code::KeyN,
+        50 => Code::KeyM,
         12 => Code::Minus,
+        13 => Code::Equal,
+        26 => Code::BracketLeft,
+        27 => Code::BracketRight,
+        39 => Code::Semicolon,
+        40 => Code::Quote,
+        41 => Code::Backquote,
+        43 => Code::Backslash,
+        51 => Code::Comma,
+        52 => Code::Period,
+        53 => Code::Slash,
+        57 => Code::Space,
+        1 => Code::Escape,
+        14 => Code::Backspace,
+        15 => Code::Tab,
+        28 => Code::Enter,
+        58 => Code::CapsLock,
         _ => Code::Unidentified,
     }
 }
@@ -2731,12 +2815,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             },
         );
         say!("[s6] atalho-configurado ações={:?}", harness.global_actions);
-        // F9 é fixo no Rust e não pode ser substituído pela web.
+        // Ctrl+Shift+E é fixo no Rust e não pode ser substituído pela web.
         harness.keyboard_input(
-            67,
+            18,
             KeyModifiers {
                 ctrl: true,
-                alt: true,
+                shift: true,
                 ..KeyModifiers::default()
             },
         );
