@@ -1,0 +1,21 @@
+{
+  "name": "shellkit-example-minimal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Example minimal (preset): componentes prontos opcionais do @shellkit/react sobre MockDesktop",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@shellkit/react": "file:../../packages/react",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}
