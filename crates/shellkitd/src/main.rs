@@ -365,11 +365,43 @@ struct Shell {
 }
 
 impl Shell {
+    /// Snapshot raiz na forma do contrato (`shellkit_protocol::domain`,
+    /// SDK-DX v2 §3). Domínios sem backend no P1 ficam `None` ⇒ a web vê
+    /// `status: 'unavailable'` / `supported: false` (SPEC 7.3).
     fn root_snapshot(&self) -> serde_json::Value {
-        let mut root = self.model.snapshot();
-        root["apps"] = serde_json::json!({ "all": [], "byCategory": {}, "recent": [] });
-        root["session"] = serde_json::json!({ "state": "active" });
-        root
+        let snapshot = shellkit_protocol::domain::ShellSnapshot {
+            windows: self.model.windows_map(),
+            apps: shellkit_protocol::domain::AppsState {
+                all: Vec::new(),
+                by_category: std::collections::BTreeMap::new(),
+                recent: Vec::new(),
+                running: Vec::new(),
+                pinned: Vec::new(),
+            },
+            session: shellkit_protocol::domain::SessionSnapshot {
+                state: "active".to_string(),
+                user: None,
+            },
+            workspaces: None,
+            outputs: None,
+            brightness: None,
+            night_light: None,
+            theme: None,
+            wallpaper: None,
+            connectivity: None,
+            wifi: None,
+            ethernet: None,
+            bluetooth: None,
+            audio: None,
+            power: None,
+            notifications: None,
+            tray: None,
+            clipboard: None,
+            idle: None,
+            input: None,
+            shortcuts: None,
+        };
+        serde_json::to_value(snapshot).expect("snapshot serializável")
     }
 
     fn mark_dirty(&mut self) {

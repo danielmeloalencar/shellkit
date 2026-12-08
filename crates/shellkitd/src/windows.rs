@@ -7,7 +7,9 @@
 //! O vínculo superfície Wayland ↔ id é do `main` (este módulo não conhece
 //! Smithay). Janelas minimizadas saem do hit-test (`logical_windows`).
 
-use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+use shellkit_protocol::domain::{WindowGeometry, WindowSnapshot};
 use shellkit_web::input_router::{LogicalRect, LogicalWindow};
 
 #[derive(Clone, Debug)]
@@ -24,22 +26,30 @@ pub struct Window {
 }
 
 impl Window {
-    pub fn to_json(&self) -> Value {
-        json!({
-            "id": self.id,
-            "title": self.title,
-            "appId": self.app_id,
-            "geometry": {
-                "x": self.rect.x,
-                "y": self.rect.y,
-                "width": self.rect.width,
-                "height": self.rect.height,
+    /// Forma do contrato (SDK-DX v2 §3B), gerada do `shellkit-protocol`.
+    /// P1: workspace único e saída única; urgência/pid/ícone chegam com M4/M5.
+    pub fn to_snapshot(&self) -> WindowSnapshot {
+        WindowSnapshot {
+            id: self.id.clone(),
+            title: self.title.clone(),
+            app_id: self.app_id.clone(),
+            workspace: "current".to_string(),
+            output: "nested-0".to_string(),
+            geometry: WindowGeometry {
+                x: self.rect.x,
+                y: self.rect.y,
+                width: self.rect.width,
+                height: self.rect.height,
             },
-            "focused": self.focused,
-            "minimized": self.minimized,
-            "maximized": self.maximized,
-            "z": self.z,
-        })
+            focused: self.focused,
+            minimized: self.minimized,
+            maximized: self.maximized,
+            fullscreen: false,
+            urgency: false,
+            pid: None,
+            icon: None,
+            z: self.z,
+        }
     }
 }
 
@@ -217,12 +227,11 @@ impl WindowModel {
             .collect()
     }
 
-    pub fn snapshot(&self) -> Value {
-        let mut map = serde_json::Map::new();
-        for w in &self.windows {
-            map.insert(w.id.clone(), w.to_json());
-        }
-        json!({ "windows": Value::Object(map) })
+    pub fn windows_map(&self) -> BTreeMap<String, WindowSnapshot> {
+        self.windows
+            .iter()
+            .map(|w| (w.id.clone(), w.to_snapshot()))
+            .collect()
     }
 }
 
@@ -287,10 +296,12 @@ mod tests {
         assert!(model.get(&a).unwrap().z > z_b_before);
         let logical = model.logical_windows();
         assert_eq!(logical[0].z_index, model.get(&a).unwrap().z as i32);
-        let snap = model.snapshot();
-        assert!(snap["windows"][&a]["geometry"]["width"].is_number());
-        assert!(snap["windows"][&b]["focused"].is_boolean());
+        let snap = serde_json::to_value(model.windows_map()).expect("snapshot serializável");
+        assert!(snap[&a]["geometry"]["width"].is_number());
+        assert!(snap[&b]["focused"].is_boolean());
+        assert_eq!(snap[&a]["appId"], serde_json::json!(null));
+        assert_eq!(snap[&a]["workspace"], "current");
         assert!(model.remove(&a));
-        assert!(model.snapshot()["windows"].get(&a).is_none());
+        assert!(model.windows_map().get(&a).is_none());
     }
 }
