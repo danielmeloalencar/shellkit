@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/shellkit-web", "crates/shellkit-protocol", "crates/shellkit-compositor"]
+members = ["crates/shellkit-web", "crates/shellkit-protocol", "crates/shellkit-compositor", "crates/shellkitd"]
 # referecias/ e third_party/ contêm workspaces próprios (servo, smithay) com
 # herança de workspace (edition/version etc.); sem exclude, o cargo tentaria
 # resolver a herança a partir da raiz shellkit e falharia.

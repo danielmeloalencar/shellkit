@@ -1,0 +1,296 @@
+//! Modelo de janelas autoritativo do shellkitd (SPEC 4.3/5.2).
+//!
+//! Puro e testável sem GPU: geometria lógica, foco exclusivo, minimizar/
+//! maximizar, stacking (`z`) e o snapshot JSON que a web recebe. O Rust é o
+//! dono; a web só recebe snapshot/patches e envia comandos tipados.
+//!
+//! O vínculo superfície Wayland ↔ id é do `main` (este módulo não conhece
+//! Smithay). Janelas minimizadas saem do hit-test (`logical_windows`).
+
+use serde_json::{json, Value};
+use shellkit_web::input_router::{LogicalRect, LogicalWindow};
+
+#[derive(Clone, Debug)]
+pub struct Window {
+    pub id: String,
+    pub title: Option<String>,
+    pub app_id: Option<String>,
+    pub rect: LogicalRect,
+    pub focused: bool,
+    pub minimized: bool,
+    pub maximized: bool,
+    pub z: u64,
+    pre_maximize: Option<LogicalRect>,
+}
+
+impl Window {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "id": self.id,
+            "title": self.title,
+            "appId": self.app_id,
+            "geometry": {
+                "x": self.rect.x,
+                "y": self.rect.y,
+                "width": self.rect.width,
+                "height": self.rect.height,
+            },
+            "focused": self.focused,
+            "minimized": self.minimized,
+            "maximized": self.maximized,
+            "z": self.z,
+        })
+    }
+}
+
+pub struct WindowModel {
+    windows: Vec<Window>,
+    next_id: u64,
+    next_z: u64,
+    output_size: (f64, f64),
+}
+
+impl WindowModel {
+    pub fn new(output_size: (f64, f64)) -> Self {
+        Self {
+            windows: Vec::new(),
+            next_id: 1,
+            next_z: 1,
+            output_size,
+        }
+    }
+
+    /// Janela nova com geometria padrão em cascata. O configure autoritativo
+    /// ao cliente é aplicado pelo main com este rect.
+    pub fn add(&mut self) -> String {
+        let id = format!("w{}", self.next_id);
+        self.next_id += 1;
+        let n = self.windows.len() as f64;
+        let offset = 40.0 + 30.0 * (n % 8.0);
+        let width = 480.0_f64.min(self.output_size.0 - offset - 20.0).max(160.0);
+        let height = 320.0_f64.min(self.output_size.1 - offset - 20.0).max(120.0);
+        let z = self.next_z;
+        self.next_z += 1;
+        self.windows.push(Window {
+            id: id.clone(),
+            title: None,
+            app_id: None,
+            rect: LogicalRect::new(offset, offset, width, height),
+            focused: false,
+            minimized: false,
+            maximized: false,
+            z,
+            pre_maximize: None,
+        });
+        id
+    }
+
+    pub fn remove(&mut self, id: &str) -> bool {
+        let before = self.windows.len();
+        self.windows.retain(|w| w.id != id);
+        self.windows.len() != before
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Window> {
+        self.windows.iter().find(|w| w.id == id)
+    }
+
+    pub fn get_mut(&mut self, id: &str) -> Option<&mut Window> {
+        self.windows.iter_mut().find(|w| w.id == id)
+    }
+
+    pub fn ids(&self) -> Vec<String> {
+        self.windows.iter().map(|w| w.id.clone()).collect()
+    }
+
+    pub fn set_title(&mut self, id: &str, title: Option<String>) -> bool {
+        match self.get_mut(id) {
+            Some(w) => {
+                w.title = title;
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn set_app_id(&mut self, id: &str, app_id: Option<String>) -> bool {
+        match self.get_mut(id) {
+            Some(w) => {
+                w.app_id = app_id;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Geometria autoritativa (SPEC 5.2): mover/redimensionar uma janela
+    /// maximizada a restaura primeiro.
+    pub fn set_geometry(&mut self, id: &str, rect: LogicalRect) -> bool {
+        match self.get_mut(id) {
+            Some(w) => {
+                w.rect = rect;
+                w.maximized = false;
+                w.pre_maximize = None;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Foco exclusivo; `None` = foco no WebView do shell.
+    pub fn focus(&mut self, id: Option<&str>) -> bool {
+        if let Some(id) = id {
+            if !self.windows.iter().any(|w| w.id == id) {
+                return false;
+            }
+        }
+        for w in &mut self.windows {
+            w.focused = Some(w.id.as_str()) == id;
+        }
+        true
+    }
+
+    pub fn focused(&self) -> Option<&str> {
+        self.windows
+            .iter()
+            .find(|w| w.focused)
+            .map(|w| w.id.as_str())
+    }
+
+    /// Minimizar esconde a janela na cena (xdg não tem estado "minimized";
+    /// o configure envia `Suspended`). Quem estava focado perde o foco.
+    pub fn set_minimized(&mut self, id: &str, minimized: bool) -> bool {
+        match self.get_mut(id) {
+            Some(w) => {
+                w.minimized = minimized;
+                if minimized {
+                    w.focused = false;
+                }
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn set_maximized(&mut self, id: &str, maximized: bool) -> bool {
+        let output = self.output_size;
+        match self.get_mut(id) {
+            Some(w) => {
+                if maximized && !w.maximized {
+                    w.pre_maximize = Some(w.rect);
+                    w.rect = LogicalRect::new(0.0, 0.0, output.0, output.1);
+                } else if !maximized && w.maximized {
+                    if let Some(rect) = w.pre_maximize.take() {
+                        w.rect = rect;
+                    }
+                }
+                w.maximized = maximized;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Stacking: maior `z` recebe o hit-test primeiro e a UI ordena por ele.
+    pub fn raise(&mut self, id: &str) -> bool {
+        let z = self.next_z;
+        match self.get_mut(id) {
+            Some(w) => {
+                w.z = z;
+                self.next_z += 1;
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Janelas visíveis para o hit-test (minimizadas ficam fora).
+    pub fn logical_windows(&self) -> Vec<LogicalWindow> {
+        self.windows
+            .iter()
+            .filter(|w| !w.minimized)
+            .map(|w| LogicalWindow {
+                id: w.id.clone(),
+                rect: w.rect,
+                z_index: w.z as i32,
+            })
+            .collect()
+    }
+
+    pub fn snapshot(&self) -> Value {
+        let mut map = serde_json::Map::new();
+        for w in &self.windows {
+            map.insert(w.id.clone(), w.to_json());
+        }
+        json!({ "windows": Value::Object(map) })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn foco_e_exclusivo_e_none_foca_a_web() {
+        let mut model = WindowModel::new((1280.0, 800.0));
+        let a = model.add();
+        let b = model.add();
+        assert!(model.focus(Some(&a)));
+        assert_eq!(model.focused(), Some(a.as_str()));
+        assert!(model.focus(Some(&b)));
+        assert_eq!(model.focused(), Some(b.as_str()));
+        assert!(!model.get(&a).unwrap().focused);
+        assert!(model.focus(None));
+        assert_eq!(model.focused(), None);
+        assert!(!model.focus(Some("inexistente")));
+    }
+
+    #[test]
+    fn minimizar_tira_do_hit_test_e_derruba_o_foco() {
+        let mut model = WindowModel::new((1280.0, 800.0));
+        let a = model.add();
+        model.focus(Some(&a));
+        assert!(model.set_minimized(&a, true));
+        assert!(model.logical_windows().is_empty());
+        assert_eq!(model.focused(), None);
+        assert!(model.set_minimized(&a, false));
+        assert_eq!(model.logical_windows().len(), 1);
+    }
+
+    #[test]
+    fn maximizar_ocupa_a_saida_e_restaurar_volta_a_geometria() {
+        let mut model = WindowModel::new((1280.0, 800.0));
+        let a = model.add();
+        let original = model.get(&a).unwrap().rect;
+        assert!(model.set_maximized(&a, true));
+        assert_eq!(
+            model.get(&a).unwrap().rect,
+            LogicalRect::new(0.0, 0.0, 1280.0, 800.0)
+        );
+        assert!(model.set_maximized(&a, false));
+        assert_eq!(model.get(&a).unwrap().rect, original);
+        // set_geometry numa maximizada restaura antes de aplicar.
+        model.set_maximized(&a, true);
+        let rect = LogicalRect::new(10.0, 20.0, 300.0, 200.0);
+        assert!(model.set_geometry(&a, rect));
+        assert!(!model.get(&a).unwrap().maximized);
+        assert_eq!(model.get(&a).unwrap().rect, rect);
+    }
+
+    #[test]
+    fn raise_aumenta_z_e_snapshot_tem_forma_do_store() {
+        let mut model = WindowModel::new((1280.0, 800.0));
+        let a = model.add();
+        let b = model.add();
+        let z_b_before = model.get(&b).unwrap().z;
+        assert!(model.raise(&a));
+        assert!(model.get(&a).unwrap().z > z_b_before);
+        let logical = model.logical_windows();
+        assert_eq!(logical[0].z_index, model.get(&a).unwrap().z as i32);
+        let snap = model.snapshot();
+        assert!(snap["windows"][&a]["geometry"]["width"].is_number());
+        assert!(snap["windows"][&b]["focused"].is_boolean());
+        assert!(model.remove(&a));
+        assert!(model.snapshot()["windows"].get(&a).is_none());
+    }
+}

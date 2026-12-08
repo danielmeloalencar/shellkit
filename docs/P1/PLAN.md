@@ -95,9 +95,16 @@ Emergência (decisão humana 2026-12-08, registrada no STATE):
        title/app_id via `XdgToplevelSurfaceData` (não `ToplevelState`);
        xdg não tem estado "minimized" → `Suspended` + esconder na cena;
        `allocator::Format` é reexport de `drm_fourcc::DrmFormat`.
-4. [ ] `crates/shellkitd` (nested): loop + modelo de janelas + RPC
+4. [x] `crates/shellkitd` (nested): loop + modelo de janelas + RPC
        `windows.*` + snapshot/patches; prova scriptada com foot (página de
-       teste mínima antes do React).
+       teste mínima antes do React). Evidência: `docs/evidence/P1/step4-*`
+       (prova EXIT=0: focus/setGeometry/maximize/minimize/raise/close,
+       fullscreen com erro `unsupported`, teclado no foot commits 2→6,
+       restart real com cliente vivo commits 10→2 + capturas reais;
+       22 testes Rust, clippy 0 warnings no shellkitd, fmt/api-check VERDE).
+       Lições: canvas precisa de `getContext('2d')` para o gancho registrar;
+       feature `dev-screenshot` do shellkitd propaga para o shellkit-web;
+       re-registro com mesmo id (resize) mantém frames em voo (invariante 5.3).
 5. [ ] `packages/react`: Provider/hooks/WindowSurface/MockDesktop + testes
        `node --test` (renderToString) + typecheck (gate negativo incluso).
 6. [ ] `shell-ui` React + bundle iife + integração no shellkitd.

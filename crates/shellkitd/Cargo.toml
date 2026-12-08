@@ -1,0 +1,33 @@
+[package]
+name = "shellkitd"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Binário do shellkit (SPEC 4.2): modos nested (P1) e, no M4, session/greeter"
+
+[dependencies]
+shellkit-web = { path = "../shellkit-web" }
+shellkit-compositor = { path = "../shellkit-compositor" }
+shellkit-protocol = { path = "../shellkit-protocol" }
+# Mesma árvore patchada do shellkit-web (ADR-0004; sem patches novos — ADR-0013).
+servo = { path = "../../third_party/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
+servo-base = { path = "../../third_party/servo/components/shared/base" }
+smithay = { path = "../../referecias/smithay", default-features = false, features = ["backend_winit", "backend_egl", "renderer_gl", "use_system_lib", "wayland_frontend"] }
+calloop = "0.14"
+rustls = { version = "0.23", features = ["aws-lc-rs"] }
+url = "2"
+serde_json = "1"
+dpi = "0.1.2"
+image = { version = "0.25", features = ["png"] }
+gleam = "0.15"
+glow = "0.17"
+euclid = "0.22"
+webrender_api = "0.70"
+winit = "0.31.0-beta.4"
+cursor-icon = "1.2"
+
+[features]
+# Restrição 3 (SPEC 2): capturas só sob esta feature (verificação de
+# desenvolvimento; nunca no caminho de apresentação). Propaga para o
+# shellkit-web: o read_to_image do EglRenderingContext vive lá.
+dev-screenshot = ["shellkit-web/dev-screenshot"]

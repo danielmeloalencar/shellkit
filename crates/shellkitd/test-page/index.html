@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>shellkit P1 — página de teste</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14161c; color: #dfe3ec;
+               font: 14px sans-serif; overflow: hidden; }
+  #windows { position: absolute; inset: 0; }
+  .win { position: absolute; border: 1px solid #3a4152; border-radius: 6px;
+         overflow: hidden; background: #000; }
+  .win canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: fixed; left: 8px; bottom: 8px; z-index: 10000;
+         background: #0009; padding: 4px 8px; border-radius: 4px; }
+  /* Animação contínua: dirige a geração de display lists do Servo
+     (lição G3/S6: sem ela o frame com a imagem nova não é gerado). */
+  #frame-pulse { position: fixed; right: 4px; top: 4px; width: 6px; height: 6px;
+                 background: #4f8cff; border-radius: 3px;
+                 animation: pulse 1s linear infinite; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+  #emergency { position: fixed; inset: 0; background: #a00; color: #fff;
+               font: 32px sans-serif; display: none; align-items: center;
+               justify-content: center; z-index: 99999; }
+</style>
+</head>
+<body>
+<div id="windows"></div>
+<div id="hud">shellkit P1</div>
+<div id="frame-pulse"></div>
+<div id="emergency">UI DE EMERGÊNCIA — shellkit (Ctrl+Shift+U alterna)</div>
+<script>
+(function () {
+  'use strict';
+  var token = null;
+  var state = { windows: {} };
+
+  function render() {
+    var root = document.getElementById('windows');
+    var wins = state.windows || {};
+    var seen = {};
+    Object.keys(wins).forEach(function (id) {
+      var w = wins[id];
+      seen[id] = true;
+      var el = document.getElementById('win-' + id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'win-' + id;
+        el.className = 'win';
+        var canvas = document.createElement('canvas');
+        canvas.setAttribute('data-shellkit-external-image', id);
+        // O gancho canvas-reuse registra a imagem externa quando o canvas tem
+        // um contexto de renderização (Placeholder não tem ImageKey).
+        canvas.getContext('2d');
+        el.appendChild(canvas);
+        root.appendChild(el);
+      }
+      var g = w.geometry;
+      el.style.left = g.x + 'px';
+      el.style.top = g.y + 'px';
+      el.style.width = g.width + 'px';
+      el.style.height = g.height + 'px';
+      el.style.zIndex = String(w.z || 0);
+      el.style.display = w.minimized ? 'none' : 'block';
+      var cv = el.firstChild;
+      if (cv.width !== Math.round(g.width)) cv.width = Math.round(g.width);
+      if (cv.height !== Math.round(g.height)) cv.height = Math.round(g.height);
+    });
+    Array.prototype.slice.call(root.children).forEach(function (el) {
+      var id = el.id.slice(4);
+      if (!seen[id]) el.remove();
+    });
+    document.getElementById('hud').textContent =
+      'shellkit P1 — janelas: ' + Object.keys(wins).length;
+  }
+
+  function applyEvent(e) {
+    if (e.kind === 'state.replace' && e.payload && e.payload.op === 'replace') {
+      state = e.payload.value || {};
+      render();
+    } else if (e.kind === 'emergency.visible') {
+      document.getElementById('emergency').style.display =
+        e.payload && e.payload.visible ? 'flex' : 'none';
+    }
+  }
+
+  window.__shellkit = {
+    push: function (event) {
+      var list = Array.isArray(event) ? event : [event];
+      list.forEach(applyEvent);
+    }
+  };
+
+  function rpc(method, params) {
+    var headers = { 'Content-Type': 'application/json' };
+    if (token) headers['x-shellkit-token'] = token;
+    return fetch('shell://rpc/' + method, {
+      method: 'POST', headers: headers, body: JSON.stringify(params || {})
+    }).then(function (r) { return r.json(); });
+  }
+  window.__p1 = { rpc: rpc, state: function () { return state; } };
+
+  rpc('shell.hello', {}).then(function (res) {
+    if (!res.ok) { console.error('hello falhou', res); return; }
+    token = res.result.token;
+    state = res.result.snapshot || {};
+    render();
+    console.log('[p1-page] hello ok seq=' + res.result.seq);
+  });
+})();
+</script>
+</body>
+</html>

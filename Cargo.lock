@@ -6662,6 +6662,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "shellkitd"
+version = "0.1.0"
+dependencies = [
+ "calloop",
+ "cursor-icon",
+ "dpi",
+ "euclid",
+ "gleam",
+ "glow",
+ "image",
+ "rustls",
+ "serde_json",
+ "servo",
+ "servo-base",
+ "shellkit-compositor",
+ "shellkit-protocol",
+ "shellkit-web",
+ "smithay",
+ "url",
+ "webrender_api",
+ "winit",
+]
+
+[[package]]
 name = "shlex"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

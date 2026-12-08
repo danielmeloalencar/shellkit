@@ -15,6 +15,13 @@
 //! (`Painter::render` → `Renderer::render`); por isso [`was_unlocked`] é a
 //! prova de que a textura já contém o commit — o present do shell espera por
 //! ela antes de apresentar (lição S6: commit→present ≤ 1 frame).
+//!
+//! **Restart do shell (P1):** a página nova re-registra os mesmos rótulos com
+//! ids novos. Cada registro recebe uma `generation` maior; publish/consultas
+//! usam SEMPRE a geração mais recente do rótulo. As entradas antigas ficam
+//! aposentadas (`retire_after`) e são soltas no unlock seguinte — ou permanecem
+//! como entrada órfã limitada se a página morreu sem unlock (mesmo risco
+//! registrado no STATE: S4b/unlock após remoção).
 
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
@@ -45,6 +52,8 @@ struct FrameImage {
 
 struct ImageEntry {
     label: String,
+    /// Registro mais recente do rótulo vence (restart re-registra canvases).
+    generation: u64,
     key: ImageKey,
     id: ExternalImageId,
     buf_size: (i32, i32),
@@ -76,10 +85,22 @@ impl ExternalImageProvider {
         }
     }
 
+    /// Raiz (id de registro) da geração MAIS RECENTE deste rótulo.
+    fn root_by_label(&self, label: &str) -> Option<u64> {
+        self.entries
+            .iter()
+            .filter(|(_, entry)| entry.label == label)
+            .max_by_key(|(_, entry)| entry.generation)
+            .map(|(id, _)| *id)
+    }
+
     /// Publica uma geração nova para o rótulo. Cada geração tem um
     /// `ExternalImageId` próprio (display lists antigas seguem amostrando a
     /// textura antiga). Devolve o update a enviar ao Servo, ou `None` se o
     /// rótulo não está registrado.
+    // A assinatura espelha os campos do update de imagem externa do Servo;
+    // agrupar em struct seria abstração prematura para um único chamador.
+    #[allow(clippy::too_many_arguments)]
     pub fn publish(
         &mut self,
         label: &str,
@@ -96,11 +117,7 @@ impl ExternalImageProvider {
         Epoch,
         webrender_api::ImageDescriptor,
     )> {
-        let root = self
-            .entries
-            .iter()
-            .find(|(_, entry)| entry.label == label)
-            .map(|(id, _)| *id)?;
+        let root = self.root_by_label(label)?;
         self.aliases.insert(new_id.0, root);
         let entry = self.entries.get_mut(&root)?;
         entry.commits += 1;
@@ -155,9 +172,8 @@ impl ExternalImageProvider {
     }
 
     pub fn unlocked_sequences(&self, label: &str) -> Vec<u64> {
-        self.entries
-            .values()
-            .find(|entry| entry.label == label)
+        self.root_by_label(label)
+            .and_then(|root| self.entries.get(&root))
             .map(|entry| entry.unlocked_sequences.iter().copied().collect())
             .unwrap_or_default()
     }
@@ -165,37 +181,39 @@ impl ExternalImageProvider {
     /// Prova de que o WebRender já pintou a geração `seq` deste rótulo
     /// (unlock ocorre dentro do paint). O present espera por isto.
     pub fn was_unlocked(&self, label: &str, seq: u64) -> bool {
-        self.entries
-            .values()
-            .find(|entry| entry.label == label)
+        self.root_by_label(label)
+            .and_then(|root| self.entries.get(&root))
             .is_some_and(|entry| entry.unlocked_sequences.contains(&seq))
     }
 
     /// Zera o histórico de unlocks de um rótulo (fronteira de medição), para
     /// que seqs antigos não sejam re-carimbados com um present novo.
     pub fn reset_measurement(&mut self, label: &str) {
-        if let Some(entry) = self.entries.values_mut().find(|entry| entry.label == label) {
+        if let Some(entry) = self.entry_by_label(label) {
             entry.unlocked_sequences.clear();
         }
     }
 
     /// (commits, locks, unlocks, releases, epoch, texturas distintas, kind).
     pub fn stats(&self, label: &str) -> Option<(u64, u64, u64, u64, u32, usize, String)> {
-        self.entries.values().find(|e| e.label == label).map(|e| {
-            (
-                e.commits,
-                e.locks,
-                e.unlocks,
-                e.releases,
-                e.epoch,
-                e.tex_ids_seen.len(),
-                e.kind.to_string(),
-            )
-        })
+        self.root_by_label(label)
+            .and_then(|root| self.entries.get(&root))
+            .map(|e| {
+                (
+                    e.commits,
+                    e.locks,
+                    e.unlocks,
+                    e.releases,
+                    e.epoch,
+                    e.tex_ids_seen.len(),
+                    e.kind.to_string(),
+                )
+            })
     }
 
     fn entry_by_label(&mut self, label: &str) -> Option<&mut ImageEntry> {
-        self.entries.values_mut().find(|e| e.label == label)
+        let root = self.root_by_label(label)?;
+        self.entries.get_mut(&root)
     }
 }
 
@@ -280,28 +298,58 @@ impl EmbedderExternalImageProvider for ExternalImageProvider {
         size: servo::DeviceIntSize,
         label: &str,
     ) {
+        // Restart: o rótulo pode já existir (página anterior). A geração nova
+        // vence; as antigas ficam aposentadas para o unlock soltar com segurança.
+        let generation = self
+            .entries
+            .values()
+            .filter(|entry| entry.label == label)
+            .map(|entry| entry.generation + 1)
+            .max()
+            .unwrap_or(1);
+        for entry in self.entries.values_mut() {
+            if entry.label == label {
+                for frame in entry.frames.values_mut() {
+                    frame.retire_after = frame.retire_after.min(entry.installed_epoch);
+                }
+            }
+        }
         self.aliases.insert(id.0, id.0);
-        self.entries.insert(
-            id.0,
-            ImageEntry {
-                label: label.to_string(),
-                key,
-                id,
-                buf_size: (size.width, size.height),
-                frames: HashMap::new(),
-                installed_epoch: 0,
-                epoch: 0,
-                kind: "none",
-                commits: 0,
-                locks: 0,
-                unlocks: 0,
-                releases: 0,
-                tex_ids_seen: HashSet::new(),
-                unlocked_sequences: HashSet::new(),
-            },
-        );
+        if let Some(existing) = self.entries.get_mut(&id.0) {
+            // Re-registro com o MESMO id (resize do canvas): mantém os frames
+            // em voo — soltar aqui violaria o invariante 5.3 (release só após
+            // o último unlock). Eles aposentam e saem no unlock seguinte.
+            for frame in existing.frames.values_mut() {
+                frame.retire_after = frame.retire_after.min(existing.installed_epoch);
+            }
+            existing.generation = generation;
+            existing.key = key;
+            existing.buf_size = (size.width, size.height);
+            existing.label = label.to_string();
+        } else {
+            self.entries.insert(
+                id.0,
+                ImageEntry {
+                    label: label.to_string(),
+                    generation,
+                    key,
+                    id,
+                    buf_size: (size.width, size.height),
+                    frames: HashMap::new(),
+                    installed_epoch: 0,
+                    epoch: 0,
+                    kind: "none",
+                    commits: 0,
+                    locks: 0,
+                    unlocks: 0,
+                    releases: 0,
+                    tex_ids_seen: HashSet::new(),
+                    unlocked_sequences: HashSet::new(),
+                },
+            );
+        }
         log!(
-            "[img] registered id={id:?} key={key:?} {}x{} label={label}",
+            "[img] registered id={id:?} key={key:?} {}x{} label={label} generation={generation}",
             size.width,
             size.height
         );
@@ -309,7 +357,15 @@ impl EmbedderExternalImageProvider for ExternalImageProvider {
 
     fn unregistered(&mut self, id: ExternalImageId, key: ImageKey) {
         // A entrada é mantida (com aliases) para não panificar o unlock de um
-        // frame em voo; ver risco registrado no STATE (S4b/unlock após remoção).
+        // frame em voo; a geração atual fica elegível à destruição no unlock.
+        // Ver risco registrado no STATE (S4b/unlock após remoção).
+        if let Some(root) = self.aliases.get(&id.0).copied() {
+            if let Some(entry) = self.entries.get_mut(&root) {
+                if let Some(frame) = entry.frames.get_mut(&entry.id.0) {
+                    frame.retire_after = entry.installed_epoch;
+                }
+            }
+        }
         log!("[img] unregistered id={id:?} key={key:?}");
     }
 }
