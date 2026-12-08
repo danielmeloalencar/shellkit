@@ -90,6 +90,11 @@ Limitações observadas:
 - `gh api repos/actions/checkout/git/ref/tags/v6 --jq '.ref'` → `refs/tags/v6` e
   `gh api repos/actions/setup-node/git/ref/tags/v7 --jq '.ref'` → `refs/tags/v7`;
   majors do workflow verificadas antes do push (`c6-actions-tags.txt`).
+- `gh run list --workflow js-sdk.yml --branch main`;
+  `gh run view 48145279492 --json ...`; `gh run view 48145279492 --log` · run
+  remoto `completed`/`success` no SHA
+  `06f68fd7fd9538fc0082c064475c62f264f04ac3`; JSON e log em
+  `docs/evidence/JS/c6-github-run.json`/`c6-github-run.log`.
 - `bash tools/evidence/sdk-import-lint.sh` e
   `node tools/evidence/sdk-render-gate.mjs` · também podem rodar isoladamente;
   ambos executados diretamente e dentro do `sdk-ci.sh`.

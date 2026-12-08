@@ -105,8 +105,12 @@ Emergência (decisão humana 2026-12-08, registrada no STATE):
        Lições: canvas precisa de `getContext('2d')` para o gancho registrar;
        feature `dev-screenshot` do shellkitd propaga para o shellkit-web;
        re-registro com mesmo id (resize) mantém frames em voo (invariante 5.3).
-5. [ ] `packages/react`: Provider/hooks/WindowSurface/MockDesktop + testes
+5. [x] `packages/react`: Provider/hooks/WindowSurface/MockDesktop + testes
        `node --test` (renderToString) + typecheck (gate negativo incluso).
+       Concluído pela trilha SDK-DX v2 com escopo ampliado pelo ADR-0014: 117
+       capacidades imperativas, 23 hooks, ações isoladas por provider, 10
+       presets opcionais, 9 testes React e CI verde (run 48145279492).
+       Evidência: `docs/evidence/JS/c6-*`.
 6. [ ] `shell-ui` React + bundle iife + integração no shellkitd.
 7. [ ] Apps: dependência `freedesktop-desktop-entry` verificada (R9.5) +
        ledger + RPC `apps.*` + `useApps` real + launch.

@@ -1,0 +1,332 @@
+SDK-DX v2 gates	Set up job	﻿2026-12-08T19:42:50.5393284Z Current runner version: '2.338.2'
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5420493Z ##[group]Runner Image Provisioner
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5421416Z Hosted Compute Agent
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5422161Z Version: 20261111.635
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5422881Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5423748Z Build Date: 2026-11-11T01:49:01Z
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5424606Z Worker ID: {3b41e27c-8f55-4437-b1dc-8c571d19d568}
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5425444Z Region: eastus2
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5426340Z Cloud: Azure
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5427048Z ##[endgroup]
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5428637Z ##[group]Operating System
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5429487Z Ubuntu
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5430119Z 26.04.1
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5430793Z LTS
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5431408Z ##[endgroup]
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5432029Z ##[group]Runner Image
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5432817Z Image: ubuntu-26.04
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5433478Z Version: 20261129.15.1
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5434856Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5437115Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5438408Z ##[endgroup]
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5439866Z ##[group]GITHUB_TOKEN Permissions
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5442255Z Contents: read
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5442939Z Metadata: read
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5443720Z Packages: read
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5444449Z ##[endgroup]
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5447021Z Secret source: Actions
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5448262Z Cache mode: write
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5449370Z Prepare workflow directory
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5819097Z Prepare all required actions
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.5899769Z Getting action download info
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.8173948Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:50.9083350Z Download action repository 'actions/setup-node@v7' (SHA:8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce)
+SDK-DX v2 gates	Set up job	2026-12-08T19:42:51.2455469Z Complete job name: SDK-DX v2 gates
+SDK-DX v2 gates	Checkout	﻿2026-12-08T19:42:51.3149832Z ##[group]Run actions/checkout@v6
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3150522Z with:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3150899Z   repository: danielmeloalencar/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3153861Z   token: ***
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3154222Z   ssh-strict: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3154576Z   ssh-user: git
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3154940Z   persist-credentials: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3155330Z   clean: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3155694Z   sparse-checkout-cone-mode: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3156268Z   fetch-depth: 1
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3156624Z   fetch-tags: false
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3156995Z   show-progress: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3157355Z   lfs: false
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3157686Z   submodules: false
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3158050Z   set-safe-directory: true
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3158459Z   allow-unsafe-pr-checkout: false
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.3159034Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5128264Z Syncing repository: danielmeloalencar/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5130900Z ##[group]Getting Git version info
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5132039Z Working directory is '/home/runner/work/shellkit/shellkit'
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5133716Z [command]/usr/bin/git version
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5165456Z git version 2.56.1
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5185933Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5201782Z Temporarily overriding HOME='/home/runner/work/_temp/f31c045c-d96c-4423-a425-1125836ac632' before making global git config changes
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5203883Z Adding repository directory to the temporary git global config as a safe directory
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5206339Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/shellkit/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5261437Z Deleting the contents of '/home/runner/work/shellkit/shellkit'
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5264465Z ##[group]Determining repository object format
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5266956Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5268297Z ##[group]Initializing the repository
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5272059Z [command]/usr/bin/git init /home/runner/work/shellkit/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5344417Z hint: Using 'master' as the name for the initial branch. This default branch name
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5346696Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5348427Z hint: to use in all of your new repositories, which will suppress this warning,
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5349930Z hint: call:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5350517Z hint:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5351251Z hint: 	git config --global init.defaultBranch <name>
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5351953Z hint:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5352477Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5353291Z hint: 'development'. The just-created branch can be renamed via this command:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5353961Z hint:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5354352Z hint: 	git branch -m <name>
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5354783Z hint:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5355326Z hint: Disable this message with "git config set advice.defaultBranchName false"
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5361354Z Initialized empty Git repository in /home/runner/work/shellkit/shellkit/.git/
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5374905Z [command]/usr/bin/git remote add origin https://github.com/danielmeloalencar/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5443914Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5445397Z ##[group]Disabling automatic garbage collection
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5451079Z [command]/usr/bin/git config --local gc.auto 0
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5522640Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5523965Z ##[group]Setting up auth
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5524752Z Removing SSH command configuration
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5526462Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.5563477Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6020550Z Removing HTTP extra header
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6027863Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6068547Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6323141Z Removing includeIf entries pointing to credentials config files
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6329492Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6360257Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6612042Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6651719Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/shellkit/shellkit/.git.path /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6683274Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/shellkit/shellkit/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6715375Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6750575Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6782764Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6783469Z ##[group]Fetching the repository
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:51.6784619Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +06f68fd7fd9538fc0082c064475c62f264f04ac3:refs/remotes/origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6430368Z From https://github.com/danielmeloalencar/shellkit
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6432263Z  * [new ref]         06f68fd7fd9538fc0082c064475c62f264f04ac3 -> origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6437649Z [command]/usr/bin/git branch --list --remote origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6462365Z   origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6470733Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6492735Z 06f68fd7fd9538fc0082c064475c62f264f04ac3
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6497684Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6498921Z ##[group]Determining the checkout info
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6500013Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6502052Z [command]/usr/bin/git sparse-checkout disable
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6545286Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6570459Z ##[group]Checking out the ref
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.6572611Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.7351887Z Switched to a new branch 'main'
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.7364869Z branch 'main' set up to track 'origin/main'.
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.7370419Z ##[endgroup]
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.7409705Z [command]/usr/bin/git log -1 --format=%H
+SDK-DX v2 gates	Checkout	2026-12-08T19:42:52.7432294Z 06f68fd7fd9538fc0082c064475c62f264f04ac3
+SDK-DX v2 gates	Node.js 26	﻿2026-12-08T19:42:52.7773143Z ##[group]Run actions/setup-node@v7
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7774105Z with:
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7774804Z   node-version: 26
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7775573Z   check-latest: false
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7776488Z   allow-alpha: false
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7783732Z   token: ***
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7784506Z   package-manager-cache: true
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.7785399Z ##[endgroup]
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.8993860Z Found in cache @ /opt/hostedtoolcache/node/26.13.1/x64
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:52.9541862Z ##[group]Environment details
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:53.2072813Z node: v26.13.1
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:53.2073226Z npm: 11.20.0
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:53.2073454Z yarn: 1.22.22
+SDK-DX v2 gates	Node.js 26	2026-12-08T19:42:53.2074010Z ##[endgroup]
+SDK-DX v2 gates	Install core dependencies	﻿2026-12-08T19:42:53.2202198Z ##[group]Run npm ci --prefix packages/core
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:53.2202574Z [36;1mnpm ci --prefix packages/core[0m
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:53.2237916Z shell: /usr/bin/bash -e {0}
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:53.2238176Z ##[endgroup]
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:55.2754913Z
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:55.2761538Z added 1 package, and audited 2 packages in 2s
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:55.2761919Z
+SDK-DX v2 gates	Install core dependencies	2026-12-08T19:42:55.2762103Z found 0 vulnerabilities
+SDK-DX v2 gates	Install React dependencies	﻿2026-12-08T19:42:55.3124222Z ##[group]Run npm ci --prefix packages/react
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.3124528Z [36;1mnpm ci --prefix packages/react[0m
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.3155723Z shell: /usr/bin/bash -e {0}
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.3156190Z ##[endgroup]
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.7891175Z
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.7892015Z added 8 packages, and audited 10 packages in 425ms
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.7897631Z
+SDK-DX v2 gates	Install React dependencies	2026-12-08T19:42:55.7897958Z found 0 vulnerabilities
+SDK-DX v2 gates	Install minimal example dependencies	﻿2026-12-08T19:42:55.8022330Z ##[group]Run npm ci --prefix examples/minimal
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:55.8022639Z [36;1mnpm ci --prefix examples/minimal[0m
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:55.8053185Z shell: /usr/bin/bash -e {0}
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:55.8053406Z ##[endgroup]
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8745061Z
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8746156Z added 65 packages, and audited 67 packages in 1s
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8746549Z
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8756785Z 9 packages are looking for funding
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8757221Z   run `npm fund` for details
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8757448Z
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8757634Z found 0 vulnerabilities
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8766017Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8766813Z npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8767287Z npm warn install-scripts
+SDK-DX v2 gates	Install minimal example dependencies	2026-12-08T19:42:56.8768121Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+SDK-DX v2 gates	Install from-scratch example dependencies	﻿2026-12-08T19:42:56.8943467Z ##[group]Run npm ci --prefix examples/from-scratch
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:56.8943801Z [36;1mnpm ci --prefix examples/from-scratch[0m
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:56.8973837Z shell: /usr/bin/bash -e {0}
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:56.8974066Z ##[endgroup]
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7068411Z
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7069187Z added 65 packages, and audited 67 packages in 763ms
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7069842Z
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7070029Z 9 packages are looking for funding
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7070282Z   run `npm fund` for details
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7077870Z
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7078008Z found 0 vulnerabilities
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7085355Z npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7086470Z npm warn install-scripts   esbuild@0.25.12 (postinstall: node install.js)
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7087014Z npm warn install-scripts
+SDK-DX v2 gates	Install from-scratch example dependencies	2026-12-08T19:42:57.7087803Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+SDK-DX v2 gates	Run SDK-DX gates	﻿2026-12-08T19:42:57.7258740Z ##[group]Run bash tools/evidence/sdk-ci.sh
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.7259035Z [36;1mbash tools/evidence/sdk-ci.sh[0m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.7288492Z shell: /usr/bin/bash -e {0}
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.7288714Z ##[endgroup]
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.7375749Z == @shellkit/core: typecheck, testes e gate negativo ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.8225338Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.8226052Z > @shellkit/core@0.1.0 typecheck
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.8226481Z > tsc --noEmit -p tsconfig.json
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:57.8226630Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.5008620Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.5009355Z > @shellkit/core@0.1.0 test
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.5009832Z > node --test test/*.test.mjs
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.5010068Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.8817791Z ✔ getters de apps leem o snapshot; search filtra; launch chama RPC (33.184415ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.8837079Z ✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (1.250716ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.8857445Z ✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (1.005028ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.8885415Z ✔ registerShortcut registra no Rust e dispara por shortcut.fired (1.554582ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.8916760Z ✔ sem shell padrão configurado o erro é claro (0.501462ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9163864Z ✔ estado inicial é loading, imutável e com identidade estável (1.922214ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9164945Z ✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.694542ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9166028Z ✔ patch set/remove cria novo snapshot sem mutar o anterior (0.700972ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9166930Z ✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.271237ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9167782Z ✔ eventos de domínio avançam o seq sem mudar o snapshot (0.243886ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9168667Z ✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.370125ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9169557Z ✔ erros de payload e seq não lançam no produtor do evento (0.323426ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9170333Z ✔ evento antes do handshake é recusado sem corromper o loading (0.178037ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9171113Z ✔ subscribeSelected notifica só quando o recorte muda (0.67343ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9171870Z ✔ patchFromEvent ignora domínio e valida a forma do payload (0.537026ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9172403Z ℹ tests 15
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9172700Z ℹ suites 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9172960Z ℹ pass 15
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9173229Z ℹ fail 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9173523Z ℹ cancelled 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9173801Z ℹ skipped 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9174065Z ℹ todo 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:58.9174376Z ℹ duration_ms 369.450909
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.0074101Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.0074765Z > @shellkit/core@0.1.0 typecheck:bad
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.0075131Z > tsc --noEmit -p tsconfig.bad.json
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.0075289Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5233118Z ##[error]src/__typecheck__/bad.ts(12,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5242025Z ##[error]src/__typecheck__/bad.ts(15,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5243898Z ##[error]src/__typecheck__/bad.ts(19,9): error TS2322: Type 'number' is not assignable to type 'string'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5245600Z ##[error]src/__typecheck__/bad.ts(25,25): error TS2339: Property 'naoExiste' does not exist on type 'ShellEvent'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5424553Z [OK] gate negativo rejeitou tipos inválidos: packages/core
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.5425424Z == @shellkit/react: typecheck, paridade, testes e gate negativo ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.6254488Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.6255184Z > @shellkit/react@0.1.0 typecheck
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.6255717Z > tsc --noEmit -p tsconfig.json
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:42:59.6256141Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.7263220Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.7263811Z > @shellkit/react@0.1.0 test
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.7264139Z > node --test test/*.test.mjs
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.7264284Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9131988Z ✔ useWindows ordena por z e filtra por workspace real do snapshot (26.932766ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9133422Z ✔ useApps({query,category}) filtra sobre a mesma store (1.634382ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9258012Z ✔ ações do useWindows chamam RPC tipado (mock grava) (5.19247ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9259247Z ✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (3.014252ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9264198Z ✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (5.754403ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9266120Z ✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.451628ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9382898Z ✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (9.986232ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9384394Z ✔ dois ShellProviders isolam leituras e ações sem shell padrão (2.418318ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9385545Z ✔ useShell sem provider nem shell padrão lança erro claro (0.348643ms)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9511758Z ℹ tests 9
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9512111Z ℹ suites 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9512406Z ℹ pass 9
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9512663Z ℹ fail 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9512931Z ℹ cancelled 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9513231Z ℹ skipped 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9513596Z ℹ todo 0
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:00.9513963Z ℹ duration_ms 197.472538
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.0395289Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.0395954Z > @shellkit/react@0.1.0 typecheck:bad
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.0396315Z > tsc --noEmit -p tsconfig.bad.json
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.0396482Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9694258Z ##[error]src/__typecheck__/bad.ts(8,17): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9696920Z ##[error]src/__typecheck__/bad.ts(10,29): error TS2345: Argument of type 'string' is not assignable to parameter of type 'WindowGeometry'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9698573Z ##[error]src/__typecheck__/bad.ts(13,15): error TS2345: Argument of type 'AppEntry[]' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9701884Z ##[error]src/__typecheck__/bad.ts(15,24): error TS2345: Argument of type '{}' is not assignable to parameter of type 'WindowSurfaceProps'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9702904Z   Property 'id' is missing in type '{}' but required in type 'WindowSurfaceProps'.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9943991Z [OK] gate negativo rejeitou tipos inválidos: packages/react
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:01.9944449Z == Examples: builds de produção ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.0733582Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.0734210Z > shellkit-example-minimal@0.0.0 build
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.0734528Z > vite build
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.0734641Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.5177562Z [36mvite v6.4.6 [32mbuilding for production...[36m[39m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:02.5641575Z transforming...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.1395513Z [32m✓[39m 42 modules transformed.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.2525475Z rendering chunks...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.2572028Z computing gzip size...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.2805174Z [2mdist/[22m[32mindex.html                [39m[1m[2m  0.34 kB[22m[1m[22m[2m │ gzip:  0.25 kB[22m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.2806354Z [2mdist/[22m[2massets/[22m[36mindex-Mv5tq4oQ.js  [39m[1m[2m243.36 kB[22m[1m[22m[2m │ gzip: 76.28 kB[22m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.2807042Z [32m✓ built in 742ms[39m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.3916029Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.3916709Z > shellkit-example-from-scratch@0.0.0 build
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.3917106Z > vite build
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.3917221Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.5503844Z [36mvite v6.4.6 [32mbuilding for production...[36m[39m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:03.6045755Z transforming...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.1636574Z [32m✓[39m 42 modules transformed.
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3015144Z rendering chunks...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3061315Z computing gzip size...
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3131215Z [2mdist/[22m[32mindex.html                [39m[1m[2m  0.37 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3131977Z [2mdist/[22m[2massets/[22m[36mindex-B7V_td2Q.js  [39m[1m[2m242.08 kB[22m[1m[22m[2m │ gzip: 75.79 kB[22m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3132875Z [32m✓ built in 738ms[39m
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3450675Z == Imports públicos e renderização real dos examples ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3493301Z == (a) examples importam só @shellkit/react (+ react/react-dom) ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3647936Z   [OK] nenhum import interno/fora do catálogo
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3648993Z == (b) from-scratch: zero componentes prontos ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3662286Z   [OK] from-scratch só com funções/hooks + componentes próprios
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3662647Z
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.3662788Z sdk-import-lint: VERDE
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.5413007Z [sdk-render] minimal OK (preset com componentes prontos)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.5583871Z [sdk-render] from-scratch OK (zero componentes prontos)
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.5584745Z sdk-render-gate: VERDE
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.5719938Z == Higiene do diff ==
+SDK-DX v2 gates	Run SDK-DX gates	2026-12-08T19:43:04.6363273Z sdk-ci: VERDE
+SDK-DX v2 gates	Post Node.js 26	﻿2026-12-08T19:43:04.6478231Z Post job cleanup.
+SDK-DX v2 gates	Post Checkout	﻿2026-12-08T19:43:04.7546558Z Post job cleanup.
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8316722Z [command]/usr/bin/git version
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8353594Z git version 2.56.1
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8387190Z Temporarily overriding HOME='/home/runner/work/_temp/43fc9117-1b74-4b79-b479-2b99c7b25363' before making global git config changes
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8388446Z Adding repository directory to the temporary git global config as a safe directory
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8390542Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/shellkit/shellkit
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8418665Z Removing SSH command configuration
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8424004Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8455412Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8739560Z Removing HTTP extra header
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8745431Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.8785302Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9048673Z Removing includeIf entries pointing to credentials config files
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9055241Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9089413Z includeif.gitdir:/home/runner/work/shellkit/shellkit/.git.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9090810Z includeif.gitdir:/home/runner/work/shellkit/shellkit/.git/worktrees/*.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9091651Z includeif.gitdir:/github/workspace/.git.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9092364Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9094324Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/shellkit/shellkit/.git.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9120847Z /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9132100Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/shellkit/shellkit/.git.path /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9173264Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/shellkit/shellkit/.git/worktrees/*.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9194464Z /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9202803Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/shellkit/shellkit/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9233383Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9253847Z /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9261953Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9292611Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9313293Z /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9320053Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9385068Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+SDK-DX v2 gates	Post Checkout	2026-12-08T19:43:04.9626309Z Removing credentials config '/home/runner/work/_temp/git-credentials-048f311e-a8ef-42d4-b526-0973118d6cd3.config'
+SDK-DX v2 gates	Complete job	﻿2026-12-08T19:43:04.9784144Z Cleaning up orphan processes

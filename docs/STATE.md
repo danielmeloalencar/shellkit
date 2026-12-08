@@ -1,18 +1,20 @@
 # STATE
 
-Atualizado: 2026-12-08 (UTC) · Sessão: 15 (trilha JS SDK-DX v2 EM ANDAMENTO; P1 passos 1–4 commitados, 5–10 retomam depois da trilha JS)
+Atualizado: 2026-12-08 (UTC) · Sessão: 15 (trilha JS SDK-DX v2 CONCLUÍDA; P1 passos 1–5 commitados, próxima ação = passo 6)
 
 ## Tarefa atual
 
 M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **S6 FECHADO com GO em 2026-12-08 (run12, `docs/spikes/S6/REPORT.md`): hit-test pela geometria lógica autoritativa (erro 0,00 px nos cantos/centro, geometria padrão + visualOnly + opt-in transformado); `surface_placements` único opt-in carimbado por frame (latência do canal ~19,4 ms); foco por `windows.focus`, atalhos por tabela no Rust com emergência fixa, cursor via `notify_cursor_changed`, grab implícito; `foot` real 3→26 commits com texto na captura; latência release/60 Hz input→present p95=12,14 ms (≤50) e commit→present p95=11,12 ms (≤16,67), 525 amostras, 0 perdas/coalescência, fds 66→66; no-readback estático+runtime VERDE com controle negativo; sem matriz CSS hardcoded e sem patch novo no Servo (590/600, ADR-0013). Tarefa atual: P1 (esqueleto andante); M4 só depois.**
 
-**TRILHA JS SDK-DX v2 EM ANDAMENTO (2026-12-08, sessão 15, decisão humana):**
-o contrato do SDK passa a ser o **catálogo de capacidades** (`docs/SDK-DX.md` v2,
-ADR-0014 emendado): função imperativa + hook reativo sobre o mesmo core/store,
-tipos gerados do `shellkit-protocol`, MockDesktop com paridade total, componentes
-prontos opcionais (headless-first), examples `minimal` (preset) e `from-scratch`
-(zero prontos) como gate. O `packages/react` provider-first do P1 passo 5 é
-refeito capacidades-first. [P] do §3 só por ADR. Sem patch Servo (ADR-0013).
+**TRILHA JS SDK-DX v2 CONCLUÍDA (2026-12-08, sessão 15, decisão humana):**
+o contrato é o **catálogo de capacidades** (`docs/SDK-DX.md` v2, ADR-0014
+emendado): função imperativa + hook reativo sobre o mesmo core/store, tipos
+ts-rs do `shellkit-protocol`, MockDesktop com paridade, componentes opcionais
+headless-first e os dois examples exigidos. A auditoria final completou
+`useRecentApps`, `supported` uniforme, os 10 presets e o isolamento de ações
+por provider com `shellActions(handle)`. Gates locais e GitHub Actions verdes
+(run 48145279492); evidência `docs/evidence/JS/`. [P] ficou fora; nenhum patch
+Servo ou contato upstream. O P1 passo 5 está concluído; segue o passo 6.
 
 **P1 EM ANDAMENTO (2026-12-08, sessão 14):** plano e decisões de escopo em
 `docs/P1/PLAN.md`. Escopo decidido pelo humano: nasce `crates/shellkitd`
@@ -27,6 +29,26 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **Trilha JS SDK-DX v2 = CONCLUÍDA (2026-12-08):** ADR-0014 emendado; tipos de
+  domínio gerados pelo ts-rs; catálogo A–I com 117 capacidades imperativas e 23
+  hooks no MockDesktop; `getInstalledApps()` com
+  `{id,name,description?,icon,categories,exec}`; `useRecentApps` e `supported`
+  booleano em todos os hooks de
+  estado; `shellActions(handle)` como núcleo único das 72 ações, usado pelos
+  hooks sem vazamento entre dois `ShellProvider` e sem shell padrão; 10 presets
+  opcionais/headless (`Desktop`, `Panel`, `Dock`, `Launcher`, `QuickSettings`,
+  `NotificationCenter`, `Tray`, `AltTab`, `LockScreen`, `OSD`), todos
+  substituíveis e com `asChild`; `minimal` usa preset e `from-scratch` não usa
+  nenhum pronto. Gate `bash tools/evidence/sdk-ci.sh` EXIT=0: 15/15 testes core,
+  9/9 React, typechecks limpos, gates negativos rejeitados, builds, import lint
+  e render gate VERDES (`c6-sdk-ci.log`/exit). `npm ci` nos quatro projetos com
+  0 vulnerabilidades; ledger 241 ok/0 falhas. O workflow
+  `.github/workflows/js-sdk.yml` executou o mesmo gate no GitHub com
+  `conclusion=success`, run
+  **48145279492** no SHA `06f68fd7fd9538fc0082c064475c62f264f04ac3`
+  (`c6-github-run.json`/log; https://github.com/danielmeloalencar/shellkit/actions/runs/48145279492).
+  Commits `2d61b4e`…`06f68fd` enviados a `origin/main`; itens [P] não incluídos;
+  nenhum patch Servo/contato upstream.
 - **S6 = GO (2026-12-08, run12):** input/foco de produção em `crates/shellkit-web/src/input_router.rs` (geometria lógica autoritativa, foco, atalhos por tabela com emergência fixa, grab implícito, `surface_placements` único opt-in carimbado por frame) + harness `s6-harness.rs`/`s6-input-client.rs`/página `s6-page`. Erro 0,00 px nos 5 pontos (centro+4 cantos) em geometria padrão, visualOnly:true e opt-in transformado; `placement-stats accepted=5 visualIgnored=1 stale=0 future=0 invalid=0`; latência do canal `rpc_apply_us≈19,4 ms`. Foco web/cliente, teclado desconhecido ao foco (`webview-keys s6|s6`), cursor `Text`, atalhos `Workspace(2)`/`RestartShell`. `foot` real 3→26 commits, `shellkit-input-ok` na captura (`foot.png`, bright_pixels=380). Latência release/60 Hz: input→present p50/p95/p99=4.40/12.14/16.56 ms; commit→present 3.40/11.12/15.52 ms (n=525, 0 perdas/coalescência, fds 66→66, RSS +~5 MB platô). Correção local ao harness: esperar o unlock da imagem externa (ocorre dentro do `paint()`) antes do present, com `frame_clock.tick()` dentro da espera — commit→present p95 caiu de 28,75 ms (run10, reprovado) para 11,12 ms. Gates: fmt/test/clippy EXIT=0; api-check 221 ok/0 falhas; no-readback estático+runtime VERDE (controle negativo runtime 2 detecções, trace 10 s 0 leituras; controle negativo estático EXIT=1); 10 testes JS + typecheck limpo (bad EXIT=2, 4 erros). Integridade: Servo 590/36 árvore limpa, sem matriz CSS hardcoded no hit-test, `surface_placements` único opt-in (`integrity-run12.txt`). Evidência `docs/evidence/S6/` (run12.txt, no-readback-run12.log, api-check-run12.log, cargo-test-run12.log, clippy-run12.log, core-*-run12.log, integrity-run12.txt); relatório `docs/spikes/S6/REPORT.md`.
 - **G3 = GO / M3 REVALIDADO (2026-12-07, run14):** suíte `shm dmabuf soak epoch input all`, `EXIT=0`, em `docs/evidence/S4b-g3/run14-full.log` + `run14-full-exit.txt`. `foot` reagiu a teclado/ponteiro (`3->26` commits na fase SHM; `32->53`, delta 21, na `all`); dmabuf isolado teve `38317` pixels coloridos e `kind=dmabuf`; soak terminou `1000/1000/999` commits/callbacks/releases, `corrupcao=0`, `max_pending=1`, `release_antes_unlock=0`, fds 63→63 e pixel final exato; época ficou azul até a display list compatível e input teve 0,00 px em cinco pontos. A captura imutável `g3-all-panels-run14.png` (SHA-256 `9f758ddd…cf36`) mostra foot+texto, dmabuf, input e época simultaneamente e foi validada pelo humano (`visual-validation-run14.txt`). `no-readback-run14.log` fecha estático + runtime: duas leituras detectadas no controle negativo gleam/glow e zero em 10 s/542 submits. Série 0001–0005 reaplicada sobre o pin produziu árvore idêntica à de trabalho (`integrity-final-run14.txt`), 590/600 linhas. Build, testes Rust, clippy, fmt, ledger (203 ok/0 falhas), 10 testes JS e typecheck passaram; relatório em `docs/spikes/S4b/REPORT-G3.md`.
 - **G3 iniciado, PARCIAL (2026-12-06, histórico):** plano emendado em `docs/spikes/S4b/PLAN-g3.md`; patch Servo `f8e6d6f0555` tenta agendar o hook externo no `FrameDelayer`, série de 3 patches aplica à base pinada, `cargo check -j 2` exit 0, total Servo 414/600 linhas. Inspeção confirma que o atraso é iniciado em `HTMLCanvasElement::update_rendering`; NÃO está provado que cada commit externo subsequente percorra esse caminho, logo época runtime não provada. G3 completo NÃO EXECUTADO (nenhum harness/compositor/cliente rodado). Relatório em `docs/spikes/S4b/REPORT-G3.md`; evidência em `docs/evidence/S4b-g3/`.
@@ -71,19 +93,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Trilha JS SDK-DX v2 (sessão corrente):** (a) ADR-0014 emendado + STATE/ROADMAP;
-   (b) tipos de domínio do catálogo §3 (A–I, sem [P]) em `shellkit-protocol` +
-   regen ts-rs; (c) core: shell handle + funções imperativas do catálogo;
-   (d) react: hooks sobre a mesma store, provider opcional; (e) MockDesktop
-   paridade total + testes; (f) examples minimal + from-scratch + lint de
-   imports; (g) gates + evidência + push + resumo. Depois: P1 passos 5–10
-   consumindo o SDK novo.
-1. **P1 em execução** (`docs/P1/PLAN.md`, passos 2–10): extrair `render.rs` +
-   `external_images.rs` para o lib do `shellkit-web`; criar
-   `crates/shellkit-compositor` (Smithay) e `crates/shellkitd` (nested);
-   `packages/react` (Provider/useWindows/useApps/WindowSurface/MockDesktop);
-   shell-ui embutido; apps XDG verificados; emergência + restart real;
-   evidência + gates + aceite visual. Reusar o `input_router` do S6 intacto.
+0. **Próxima tarefa: P1 passo 6** (`docs/P1/PLAN.md`): criar
+   `crates/shellkitd/shell-ui/` em React consumindo somente `@shellkit/react`
+   (capacidades + componentes próprios ou presets opcionais), gerar bundle iife,
+   integrá-lo ao `shellkitd` por `shell://app/` e provar renderização real no
+   binário nested. Manter o gate `bash tools/evidence/sdk-ci.sh` e registrar a
+   prova em `docs/evidence/P1/`; não usar módulos ES no Servo (lição S1).
+1. **P1 continuação (passos 7–10):** apps XDG com a fonte
+   `freedesktop-desktop-entry` verificada no lock antes de usar (R9.5/R1), RPC
+   `apps.*` + launch real; emergência embutida + restart real; evidência
+   completa + no-readback runtime no `shellkitd` + REPORT; então aceite visual
+   humano. Reusar o `input_router` do S6 intacto.
 2. Cumprir o **ADR-0013**: P1 sem novos patches no Servo e somente com APIs já
    registradas. Se faltar API, PARAR, registrar em OPEN-QUESTIONS e pedir ADR
    humano; não consumir/estourar as 10 linhas de folga por conta própria.

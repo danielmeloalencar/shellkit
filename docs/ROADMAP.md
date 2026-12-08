@@ -34,7 +34,7 @@ Trilha JS:           M1 ──► core + MockDesktop + hooks em navegador comum 
 
 A trilha JS existe para não ficar parada esperando o compositor: com o protocolo do S2 definido, `@shellkit/core`, `@shellkit/react` e o `MockDesktop` evoluem em um navegador comum. Com um único agente, execute em série pela trilha Rust e intercale a trilha JS entre os spikes pesados.
 
-**Trilha JS — SDK-DX v2 (EM ANDAMENTO 2026-12-08, ADR-0014 emendado):** o contrato é o catálogo de capacidades do `docs/SDK-DX.md` v2 §3 (função imperativa + hook reativo sobre o mesmo core/store; tipos gerados do `shellkit-protocol`; `status`/`supported`/`has*`); componentes prontos são camada opcional headless-first; MockDesktop com paridade de toda função/hook; gates: examples `minimal` (preset) **e** `from-scratch` (zero componentes prontos), typecheck, testes, paridade, lint de imports. [P] do §3 só por ADR.
+**Trilha JS — SDK-DX v2 (CONCLUÍDA 2026-12-08, ADR-0014 emendado):** catálogo A–I com 117 capacidades imperativas, 23 hooks e paridade no MockDesktop; tipos ts-rs; `status`/`supported`/`has*`; `shellActions(handle)` isola as 72 ações entre providers; 10 componentes opcionais headless-first; examples `minimal` (preset) e `from-scratch` (zero prontos). Typechecks positivos/negativos, 15 testes core + 9 React, builds, paridade, lint e render gates VERDES localmente e no GitHub Actions run [48145279492](https://github.com/danielmeloalencar/shellkit/actions/runs/48145279492) (`conclusion=success`; `docs/evidence/JS/`). [P] do §3 não entrou; nenhum patch Servo. P1 passo 5 concluído; passo 6 é o próximo.
 
 ## Pontos de decisão do humano (gates)
 
@@ -87,7 +87,7 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 
 - [x] S4b conforme o ADR-0001 (rota A) — partes a+b+c, quinto patch de época e demo ponta-a-ponta executados; 590/600 linhas; veredito GO em `docs/spikes/S4b/REPORT-G3.md`
 - [x] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica autoritativa; atalhos por tabela no Rust (emergência fixa); cursor via `notify_cursor_changed`; grab implícito — **GO 2026-12-08** (`docs/spikes/S6/REPORT.md`, run12): erro 0,00 px nos cantos/centro (geometria padrão, visualOnly e opt-in transformado); `surface_placements` único opt-in, carimbado por frame, latência do canal ~19,4 ms; sem matriz CSS hardcoded; sem patch novo no Servo (590/600, ADR-0013)
-- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell — **EM ANDAMENTO 2026-12-08** (`docs/P1/PLAN.md`; escopo decidido pelo humano: shellkitd nested, crate freedesktop-desktop-entry, useWindows subconjunto + erro tipado)
+- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell — **EM ANDAMENTO 2026-12-08; passos 1–5 concluídos, próximo = 6 (shell-ui React/iife no shellkitd)** (`docs/P1/PLAN.md`; passo 5 e gates JS: `docs/evidence/JS/`; escopo humano: shellkitd nested, freedesktop-desktop-entry, useWindows subconjunto + erro tipado)
 
 Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entrada, com `border-radius`, `opacity`, `transform` e `z-index` corretos (na rota A).
 [x] SPEC 6.3: latência medida em release/60 Hz com cliente instrumentado (S6/run12):
