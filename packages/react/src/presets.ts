@@ -1,0 +1,427 @@
+/**
+ * Presets opcionais do SDK-DX v2 §4. Não há estado autoritativo nem rotas RPC
+ * neste arquivo: cada controle é uma composição fina dos hooks públicos.
+ * `asChild` entrega a raiz ao elemento do dev, mesclando estilo e eventos.
+ */
+import {
+  cloneElement,
+  createElement,
+  isValidElement,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  useAudio,
+  useBluetooth,
+  useBrightness,
+  useConnectivity,
+  useNightLight,
+  useNotifications,
+  usePower,
+  useSession,
+  useTray,
+  useWifi,
+  useWindows,
+} from "./hooks.ts";
+
+export interface PresetProps {
+  children?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  /** Usa o único elemento filho como raiz, em vez de criar uma `<div>`. */
+  asChild?: boolean;
+}
+
+type Props = Record<string, unknown>;
+
+function mergeSlotProps(element: ReactElement, props: Props): Props {
+  const own = (element.props ?? {}) as Props;
+  const merged = { ...props };
+  if (props.style || own.style) {
+    merged.style = {
+      ...((props.style ?? {}) as CSSProperties),
+      ...((own.style ?? {}) as CSSProperties),
+    };
+  }
+  if (props.className || own.className) {
+    merged.className = [props.className, own.className].filter(Boolean).join(" ");
+  }
+  for (const [name, value] of Object.entries(props)) {
+    const existing = own[name];
+    if (/^on[A-Z]/.test(name) && typeof value === "function" && typeof existing === "function") {
+      const presetHandler = value as (...args: unknown[]) => void;
+      const childHandler = existing as (...args: unknown[]) => void;
+      merged[name] = (...args: unknown[]) => {
+        childHandler(...args);
+        presetHandler(...args);
+      };
+    }
+  }
+  return merged;
+}
+
+function renderPreset(
+  props: PresetProps,
+  tag: string,
+  rootProps: Props,
+  content?: ReactNode,
+  replaceChildren = false,
+) {
+  const { asChild, children } = props;
+  if (asChild) {
+    if (!isValidElement(children)) {
+      throw new Error("asChild exige um único elemento React como filho");
+    }
+    const merged = mergeSlotProps(children, rootProps);
+    return replaceChildren
+      ? cloneElement(children, merged, content)
+      : cloneElement(children, merged);
+  }
+  return createElement(tag, rootProps, replaceChildren ? content : children);
+}
+
+const floating: CSSProperties = {
+  position: "fixed",
+  right: 12,
+  top: 40,
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
+  minWidth: 240,
+  padding: 12,
+  borderRadius: 8,
+  background: "#181c24f2",
+  color: "#dfe3ec",
+  font: "13px sans-serif",
+  zIndex: 10002,
+};
+
+/** Raiz visual de tela cheia; toda a composição interna continua sendo do dev. */
+export function Desktop(props: PresetProps) {
+  return renderPreset(props, "div", {
+    "data-shellkit-desktop": true,
+    className: props.className,
+    style: {
+      position: "fixed",
+      inset: 0,
+      overflow: "hidden",
+      background: "#14161c",
+      ...props.style,
+    },
+  });
+}
+
+/** Painel de configurações rápidas construído apenas com hooks públicos. */
+export function QuickSettings(props: PresetProps) {
+  const connectivity = useConnectivity();
+  const wifi = useWifi();
+  const bluetooth = useBluetooth();
+  const audio = useAudio();
+  const power = usePower();
+  const nightLight = useNightLight();
+  const output =
+    audio.nodes.find((node) => node.kind === "output" && node.default) ??
+    audio.nodes.find((node) => node.kind === "output") ??
+    null;
+  const batteryPercent = power.battery?.percent ?? null;
+  const content = [
+    createElement(
+      "span",
+      { key: "connectivity" },
+      connectivity.online ? `online · ${connectivity.type ?? "rede"}` : "offline",
+    ),
+    wifi.supported
+      ? createElement(
+          "button",
+          { key: "wifi", onClick: () => void wifi.setEnabled(!wifi.enabled) },
+          `Wi-Fi ${wifi.enabled ? "ligado" : "desligado"}`,
+        )
+      : null,
+    bluetooth.supported
+      ? createElement(
+          "button",
+          { key: "bluetooth", onClick: () => void bluetooth.setPowered(!bluetooth.powered) },
+          `Bluetooth ${bluetooth.powered ? "ligado" : "desligado"}`,
+        )
+      : null,
+    output
+      ? createElement(
+          "label",
+          { key: "volume", style: { display: "flex", gap: 8, alignItems: "center" } },
+          `Volume ${Math.round(output.volume * 100)}%`,
+          createElement("input", {
+            "aria-label": "Volume",
+            type: "range",
+            min: 0,
+            max: 1,
+            step: 0.01,
+            value: output.volume,
+            onChange: (event: { target: { value: string } }) =>
+              void audio.setVolume(output.id, Number(event.target.value)),
+          }),
+        )
+      : null,
+    nightLight.supported
+      ? createElement(
+          "button",
+          {
+            key: "night-light",
+            onClick: () =>
+              void nightLight.set({
+                enabled: !nightLight.enabled,
+                temperature: nightLight.temperature ?? 4000,
+              }),
+          },
+          `Night light ${nightLight.enabled ? "ligado" : "desligado"}`,
+        )
+      : null,
+    power.hasBattery && batteryPercent !== null
+      ? createElement("span", { key: "battery" }, `Bateria ${batteryPercent}%`)
+      : null,
+  ];
+  return renderPreset(
+    props,
+    "section",
+    {
+      "data-shellkit-quick-settings": true,
+      className: props.className,
+      style: { ...floating, ...props.style },
+    },
+    content,
+    true,
+  );
+}
+
+/** Central de notificações; dismiss/invoke/clear são os mesmos do hook. */
+export function NotificationCenter(props: PresetProps) {
+  const notifications = useNotifications();
+  const content = [
+    createElement(
+      "div",
+      { key: "header", style: { display: "flex", gap: 8 } },
+      createElement("strong", { style: { flex: 1 } }, "Notificações"),
+      createElement("button", { onClick: () => void notifications.clear() }, "Limpar"),
+    ),
+    notifications.list.length === 0
+      ? createElement("span", { key: "empty" }, "Nenhuma notificação")
+      : notifications.list.map((notification) =>
+          createElement(
+            "article",
+            { key: notification.id },
+            createElement("small", null, notification.app_name),
+            createElement("div", null, createElement("strong", null, notification.title)),
+            createElement("p", { style: { margin: "4px 0" } }, notification.body),
+            notification.actions.map((action) =>
+              createElement(
+                "button",
+                {
+                  key: action.id,
+                  onClick: () => void notifications.invoke(notification.id, action.id),
+                },
+                action.label,
+              ),
+            ),
+            createElement(
+              "button",
+              { onClick: () => void notifications.dismiss(notification.id) },
+              "Dispensar",
+            ),
+          ),
+        ),
+  ];
+  return renderPreset(
+    props,
+    "section",
+    {
+      "data-shellkit-notification-center": true,
+      className: props.className,
+      style: { ...floating, ...props.style },
+    },
+    content,
+    true,
+  );
+}
+
+/** Tray com ativação e entradas de menu expostas pelo hook homônimo. */
+export function Tray(props: PresetProps) {
+  const tray = useTray();
+  const content = tray.items.map((item) =>
+    createElement(
+      "span",
+      { key: item.id, style: { display: "inline-flex", gap: 2 } },
+      createElement(
+        "button",
+        {
+          title: item.title,
+          onClick: () => void tray.activate(item.id),
+          onContextMenu: (event: { preventDefault: () => void }) => {
+            event.preventDefault();
+            void tray.secondaryActivate(item.id);
+          },
+        },
+        item.title,
+      ),
+      item.menu.map((entry) =>
+        createElement(
+          "button",
+          {
+            key: entry.id,
+            disabled: !entry.enabled,
+            onClick: () => void tray.triggerMenu(item.id, entry.id),
+          },
+          entry.label,
+        ),
+      ),
+    ),
+  );
+  return renderPreset(
+    props,
+    "div",
+    {
+      "data-shellkit-tray": true,
+      className: props.className,
+      style: { display: "flex", gap: 4, alignItems: "center", ...props.style },
+    },
+    content,
+    true,
+  );
+}
+
+/** Seletor de janelas; foco continua sendo `useWindows().focus`. */
+export function AltTab(props: PresetProps) {
+  const windows = useWindows();
+  const content = windows.windows
+    .filter((window) => !window.minimized)
+    .map((window) =>
+      createElement(
+        "button",
+        {
+          key: window.id,
+          "aria-current": window.focused ? "true" : undefined,
+          onClick: () => void windows.focus(window.id),
+        },
+        window.title ?? window.appId ?? window.id,
+      ),
+    );
+  return renderPreset(
+    props,
+    "nav",
+    {
+      "data-shellkit-alt-tab": true,
+      "aria-label": "Alternar janelas",
+      className: props.className,
+      style: { ...floating, left: "50%", right: "auto", transform: "translateX(-50%)", ...props.style },
+    },
+    content,
+    true,
+  );
+}
+
+export interface LockScreenProps extends PresetProps {
+  onUnlocked?: () => void;
+}
+
+/** Tela de lock/greeter; a senha só é enviada a `session.unlock`, nunca logada. */
+export function LockScreen(props: LockScreenProps) {
+  const session = useSession();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  if (session.state !== "locked" && session.state !== "greeter") return null;
+  const content = createElement(
+    "form",
+    {
+      style: { display: "flex", flexDirection: "column", gap: 8 },
+      onSubmit: (event: { preventDefault: () => void }) => {
+        event.preventDefault();
+        setError(null);
+        void session
+          .unlock(password)
+          .then(() => {
+            setPassword("");
+            props.onUnlocked?.();
+          })
+          .catch((reason: unknown) => {
+            setPassword("");
+            setError(reason instanceof Error ? reason.message : String(reason));
+          });
+      },
+    },
+    createElement("strong", null, session.user?.real_name ?? session.user?.name ?? "Desbloquear"),
+    createElement("input", {
+      "aria-label": "Senha",
+      type: "password",
+      autoComplete: "current-password",
+      value: password,
+      onChange: (event: { target: { value: string } }) => setPassword(event.target.value),
+    }),
+    createElement("button", { type: "submit" }, "Desbloquear"),
+    error ? createElement("span", { role: "alert" }, error) : null,
+  );
+  return renderPreset(
+    props,
+    "section",
+    {
+      "data-shellkit-lock-screen": true,
+      className: props.className,
+      style: {
+        position: "fixed",
+        inset: 0,
+        display: "grid",
+        placeItems: "center",
+        background: "#10131a",
+        color: "#dfe3ec",
+        font: "14px sans-serif",
+        zIndex: 20000,
+        ...props.style,
+      },
+    },
+    content,
+    true,
+  );
+}
+
+export interface OsdProps extends PresetProps {
+  message?: ReactNode;
+}
+
+/** OSD sem timer próprio: o dev decide quando montá-lo e o que anunciar. */
+export function OSD(props: OsdProps) {
+  const audio = useAudio();
+  const brightness = useBrightness();
+  const output =
+    audio.nodes.find((node) => node.kind === "output" && node.default) ??
+    audio.nodes.find((node) => node.kind === "output") ??
+    null;
+  if (props.message == null && !output && !brightness.supported) return null;
+  const content =
+    props.message ??
+    (output
+      ? `Volume ${Math.round(output.volume * 100)}%`
+      : `Brilho ${Math.round((brightness.value ?? 0) * 100)}%`);
+  return renderPreset(
+    props,
+    "div",
+    {
+      "data-shellkit-osd": true,
+      role: "status",
+      className: props.className,
+      style: {
+        position: "fixed",
+        left: "50%",
+        bottom: 72,
+        transform: "translateX(-50%)",
+        padding: "10px 16px",
+        borderRadius: 8,
+        background: "#181c24ee",
+        color: "#dfe3ec",
+        font: "14px sans-serif",
+        zIndex: 10003,
+        ...props.style,
+      },
+    },
+    content,
+    true,
+  );
+}

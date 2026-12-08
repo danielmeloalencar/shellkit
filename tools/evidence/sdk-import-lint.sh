@@ -29,7 +29,7 @@ done
 [ "$violations" -eq 0 ] && echo "  [OK] nenhum import interno/fora do catálogo"
 
 echo "== (b) from-scratch: zero componentes prontos =="
-ready='WindowSurface|WindowFrame|WindowWithFrame|Panel|Dock|Launcher'
+ready='WindowSurface|WindowFrame|WindowWithFrame|Desktop|Panel|Dock|Launcher|QuickSettings|NotificationCenter|Tray|AltTab|LockScreen|OSD'
 if grep -rnE "\b($ready)\b" examples/from-scratch/src --include='*.jsx' --include='*.js'; then
   echo "  [FAIL] from-scratch usa componente pronto (gate §5)"
   violations=$((violations+1))

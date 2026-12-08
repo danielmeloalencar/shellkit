@@ -2,6 +2,7 @@
 // Tudo aqui é substituível por componentes próprios (ver ../from-scratch).
 import { useState } from "react";
 import {
+  Desktop,
   Dock,
   Launcher,
   Panel,
@@ -12,12 +13,12 @@ import {
 import { MockDesktop } from "@shellkit/react/testing";
 import { mockState } from "./mock-state.js";
 
-function Desktop() {
+function MinimalDesktop() {
   const { windows } = useWindows();
   const { state, user } = useSession();
   const [launcherOpen, setLauncherOpen] = useState(false);
   return (
-    <div style={{ position: "fixed", inset: 0, background: "#14161c", overflow: "hidden" }}>
+    <Desktop>
       {windows.map((w) => (
         <WindowWithFrame key={w.id} window={w} />
       ))}
@@ -30,14 +31,14 @@ function Desktop() {
       </Panel>
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
-    </div>
+    </Desktop>
   );
 }
 
 export default function App() {
   return (
     <MockDesktop state={mockState}>
-      <Desktop />
+      <MinimalDesktop />
     </MockDesktop>
   );
 }

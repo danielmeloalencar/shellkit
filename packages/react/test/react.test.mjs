@@ -12,6 +12,7 @@ import { MockDesktop } from "../src/testing.ts";
 const {
   useWindows,
   useApps,
+  useRecentApps,
   useFocusedWindow,
   useWorkspaces,
   useOutputs,
@@ -34,6 +35,8 @@ const {
   useShortcuts,
   useShortcut,
   WindowSurface,
+  ShellProvider,
+  createShell,
   useShell,
   setDefaultShell,
 } = sdk;
@@ -181,52 +184,164 @@ test("WindowSurface renderiza canvas com o gancho e a geometria autoritativa", (
   assert.equal(renderWith(() => createElement(WindowSurface, { id: "zzz" })), "");
 });
 
-test("hooks de domínio: status honesto (wifi ready, bluetooth unavailable)", () => {
+const requiredHooks = [
+  "useApps",
+  "useRecentApps",
+  "useWindows",
+  "useFocusedWindow",
+  "useWorkspaces",
+  "useOutputs",
+  "useBrightness",
+  "useNightLight",
+  "useTheme",
+  "useWallpaper",
+  "useConnectivity",
+  "useWifi",
+  "useEthernet",
+  "useBluetooth",
+  "useAudio",
+  "usePower",
+  "useNotifications",
+  "useTray",
+  "useClipboard",
+  "useSession",
+  "useIdle",
+  "useInput",
+  "useShortcut",
+];
+
+function seeAll(out) {
+  out.useApps = useApps();
+  out.useRecentApps = useRecentApps();
+  out.useWindows = useWindows();
+  out.useFocusedWindow = useFocusedWindow();
+  out.useWorkspaces = useWorkspaces();
+  out.useOutputs = useOutputs();
+  out.useBrightness = useBrightness();
+  out.useNightLight = useNightLight();
+  out.useTheme = useTheme();
+  out.useWallpaper = useWallpaper();
+  out.useConnectivity = useConnectivity();
+  out.useWifi = useWifi();
+  out.useEthernet = useEthernet();
+  out.useBluetooth = useBluetooth();
+  out.useAudio = useAudio();
+  out.usePower = usePower();
+  out.useNotifications = useNotifications();
+  out.useTray = useTray();
+  out.useClipboard = useClipboard();
+  out.useSession = useSession();
+  out.useIdle = useIdle();
+  out.useInput = useInput();
+  out.useShortcuts = useShortcuts();
+  useShortcut("Ctrl+Shift+T", () => {});
+}
+
+test("componentes §4 são finos, opcionais e renderizam inclusive com asChild", () => {
+  const names = [
+    "Desktop",
+    "Panel",
+    "Dock",
+    "Launcher",
+    "QuickSettings",
+    "NotificationCenter",
+    "Tray",
+    "AltTab",
+    "LockScreen",
+    "OSD",
+  ];
+  assert.equal(names.length, 10);
+  for (const name of names) {
+    assert.equal(typeof sdk[name], "function", `componente ausente do §4: ${name}`);
+  }
+  const html = renderToString(
+    createElement(
+      MockDesktop,
+      { state },
+      createElement(
+        sdk.Desktop,
+        null,
+        createElement(sdk.Panel),
+        createElement(sdk.Dock),
+        createElement(sdk.Launcher, { open: true }),
+        createElement(sdk.QuickSettings),
+        createElement(sdk.NotificationCenter),
+        createElement(sdk.Tray),
+        createElement(sdk.AltTab),
+        createElement(sdk.OSD, { message: "Volume 50%" }),
+      ),
+    ),
+  );
+  for (const marker of [
+    "data-shellkit-desktop",
+    "data-shellkit-panel",
+    "data-shellkit-dock",
+    "data-shellkit-launcher",
+    "data-shellkit-quick-settings",
+    "data-shellkit-notification-center",
+    "data-shellkit-tray",
+    "data-shellkit-alt-tab",
+    "data-shellkit-osd",
+  ]) {
+    assert.ok(html.includes(marker), `preset não renderizou ${marker}`);
+  }
+  const locked = renderToString(
+    createElement(
+      MockDesktop,
+      { state: { ...state, session: { ...state.session, state: "locked" } } },
+      createElement(sdk.LockScreen),
+    ),
+  );
+  assert.match(locked, /data-shellkit-lock-screen/);
+  assert.match(locked, /type="password"/);
+  const slotted = renderToString(
+    createElement(
+      MockDesktop,
+      { state },
+      createElement(
+        sdk.QuickSettings,
+        { asChild: true, style: { color: "red" } },
+        createElement("aside", { id: "quick-slot", style: { color: "blue" } }),
+      ),
+    ),
+  );
+  assert.match(slotted, /<aside/);
+  assert.match(slotted, /id="quick-slot"/);
+  assert.match(slotted, /color:blue/);
+  assert.match(slotted, /data-shellkit-quick-settings/);
+});
+
+test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {
+  assert.equal(requiredHooks.length, 23);
   const seen = {};
   function Probe() {
-    seen.wifi = useWifi();
-    seen.bluetooth = useBluetooth();
     seeAll(seen);
     return null;
   }
-  function seeAll(out) {
-    out.apps = useApps();
-    out.windows = useWindows();
-    out.focused = useFocusedWindow();
-    out.workspaces = useWorkspaces();
-    out.outputs = useOutputs();
-    out.brightness = useBrightness();
-    out.nightLight = useNightLight();
-    out.theme = useTheme();
-    out.wallpaper = useWallpaper();
-    out.connectivity = useConnectivity();
-    out.ethernet = useEthernet();
-    out.audio = useAudio();
-    out.power = usePower();
-    out.notifications = useNotifications();
-    out.tray = useTray();
-    out.clipboard = useClipboard();
-    out.session = useSession();
-    out.idle = useIdle();
-    out.input = useInput();
-    out.shortcuts = useShortcuts();
-    useShortcut("Ctrl+Shift+T", () => {});
-  }
   renderWith(Probe);
-  assert.equal(seen.wifi.status, "ready");
-  assert.equal(seen.wifi.present, true);
-  assert.equal(seen.wifi.networks[0].ssid, "MinhaRede");
-  assert.equal(seen.bluetooth.status, "unavailable");
-  assert.equal(seen.bluetooth.present, false);
-  assert.deepEqual(seen.bluetooth.devices, []);
-  assert.equal(seen.focused.window.id, "w1");
-  assert.equal(seen.theme.scheme, "dark");
-  assert.equal(seen.clipboard.content, "oi");
+  for (const name of requiredHooks) {
+    assert.equal(typeof sdk[name], "function", `hook ausente do catálogo: ${name}`);
+    if (name !== "useShortcut") {
+      assert.ok(seen[name], `hook não executado no MockDesktop: ${name}`);
+    }
+  }
+  assert.equal(seen.useWifi.status, "ready");
+  assert.equal(seen.useWifi.present, true);
+  assert.equal(seen.useWifi.networks[0].ssid, "MinhaRede");
+  assert.equal(seen.useBluetooth.status, "unavailable");
+  assert.equal(seen.useBluetooth.present, false);
+  assert.deepEqual(seen.useBluetooth.devices, []);
+  assert.equal(seen.useFocusedWindow.window.id, "w1");
+  assert.deepEqual(seen.useRecentApps.recent, ["foot"]);
+  assert.deepEqual(seen.useRecentApps.running, ["foot"]);
+  assert.equal(seen.useTheme.scheme, "dark");
+  assert.equal(seen.useClipboard.content, "oi");
   for (const [name, hook] of Object.entries(seen)) {
     assert.ok(
       ["loading", "ready", "unavailable"].includes(hook.status),
       `status inválido em ${name}: ${hook.status}`,
     );
+    assert.equal(typeof hook.supported, "boolean", `supported ausente em ${name}`);
   }
 });
 
@@ -364,6 +479,68 @@ test("GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop", asy
   off();
   // 116 casos + registerShortcut = 117 capacidades imperativas do §3 (A–I).
   assert.equal(cases.length + 1, 117);
+});
+
+test("dois ShellProviders isolam leituras e ações sem shell padrão", async () => {
+  function providerShell(token) {
+    const calls = [];
+    const shell = createShell({
+      fetchImpl: async (input, init) => {
+        const url = String(input);
+        const method = url.includes("/rpc/") ? url.split("/rpc/")[1] : "";
+        calls.push({
+          method,
+          params: init?.body ? JSON.parse(String(init.body)) : {},
+        });
+        const result =
+          method === "shell.hello"
+            ? { protocol_version: "1.0.0", seq: 1, snapshot: state, token }
+            : { accepted: true };
+        return new Response(JSON.stringify({ ok: true, result }), { status: 200 });
+      },
+    });
+    return { shell, calls };
+  }
+  const first = providerShell("provider-1");
+  const second = providerShell("provider-2");
+  const captured = {};
+  function Probe({ name }) {
+    captured[name] = { windows: useWindows(), apps: useApps() };
+    return null;
+  }
+  setDefaultShell(null);
+  renderToString(
+    createElement(
+      "div",
+      null,
+      createElement(
+        ShellProvider,
+        { shell: first.shell },
+        createElement(Probe, { name: "first" }),
+      ),
+      createElement(
+        ShellProvider,
+        { shell: second.shell },
+        createElement(Probe, { name: "second" }),
+      ),
+    ),
+  );
+  await Promise.all([first.shell.ready(), second.shell.ready()]);
+  assert.throws(() => sdk.getDefaultShell(), /shell padrão não configurado/);
+  await captured.first.windows.focus("w2");
+  await captured.second.apps.launch("files");
+  await captured.first.apps.launch("foot");
+  assert.deepEqual(
+    first.calls.filter((call) => call.method !== "shell.hello"),
+    [
+      { method: "windows.focus", params: { id: "w2" } },
+      { method: "apps.launch", params: { id: "foot" } },
+    ],
+  );
+  assert.deepEqual(
+    second.calls.filter((call) => call.method !== "shell.hello"),
+    [{ method: "apps.launch", params: { id: "files" } }],
+  );
 });
 
 test("useShell sem provider nem shell padrão lança erro claro", () => {

@@ -20,3 +20,13 @@ export type {
   DockProps,
   LauncherProps,
 } from "./components.ts";
+export {
+  Desktop,
+  QuickSettings,
+  NotificationCenter,
+  Tray,
+  AltTab,
+  LockScreen,
+  OSD,
+} from "./presets.ts";
+export type { PresetProps, LockScreenProps, OsdProps } from "./presets.ts";

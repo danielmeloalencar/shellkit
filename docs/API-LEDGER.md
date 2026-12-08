@@ -221,6 +221,23 @@ Métodos do `ProtocolHandler` e tipos de request/response usados pela ponte
 | `patchFromEvent` | shellkit@local | packages/core/src/store.ts | `export function patchFromEvent(event: ShellEvent): StatePatch or null` | 154 | leitura direta | 2026-12-05 |
 | `StoreError` | shellkit@local | packages/core/src/store.ts | `export class StoreError extends Error` (`code`, `message`) | 51 | leitura direta | 2026-12-05 |
 
+## Trilha JS — SDK-DX v2 (contrato próprio; adicionado antes da implementação)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta (ferramenta e comando) | verificado em |
+|---|---|---|---|---|---|---|
+| `useRecentApps` | shellkit@local | docs/SDK-DX.md | `useRecentApps()` — hook reativo de recentes/rodando sobre o mesmo core/store de `getRecentApps()`/`getRunningApps()` | 39 | codegraph explore (`useRecentApps getRunningApps getRecentApps`: ausência no código + leitura do contrato) | 2026-12-08 |
+| `shellActions` | shellkit@local | packages/core/src/actions.ts | `shellActions(shell: ShellHandle): ShellActions` — mesmas ações tipadas do catálogo, estáveis por handle e sem resolver o shell padrão; necessário para providers independentes | 280 | codegraph explore (`catalog.ts provider.ts hooks.ts ShellHandle`) + contrato `docs/SDK-DX.md` §1/§3 | 2026-12-08 |
+| `asChild` | shellkit@local | docs/SDK-DX.md | `asChild` — customização headless dos presets, sem tornar componente o único acesso à capacidade | 113 | leitura do contrato §4 + Context7 React (`cloneElement`) | 2026-12-08 |
+| `Desktop` | shellkit@local | docs/SDK-DX.md | preset opcional `<Desktop>` sobre os hooks/capacidades públicas | 109 | leitura do contrato §4 | 2026-12-08 |
+| `QuickSettings` | shellkit@local | docs/SDK-DX.md | preset opcional `<QuickSettings>` | 109 | leitura do contrato §4 | 2026-12-08 |
+| `NotificationCenter` | shellkit@local | docs/SDK-DX.md | preset opcional `<NotificationCenter>` | 109 | leitura do contrato §4 | 2026-12-08 |
+| `Tray` | shellkit@local | docs/SDK-DX.md | preset opcional `<Tray>` | 110 | leitura do contrato §4 | 2026-12-08 |
+| `AltTab` | shellkit@local | docs/SDK-DX.md | preset opcional `<AltTab>` | 110 | leitura do contrato §4 | 2026-12-08 |
+| `LockScreen` | shellkit@local | docs/SDK-DX.md | preset opcional `<LockScreen>` | 110 | leitura do contrato §4 | 2026-12-08 |
+| `OSD` | shellkit@local | docs/SDK-DX.md | preset opcional `<OSD>` | 110 | leitura do contrato §4 | 2026-12-08 |
+| `cloneElement` | @types/react@19.3.3 (lock npm) | packages/react/node_modules/@types/react/index.d.ts | `function cloneElement<P>(element: ReactElement<P>, props?: Partial<P> & Attributes, ...children: ReactNode[]): ReactElement<P>` | 533 | Context7 `/reactjs/react.dev` + grep -n + leitura da versão instalada | 2026-12-08 |
+| `isValidElement` | @types/react@19.3.3 (lock npm) | packages/react/node_modules/@types/react/index.d.ts | `function isValidElement<P>(object: {} \| null \| undefined): object is ReactElement<P>` | 722 | Context7 `/reactjs/react.dev` + grep -n + leitura da versão instalada | 2026-12-08 |
+
 ## S4b — patch local: mecanismo de imagem externa do embedder (adicionado em 2026-12-06)
 
 > Fonte = árvore de trabalho `third_party/servo` (branch `shellkit/patches`,

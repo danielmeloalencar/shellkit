@@ -2,7 +2,8 @@
  * Contexto OPCIONAL do @shellkit/react (SDK-DX v2 §1: lógica é do dev; não se
  * impõe provider único). Sem `<ShellProvider>`, hooks e funções usam o shell
  * padrão do core (`setDefaultShell`). Com provider, o contexto vence — o dev
- * pode ter quantos shells/contextos quiser.
+ * pode ter quantos shells/contextos quiser; as ações dos hooks são vinculadas
+ * ao handle do contexto sem alterar o padrão global.
  */
 import {
   createContext,

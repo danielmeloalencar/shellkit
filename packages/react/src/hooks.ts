@@ -2,11 +2,13 @@
  * Hooks reativos do catálogo SDK-DX v2 §3 (A–I), sobre a MESMA store do core
  * que as funções imperativas. Seletor por domínio: só re-renderiza quando o
  * recorte muda (SPEC 7.3). `status`/`supported` honestos; hardware ausente
- * nunca lança. Ações delegam às funções imperativas do core (mesmo RPC).
+ * nunca lança. Ações usam o catálogo vinculado ao mesmo handle das leituras;
+ * um ShellProvider não altera o shell padrão global nem o de outro provider.
  */
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   domainSupport,
+  shellActions,
   type ShellHandle,
   type ShellState,
   type StoreStatus,
@@ -32,77 +34,6 @@ import {
   type InputState,
   type ShortcutsState,
   type WindowSnapshot,
-  launchApp,
-  launchWithFiles,
-  pinApp,
-  unpinApp,
-  focusWindow,
-  closeWindow,
-  minimizeWindow,
-  maximizeWindow,
-  fullscreenWindow,
-  moveWindowToWorkspace,
-  moveWindowToOutput,
-  setWindowGeometry,
-  raiseWindow,
-  createWorkspace,
-  removeWorkspace,
-  activateWorkspace,
-  renameWorkspace,
-  setOutputLayout,
-  setOutputMode,
-  setOutputScale,
-  setOutputPosition,
-  enableOutput,
-  setPrimaryOutput,
-  setBrightness,
-  setNightLight,
-  setScheme,
-  setAccent,
-  setWallpaper,
-  setWifiEnabled,
-  scanWifi,
-  connectWifi,
-  disconnectWifi,
-  forgetWifi,
-  setBluetoothPowered,
-  startBluetoothDiscovery,
-  stopBluetoothDiscovery,
-  pairBluetoothDevice,
-  connectBluetoothDevice,
-  disconnectBluetoothDevice,
-  forgetBluetoothDevice,
-  setVolume,
-  muteNode,
-  setDefaultOutput,
-  setDefaultInput,
-  moveStream,
-  setStreamVolume,
-  setStreamMute,
-  setPowerProfile,
-  dismissNotification,
-  invokeNotification,
-  clearNotifications,
-  setDnd,
-  notify,
-  activateTrayItem,
-  secondaryActivateTrayItem,
-  scrollTrayItem,
-  triggerTrayMenu,
-  copyToClipboard,
-  pasteFromClipboard,
-  clearClipboard,
-  lockSession,
-  unlockSession,
-  logout,
-  suspend,
-  reboot,
-  poweroff,
-  inhibitIdle,
-  setKeyboardLayout,
-  setRepeat,
-  setPointerSpeed,
-  setNaturalScroll,
 } from "@shellkit/core";
 import { useShell } from "./provider.ts";
 
@@ -161,6 +92,7 @@ export interface UseAppsOptions {
 }
 export function useApps(opts: UseAppsOptions = {}) {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selApps, domainSupport.apps);
   const { query, category } = opts;
   const apps = useMemo(() => {
@@ -180,12 +112,27 @@ export function useApps(opts: UseAppsOptions = {}) {
       recent: value?.recent ?? [],
       running: value?.running ?? [],
       pinned: value?.pinned ?? [],
-      launch: launchApp,
-      launchWith: launchWithFiles,
-      pin: pinApp,
-      unpin: unpinApp,
+      launch: actions.launchApp,
+      launchWith: actions.launchWithFiles,
+      pin: actions.pinApp,
+      unpin: actions.unpinApp,
     }),
-    [status, apps, value],
+    [status, apps, value, actions],
+  );
+}
+
+/** Recentes e rodando: mesmo recorte `apps` da store de `useApps`. */
+export function useRecentApps() {
+  const shell = useShell();
+  const { status, value } = useSlice(shell, selApps, domainSupport.apps);
+  return useMemo(
+    () => ({
+      status,
+      supported: status === "ready",
+      recent: value?.recent ?? [],
+      running: value?.running ?? [],
+    }),
+    [status, value],
   );
 }
 
@@ -195,6 +142,7 @@ export interface WindowsFilter {
 }
 export function useWindows(filter: WindowsFilter = {}) {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selWindows, domainSupport.windows);
   const workspace = filter.workspace;
   const windows = useMemo(() => {
@@ -208,18 +156,19 @@ export function useWindows(filter: WindowsFilter = {}) {
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       windows,
-      focus: focusWindow,
-      close: closeWindow,
-      minimize: minimizeWindow,
-      maximize: maximizeWindow,
-      fullscreen: fullscreenWindow,
-      moveToWorkspace: moveWindowToWorkspace,
-      moveToOutput: moveWindowToOutput,
-      setGeometry: setWindowGeometry,
-      raise: raiseWindow,
+      focus: actions.focusWindow,
+      close: actions.closeWindow,
+      minimize: actions.minimizeWindow,
+      maximize: actions.maximizeWindow,
+      fullscreen: actions.fullscreenWindow,
+      moveToWorkspace: actions.moveWindowToWorkspace,
+      moveToOutput: actions.moveWindowToOutput,
+      setGeometry: actions.setWindowGeometry,
+      raise: actions.raiseWindow,
     }),
-    [status, windows],
+    [status, windows, actions],
   );
 }
 
@@ -230,100 +179,118 @@ export function useFocusedWindow() {
     [],
   );
   const { status, value } = useSlice(shell, sel, domainSupport.windows);
-  return useMemo(() => ({ status, window: value }), [status, value]);
+  return useMemo(
+    () => ({ status, supported: status === "ready", window: value }),
+    [status, value],
+  );
 }
 
 export function useWorkspaces() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selWorkspaces, domainSupport.workspaces);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       list: value?.list ?? [],
       active: value?.active ?? null,
-      create: createWorkspace,
-      remove: removeWorkspace,
-      activate: activateWorkspace,
-      rename: renameWorkspace,
+      create: actions.createWorkspace,
+      remove: actions.removeWorkspace,
+      activate: actions.activateWorkspace,
+      rename: actions.renameWorkspace,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 // --- C. Monitores etc. ---
 export function useOutputs() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selOutputs, domainSupport.outputs);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       outputs: value?.list ?? [],
       layout: value?.layout ?? null,
-      setLayout: setOutputLayout,
-      setMode: setOutputMode,
-      setScale: setOutputScale,
-      setPosition: setOutputPosition,
-      enable: enableOutput,
-      setPrimary: setPrimaryOutput,
+      setLayout: actions.setOutputLayout,
+      setMode: actions.setOutputMode,
+      setScale: actions.setOutputScale,
+      setPosition: actions.setOutputPosition,
+      enable: actions.enableOutput,
+      setPrimary: actions.setPrimaryOutput,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useBrightness(output?: string) {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selBrightness, domainSupport.brightness);
   const level = output ? (value?.outputs?.[output] ?? null) : (value?.value ?? null);
   return useMemo(
     () => ({
       status,
-      supported: value?.supported === true,
+      supported: status === "ready",
       value: level,
-      set: setBrightness,
+      set: actions.setBrightness,
     }),
-    [status, value, level],
+    [status, value, level, actions],
   );
 }
 
 export function useNightLight() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selNightLight, domainSupport.nightLight);
   return useMemo(
     () => ({
       status,
-      supported: value?.supported === true,
+      supported: status === "ready",
       enabled: value?.enabled ?? false,
       temperature: value?.temperature ?? null,
       schedule: value?.schedule ?? null,
-      set: setNightLight,
+      set: actions.setNightLight,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useTheme() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selTheme, domainSupport.theme);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       scheme: value?.scheme ?? null,
       followSystem: value?.follow_system ?? false,
       accent: value?.accent ?? null,
-      setScheme,
-      setAccent,
+      setScheme: actions.setScheme,
+      setAccent: actions.setAccent,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useWallpaper(output?: string) {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selWallpaper, domainSupport.wallpaper);
   const path = output ? (value?.outputs?.[output] ?? null) : (value?.path ?? null);
   return useMemo(
-    () => ({ status, path, mode: value?.mode ?? null, set: setWallpaper }),
-    [status, value, path],
+    () => ({
+      status,
+      supported: status === "ready",
+      path,
+      mode: value?.mode ?? null,
+      set: actions.setWallpaper,
+    }),
+    [status, value, path, actions],
   );
 }
 
@@ -334,6 +301,7 @@ export function useConnectivity() {
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       online: value?.online ?? false,
       level: value?.level ?? null,
       type: value?.type ?? null,
@@ -344,22 +312,24 @@ export function useConnectivity() {
 
 export function useWifi() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selWifi, domainSupport.wifi);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       present: value?.present === true,
       enabled: value?.enabled ?? false,
       networks: value?.networks ?? [],
       active: value?.active ?? null,
       saved: value?.saved ?? [],
-      setEnabled: setWifiEnabled,
-      scan: scanWifi,
-      connect: connectWifi,
-      disconnect: disconnectWifi,
-      forget: forgetWifi,
+      setEnabled: actions.setWifiEnabled,
+      scan: actions.scanWifi,
+      connect: actions.connectWifi,
+      disconnect: actions.disconnectWifi,
+      forget: actions.forgetWifi,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
@@ -367,7 +337,12 @@ export function useEthernet() {
   const shell = useShell();
   const { status, value } = useSlice(shell, selEthernet, domainSupport.ethernet);
   return useMemo(
-    () => ({ status, present: value?.present === true, devices: value?.devices ?? [] }),
+    () => ({
+      status,
+      supported: status === "ready",
+      present: value?.present === true,
+      devices: value?.devices ?? [],
+    }),
     [status, value],
   );
 }
@@ -375,138 +350,153 @@ export function useEthernet() {
 // --- E. Bluetooth ---
 export function useBluetooth() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selBluetooth, domainSupport.bluetooth);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       present: value?.present === true,
       powered: value?.powered ?? false,
       discovering: value?.discovering ?? false,
       devices: value?.devices ?? [],
-      setPowered: setBluetoothPowered,
-      startDiscovery: startBluetoothDiscovery,
-      stopDiscovery: stopBluetoothDiscovery,
-      pair: pairBluetoothDevice,
-      connect: connectBluetoothDevice,
-      disconnect: disconnectBluetoothDevice,
-      forget: forgetBluetoothDevice,
+      setPowered: actions.setBluetoothPowered,
+      startDiscovery: actions.startBluetoothDiscovery,
+      stopDiscovery: actions.stopBluetoothDiscovery,
+      pair: actions.pairBluetoothDevice,
+      connect: actions.connectBluetoothDevice,
+      disconnect: actions.disconnectBluetoothDevice,
+      forget: actions.forgetBluetoothDevice,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 // --- F. Áudio ---
 export function useAudio() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selAudio, domainSupport.audio);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       present: value?.present === true,
       nodes: value?.nodes ?? [],
       streams: value?.streams ?? [],
-      setVolume,
-      mute: muteNode,
-      setDefaultOutput,
-      setDefaultInput,
-      moveStream,
-      setStreamVolume,
-      setStreamMute,
+      setVolume: actions.setVolume,
+      mute: actions.muteNode,
+      setDefaultOutput: actions.setDefaultOutput,
+      setDefaultInput: actions.setDefaultInput,
+      moveStream: actions.moveStream,
+      setStreamVolume: actions.setStreamVolume,
+      setStreamMute: actions.setStreamMute,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 // --- G. Energia ---
 export function usePower() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selPower, domainSupport.power);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       battery: value?.battery ?? null,
       hasBattery: value?.battery?.present === true,
       profile: value?.profile ?? null,
       profiles: value?.profiles ?? [],
-      setProfile: setPowerProfile,
+      setProfile: actions.setPowerProfile,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 // --- H. Notificações, tray, clipboard ---
 export function useNotifications() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selNotifications, domainSupport.notifications);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       list: value?.list ?? [],
       dnd: value?.dnd ?? false,
-      dismiss: dismissNotification,
-      invoke: invokeNotification,
-      clear: clearNotifications,
-      setDnd,
-      notify,
+      dismiss: actions.dismissNotification,
+      invoke: actions.invokeNotification,
+      clear: actions.clearNotifications,
+      setDnd: actions.setDnd,
+      notify: actions.notify,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useTray() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selTray, domainSupport.tray);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       items: value?.items ?? [],
-      activate: activateTrayItem,
-      secondaryActivate: secondaryActivateTrayItem,
-      scroll: scrollTrayItem,
-      triggerMenu: triggerTrayMenu,
+      activate: actions.activateTrayItem,
+      secondaryActivate: actions.secondaryActivateTrayItem,
+      scroll: actions.scrollTrayItem,
+      triggerMenu: actions.triggerTrayMenu,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useClipboard() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selClipboard, domainSupport.clipboard);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       mimetypes: value?.mimetypes ?? [],
       content: value?.content ?? null,
-      copy: copyToClipboard,
-      paste: pasteFromClipboard,
-      clear: clearClipboard,
+      copy: actions.copyToClipboard,
+      paste: actions.pasteFromClipboard,
+      clear: actions.clearClipboard,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 // --- I. Sessão, idle, input, atalhos ---
 export function useSession() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selSession, domainSupport.session);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       state: value?.state ?? null,
       user: value?.user ?? null,
-      lock: lockSession,
-      unlock: unlockSession,
-      logout,
-      suspend,
-      reboot,
-      poweroff,
+      lock: actions.lockSession,
+      unlock: actions.unlockSession,
+      logout: actions.logout,
+      suspend: actions.suspend,
+      reboot: actions.reboot,
+      poweroff: actions.poweroff,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 export function useIdle(opts: { after?: number; onIdle?: () => void } = {}) {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selIdle, domainSupport.idle);
   const { after, onIdle } = opts;
   const idle = value?.idle ?? false;
@@ -521,57 +511,49 @@ export function useIdle(opts: { after?: number; onIdle?: () => void } = {}) {
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       idle,
       inhibited: value?.inhibited ?? false,
-      inhibit: inhibitIdle,
+      inhibit: actions.inhibitIdle,
     }),
-    [status, value, idle],
+    [status, value, idle, actions],
   );
 }
 
 export function useInput() {
   const shell = useShell();
+  const actions = shellActions(shell);
   const { status, value } = useSlice(shell, selInput, domainSupport.input);
   return useMemo(
     () => ({
       status,
+      supported: status === "ready",
       layouts: value?.layouts ?? [],
       activeLayout: value?.active_layout ?? null,
       repeatDelayMs: value?.repeat_delay_ms ?? null,
       repeatRate: value?.repeat_rate ?? null,
       pointerSpeed: value?.pointer_speed ?? null,
       naturalScroll: value?.natural_scroll ?? false,
-      setLayout: setKeyboardLayout,
-      setRepeat,
-      setPointerSpeed,
-      setNaturalScroll,
+      setLayout: actions.setKeyboardLayout,
+      setRepeat: actions.setRepeat,
+      setPointerSpeed: actions.setPointerSpeed,
+      setNaturalScroll: actions.setNaturalScroll,
     }),
-    [status, value],
+    [status, value, actions],
   );
 }
 
 /** Registra o acorde na tabela do Rust; `fn` roda em `shortcut.fired`. */
 export function useShortcut(chord: string, fn: () => void): void {
-  const shell = useShell();
-  const actionId = `js:${chord}`;
-  useEffect(() => {
-    void shell.rpc("shortcuts.register", { chord, action_id: actionId });
-    const off = shell.onDomain("shortcut.fired", (payload) => {
-      const p = payload as { action_id?: string } | null;
-      if (p?.action_id === actionId) fn();
-    });
-    return () => {
-      off();
-      void shell.rpc("shortcuts.unregister", { chord });
-    };
-  }, [shell, chord, actionId, fn]);
+  const actions = shellActions(useShell());
+  useEffect(() => actions.registerShortcut(chord, fn), [actions, chord, fn]);
 }
 
 export function useShortcuts() {
   const shell = useShell();
   const { status, value } = useSlice(shell, selShortcuts, domainSupport.shortcuts);
   return useMemo(
-    () => ({ status, registered: value?.registered ?? [] }),
+    () => ({ status, supported: status === "ready", registered: value?.registered ?? [] }),
     [status, value],
   );
 }

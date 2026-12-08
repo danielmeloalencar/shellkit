@@ -9,6 +9,7 @@
  * `RpcError` tipado (`code`, `message`) quando o Rust não implementa a rota.
  */
 import { getDefaultShell, domainStatus, type ShellHandle } from "./shell.ts";
+import { shellActions } from "./actions.ts";
 import type {
   AppEntry,
   AppsState,
@@ -50,8 +51,6 @@ import type {
 } from "./generated/protocol";
 
 const snap = () => getDefaultShell().snapshot();
-const rpc = <T>(method: string, params?: unknown): Promise<T> =>
-  getDefaultShell().rpc<T>(method, params);
 async function ready(): Promise<void> {
   await getDefaultShell().ready();
 }
@@ -85,16 +84,16 @@ export async function getAppIcon(id: string, size = 48): Promise<string | null> 
   return `shell://icon/${encodeURIComponent(id)}?size=${size}`;
 }
 export function launchApp(id: string): Promise<unknown> {
-  return rpc("apps.launch", { id });
+  return shellActions(getDefaultShell()).launchApp(id);
 }
 export function launchWithFiles(id: string, files: readonly string[]): Promise<unknown> {
-  return rpc("apps.launchWith", { id, files });
+  return shellActions(getDefaultShell()).launchWithFiles(id, files);
 }
 export function pinApp(id: string): Promise<unknown> {
-  return rpc("apps.pin", { id });
+  return shellActions(getDefaultShell()).pinApp(id);
 }
 export function unpinApp(id: string): Promise<unknown> {
-  return rpc("apps.unpin", { id });
+  return shellActions(getDefaultShell()).unpinApp(id);
 }
 
 // --- B. Janelas e workspaces ---
@@ -112,31 +111,31 @@ export async function getFocusedWindow(): Promise<WindowSnapshot | null> {
   return (await getWindows()).find((w) => w.focused) ?? null;
 }
 export function focusWindow(id: string | null): Promise<unknown> {
-  return rpc("windows.focus", { id });
+  return shellActions(getDefaultShell()).focusWindow(id);
 }
 export function closeWindow(id: string): Promise<unknown> {
-  return rpc("windows.close", { id });
+  return shellActions(getDefaultShell()).closeWindow(id);
 }
 export function minimizeWindow(id: string, value = true): Promise<unknown> {
-  return rpc("windows.minimize", { id, value });
+  return shellActions(getDefaultShell()).minimizeWindow(id, value);
 }
 export function maximizeWindow(id: string, value = true): Promise<unknown> {
-  return rpc("windows.maximize", { id, value });
+  return shellActions(getDefaultShell()).maximizeWindow(id, value);
 }
 export function fullscreenWindow(id: string, value = true): Promise<unknown> {
-  return rpc("windows.fullscreen", { id, value });
+  return shellActions(getDefaultShell()).fullscreenWindow(id, value);
 }
 export function moveWindowToWorkspace(id: string, workspace: string): Promise<unknown> {
-  return rpc("windows.moveToWorkspace", { id, workspace });
+  return shellActions(getDefaultShell()).moveWindowToWorkspace(id, workspace);
 }
 export function moveWindowToOutput(id: string, output: string): Promise<unknown> {
-  return rpc("windows.moveToOutput", { id, output });
+  return shellActions(getDefaultShell()).moveWindowToOutput(id, output);
 }
 export function setWindowGeometry(id: string, rect: WindowGeometry): Promise<unknown> {
-  return rpc("windows.setGeometry", { id, rect });
+  return shellActions(getDefaultShell()).setWindowGeometry(id, rect);
 }
 export function raiseWindow(id: string): Promise<unknown> {
-  return rpc("windows.raise", { id });
+  return shellActions(getDefaultShell()).raiseWindow(id);
 }
 export async function getWorkspaces(): Promise<WorkspaceEntry[]> {
   await ready();
@@ -147,16 +146,16 @@ export async function getActiveWorkspace(): Promise<string | null> {
   return snap().workspaces?.active ?? null;
 }
 export function createWorkspace(name: string): Promise<unknown> {
-  return rpc("workspaces.create", { name });
+  return shellActions(getDefaultShell()).createWorkspace(name);
 }
 export function removeWorkspace(id: string): Promise<unknown> {
-  return rpc("workspaces.remove", { id });
+  return shellActions(getDefaultShell()).removeWorkspace(id);
 }
 export function activateWorkspace(id: string): Promise<unknown> {
-  return rpc("workspaces.activate", { id });
+  return shellActions(getDefaultShell()).activateWorkspace(id);
 }
 export function renameWorkspace(id: string, name: string): Promise<unknown> {
-  return rpc("workspaces.rename", { id, name });
+  return shellActions(getDefaultShell()).renameWorkspace(id, name);
 }
 
 // --- C. Monitores, brilho, night light, tema, wallpaper ---
@@ -167,22 +166,22 @@ export async function getOutputs(): Promise<OutputInfo[]> {
 export function setOutputLayout(
   layout: "single" | "extend" | "mirror" | string,
 ): Promise<unknown> {
-  return rpc("outputs.setLayout", { layout });
+  return shellActions(getDefaultShell()).setOutputLayout(layout);
 }
 export function setOutputMode(id: string, mode: { width: number; height: number; refresh_mhz: number }): Promise<unknown> {
-  return rpc("outputs.setMode", { id, mode });
+  return shellActions(getDefaultShell()).setOutputMode(id, mode);
 }
 export function setOutputScale(id: string, scale: number): Promise<unknown> {
-  return rpc("outputs.setScale", { id, scale });
+  return shellActions(getDefaultShell()).setOutputScale(id, scale);
 }
 export function setOutputPosition(id: string, x: number, y: number): Promise<unknown> {
-  return rpc("outputs.setPosition", { id, x, y });
+  return shellActions(getDefaultShell()).setOutputPosition(id, x, y);
 }
 export function enableOutput(id: string, enabled: boolean): Promise<unknown> {
-  return rpc("outputs.enable", { id, enabled });
+  return shellActions(getDefaultShell()).enableOutput(id, enabled);
 }
 export function setPrimaryOutput(id: string): Promise<unknown> {
-  return rpc("outputs.setPrimary", { id });
+  return shellActions(getDefaultShell()).setPrimaryOutput(id);
 }
 export async function getBrightness(output?: string): Promise<number | null> {
   await ready();
@@ -195,7 +194,7 @@ export function hasBacklight(): boolean {
   return snap().brightness?.supported === true;
 }
 export function setBrightness(value: number, output?: string): Promise<unknown> {
-  return rpc("brightness.set", { value, output });
+  return shellActions(getDefaultShell()).setBrightness(value, output);
 }
 export async function getNightLight(): Promise<NightLightState | null> {
   await ready();
@@ -206,17 +205,17 @@ export function setNightLight(cfg: {
   temperature?: number;
   schedule?: string | null;
 }): Promise<unknown> {
-  return rpc("nightlight.set", cfg);
+  return shellActions(getDefaultShell()).setNightLight(cfg);
 }
 export async function getTheme(): Promise<ThemeState | null> {
   await ready();
   return snap().theme ?? null;
 }
 export function setScheme(scheme: "light" | "dark" | "auto"): Promise<unknown> {
-  return rpc("theme.setScheme", { scheme });
+  return shellActions(getDefaultShell()).setScheme(scheme);
 }
 export function setAccent(accent: string): Promise<unknown> {
-  return rpc("theme.setAccent", { accent });
+  return shellActions(getDefaultShell()).setAccent(accent);
 }
 export async function getWallpaper(output?: string): Promise<string | null> {
   await ready();
@@ -230,7 +229,7 @@ export function setWallpaper(
   path: string,
   mode = "zoom",
 ): Promise<unknown> {
-  return rpc("wallpaper.set", { output, path, mode });
+  return shellActions(getDefaultShell()).setWallpaper(output, path, mode);
 }
 
 // --- D. Rede ---
@@ -249,10 +248,10 @@ export async function getWifiDevice(): Promise<WifiState | null> {
   return snap().wifi ?? null;
 }
 export function setWifiEnabled(enabled: boolean): Promise<unknown> {
-  return rpc("wifi.setEnabled", { enabled });
+  return shellActions(getDefaultShell()).setWifiEnabled(enabled);
 }
 export function scanWifi(): Promise<unknown> {
-  return rpc("wifi.scan", {});
+  return shellActions(getDefaultShell()).scanWifi();
 }
 export async function getWifiNetworks(): Promise<WifiNetwork[]> {
   await ready();
@@ -263,13 +262,13 @@ export async function getSavedNetworks(): Promise<string[]> {
   return snap().wifi?.saved ?? [];
 }
 export function connectWifi(ssid: string, password?: string): Promise<unknown> {
-  return rpc("wifi.connect", { ssid, password });
+  return shellActions(getDefaultShell()).connectWifi(ssid, password);
 }
 export function disconnectWifi(): Promise<unknown> {
-  return rpc("wifi.disconnect", {});
+  return shellActions(getDefaultShell()).disconnectWifi();
 }
 export function forgetWifi(ssid: string): Promise<unknown> {
-  return rpc("wifi.forget", { ssid });
+  return shellActions(getDefaultShell()).forgetWifi(ssid);
 }
 export async function getEthernetDevices(): Promise<EthernetDevice[]> {
   await ready();
@@ -285,29 +284,29 @@ export async function getBluetooth(): Promise<BluetoothState | null> {
   return snap().bluetooth ?? null;
 }
 export function setBluetoothPowered(powered: boolean): Promise<unknown> {
-  return rpc("bluetooth.setPowered", { powered });
+  return shellActions(getDefaultShell()).setBluetoothPowered(powered);
 }
 export function startBluetoothDiscovery(): Promise<unknown> {
-  return rpc("bluetooth.startDiscovery", {});
+  return shellActions(getDefaultShell()).startBluetoothDiscovery();
 }
 export function stopBluetoothDiscovery(): Promise<unknown> {
-  return rpc("bluetooth.stopDiscovery", {});
+  return shellActions(getDefaultShell()).stopBluetoothDiscovery();
 }
 export async function getBluetoothDevices(): Promise<BluetoothDevice[]> {
   await ready();
   return snap().bluetooth?.devices ?? [];
 }
 export function pairBluetoothDevice(id: string): Promise<unknown> {
-  return rpc("bluetooth.pair", { id });
+  return shellActions(getDefaultShell()).pairBluetoothDevice(id);
 }
 export function connectBluetoothDevice(id: string): Promise<unknown> {
-  return rpc("bluetooth.connect", { id });
+  return shellActions(getDefaultShell()).connectBluetoothDevice(id);
 }
 export function disconnectBluetoothDevice(id: string): Promise<unknown> {
-  return rpc("bluetooth.disconnect", { id });
+  return shellActions(getDefaultShell()).disconnectBluetoothDevice(id);
 }
 export function forgetBluetoothDevice(id: string): Promise<unknown> {
-  return rpc("bluetooth.forget", { id });
+  return shellActions(getDefaultShell()).forgetBluetoothDevice(id);
 }
 
 // --- F. Áudio ---
@@ -323,29 +322,29 @@ export async function getAudioNodes(): Promise<AudioNode[]> {
   return snap().audio?.nodes ?? [];
 }
 export function setVolume(node: string, volume: number): Promise<unknown> {
-  return rpc("audio.setVolume", { node, volume });
+  return shellActions(getDefaultShell()).setVolume(node, volume);
 }
 export function muteNode(node: string, muted: boolean): Promise<unknown> {
-  return rpc("audio.mute", { node, muted });
+  return shellActions(getDefaultShell()).muteNode(node, muted);
 }
 export function setDefaultOutput(node: string): Promise<unknown> {
-  return rpc("audio.setDefaultOutput", { node });
+  return shellActions(getDefaultShell()).setDefaultOutput(node);
 }
 export function setDefaultInput(node: string): Promise<unknown> {
-  return rpc("audio.setDefaultInput", { node });
+  return shellActions(getDefaultShell()).setDefaultInput(node);
 }
 export function moveStream(stream: string, node: string): Promise<unknown> {
-  return rpc("audio.moveStream", { stream, node });
+  return shellActions(getDefaultShell()).moveStream(stream, node);
 }
 export async function getAudioStreams(): Promise<AudioStream[]> {
   await ready();
   return snap().audio?.streams ?? [];
 }
 export function setStreamVolume(stream: string, volume: number): Promise<unknown> {
-  return rpc("audio.setStreamVolume", { stream, volume });
+  return shellActions(getDefaultShell()).setStreamVolume(stream, volume);
 }
 export function setStreamMute(stream: string, muted: boolean): Promise<unknown> {
-  return rpc("audio.setStreamMute", { stream, muted });
+  return shellActions(getDefaultShell()).setStreamMute(stream, muted);
 }
 
 // --- G. Energia ---
@@ -363,7 +362,7 @@ export async function getPowerProfile(): Promise<string | null> {
 export function setPowerProfile(
   profile: "balanced" | "performance" | "power-saver" | string,
 ): Promise<unknown> {
-  return rpc("power.setProfile", { profile });
+  return shellActions(getDefaultShell()).setPowerProfile(profile);
 }
 
 // --- H. Notificações, tray, clipboard ---
@@ -376,16 +375,16 @@ export async function getDnd(): Promise<boolean> {
   return snap().notifications?.dnd ?? false;
 }
 export function dismissNotification(id: number): Promise<unknown> {
-  return rpc("notifications.dismiss", { id });
+  return shellActions(getDefaultShell()).dismissNotification(id);
 }
 export function invokeNotification(id: number, action: string): Promise<unknown> {
-  return rpc("notifications.invoke", { id, action });
+  return shellActions(getDefaultShell()).invokeNotification(id, action);
 }
 export function clearNotifications(): Promise<unknown> {
-  return rpc("notifications.clear", {});
+  return shellActions(getDefaultShell()).clearNotifications();
 }
 export function setDnd(dnd: boolean): Promise<unknown> {
-  return rpc("notifications.setDnd", { dnd });
+  return shellActions(getDefaultShell()).setDnd(dnd);
 }
 export function notify(n: {
   title: string;
@@ -393,7 +392,7 @@ export function notify(n: {
   icon?: string;
   actions?: { id: string; label: string }[];
 }): Promise<unknown> {
-  return rpc("notifications.notify", n);
+  return shellActions(getDefaultShell()).notify(n);
 }
 export async function getTrayItems(): Promise<TrayItem[]> {
   await ready();
@@ -403,29 +402,29 @@ export async function getTrayMenu(id: string): Promise<TrayMenuEntry[]> {
   return (await getTrayItems()).find((i) => i.id === id)?.menu ?? [];
 }
 export function activateTrayItem(id: string): Promise<unknown> {
-  return rpc("tray.activate", { id });
+  return shellActions(getDefaultShell()).activateTrayItem(id);
 }
 export function secondaryActivateTrayItem(id: string): Promise<unknown> {
-  return rpc("tray.secondaryActivate", { id });
+  return shellActions(getDefaultShell()).secondaryActivateTrayItem(id);
 }
 export function scrollTrayItem(id: string, delta: number): Promise<unknown> {
-  return rpc("tray.scroll", { id, delta });
+  return shellActions(getDefaultShell()).scrollTrayItem(id, delta);
 }
 export function triggerTrayMenu(id: string, entry: string): Promise<unknown> {
-  return rpc("tray.triggerMenu", { id, entry });
+  return shellActions(getDefaultShell()).triggerTrayMenu(id, entry);
 }
 export async function getClipboard(): Promise<ClipboardState | null> {
   await ready();
   return snap().clipboard ?? null;
 }
 export function copyToClipboard(content: string, mimetype = "text/plain"): Promise<unknown> {
-  return rpc("clipboard.copy", { content, mimetype });
+  return shellActions(getDefaultShell()).copyToClipboard(content, mimetype);
 }
 export function pasteFromClipboard(): Promise<unknown> {
-  return rpc("clipboard.paste", {});
+  return shellActions(getDefaultShell()).pasteFromClipboard();
 }
 export function clearClipboard(): Promise<unknown> {
-  return rpc("clipboard.clear", {});
+  return shellActions(getDefaultShell()).clearClipboard();
 }
 
 // --- I. Sessão, idle, input, atalhos ---
@@ -438,30 +437,30 @@ export async function getUser(): Promise<UserInfo | null> {
   return snap().session?.user ?? null;
 }
 export function lockSession(): Promise<unknown> {
-  return rpc("session.lock", {});
+  return shellActions(getDefaultShell()).lockSession();
 }
 /** Segredo: o corpo desta rota nunca vai para log (SPEC 6.1). */
 export function unlockSession(password: string): Promise<unknown> {
-  return rpc("session.authenticate", { password });
+  return shellActions(getDefaultShell()).unlockSession(password);
 }
 export function logout(): Promise<unknown> {
-  return rpc("session.logout", {});
+  return shellActions(getDefaultShell()).logout();
 }
 export function suspend(): Promise<unknown> {
-  return rpc("session.suspend", {});
+  return shellActions(getDefaultShell()).suspend();
 }
 export function reboot(): Promise<unknown> {
-  return rpc("session.reboot", {});
+  return shellActions(getDefaultShell()).reboot();
 }
 export function poweroff(): Promise<unknown> {
-  return rpc("session.poweroff", {});
+  return shellActions(getDefaultShell()).poweroff();
 }
 export async function getIdle(): Promise<IdleState | null> {
   await ready();
   return snap().idle ?? null;
 }
 export function inhibitIdle(): Promise<unknown> {
-  return rpc("idle.inhibit", {});
+  return shellActions(getDefaultShell()).inhibitIdle();
 }
 export async function getKeyboardLayouts(): Promise<KeyboardLayout[]> {
   await ready();
@@ -477,33 +476,23 @@ export async function getPointerConfig(): Promise<Pick<
   return { pointer_speed: i.pointer_speed, natural_scroll: i.natural_scroll };
 }
 export function setKeyboardLayout(id: string): Promise<unknown> {
-  return rpc("input.setLayout", { id });
+  return shellActions(getDefaultShell()).setKeyboardLayout(id);
 }
 export function setRepeat(delayMs: number, rate: number): Promise<unknown> {
-  return rpc("input.setRepeat", { delay_ms: delayMs, rate });
+  return shellActions(getDefaultShell()).setRepeat(delayMs, rate);
 }
 export function setPointerSpeed(speed: number): Promise<unknown> {
-  return rpc("input.setPointerSpeed", { speed });
+  return shellActions(getDefaultShell()).setPointerSpeed(speed);
 }
 export function setNaturalScroll(enabled: boolean): Promise<unknown> {
-  return rpc("input.setNaturalScroll", { enabled });
+  return shellActions(getDefaultShell()).setNaturalScroll(enabled);
 }
 /**
  * Registra um acorde na tabela do Rust e chama `fn` quando `shortcut.fired`
  * chega (o Rust nunca espera o JS). Devolve a função de unregister.
  */
 export function registerShortcut(chord: string, fn: () => void): () => void {
-  const shell = getDefaultShell();
-  const actionId = `js:${chord}`;
-  void shell.rpc("shortcuts.register", { chord, action_id: actionId });
-  const off = shell.onDomain("shortcut.fired", (payload) => {
-    const p = payload as { action_id?: string } | null;
-    if (p?.action_id === actionId) fn();
-  });
-  return () => {
-    off();
-    void shell.rpc("shortcuts.unregister", { chord });
-  };
+  return shellActions(getDefaultShell()).registerShortcut(chord, fn);
 }
 export async function getRegisteredShortcuts(): Promise<ShortcutBinding[]> {
   await ready();

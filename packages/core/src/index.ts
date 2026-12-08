@@ -45,6 +45,9 @@ export type { ShellHandle, CreateShellOptions, DomainListener } from "./shell.ts
 
 /** Catálogo de capacidades imperativas (SDK-DX v2 §3 A–I). */
 export * from "./catalog.ts";
+/** As mesmas ações, vinculadas a um handle explícito para adaptadores. */
+export { shellActions } from "./actions.ts";
+export type { ShellActions } from "./actions.ts";
 
 /** Tipos de domínio do contrato (gerados; fonte: shellkit-protocol). */
 export type {
