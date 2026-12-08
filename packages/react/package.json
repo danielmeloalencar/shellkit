@@ -1,0 +1,26 @@
+{
+  "name": "@shellkit/react",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Adaptador React do shellkit: Provider, hooks por domínio e WindowSurface (SPEC 7; nasce no P1)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:bad": "tsc --noEmit -p tsconfig.bad.json"
+  },
+  "dependencies": {
+    "@shellkit/core": "file:../core"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}

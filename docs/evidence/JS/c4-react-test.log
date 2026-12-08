@@ -1,0 +1,19 @@
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (29.10045ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.20894ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.987922ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (2.66388ms)
+✔ hooks de domínio: status honesto (wifi ready, bluetooth unavailable) (1.534591ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (7.498703ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.51042ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.545235

@@ -1,0 +1,14 @@
+/**
+ * @shellkit/react — adaptador React do shellkit (SPEC 7; SDK-DX v2).
+ *
+ * Capacidades primeiro: o dev importa funções imperativas e hooks reativos
+ * (reexportados do @shellkit/core, sobre a MESMA store). Componentes prontos
+ * são camada opcional headless-first — nenhum é o único acesso a uma
+ * capacidade. Lógica (Context API, estado, efeitos) é livre.
+ */
+export * from "@shellkit/core";
+export { ShellProvider, useShell } from "./provider.ts";
+export type { ShellProviderProps } from "./provider.ts";
+export * from "./hooks.ts";
+export { WindowSurface } from "./window-surface.ts";
+export type { WindowSurfaceProps } from "./window-surface.ts";
