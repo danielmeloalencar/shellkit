@@ -43,10 +43,12 @@ else
     # contexto: 10 linhas acima do match
     ctx=$(sed -n "$((lineno>10 ? lineno-10 : 1)),${lineno}p" "$file" 2>/dev/null)
     if { [ "$file" = "crates/shellkit-web/examples/g3-harness.rs" ] ||
-         [ "$file" = "crates/shellkit-web/examples/s6-harness.rs" ]; } &&
+         [ "$file" = "crates/shellkit-web/examples/s6-harness.rs" ] ||
+         [ "$file" = "crates/shellkit-web/src/render.rs" ]; } &&
        printf '%s' "$hit" | grep -qE '\[no-readback-trace\] glReadPixels chamado|symbol == "glReadPixels"'; then
-      # Exceção estreita: estas duas linhas são a sonda de runtime, não uma
-      # leitura. cfg(not(dev-screenshot)) NÃO libera readback pelo ramo abaixo.
+      # Exceção estreita: estas linhas são a sonda de runtime, não uma
+      # leitura (P1: a sonda vive em src/render.rs, extraída do harness).
+      # cfg(not(dev-screenshot)) NÃO libera readback pelo ramo abaixo.
       echo "  [OK]   $hit (sonda de runtime; chamadas são registradas e reprovam o trace)"
     elif printf '%s' "$ctx" | grep -q '#\[cfg(feature = "dev-screenshot")\]'; then
       echo "  [OK]   $hit (sob cfg(dev-screenshot))"

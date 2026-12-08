@@ -85,8 +85,9 @@ Emergência (decisão humana 2026-12-08, registrada no STATE):
 ## Passos (commits pequenos, R4)
 
 1. [x] Plano + STATE (este arquivo).
-2. [ ] `shellkit-web`: extrair `render.rs` + `external_images.rs` do s6-harness
+2. [x] `shellkit-web`: extrair `render.rs` + `external_images.rs` do s6-harness
        (limpos, sem métricas de spike); testes unitários do que não precisa de GPU.
+       Evidência: `docs/evidence/P1/step2-*` (9 testes, clippy EXIT=0, estático VERDE).
 3. [ ] `crates/shellkit-compositor`: estado Smithay + handlers + import de
        buffers + eventos de superfície; compila e passa nos gates.
 4. [ ] `crates/shellkitd` (nested): loop + modelo de janelas + RPC
