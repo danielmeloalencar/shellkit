@@ -11,4 +11,5 @@
 //!   (restrição 3 — nunca no caminho de apresentação);
 //! - nenhuma API fora do ledger (`docs/API-LEDGER.md`).
 
+pub mod input_router;
 pub mod shell_protocol;
