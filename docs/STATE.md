@@ -1,10 +1,19 @@
 # STATE
 
-Atualizado: 2026-12-08 (UTC) · Sessão: 13 (S6 input/foco de produção = GO na run12; próximo P1)
+Atualizado: 2026-12-08 (UTC) · Sessão: 14 (P1 esqueleto andante EM ANDAMENTO; plano em `docs/P1/PLAN.md`)
 
 ## Tarefa atual
 
 M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **S6 FECHADO com GO em 2026-12-08 (run12, `docs/spikes/S6/REPORT.md`): hit-test pela geometria lógica autoritativa (erro 0,00 px nos cantos/centro, geometria padrão + visualOnly + opt-in transformado); `surface_placements` único opt-in carimbado por frame (latência do canal ~19,4 ms); foco por `windows.focus`, atalhos por tabela no Rust com emergência fixa, cursor via `notify_cursor_changed`, grab implícito; `foot` real 3→26 commits com texto na captura; latência release/60 Hz input→present p95=12,14 ms (≤50) e commit→present p95=11,12 ms (≤16,67), 525 amostras, 0 perdas/coalescência, fds 66→66; no-readback estático+runtime VERDE com controle negativo; sem matriz CSS hardcoded e sem patch novo no Servo (590/600, ADR-0013). Tarefa atual: P1 (esqueleto andante); M4 só depois.**
+
+**P1 EM ANDAMENTO (2026-12-08, sessão 14):** plano e decisões de escopo em
+`docs/P1/PLAN.md`. Escopo decidido pelo humano: nasce `crates/shellkitd`
+(modo nested) extraindo o mecanismo do s6-harness para biblioteca (harnesses
+congelados, não tocados); `useApps` com o crate `freedesktop-desktop-entry`
+(verificar fonte na versão do lock antes de usar — R9.5); `useWindows` com
+subconjunto funcional (focus/close/setGeometry/raise/minimize/maximize) e erro
+tipado `unsupported` para o resto do catálogo até M4/M7. ADR-0013 vigente:
+sem novos patches no Servo.
 
 M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/0004/0005/0009 ACEITOS), builds padrão refeitos pós-apt (Servo com media OK 9m25s; anvil com `udev` OK 1m59s), `doctor.sh` VERDE com 0 avisos, **S0 = GO**, OQ-3 fechado.
 
@@ -54,10 +63,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-1. **Iniciar P1 (esqueleto andante):** um cliente xdg real em `WindowSurface`;
-   hooks `useWindows` e `useApps` em `@shellkit/react`; UI de emergência embutida
-   e reinício do shell. Reusar o `input_router` do S6 (geometria lógica
-   autoritativa, foco por `windows.focus`, atalhos por tabela, grab implícito).
+1. **P1 em execução** (`docs/P1/PLAN.md`, passos 2–10): extrair `render.rs` +
+   `external_images.rs` para o lib do `shellkit-web`; criar
+   `crates/shellkit-compositor` (Smithay) e `crates/shellkitd` (nested);
+   `packages/react` (Provider/useWindows/useApps/WindowSurface/MockDesktop);
+   shell-ui embutido; apps XDG verificados; emergência + restart real;
+   evidência + gates + aceite visual. Reusar o `input_router` do S6 intacto.
 2. Cumprir o **ADR-0013**: P1 sem novos patches no Servo e somente com APIs já
    registradas. Se faltar API, PARAR, registrar em OPEN-QUESTIONS e pedir ADR
    humano; não consumir/estourar as 10 linhas de folga por conta própria.
@@ -70,6 +81,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Decisões tomadas
 
+- **Escopo do P1 (2026-12-08, humano):** (a) nasce `crates/shellkitd` em modo
+  nested, extraindo o mecanismo do s6-harness para módulos de biblioteca
+  (`shellkit-web/render.rs`, `external_images.rs`, `crates/shellkit-compositor`);
+  harnesses de spike congelados. (b) `useApps` usa o crate
+  `freedesktop-desktop-entry` com fonte verificada na versão do lock (R9.5).
+  (c) `useWindows`: focus/close/setGeometry/raise/minimize/maximize funcionais;
+  fullscreen/moveToWorkspace/moveToOutput com erro tipado `unsupported` até
+  M4/M7. (d) `shellkit-state`/`shellkit-services` ficam para o M5; modelo de
+  domínio pequeno vive no shellkitd (R6, reversível). Plano: `docs/P1/PLAN.md`.
 - **Emergência = Ctrl+Shift+E / Ctrl+Shift+U (2026-12-08, humano):** o aceite visual mostrou que Ctrl+Alt+F9/F10 é interceptado pelo GNOME/logind como troca de VT e deixa a sessão principal em tela preta no modo aninhado. Decisão humana: `RestartShell` passa a Ctrl+Shift+E (evdev 18) e `ShowEmergencyUi` a Ctrl+Shift+U (evdev 22), fora da faixa de conflito. Continua **fixa no Rust** (a web não sobrescreve; regra preservada). Não é conflito com o spec (que não fixa a tecla exata), por isso sem ADR; registrado aqui e no REPORT S6. No modo aninhado a ação é reconhecida/loggada; o restart real do shell é do `shellkitd`/P1.
 - **Correções de teclado/foco do host (2026-12-08, S6 run13/run14):** (a) `key_code()` do Smithay winit já é XKB (evdev+8); o harness subtrai 8 na entrada do host para obter evdev (antes somava +8 de novo → digitação embaralhada); mapa `key_for_evdev`/`code_for_evdev` expandido para o layout US completo. (b) Click-to-focus: pressionar o botão foca o alvo do hit-test (helper `focus_target`, reusado por `windows.focus`). (c) Repetição de tecla: press/release do host encaminhados separados (`pressed_keys`); foot repete nativamente (modelo Wayland, `add_keyboard` 500 ms/30 cps); web tem repetição por software (`tick_webview_repeat`, keydown `repeat=true`), pois o Smithay filtra os repeats do host e o Servo não auto-repete. (d) Emergência com efeito visível no aninhado: `RestartShell`→`WebView::reload`, `ShowEmergencyUi`→overlay; no scripted só registra. Sem patch no Servo. APIs novas no ledger (`reload`, `add_keyboard`, `key_code`, `to_scancode`). Evidência `docs/evidence/S6/run14.txt`.
 - **ADR-0006 ACEITO (2026-12-05, agente conforme ROADMAP):** push por `evaluate_javascript` como transporte primário de eventos Rust→JS (coalescido por frame, U+2028/2029 escapados) + long-poll `shell://events?since=` como re-sincronização após gap; streaming `Receiving` documentado, não adotado. Números em `docs/adr/0006-transporte-de-eventos.md`.

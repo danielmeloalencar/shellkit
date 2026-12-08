@@ -85,7 +85,7 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 
 - [x] S4b conforme o ADR-0001 (rota A) — partes a+b+c, quinto patch de época e demo ponta-a-ponta executados; 590/600 linhas; veredito GO em `docs/spikes/S4b/REPORT-G3.md`
 - [x] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica autoritativa; atalhos por tabela no Rust (emergência fixa); cursor via `notify_cursor_changed`; grab implícito — **GO 2026-12-08** (`docs/spikes/S6/REPORT.md`, run12): erro 0,00 px nos cantos/centro (geometria padrão, visualOnly e opt-in transformado); `surface_placements` único opt-in, carimbado por frame, latência do canal ~19,4 ms; sem matriz CSS hardcoded; sem patch novo no Servo (590/600, ADR-0013)
-- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell
+- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell — **EM ANDAMENTO 2026-12-08** (`docs/P1/PLAN.md`; escopo decidido pelo humano: shellkitd nested, crate freedesktop-desktop-entry, useWindows subconjunto + erro tipado)
 
 Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entrada, com `border-radius`, `opacity`, `transform` e `z-index` corretos (na rota A).
 [x] SPEC 6.3: latência medida em release/60 Hz com cliente instrumentado (S6/run12):
