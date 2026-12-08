@@ -287,6 +287,35 @@ estado é idêntico ao da árvore pinada.
 | `DeviceIntSize` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/units.rs | `pub type DeviceIntSize = Size2D<i32, DevicePixel>` | 32 | grep -n | 2026-12-06 |
 | `ExternalImageId` | webrender_api@0.70.0 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs | `pub struct ExternalImageId(pub u64)` | 93 | grep -n | 2026-12-06 |
 
+## S6 — input/foco de produção (adicionado em 2026-12-07, antes do código)
+
+Fontes pinadas: Servo `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039`, Smithay
+`57e69728632a5bff49a1f278d5fc1559e847e57e` e crates externos na versão do
+`Cargo.lock`, consultados em `vendor/`/registry local. Consulta primária por
+codegraph; `rg`/`sed` apenas para a linha exata. O código S6 usa o clone de
+trabalho `third_party/servo`, cuja série permanece inalterada em 590 inserções.
+
+| símbolo | projeto@SHA/versão | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `InputEvent` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub enum InputEvent { Keyboard(KeyboardEvent), MouseButton(MouseButtonEvent), MouseMove(MouseMoveEvent), ... }` | 48-66 | codegraph + sed | 2026-12-07 |
+| `KeyboardEvent::new_without_event` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub fn new_without_event(state: KeyState, key: Key, code: Code, location: Location, modifiers: Modifiers, repeat: bool, is_composing: bool) -> Self` | 165-174 | codegraph + sed | 2026-12-07 |
+| `MouseButtonEvent::new` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub fn new(action: MouseButtonAction, button: MouseButton, point: WebViewPoint) -> Self` | 206 | codegraph | 2026-12-07 |
+| `MouseMoveEvent::new` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `pub fn new(point: WebViewPoint) -> Self` | 293 | codegraph | 2026-12-07 |
+| `MouseButton` / `MouseButtonAction` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/input_events.rs | `MouseButton::{Primary, Auxiliary, Secondary, Back, Forward, Other(u16)}`; `MouseButtonAction::{Down, Up}` | 234-243, 276-281 | codegraph | 2026-12-07 |
+| `WebViewPoint` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/lib.rs | `pub enum WebViewPoint { Device(DevicePoint), Page(Point2D<f32, CSSPixel>) }`; `From<Point2D<f32, CSSPixel>>` | 63-66, 91-95 | codegraph + sed | 2026-12-07 |
+| reexports Servo de teclado/CSS | servo@b58f3fe6 | referecias/servo/components/servo/lib.rs | `pub use keyboard_types::{Code, Key, KeyState, Location, Modifiers, NamedKey}; pub use style_traits::CSSPixel; pub use embedder_traits::*` | 70-72, 110 | rg + sed | 2026-12-07 |
+| `WebView::notify_input_event` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn notify_input_event(&self, event: InputEvent) -> InputEventId` | 634 | codegraph | 2026-12-07 |
+| `WebView::set_focused` | servo@b58f3fe6 | referecias/servo/components/servo/webview.rs | `pub fn set_focused(&self, focused: bool)` | 437 | codegraph | 2026-12-07 |
+| `WebViewDelegate::notify_cursor_changed` | servo@b58f3fe6 | referecias/servo/components/servo/webview_delegate.rs | `fn notify_cursor_changed(&self, _webview: WebView, _cursor: Cursor) {}` | 957 | codegraph + rg | 2026-12-07 |
+| `Cursor` | servo@b58f3fe6 | referecias/servo/components/shared/embedder/lib.rs | `pub enum Cursor { None, Default, Pointer, ContextMenu, Help, Progress, Wait, Cell, Crosshair, Text, VerticalText, Alias, Copy, Move, NoDrop, NotAllowed, Grab, Grabbing, ... }` | 198-231 | rg + sed | 2026-12-07 |
+| `WinitGraphicsBackend::window` | smithay@57e69728 | referecias/smithay/src/backend/winit/mod.rs | `pub fn window(&self) -> &dyn WinitWindow` | 303 | codegraph + sed | 2026-12-07 |
+| `winit::window::Window::set_cursor` | winit-core@0.31.0-beta.4 | vendor/winit-core/src/window.rs | `fn set_cursor(&self, cursor: Cursor)` (trait `Window`) | 1511 | rg + sed no crate do lock | 2026-12-07 |
+| `winit::cursor::Cursor` / `CursorIcon` | winit-core@0.31.0-beta.4 + cursor-icon@1.2.0 | vendor/winit-core/src/cursor.rs | `pub use cursor_icon::CursorIcon`; `pub enum Cursor { Icon(CursorIcon), Custom(CustomCursor) }`; `From<CursorIcon> for Cursor` | 10, 20-35 | rg + sed no crate do lock | 2026-12-07 |
+| `PointerHandle::motion/button/frame` | smithay@57e69728 | referecias/smithay/src/input/pointer/mod.rs | `motion(&self, data: &mut D, focus: Option<(<D as SeatHandler>::PointerFocus, Point<f64, Logical>)>, event: &MotionEvent)`; `button(&self, data: &mut D, event: &ButtonEvent)`; `frame(&self, data: &mut D)` | 266, 309, 509 | codegraph (reconferência S6) | 2026-12-07 |
+| `KeyboardHandle::set_focus/input` | smithay@57e69728 | referecias/smithay/src/input/keyboard/mod.rs | `set_focus(&self, data: &mut D, focus: Option<...>, serial: Serial)`; `input(&self, data: &mut D, keycode: Keycode, state: KeyState, serial: Serial, time: u32, filter: F)` | 421, 571 | codegraph (reconferência S6) | 2026-12-07 |
+| `ShellState::register_method` | shellkit@S2 | crates/shellkit-web/src/shell_protocol.rs | `pub fn register_method(&self, name: &str, f: RpcFn)`; callback `Fn(&ShellState, Value) -> RpcResult + Send + Sync` | 41, 81-83 | codegraph | 2026-12-07 |
+| `ProtocolRegistry::with_internal_protocols/register` + `ServoBuilder::protocol_registry` | servo@b58f3fe6 | crates/shellkit-web/examples/s2-harness.rs | `let mut registry = ProtocolRegistry::with_internal_protocols(); registry.register("shell", ShellProtocolHandler { state })?; ServoBuilder::default().protocol_registry(registry).build()` | 217-230 | codegraph, caminho já verificado no S2 | 2026-12-07 |
+
 ## G3 — demo ponta-a-ponta (adicionado em 2026-12-06, antes do código)
 
 > Fonte = `referecias/smithay` @ pin `57e69728632a5bff49a1f278d5fc1559e847e57e`
