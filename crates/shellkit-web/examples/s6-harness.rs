@@ -2905,6 +2905,52 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         harness.provider.borrow_mut().clear_label("client-shm");
     }
 
+    if phases.contains("interactive") {
+        // Sessão aninhada aberta para aceite visual do usuário: foot real +
+        // entrada real do host (teclado/ponteiro roteados pelo input_router).
+        let secs: u64 = std::env::var("S6_INTERACTIVE_SECONDS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(600);
+        say!("[s6] ===== sessão interativa ({secs}s) — digite/clique no foot e na web =====");
+        harness.state.pending_label = Some("client-shm".to_string());
+        if let Some(child) = spawn_child_env(
+            "client-shm",
+            "/usr/bin/foot",
+            &[
+                "--log-level=error",
+                "/bin/bash",
+                "--noprofile",
+                "--norc",
+                "-i",
+            ],
+            &[("PS1", "S6> ")],
+        ) {
+            harness.children.push(child);
+        }
+        harness.wait_for_surface("client-shm", Duration::from_secs(10));
+        harness.router.set_windows(vec![
+            LogicalWindow {
+                id: "client-input".into(),
+                rect: LogicalRect::new(40.0, 430.0, 480.0, 320.0),
+                z_index: 2,
+            },
+            LogicalWindow {
+                id: "client-shm".into(),
+                rect: LogicalRect::new(600.0, 40.0, 480.0, 320.0),
+                z_index: 3,
+            },
+        ]);
+        harness.eval_js("window.__s6.focus('client-shm')", Duration::from_secs(10))?;
+        harness.synthetic_inputs_only = false;
+        harness.run_for(Duration::from_secs(secs), "s6-interactive");
+        for child in harness.children.iter_mut() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        harness.children.clear();
+    }
+
     let router_stats = harness.router.placement_stats();
     say!(
         "[s6] resumo final frames={} max_erro_px={:.2} placements={} ações-globais={:?}",
