@@ -1,0 +1,8 @@
+
+> @shellkit/core@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(12,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.
+src/__typecheck__/bad.ts(15,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(19,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/__typecheck__/bad.ts(25,25): error TS2339: Property 'naoExiste' does not exist on type 'ShellEvent'.

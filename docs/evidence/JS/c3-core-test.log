@@ -1,0 +1,27 @@
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (19.507327ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (0.68078ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (0.513741ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (1.37159ms)
+✔ sem shell padrão configurado o erro é claro (0.27182ms)
+✔ estado inicial é loading, imutável e com identidade estável (0.91818ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.50251ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.39666ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.21704ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.13856ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.21643ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.1673ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.11503ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.244631ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.21372ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.276144
