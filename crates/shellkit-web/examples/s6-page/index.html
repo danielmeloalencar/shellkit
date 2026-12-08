@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>shellkit S6 — roteamento de entrada</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; background: #101420; color: #e8eef8; font: 16px sans-serif; }
+  #web-hit { position: absolute; left: 40px; top: 40px; width: 480px; height: 320px;
+    background: #16233a; border: 2px solid #3d78c0; cursor: text; }
+  #web-field { position: absolute; left: 60px; top: 60px; width: 280px; }
+  #client-input { position: absolute; left: 40px; top: 430px; width: 480px; height: 320px;
+    background: #886444; transform-origin: 50% 50%;
+    transform: translate(100px, 40px) rotate(6deg) scale(1.05); }
+  #client-shm { position: absolute; left: 600px; top: 40px; width: 480px; height: 320px; background: #263248; }
+  #hud { position: absolute; left: 600px; top: 430px; width: 600px; }
+  /* Mantém o WebRender produzindo frames para consumir cada nova textura
+     externa, como no harness G3. Não participa do hit-test. */
+  @keyframes s6-frame-pulse { from { opacity: .2; } to { opacity: .8; } }
+  #frame-pulse { position: absolute; left: 1240px; top: 760px; width: 8px; height: 8px;
+    background: #fff; pointer-events: none; animation: s6-frame-pulse 1s linear infinite alternate; }
+</style>
+</head>
+<body>
+<div id="web-hit"><input id="web-field" autocomplete="off" placeholder="foco da web"></div>
+<canvas id="client-input" width="480" height="320" data-shellkit-external-image="client-input"></canvas>
+<canvas id="client-shm" width="480" height="320" data-shellkit-external-image="client-shm"></canvas>
+<div id="hud">S6 — geometria lógica: canais de entrada e foco</div>
+<div id="frame-pulse"></div>
+<script>
+["client-input", "client-shm"].forEach(function(id) {
+  document.getElementById(id).getContext("2d");
+});
+
+const stats = {
+  token: false, frame: 0, points: 0, keys: "", cursor: "default",
+  placementRttMs: [], lastPlacementError: null, focused: "webview",
+};
+let token = null;
+
+async function rpc(method, params) {
+  if (token === null) throw new Error("sem token de capacidade");
+  const res = await fetch("shell://rpc/" + method, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-shellkit-token": token },
+    body: JSON.stringify(params || {}),
+  });
+  if (!res.ok) throw new Error(method + " HTTP " + res.status);
+  const body = await res.json();
+  if (!body.ok) throw new Error(method + " " + body.error.code);
+  return body.result;
+}
+
+async function hello() {
+  const res = await fetch("shell://rpc/shell.hello", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+  });
+  const body = await res.json();
+  if (!body.ok) throw new Error("hello falhou");
+  token = body.result.token;
+  stats.token = token.length > 0;
+  document.getElementById("hud").textContent = "S6 — handshake " + body.result.protocol_version;
+}
+
+function forwardMatrix(id) {
+  const el = document.getElementById(id);
+  const computed = getComputedStyle(el);
+  // `el.style.transform` preserves a transform list verbatim even when
+  // getComputedStyle().transform serializes as "none" in this Servo build.
+  const transform = el.style.transform || (computed.transform === "none" ? "" : computed.transform);
+  const m = transform ? new DOMMatrix(transform) : new DOMMatrix();
+  const ox = el.offsetWidth / 2, oy = el.offsetHeight / 2;
+  // Matriz de posição do layout (sem inversão manual): origem de transformação
+  // eoffset do elemento. A inversão é feita pela Web Platform.
+  return new DOMMatrix()
+    .translateSelf(el.offsetLeft + ox, el.offsetTop + oy)
+    .multiplySelf(m)
+    .translateSelf(-ox, -oy);
+}
+
+function toScreen(id, lx, ly) {
+  const m = forwardMatrix(id);
+  const p = new DOMPoint(lx, ly).matrixTransform(m);
+  return { x: p.x, y: p.y };
+}
+
+async function place(id, visualOnly) {
+  const t0 = performance.now();
+  const inv = forwardMatrix(id).inverse();
+  const params = {
+    id: id,
+    visualOnly: !!visualOnly,
+    frame_id: stats.frame,
+    outputToLocal: [inv.a, inv.b, inv.c, inv.d, inv.e, inv.f],
+  };
+  try {
+    await rpc("surface_placements", params);
+    stats.lastPlacementError = null;
+  } catch (err) {
+    stats.lastPlacementError = String(err);
+    throw err;
+  }
+  stats.placementRttMs.push(performance.now() - t0);
+  return stats.placementRttMs[stats.placementRttMs.length - 1];
+}
+
+async function focus(id) {
+  await rpc("windows.focus", { id: id || null });
+  stats.focused = id || "webview";
+}
+
+async function setGeometry(id, x, y, w, h) {
+  await rpc("windows.setGeometry", { id: id, rect: { x: x, y: y, width: w, height: h } });
+}
+
+function matrixInfo() {
+  const el = document.getElementById("client-input");
+  const f = forwardMatrix(el.id);
+  const i = f.inverse();
+  return JSON.stringify({
+    inline: el.style.transform,
+    computed: getComputedStyle(el).transform,
+    offset: [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight],
+    forward: [f.a, f.b, f.c, f.d, f.e, f.f],
+    inverse: [i.a, i.b, i.c, i.d, i.e, i.f],
+  });
+}
+function onFrame(id) { stats.frame = id; }
+function pointCount() { return stats.points; }
+function placementStats() { return JSON.stringify({
+  count: stats.placementRttMs.length,
+  rtt: stats.placementRttMs,
+  error: stats.lastPlacementError,
+  frame: stats.frame,
+  focused: stats.focused,
+}); }
+function webKeys() { return stats.keys + "|" + document.getElementById("web-field").value; }
+
+document.addEventListener("pointermove", () => { stats.points += 1; });
+document.addEventListener("pointerdown", (ev) => {
+  stats.points += 1;
+  document.getElementById("hud").textContent = "pointerdown " + ev.clientX + "," + ev.clientY;
+});
+document.getElementById("web-hit").addEventListener("click", () => { focus(""); });
+document.getElementById("web-field").addEventListener("keydown", (ev) => { stats.keys += ev.key; });
+document.getElementById("web-field").focus();
+
+window.__s6 = {
+  hello, onFrame, toScreen, place, focus, setGeometry, pointCount, placementStats, webKeys,
+  matrixInfo,
+};
+hello().catch((err) => { document.getElementById("hud").textContent = "ERRO " + err; });
+</script>
+</body>
+</html>

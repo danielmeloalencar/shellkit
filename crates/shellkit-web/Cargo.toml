@@ -63,6 +63,9 @@ euclid = "0.22"
 # winit: tipo PumpStatus do dispatch_new_events (mesma versão do lock do
 # Smithay; ledger "S3").
 winit = "0.31.0-beta.4"
+# Cursor nomeado exigido pelo `Window::set_cursor` do winit 0.31 (S6);
+# mesma versão 1.2.0 já pinada no Cargo.lock e disponível em vendor/.
+cursor-icon = "1.2"
 # --- G3: demo ponta-a-ponta (examples g3-*) ---
 # Tipos de imagem do WebRender para o publish de imagens externas
 # (Epoch/ImageFormat/ExternalImageType não são reexportados pelo crate servo;
