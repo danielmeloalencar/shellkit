@@ -1,0 +1,25 @@
+UTC: 2026-12-07T23:05:17Z
+reference HEAD: b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+reference status lines: 1
+working HEAD: 6dbc35c717385135a91c72ba4a5d889565484018
+working status lines: 0
+working patch budget:  11 files changed, 590 insertions(+), 36 deletions(-)
+versioned patches: 5
+8644a9c10641233c3169307371d2dc9e95dbff7685531661b15c6cb89c1da753  patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch
+dd784818e9839475cb77d6b7233b77bfac87c99e102747eb65147274a2a8bf37  patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch
+ba8d0bd6b4fe319ff0c4dd6f3991ae2e64f70371463bfc338576e52b205ffcbc  patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch
+02887f9d8561cc7051aca5737a6ed1effd8d58999f26d7cecb037b2b5ca73a15  patches/servo/0004-paint-use-top-left-uvs-for-embedder-textures.patch
+5d1e00894af0d9059a85f82fe67d95f63725aa4bbcfb92b87b9ae58f79f65b98  patches/servo/0005-paint-enforce-external-image-epochs.patch
+Cloning into '/tmp/opencode/servo-g3-final-run14'...
+done.
+Switched to a new branch 'shellkit/patches'
+Applying: paint: add embedder external-image handler for client textures
+Applying: script(S4b): hook canvas ImageKey to embedder external image
+Applying: paint: defer external canvas frames to image epoch
+Applying: paint: use top-left UVs for embedder textures
+Applying: spike(S4b): enforce external image epochs
+clean applied HEAD: 9c763653af78bf07ace4e5dfff3213f566c1ad3b
+clean applied status lines: 0
+clean applied tree: 31b71a81c65fc045c52434fd7980b4d77066481b
+working tree object: 31b71a81c65fc045c52434fd7980b4d77066481b
+TREE COMPARISON: IDENTICAL

@@ -1,0 +1,28 @@
+# Validação visual humana — G3, fase all — 2026-12-07
+
+Captura apresentada ao humano: docs/evidence/S4b-g3/g3-all-panels.png
+SHA-256: 104a42d5bb4c110e14d312a6d087fd84f6ae9e603661357047b019a6561637aa
+Execução: docs/evidence/S4b-g3/run12d-all.log
+Exit: docs/evidence/S4b-g3/run12d-all-exit.txt = 0
+
+Layout mostrado e identificado antes da pergunta:
+- superior esquerdo: foot com `echo shellkit-all-ok`, saída e prompt;
+- superior direito: gradiente do weston-simple-dmabuf-egl;
+- inferior esquerdo: cliente de input;
+- inferior direito: época azul.
+
+Pergunta: "Você confirma visualmente a captura final `g3-all-panels.png`, com foot, dmabuf, input e época nos quatro quadrantes?"
+Resposta literal da opção escolhida pelo humano: "Validado (Recommended)".
+
+Sondas brutas da mesma execução:
+- all-foot-keyboard-response commits=2->23 delta=21
+- all-layout-quatro-paineis=true
+- all-shm-texto bright_pixels=489 bright_span=130px região=(60,35,300,32)
+- all-dmabuf-gradiente colorful_pixels=38321 região=(600,80,400,260)
+- all-RESUMO shm=true dmabuf=true input=true epoch=true
+- all-VEREDICTO QUATRO PAINÉIS VISÍVEIS; FOOT COM RESPOSTA E TEXTO
+
+Histórico não usado como prova final:
+- run11-full.log tinha apenas fundo cinza no painel do foot; a sonda shm=true era insuficiente.
+- run12c-all.log tinha os quatro painéis visíveis, mas a sonda dmabuf de ponto único caiu numa transição acinzentada e o caminho de falha terminou 139 no teardown.
+- A prova final usa resposta do foot + texto em região, gradiente em região, input e época; não depende de um único pixel para foot/dmabuf.

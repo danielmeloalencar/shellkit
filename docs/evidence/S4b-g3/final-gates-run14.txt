@@ -1,0 +1,35 @@
+UTC: 2026-12-07T23:51:45Z
+run14-full exit=0
+cargo-test-run14 exit=0
+clippy-run14 exit=0
+fmt-gate-run14 exit=0
+api-check-run14 exit=0
+no-readback-run14 exit=0
+core-test-run14 exit=0
+core-typecheck-run14 exit=0
+integrity-final-run14 exit=0
+no-readback-static-negative-run14 expected exit=1
+runtime trace hits=0
+runtime selftest hits=2
+run14 false/failed verdict lines=0
+[g3] dmabuf-visivel-por-pixels=true colorful_pixels=38317 região=(600,40,460,240)
+[g3] soak-CLIENTE drained=true commits=Some(1000) callbacks=Some(1000) releases=Some(999) corrupcao=0 corruption_lines=0 max_pending=1 fds_cliente_estaveis=true release_antes_unlock=0
+[g3] soak-RESUMO commits_loop=1000 submits=3346 p50=1.07 p95=4.79 p99=7.08 fds=63->63 rss=Some(251092)->256368 pixel_esperado=[136, 184, 232, 255] pixel_ok=true anim_ok=true rpc_ok=true
+[g3] epoch-RESUMO base=4165 instalada_antes=4197 imagem=4287 instalada_defer=4211 instalada_release=4306 esperas=13 azul_inicial=true pixel_antigo_retido=true pixel_novo_liberado=true
+[g3] input-VEREDICTO max_erro=0.00px (≤1px OK)
+[g3] all-foot-keyboard-response commits=32->53 delta=21
+[g3] all-layout-quatro-paineis=true resultado=Ok("String(\"all-layout\")")
+[g3] all-shm-texto bright_pixels=487 bright_span=130px região=(60,35,300,32)
+[g3] all-dmabuf-gradiente colorful_pixels=30501 região=(600,80,400,260)
+[g3] all-RESUMO shm=true dmabuf=true input=true epoch=true
+[g3] all-VEREDICTO QUATRO PAINÉIS VISÍVEIS; FOOT COM RESPOSTA E TEXTO
+G3 harness fim
+api-check: 203 ok, 86 aviso(s), 0 falha(s)
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+9f758dddf6711b2ac8fefb1d64247235c093f748c1c8cf96a9496205d9decf36  docs/evidence/S4b-g3/g3-all-panels-run14.png
+third_party/servo status lines=0
+ 11 files changed, 590 insertions(+), 36 deletions(-)
+bash syntax: OK
+git diff --check: OK

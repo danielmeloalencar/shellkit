@@ -1,0 +1,33 @@
+# Validação visual humana — G3, fase all, run14 — 2026-12-07
+
+Captura final preservada: docs/evidence/S4b-g3/g3-all-panels-run14.png
+SHA-256: 9f758dddf6711b2ac8fefb1d64247235c093f748c1c8cf96a9496205d9decf36
+Arquivo de hash: docs/evidence/S4b-g3/g3-all-panels-run14.sha256
+Execução: docs/evidence/S4b-g3/run14-full.log
+Exit: docs/evidence/S4b-g3/run14-full-exit.txt = 0
+
+Layout mostrado e identificado antes da pergunta:
+- superior esquerdo: foot com `echo shellkit-all-ok`, saída e prompt `G3>`;
+- superior direito: gradiente do weston-simple-dmabuf-egl;
+- inferior esquerdo: cliente de input;
+- inferior direito: época azul.
+
+Pergunta: "Você confirma a captura final `g3-all-panels-run14.png`: `foot` com `shellkit-all-ok`, gradiente dmabuf, cliente de input e época azul, todos visíveis simultaneamente?"
+Resposta literal da opção escolhida pelo humano: "Validar run14 (Recommended)".
+
+Sondas brutas da mesma execução:
+- foot separado: foot-keyboard-response commits=3->26 delta=23
+- dmabuf separado: dmabuf-visivel-por-pixels=true colorful_pixels=38317 região=(600,40,460,240)
+- all-foot-keyboard-response commits=32->53 delta=21
+- all-layout-quatro-paineis=true resultado=Ok("String(\"all-layout\")")
+- all-shm-texto bright_pixels=487 bright_span=130px região=(60,35,300,32)
+- all-dmabuf-gradiente colorful_pixels=30501 região=(600,80,400,260)
+- all-RESUMO shm=true dmabuf=true input=true epoch=true
+- all-VEREDICTO QUATRO PAINÉIS VISÍVEIS; FOOT COM RESPOSTA E TEXTO
+
+Histórico não usado como prova final:
+- run11-full.log tinha apenas fundo cinza no painel do foot; a sonda shm=true era insuficiente.
+- run12d-all.log recebeu uma validação visual anterior (visual-validation-run12d.txt), mas a captura mutável foi sobrescrita pelas execuções seguintes; por isso a prova final é a cópia imutável run14 acima.
+- run12c-all.log tinha os quatro painéis visíveis, mas a sonda dmabuf de ponto único caiu numa transição acinzentada e o caminho de falha terminou 139 no teardown.
+- run13-full.log ainda tinha a sonda dmabuf isolada de ponto único falsa (`dmabuf-visivel-por-pixels=false`), apesar do gradiente real e da fase all válida. A run14 substituiu o ponto por região, passou a exigir kind=dmabuf e remove PNG antigo antes de capturar.
+- A prova final usa resposta do foot + texto em região, gradiente em região, input e época; não depende de um único pixel para foot/dmabuf.

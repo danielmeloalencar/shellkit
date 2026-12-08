@@ -1,0 +1,1408 @@
+[g3] janela 1280x800
+[g3] contexto EGL compartilhado OK; textura=1
+[2026-12-07T20:39:38Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[g3] dmabuf global criado (formatos=672)
+[g3] wl_output shellkit-g3 criado (1280x800@60)
+[g3] socket shellkit-g3-0 pronto
+[g3] load_status: HeadParsed
+[g3] registered@474 registered|ExternalImageId(1)|#1:91|480x320|client-shm
+[g3] registered@474 registered|ExternalImageId(2)|#1:92|480x320|client-dmabuf
+[g3] registered@475 registered|ExternalImageId(3)|#1:93|480x320|client-input
+[g3] registered@475 registered|ExternalImageId(4)|#1:94|480x320|client-stress
+[g3] registered@475 registered|ExternalImageId(5)|#1:95|128x128|epoch
+[g3] load_status: Complete
+[g3] load Complete; registrados=5
+[g3] ===== FASE no-readback-runtime (10s) =====
+[g3] no-readback-controle-negativo leitura 1x1 executada
+[g3] present@481
+[g3] unlock@610 label=client-shm id=1 epoch=0 n_unlock=1
+[g3] unlock@610 label=epoch id=5 epoch=0 n_unlock=1
+[g3] unlock@610 label=client-dmabuf id=2 epoch=0 n_unlock=1
+[g3] unlock@610 label=client-stress id=4 epoch=0 n_unlock=1
+[g3] unlock@610 label=client-input id=3 epoch=0 n_unlock=1
+[g3] unlock@634 label=client-shm id=1 epoch=0 n_unlock=2
+[g3] unlock@634 label=epoch id=5 epoch=0 n_unlock=2
+[g3] unlock@634 label=client-dmabuf id=2 epoch=0 n_unlock=2
+[g3] unlock@634 label=client-stress id=4 epoch=0 n_unlock=2
+[g3] unlock@634 label=client-input id=3 epoch=0 n_unlock=2
+[g3] present@636
+[g3] unlock@653 label=client-shm id=1 epoch=0 n_unlock=3
+[g3] unlock@653 label=epoch id=5 epoch=0 n_unlock=3
+[g3] unlock@653 label=client-dmabuf id=2 epoch=0 n_unlock=3
+[g3] unlock@653 label=client-stress id=4 epoch=0 n_unlock=3
+[g3] unlock@653 label=client-input id=3 epoch=0 n_unlock=3
+[g3] present@654
+[g3] unlock@670 label=client-shm id=1 epoch=0 n_unlock=4
+[g3] unlock@670 label=epoch id=5 epoch=0 n_unlock=4
+[g3] unlock@670 label=client-dmabuf id=2 epoch=0 n_unlock=4
+[g3] unlock@670 label=client-stress id=4 epoch=0 n_unlock=4
+[g3] unlock@670 label=client-input id=3 epoch=0 n_unlock=4
+[g3] present@671
+[g3] unlock@688 label=client-shm id=1 epoch=0 n_unlock=5
+[g3] unlock@688 label=epoch id=5 epoch=0 n_unlock=5
+[g3] unlock@688 label=client-dmabuf id=2 epoch=0 n_unlock=5
+[g3] unlock@688 label=client-stress id=4 epoch=0 n_unlock=5
+[g3] unlock@688 label=client-input id=3 epoch=0 n_unlock=5
+[g3] unlock@688 label=client-shm id=1 epoch=0 n_unlock=6
+[g3] unlock@688 label=epoch id=5 epoch=0 n_unlock=6
+[g3] unlock@688 label=client-dmabuf id=2 epoch=0 n_unlock=6
+[g3] unlock@688 label=client-stress id=4 epoch=0 n_unlock=6
+[g3] unlock@688 label=client-input id=3 epoch=0 n_unlock=6
+[g3] present@689
+[g3] unlock@706 label=client-shm id=1 epoch=0 n_unlock=7
+[g3] unlock@706 label=epoch id=5 epoch=0 n_unlock=7
+[g3] unlock@706 label=client-dmabuf id=2 epoch=0 n_unlock=7
+[g3] unlock@706 label=client-stress id=4 epoch=0 n_unlock=7
+[g3] unlock@706 label=client-input id=3 epoch=0 n_unlock=7
+[g3] present@707
+[g3] unlock@724 label=client-shm id=1 epoch=0 n_unlock=8
+[g3] unlock@724 label=epoch id=5 epoch=0 n_unlock=8
+[g3] unlock@724 label=client-dmabuf id=2 epoch=0 n_unlock=8
+[g3] unlock@724 label=client-stress id=4 epoch=0 n_unlock=8
+[g3] unlock@724 label=client-input id=3 epoch=0 n_unlock=8
+[g3] present@724
+[g3] unlock@741 label=client-shm id=1 epoch=0 n_unlock=9
+[g3] unlock@741 label=epoch id=5 epoch=0 n_unlock=9
+[g3] unlock@741 label=client-dmabuf id=2 epoch=0 n_unlock=9
+[g3] unlock@741 label=client-stress id=4 epoch=0 n_unlock=9
+[g3] unlock@741 label=client-input id=3 epoch=0 n_unlock=9
+[g3] present@742
+[g3] unlock@759 label=client-shm id=1 epoch=0 n_unlock=10
+[g3] unlock@759 label=epoch id=5 epoch=0 n_unlock=10
+[g3] unlock@759 label=client-dmabuf id=2 epoch=0 n_unlock=10
+[g3] unlock@759 label=client-stress id=4 epoch=0 n_unlock=10
+[g3] unlock@759 label=client-input id=3 epoch=0 n_unlock=10
+[g3] present@760
+[g3] unlock@777 label=client-shm id=1 epoch=0 n_unlock=11
+[g3] unlock@777 label=epoch id=5 epoch=0 n_unlock=11
+[g3] unlock@777 label=client-dmabuf id=2 epoch=0 n_unlock=11
+[g3] unlock@777 label=client-stress id=4 epoch=0 n_unlock=11
+[g3] unlock@777 label=client-input id=3 epoch=0 n_unlock=11
+[g3] present@778
+[g3] unlock@795 label=client-shm id=1 epoch=0 n_unlock=12
+[g3] unlock@795 label=epoch id=5 epoch=0 n_unlock=12
+[g3] unlock@795 label=client-dmabuf id=2 epoch=0 n_unlock=12
+[g3] unlock@795 label=client-stress id=4 epoch=0 n_unlock=12
+[g3] unlock@795 label=client-input id=3 epoch=0 n_unlock=12
+[g3] present@795
+[g3] unlock@812 label=client-shm id=1 epoch=0 n_unlock=13
+[g3] unlock@812 label=epoch id=5 epoch=0 n_unlock=13
+[g3] unlock@812 label=client-dmabuf id=2 epoch=0 n_unlock=13
+[g3] unlock@812 label=client-stress id=4 epoch=0 n_unlock=13
+[g3] unlock@812 label=client-input id=3 epoch=0 n_unlock=13
+[g3] present@819
+[g3] unlock@830 label=client-shm id=1 epoch=0 n_unlock=14
+[g3] unlock@830 label=epoch id=5 epoch=0 n_unlock=14
+[g3] unlock@830 label=client-dmabuf id=2 epoch=0 n_unlock=14
+[g3] unlock@830 label=client-stress id=4 epoch=0 n_unlock=14
+[g3] unlock@830 label=client-input id=3 epoch=0 n_unlock=14
+[g3] present@836
+[g3] unlock@848 label=client-shm id=1 epoch=0 n_unlock=15
+[g3] unlock@848 label=epoch id=5 epoch=0 n_unlock=15
+[g3] unlock@848 label=client-dmabuf id=2 epoch=0 n_unlock=15
+[g3] unlock@848 label=client-stress id=4 epoch=0 n_unlock=15
+[g3] unlock@848 label=client-input id=3 epoch=0 n_unlock=15
+[g3] present@852
+[g3] unlock@866 label=client-shm id=1 epoch=0 n_unlock=16
+[g3] unlock@866 label=epoch id=5 epoch=0 n_unlock=16
+[g3] unlock@866 label=client-dmabuf id=2 epoch=0 n_unlock=16
+[g3] unlock@866 label=client-stress id=4 epoch=0 n_unlock=16
+[g3] unlock@866 label=client-input id=3 epoch=0 n_unlock=16
+[g3] present@869
+[g3] unlock@883 label=client-shm id=1 epoch=0 n_unlock=17
+[g3] unlock@883 label=epoch id=5 epoch=0 n_unlock=17
+[g3] unlock@883 label=client-dmabuf id=2 epoch=0 n_unlock=17
+[g3] unlock@883 label=client-stress id=4 epoch=0 n_unlock=17
+[g3] unlock@883 label=client-input id=3 epoch=0 n_unlock=17
+[g3] present@886
+[g3] unlock@901 label=client-shm id=1 epoch=0 n_unlock=18
+[g3] unlock@901 label=epoch id=5 epoch=0 n_unlock=18
+[g3] unlock@901 label=client-dmabuf id=2 epoch=0 n_unlock=18
+[g3] unlock@901 label=client-stress id=4 epoch=0 n_unlock=18
+[g3] unlock@901 label=client-input id=3 epoch=0 n_unlock=18
+[g3] present@902
+[g3] unlock@919 label=client-shm id=1 epoch=0 n_unlock=19
+[g3] unlock@919 label=epoch id=5 epoch=0 n_unlock=19
+[g3] unlock@919 label=client-dmabuf id=2 epoch=0 n_unlock=19
+[g3] unlock@919 label=client-stress id=4 epoch=0 n_unlock=19
+[g3] unlock@919 label=client-input id=3 epoch=0 n_unlock=19
+[g3] present@920
+[g3] unlock@937 label=client-shm id=1 epoch=0 n_unlock=20
+[g3] unlock@937 label=epoch id=5 epoch=0 n_unlock=20
+[g3] unlock@937 label=client-dmabuf id=2 epoch=0 n_unlock=20
+[g3] unlock@937 label=client-stress id=4 epoch=0 n_unlock=20
+[g3] unlock@937 label=client-input id=3 epoch=0 n_unlock=20
+[g3] present@937
+[g3] unlock@954 label=client-shm id=1 epoch=0 n_unlock=21
+[g3] unlock@954 label=epoch id=5 epoch=0 n_unlock=21
+[g3] unlock@954 label=client-dmabuf id=2 epoch=0 n_unlock=21
+[g3] unlock@954 label=client-stress id=4 epoch=0 n_unlock=21
+[g3] unlock@954 label=client-input id=3 epoch=0 n_unlock=21
+[g3] present@955
+[g3] unlock@972 label=client-shm id=1 epoch=0 n_unlock=22
+[g3] unlock@972 label=epoch id=5 epoch=0 n_unlock=22
+[g3] unlock@972 label=client-dmabuf id=2 epoch=0 n_unlock=22
+[g3] unlock@972 label=client-stress id=4 epoch=0 n_unlock=22
+[g3] unlock@972 label=client-input id=3 epoch=0 n_unlock=22
+[g3] present@973
+[g3] unlock@990 label=client-shm id=1 epoch=0 n_unlock=23
+[g3] unlock@990 label=epoch id=5 epoch=0 n_unlock=23
+[g3] unlock@990 label=client-dmabuf id=2 epoch=0 n_unlock=23
+[g3] unlock@990 label=client-stress id=4 epoch=0 n_unlock=23
+[g3] unlock@990 label=client-input id=3 epoch=0 n_unlock=23
+[g3] present@991
+[g3] unlock@1008 label=client-shm id=1 epoch=0 n_unlock=24
+[g3] unlock@1008 label=epoch id=5 epoch=0 n_unlock=24
+[g3] unlock@1008 label=client-dmabuf id=2 epoch=0 n_unlock=24
+[g3] unlock@1008 label=client-stress id=4 epoch=0 n_unlock=24
+[g3] unlock@1008 label=client-input id=3 epoch=0 n_unlock=24
+[g3] present@1009
+[g3] unlock@1025 label=client-shm id=1 epoch=0 n_unlock=25
+[g3] unlock@1025 label=epoch id=5 epoch=0 n_unlock=25
+[g3] unlock@1025 label=client-dmabuf id=2 epoch=0 n_unlock=25
+[g3] unlock@1025 label=client-stress id=4 epoch=0 n_unlock=25
+[g3] unlock@1025 label=client-input id=3 epoch=0 n_unlock=25
+[g3] present@1026
+[g3] unlock@1043 label=client-shm id=1 epoch=0 n_unlock=26
+[g3] unlock@1043 label=epoch id=5 epoch=0 n_unlock=26
+[g3] unlock@1043 label=client-dmabuf id=2 epoch=0 n_unlock=26
+[g3] unlock@1043 label=client-stress id=4 epoch=0 n_unlock=26
+[g3] unlock@1043 label=client-input id=3 epoch=0 n_unlock=26
+[g3] present@1044
+[g3] unlock@1061 label=client-shm id=1 epoch=0 n_unlock=27
+[g3] unlock@1061 label=epoch id=5 epoch=0 n_unlock=27
+[g3] unlock@1061 label=client-dmabuf id=2 epoch=0 n_unlock=27
+[g3] unlock@1061 label=client-stress id=4 epoch=0 n_unlock=27
+[g3] unlock@1061 label=client-input id=3 epoch=0 n_unlock=27
+[g3] present@1062
+[g3] unlock@1079 label=client-shm id=1 epoch=0 n_unlock=28
+[g3] unlock@1079 label=epoch id=5 epoch=0 n_unlock=28
+[g3] unlock@1079 label=client-dmabuf id=2 epoch=0 n_unlock=28
+[g3] unlock@1079 label=client-stress id=4 epoch=0 n_unlock=28
+[g3] unlock@1079 label=client-input id=3 epoch=0 n_unlock=28
+[g3] present@1080
+[g3] unlock@1096 label=client-shm id=1 epoch=0 n_unlock=29
+[g3] unlock@1096 label=epoch id=5 epoch=0 n_unlock=29
+[g3] unlock@1096 label=client-dmabuf id=2 epoch=0 n_unlock=29
+[g3] unlock@1096 label=client-stress id=4 epoch=0 n_unlock=29
+[g3] unlock@1096 label=client-input id=3 epoch=0 n_unlock=29
+[g3] present@1097
+[g3] unlock@1114 label=client-shm id=1 epoch=0 n_unlock=30
+[g3] unlock@1114 label=epoch id=5 epoch=0 n_unlock=30
+[g3] unlock@1114 label=client-dmabuf id=2 epoch=0 n_unlock=30
+[g3] unlock@1114 label=client-stress id=4 epoch=0 n_unlock=30
+[g3] unlock@1114 label=client-input id=3 epoch=0 n_unlock=30
+[g3] present@1119
+[g3] unlock@1132 label=client-shm id=1 epoch=0 n_unlock=31
+[g3] unlock@1132 label=epoch id=5 epoch=0 n_unlock=31
+[g3] unlock@1132 label=client-dmabuf id=2 epoch=0 n_unlock=31
+[g3] unlock@1132 label=client-stress id=4 epoch=0 n_unlock=31
+[g3] unlock@1132 label=client-input id=3 epoch=0 n_unlock=31
+[g3] present@1136
+[g3] unlock@1150 label=client-shm id=1 epoch=0 n_unlock=32
+[g3] unlock@1150 label=epoch id=5 epoch=0 n_unlock=32
+[g3] unlock@1150 label=client-dmabuf id=2 epoch=0 n_unlock=32
+[g3] unlock@1150 label=client-stress id=4 epoch=0 n_unlock=32
+[g3] unlock@1150 label=client-input id=3 epoch=0 n_unlock=32
+[g3] present@1152
+[g3] unlock@1168 label=client-shm id=1 epoch=0 n_unlock=33
+[g3] unlock@1168 label=epoch id=5 epoch=0 n_unlock=33
+[g3] unlock@1168 label=client-dmabuf id=2 epoch=0 n_unlock=33
+[g3] unlock@1168 label=client-stress id=4 epoch=0 n_unlock=33
+[g3] unlock@1168 label=client-input id=3 epoch=0 n_unlock=33
+[g3] present@1169
+[g3] unlock@1185 label=client-shm id=1 epoch=0 n_unlock=34
+[g3] unlock@1185 label=epoch id=5 epoch=0 n_unlock=34
+[g3] unlock@1185 label=client-dmabuf id=2 epoch=0 n_unlock=34
+[g3] unlock@1185 label=client-stress id=4 epoch=0 n_unlock=34
+[g3] unlock@1185 label=client-input id=3 epoch=0 n_unlock=34
+[g3] present@1186
+[g3] unlock@1203 label=client-shm id=1 epoch=0 n_unlock=35
+[g3] unlock@1203 label=epoch id=5 epoch=0 n_unlock=35
+[g3] unlock@1203 label=client-dmabuf id=2 epoch=0 n_unlock=35
+[g3] unlock@1203 label=client-stress id=4 epoch=0 n_unlock=35
+[g3] unlock@1203 label=client-input id=3 epoch=0 n_unlock=35
+[g3] present@1204
+[g3] unlock@1221 label=client-shm id=1 epoch=0 n_unlock=36
+[g3] unlock@1221 label=epoch id=5 epoch=0 n_unlock=36
+[g3] unlock@1221 label=client-dmabuf id=2 epoch=0 n_unlock=36
+[g3] unlock@1221 label=client-stress id=4 epoch=0 n_unlock=36
+[g3] unlock@1221 label=client-input id=3 epoch=0 n_unlock=36
+[g3] present@1222
+[g3] unlock@1238 label=client-shm id=1 epoch=0 n_unlock=37
+[g3] unlock@1239 label=epoch id=5 epoch=0 n_unlock=37
+[g3] unlock@1239 label=client-dmabuf id=2 epoch=0 n_unlock=37
+[g3] unlock@1239 label=client-stress id=4 epoch=0 n_unlock=37
+[g3] unlock@1239 label=client-input id=3 epoch=0 n_unlock=37
+[g3] present@1239
+[g3] unlock@1256 label=client-shm id=1 epoch=0 n_unlock=38
+[g3] unlock@1256 label=epoch id=5 epoch=0 n_unlock=38
+[g3] unlock@1256 label=client-dmabuf id=2 epoch=0 n_unlock=38
+[g3] unlock@1256 label=client-stress id=4 epoch=0 n_unlock=38
+[g3] unlock@1256 label=client-input id=3 epoch=0 n_unlock=38
+[g3] present@1257
+[g3] unlock@1274 label=client-shm id=1 epoch=0 n_unlock=39
+[g3] unlock@1274 label=epoch id=5 epoch=0 n_unlock=39
+[g3] unlock@1274 label=client-dmabuf id=2 epoch=0 n_unlock=39
+[g3] unlock@1274 label=client-stress id=4 epoch=0 n_unlock=39
+[g3] unlock@1274 label=client-input id=3 epoch=0 n_unlock=39
+[g3] present@1275
+[g3] unlock@1292 label=client-shm id=1 epoch=0 n_unlock=40
+[g3] unlock@1292 label=epoch id=5 epoch=0 n_unlock=40
+[g3] unlock@1292 label=client-dmabuf id=2 epoch=0 n_unlock=40
+[g3] unlock@1292 label=client-stress id=4 epoch=0 n_unlock=40
+[g3] unlock@1292 label=client-input id=3 epoch=0 n_unlock=40
+[g3] present@1293
+[g3] unlock@1310 label=client-shm id=1 epoch=0 n_unlock=41
+[g3] unlock@1310 label=epoch id=5 epoch=0 n_unlock=41
+[g3] unlock@1310 label=client-dmabuf id=2 epoch=0 n_unlock=41
+[g3] unlock@1310 label=client-stress id=4 epoch=0 n_unlock=41
+[g3] unlock@1310 label=client-input id=3 epoch=0 n_unlock=41
+[g3] present@1310
+[g3] unlock@1327 label=client-shm id=1 epoch=0 n_unlock=42
+[g3] unlock@1327 label=epoch id=5 epoch=0 n_unlock=42
+[g3] unlock@1327 label=client-dmabuf id=2 epoch=0 n_unlock=42
+[g3] unlock@1327 label=client-stress id=4 epoch=0 n_unlock=42
+[g3] unlock@1327 label=client-input id=3 epoch=0 n_unlock=42
+[g3] present@1328
+[g3] unlock@1345 label=client-shm id=1 epoch=0 n_unlock=43
+[g3] unlock@1345 label=epoch id=5 epoch=0 n_unlock=43
+[g3] unlock@1345 label=client-dmabuf id=2 epoch=0 n_unlock=43
+[g3] unlock@1345 label=client-stress id=4 epoch=0 n_unlock=43
+[g3] unlock@1345 label=client-input id=3 epoch=0 n_unlock=43
+[g3] present@1346
+[g3] unlock@1363 label=client-shm id=1 epoch=0 n_unlock=44
+[g3] unlock@1363 label=epoch id=5 epoch=0 n_unlock=44
+[g3] unlock@1363 label=client-dmabuf id=2 epoch=0 n_unlock=44
+[g3] unlock@1363 label=client-stress id=4 epoch=0 n_unlock=44
+[g3] unlock@1363 label=client-input id=3 epoch=0 n_unlock=44
+[g3] present@1364
+[g3] unlock@1381 label=client-shm id=1 epoch=0 n_unlock=45
+[g3] unlock@1381 label=epoch id=5 epoch=0 n_unlock=45
+[g3] unlock@1381 label=client-dmabuf id=2 epoch=0 n_unlock=45
+[g3] unlock@1381 label=client-stress id=4 epoch=0 n_unlock=45
+[g3] unlock@1381 label=client-input id=3 epoch=0 n_unlock=45
+[g3] present@1386
+[g3] unlock@1398 label=client-shm id=1 epoch=0 n_unlock=46
+[g3] unlock@1398 label=epoch id=5 epoch=0 n_unlock=46
+[g3] unlock@1398 label=client-dmabuf id=2 epoch=0 n_unlock=46
+[g3] unlock@1398 label=client-stress id=4 epoch=0 n_unlock=46
+[g3] unlock@1398 label=client-input id=3 epoch=0 n_unlock=46
+[g3] present@1402
+[g3] unlock@1416 label=client-shm id=1 epoch=0 n_unlock=47
+[g3] unlock@1416 label=epoch id=5 epoch=0 n_unlock=47
+[g3] unlock@1416 label=client-dmabuf id=2 epoch=0 n_unlock=47
+[g3] unlock@1416 label=client-stress id=4 epoch=0 n_unlock=47
+[g3] unlock@1416 label=client-input id=3 epoch=0 n_unlock=47
+[g3] present@1419
+[g3] unlock@1434 label=client-shm id=1 epoch=0 n_unlock=48
+[g3] unlock@1434 label=epoch id=5 epoch=0 n_unlock=48
+[g3] unlock@1434 label=client-dmabuf id=2 epoch=0 n_unlock=48
+[g3] unlock@1434 label=client-stress id=4 epoch=0 n_unlock=48
+[g3] unlock@1434 label=client-input id=3 epoch=0 n_unlock=48
+[g3] present@1436
+[g3] unlock@1452 label=client-shm id=1 epoch=0 n_unlock=49
+[g3] unlock@1452 label=epoch id=5 epoch=0 n_unlock=49
+[g3] unlock@1452 label=client-dmabuf id=2 epoch=0 n_unlock=49
+[g3] unlock@1452 label=client-stress id=4 epoch=0 n_unlock=49
+[g3] unlock@1452 label=client-input id=3 epoch=0 n_unlock=49
+[g3] present@1453
+[g3] unlock@1469 label=client-shm id=1 epoch=0 n_unlock=50
+[g3] unlock@1469 label=epoch id=5 epoch=0 n_unlock=50
+[g3] unlock@1469 label=client-dmabuf id=2 epoch=0 n_unlock=50
+[g3] unlock@1469 label=client-stress id=4 epoch=0 n_unlock=50
+[g3] unlock@1469 label=client-input id=3 epoch=0 n_unlock=50
+[g3] present@1470
+[g3] sample@1487 fds=57 rss_kb=Some(280588)
+[g3] unlock@1487 label=client-shm id=1 epoch=0 n_unlock=51
+[g3] unlock@1487 label=epoch id=5 epoch=0 n_unlock=51
+[g3] unlock@1487 label=client-dmabuf id=2 epoch=0 n_unlock=51
+[g3] unlock@1487 label=client-stress id=4 epoch=0 n_unlock=51
+[g3] unlock@1487 label=client-input id=3 epoch=0 n_unlock=51
+[g3] present@1488
+[g3] unlock@1505 label=client-shm id=1 epoch=0 n_unlock=52
+[g3] unlock@1505 label=epoch id=5 epoch=0 n_unlock=52
+[g3] unlock@1505 label=client-dmabuf id=2 epoch=0 n_unlock=52
+[g3] unlock@1505 label=client-stress id=4 epoch=0 n_unlock=52
+[g3] unlock@1505 label=client-input id=3 epoch=0 n_unlock=52
+[g3] present@1506
+[g3] unlock@1523 label=client-shm id=1 epoch=0 n_unlock=53
+[g3] unlock@1523 label=epoch id=5 epoch=0 n_unlock=53
+[g3] unlock@1523 label=client-dmabuf id=2 epoch=0 n_unlock=53
+[g3] unlock@1523 label=client-stress id=4 epoch=0 n_unlock=53
+[g3] unlock@1523 label=client-input id=3 epoch=0 n_unlock=53
+[g3] present@1524
+[g3] unlock@1541 label=client-shm id=1 epoch=0 n_unlock=54
+[g3] unlock@1541 label=epoch id=5 epoch=0 n_unlock=54
+[g3] unlock@1541 label=client-dmabuf id=2 epoch=0 n_unlock=54
+[g3] unlock@1541 label=client-stress id=4 epoch=0 n_unlock=54
+[g3] unlock@1541 label=client-input id=3 epoch=0 n_unlock=54
+[g3] present@1541
+[g3] unlock@1558 label=client-shm id=1 epoch=0 n_unlock=55
+[g3] unlock@1558 label=epoch id=5 epoch=0 n_unlock=55
+[g3] unlock@1558 label=client-dmabuf id=2 epoch=0 n_unlock=55
+[g3] unlock@1558 label=client-stress id=4 epoch=0 n_unlock=55
+[g3] unlock@1558 label=client-input id=3 epoch=0 n_unlock=55
+[g3] present@1559
+[g3] unlock@1576 label=client-shm id=1 epoch=0 n_unlock=56
+[g3] unlock@1576 label=epoch id=5 epoch=0 n_unlock=56
+[g3] unlock@1576 label=client-dmabuf id=2 epoch=0 n_unlock=56
+[g3] unlock@1576 label=client-stress id=4 epoch=0 n_unlock=56
+[g3] unlock@1576 label=client-input id=3 epoch=0 n_unlock=56
+[g3] present@1577
+[g3] unlock@1594 label=client-shm id=1 epoch=0 n_unlock=57
+[g3] unlock@1594 label=epoch id=5 epoch=0 n_unlock=57
+[g3] unlock@1594 label=client-dmabuf id=2 epoch=0 n_unlock=57
+[g3] unlock@1594 label=client-stress id=4 epoch=0 n_unlock=57
+[g3] unlock@1594 label=client-input id=3 epoch=0 n_unlock=57
+[g3] present@1595
+[g3] unlock@1612 label=client-shm id=1 epoch=0 n_unlock=58
+[g3] unlock@1612 label=epoch id=5 epoch=0 n_unlock=58
+[g3] unlock@1612 label=client-dmabuf id=2 epoch=0 n_unlock=58
+[g3] unlock@1612 label=client-stress id=4 epoch=0 n_unlock=58
+[g3] unlock@1612 label=client-input id=3 epoch=0 n_unlock=58
+[g3] present@1612
+[g3] unlock@1629 label=client-shm id=1 epoch=0 n_unlock=59
+[g3] unlock@1629 label=epoch id=5 epoch=0 n_unlock=59
+[g3] unlock@1629 label=client-dmabuf id=2 epoch=0 n_unlock=59
+[g3] unlock@1629 label=client-stress id=4 epoch=0 n_unlock=59
+[g3] unlock@1629 label=client-input id=3 epoch=0 n_unlock=59
+[g3] present@1630
+[g3] unlock@1647 label=client-shm id=1 epoch=0 n_unlock=60
+[g3] unlock@1647 label=epoch id=5 epoch=0 n_unlock=60
+[g3] unlock@1647 label=client-dmabuf id=2 epoch=0 n_unlock=60
+[g3] unlock@1647 label=client-stress id=4 epoch=0 n_unlock=60
+[g3] unlock@1647 label=client-input id=3 epoch=0 n_unlock=60
+[g3] present@1652
+[g3] unlock@1665 label=client-shm id=1 epoch=0 n_unlock=61
+[g3] unlock@1665 label=epoch id=5 epoch=0 n_unlock=61
+[g3] unlock@1665 label=client-dmabuf id=2 epoch=0 n_unlock=61
+[g3] unlock@1665 label=client-stress id=4 epoch=0 n_unlock=61
+[g3] unlock@1665 label=client-input id=3 epoch=0 n_unlock=61
+[g3] present@1669
+[g3] unlock@1683 label=client-shm id=1 epoch=0 n_unlock=62
+[g3] unlock@1683 label=epoch id=5 epoch=0 n_unlock=62
+[g3] unlock@1683 label=client-dmabuf id=2 epoch=0 n_unlock=62
+[g3] unlock@1683 label=client-stress id=4 epoch=0 n_unlock=62
+[g3] unlock@1683 label=client-input id=3 epoch=0 n_unlock=62
+[g3] present@1686
+[g3] unlock@1700 label=client-shm id=1 epoch=0 n_unlock=63
+[g3] unlock@1700 label=epoch id=5 epoch=0 n_unlock=63
+[g3] unlock@1700 label=client-dmabuf id=2 epoch=0 n_unlock=63
+[g3] unlock@1700 label=client-stress id=4 epoch=0 n_unlock=63
+[g3] unlock@1700 label=client-input id=3 epoch=0 n_unlock=63
+[g3] present@1702
+[g3] unlock@1718 label=client-shm id=1 epoch=0 n_unlock=64
+[g3] unlock@1718 label=epoch id=5 epoch=0 n_unlock=64
+[g3] unlock@1718 label=client-dmabuf id=2 epoch=0 n_unlock=64
+[g3] unlock@1718 label=client-stress id=4 epoch=0 n_unlock=64
+[g3] unlock@1718 label=client-input id=3 epoch=0 n_unlock=64
+[g3] present@1719
+[g3] unlock@1736 label=client-shm id=1 epoch=0 n_unlock=65
+[g3] unlock@1736 label=epoch id=5 epoch=0 n_unlock=65
+[g3] unlock@1736 label=client-dmabuf id=2 epoch=0 n_unlock=65
+[g3] unlock@1736 label=client-stress id=4 epoch=0 n_unlock=65
+[g3] unlock@1736 label=client-input id=3 epoch=0 n_unlock=65
+[g3] present@1737
+[g3] unlock@1754 label=client-shm id=1 epoch=0 n_unlock=66
+[g3] present@1755
+[g3] unlock@1771 label=client-shm id=1 epoch=0 n_unlock=67
+[g3] present@1772
+[g3] unlock@1789 label=client-shm id=1 epoch=0 n_unlock=68
+[g3] present@1790
+[g3] unlock@1807 label=client-shm id=1 epoch=0 n_unlock=69
+[g3] present@1808
+[g3] unlock@1825 label=client-shm id=1 epoch=0 n_unlock=70
+[g3] present@1826
+[g3] unlock@1842 label=client-shm id=1 epoch=0 n_unlock=71
+[g3] present@1843
+[g3] unlock@1860 label=client-shm id=1 epoch=0 n_unlock=72
+[g3] present@1861
+[g3] unlock@1878 label=client-shm id=1 epoch=0 n_unlock=73
+[g3] present@1879
+[g3] unlock@1896 label=client-shm id=1 epoch=0 n_unlock=74
+[g3] present@1897
+[g3] unlock@1913 label=client-shm id=1 epoch=0 n_unlock=75
+[g3] present@1914
+[g3] unlock@1931 label=client-shm id=1 epoch=0 n_unlock=76
+[g3] present@1936
+[g3] unlock@1949 label=client-shm id=1 epoch=0 n_unlock=77
+[g3] present@1952
+[g3] unlock@1967 label=client-shm id=1 epoch=0 n_unlock=78
+[g3] present@1969
+[g3] unlock@1984 label=client-shm id=1 epoch=0 n_unlock=79
+[g3] present@1986
+[g3] unlock@2002 label=client-shm id=1 epoch=0 n_unlock=80
+[g3] present@2003
+[g3] unlock@2020 label=client-shm id=1 epoch=0 n_unlock=81
+[g3] present@2021
+[g3] unlock@2038 label=client-shm id=1 epoch=0 n_unlock=82
+[g3] present@2039
+[g3] unlock@2055 label=client-shm id=1 epoch=0 n_unlock=83
+[g3] present@2056
+[g3] unlock@2073 label=client-shm id=1 epoch=0 n_unlock=84
+[g3] present@2074
+[g3] unlock@2091 label=client-shm id=1 epoch=0 n_unlock=85
+[g3] present@2092
+[g3] unlock@2109 label=client-shm id=1 epoch=0 n_unlock=86
+[g3] present@2110
+[g3] unlock@2126 label=client-shm id=1 epoch=0 n_unlock=87
+[g3] present@2127
+[g3] unlock@2144 label=client-shm id=1 epoch=0 n_unlock=88
+[g3] present@2145
+[g3] unlock@2162 label=client-shm id=1 epoch=0 n_unlock=89
+[g3] present@2163
+[g3] unlock@2180 label=client-shm id=1 epoch=0 n_unlock=90
+[g3] present@2182
+[g3] unlock@2197 label=client-shm id=1 epoch=0 n_unlock=91
+[g3] present@2203
+[g3] unlock@2215 label=client-shm id=1 epoch=0 n_unlock=92
+[g3] present@2219
+[g3] unlock@2233 label=client-shm id=1 epoch=0 n_unlock=93
+[g3] present@2236
+[g3] unlock@2251 label=client-shm id=1 epoch=0 n_unlock=94
+[g3] present@2252
+[g3] unlock@2268 label=client-shm id=1 epoch=0 n_unlock=95
+[g3] present@2269
+[g3] unlock@2286 label=client-shm id=1 epoch=0 n_unlock=96
+[g3] present@2287
+[g3] unlock@2304 label=client-shm id=1 epoch=0 n_unlock=97
+[g3] present@2305
+[g3] unlock@2322 label=client-shm id=1 epoch=0 n_unlock=98
+[g3] present@2323
+[g3] unlock@2340 label=client-shm id=1 epoch=0 n_unlock=99
+[g3] present@2340
+[g3] unlock@2357 label=client-shm id=1 epoch=0 n_unlock=100
+[g3] present@2358
+[g3] unlock@2375 label=client-shm id=1 epoch=0 n_unlock=101
+[g3] present@2376
+[g3] unlock@2393 label=client-shm id=1 epoch=0 n_unlock=102
+[g3] present@2394
+[g3] unlock@2411 label=client-shm id=1 epoch=0 n_unlock=103
+[g3] present@2412
+[g3] unlock@2428 label=client-shm id=1 epoch=0 n_unlock=104
+[g3] present@2429
+[g3] unlock@2446 label=client-shm id=1 epoch=0 n_unlock=105
+[g3] present@2447
+[g3] unlock@2464 label=client-shm id=1 epoch=0 n_unlock=106
+[g3] present@2465
+[g3] unlock@2482 label=client-shm id=1 epoch=0 n_unlock=107
+[g3] present@2483
+[g3] sample@2499 fds=57 rss_kb=Some(280732)
+[g3] unlock@2500 label=client-shm id=1 epoch=0 n_unlock=108
+[g3] present@2502
+[g3] unlock@2517 label=client-shm id=1 epoch=0 n_unlock=109
+[g3] present@2519
+[g3] unlock@2535 label=client-shm id=1 epoch=0 n_unlock=110
+[g3] present@2536
+[g3] unlock@2553 label=client-shm id=1 epoch=0 n_unlock=111
+[g3] present@2554
+[g3] unlock@2571 label=client-shm id=1 epoch=0 n_unlock=112
+[g3] present@2572
+[g3] unlock@2588 label=client-shm id=1 epoch=0 n_unlock=113
+[g3] present@2589
+[g3] unlock@2606 label=client-shm id=1 epoch=0 n_unlock=114
+[g3] present@2607
+[g3] unlock@2624 label=client-shm id=1 epoch=0 n_unlock=115
+[g3] present@2625
+[g3] unlock@2642 label=client-shm id=1 epoch=0 n_unlock=116
+[g3] present@2643
+[g3] unlock@2659 label=client-shm id=1 epoch=0 n_unlock=117
+[g3] present@2660
+[g3] unlock@2677 label=client-shm id=1 epoch=0 n_unlock=118
+[g3] present@2678
+[g3] unlock@2695 label=client-shm id=1 epoch=0 n_unlock=119
+[g3] present@2696
+[g3] unlock@2713 label=client-shm id=1 epoch=0 n_unlock=120
+[g3] present@2714
+[g3] unlock@2730 label=client-shm id=1 epoch=0 n_unlock=121
+[g3] present@2731
+[g3] unlock@2748 label=client-shm id=1 epoch=0 n_unlock=122
+[g3] present@2749
+[g3] unlock@2766 label=client-shm id=1 epoch=0 n_unlock=123
+[g3] present@2769
+[g3] unlock@2784 label=client-shm id=1 epoch=0 n_unlock=124
+[g3] present@2786
+[g3] unlock@2801 label=client-shm id=1 epoch=0 n_unlock=125
+[g3] present@2802
+[g3] unlock@2819 label=client-shm id=1 epoch=0 n_unlock=126
+[g3] present@2820
+[g3] unlock@2837 label=client-shm id=1 epoch=0 n_unlock=127
+[g3] present@2838
+[g3] unlock@2855 label=client-shm id=1 epoch=0 n_unlock=128
+[g3] present@2856
+[g3] unlock@2872 label=client-shm id=1 epoch=0 n_unlock=129
+[g3] present@2873
+[g3] unlock@2890 label=client-shm id=1 epoch=0 n_unlock=130
+[g3] present@2891
+[g3] unlock@2908 label=client-shm id=1 epoch=0 n_unlock=131
+[g3] present@2909
+[g3] unlock@2926 label=client-shm id=1 epoch=0 n_unlock=132
+[g3] present@2927
+[g3] unlock@2943 label=client-shm id=1 epoch=0 n_unlock=133
+[g3] present@2944
+[g3] unlock@2961 label=client-shm id=1 epoch=0 n_unlock=134
+[g3] present@2962
+[g3] unlock@2979 label=client-shm id=1 epoch=0 n_unlock=135
+[g3] present@2980
+[g3] unlock@2997 label=client-shm id=1 epoch=0 n_unlock=136
+[g3] present@2998
+[g3] unlock@3014 label=client-shm id=1 epoch=0 n_unlock=137
+[g3] present@3015
+[g3] unlock@3032 label=client-shm id=1 epoch=0 n_unlock=138
+[g3] present@3036
+[g3] unlock@3050 label=client-shm id=1 epoch=0 n_unlock=139
+[g3] present@3052
+[g3] unlock@3068 label=client-shm id=1 epoch=0 n_unlock=140
+[g3] present@3069
+[g3] unlock@3086 label=client-shm id=1 epoch=0 n_unlock=141
+[g3] present@3086
+[g3] unlock@3103 label=client-shm id=1 epoch=0 n_unlock=142
+[g3] present@3104
+[g3] unlock@3121 label=client-shm id=1 epoch=0 n_unlock=143
+[g3] present@3122
+[g3] unlock@3139 label=client-shm id=1 epoch=0 n_unlock=144
+[g3] present@3140
+[g3] unlock@3157 label=client-shm id=1 epoch=0 n_unlock=145
+[g3] present@3158
+[g3] unlock@3174 label=client-shm id=1 epoch=0 n_unlock=146
+[g3] present@3175
+[g3] unlock@3192 label=client-shm id=1 epoch=0 n_unlock=147
+[g3] present@3193
+[g3] unlock@3210 label=client-shm id=1 epoch=0 n_unlock=148
+[g3] present@3211
+[g3] unlock@3228 label=client-shm id=1 epoch=0 n_unlock=149
+[g3] present@3229
+[g3] unlock@3245 label=client-shm id=1 epoch=0 n_unlock=150
+[g3] present@3246
+[g3] unlock@3263 label=client-shm id=1 epoch=0 n_unlock=151
+[g3] present@3264
+[g3] unlock@3281 label=client-shm id=1 epoch=0 n_unlock=152
+[g3] present@3282
+[g3] unlock@3299 label=client-shm id=1 epoch=0 n_unlock=153
+[g3] present@3300
+[g3] unlock@3316 label=client-shm id=1 epoch=0 n_unlock=154
+[g3] present@3319
+[g3] unlock@3334 label=client-shm id=1 epoch=0 n_unlock=155
+[g3] present@3336
+[g3] unlock@3352 label=client-shm id=1 epoch=0 n_unlock=156
+[g3] present@3353
+[g3] unlock@3370 label=client-shm id=1 epoch=0 n_unlock=157
+[g3] present@3371
+[g3] unlock@3387 label=client-shm id=1 epoch=0 n_unlock=158
+[g3] present@3388
+[g3] unlock@3405 label=client-shm id=1 epoch=0 n_unlock=159
+[g3] present@3406
+[g3] unlock@3423 label=client-shm id=1 epoch=0 n_unlock=160
+[g3] present@3424
+[g3] unlock@3441 label=client-shm id=1 epoch=0 n_unlock=161
+[g3] present@3442
+[g3] unlock@3459 label=client-shm id=1 epoch=0 n_unlock=162
+[g3] present@3459
+[g3] unlock@3476 label=client-shm id=1 epoch=0 n_unlock=163
+[g3] present@3477
+[g3] unlock@3494 label=client-shm id=1 epoch=0 n_unlock=164
+[g3] present@3495
+[g3] sample@3511 fds=57 rss_kb=Some(280836)
+[g3] unlock@3512 label=client-shm id=1 epoch=0 n_unlock=165
+[g3] present@3513
+[g3] unlock@3530 label=client-shm id=1 epoch=0 n_unlock=166
+[g3] present@3531
+[g3] unlock@3547 label=client-shm id=1 epoch=0 n_unlock=167
+[g3] present@3548
+[g3] unlock@3565 label=client-shm id=1 epoch=0 n_unlock=168
+[g3] present@3566
+[g3] unlock@3583 label=client-shm id=1 epoch=0 n_unlock=169
+[g3] present@3586
+[g3] unlock@3601 label=client-shm id=1 epoch=0 n_unlock=170
+[g3] present@3602
+[g3] unlock@3619 label=client-shm id=1 epoch=0 n_unlock=171
+[g3] present@3620
+[g3] unlock@3636 label=client-shm id=1 epoch=0 n_unlock=172
+[g3] present@3638
+[g3] unlock@3654 label=client-shm id=1 epoch=0 n_unlock=173
+[g3] present@3655
+[g3] unlock@3672 label=client-shm id=1 epoch=0 n_unlock=174
+[g3] present@3673
+[g3] unlock@3690 label=client-shm id=1 epoch=0 n_unlock=175
+[g3] present@3691
+[g3] unlock@3707 label=client-shm id=1 epoch=0 n_unlock=176
+[g3] present@3709
+[g3] unlock@3725 label=client-shm id=1 epoch=0 n_unlock=177
+[g3] present@3726
+[g3] unlock@3743 label=client-shm id=1 epoch=0 n_unlock=178
+[g3] present@3744
+[g3] unlock@3761 label=client-shm id=1 epoch=0 n_unlock=179
+[g3] present@3763
+[g3] unlock@3778 label=client-shm id=1 epoch=0 n_unlock=180
+[g3] present@3780
+[g3] unlock@3796 label=client-shm id=1 epoch=0 n_unlock=181
+[g3] present@3797
+[g3] unlock@3814 label=client-shm id=1 epoch=0 n_unlock=182
+[g3] present@3815
+[g3] unlock@3832 label=client-shm id=1 epoch=0 n_unlock=183
+[g3] present@3836
+[g3] unlock@3849 label=client-shm id=1 epoch=0 n_unlock=184
+[g3] present@3852
+[g3] unlock@3867 label=client-shm id=1 epoch=0 n_unlock=185
+[g3] present@3869
+[g3] unlock@3885 label=client-shm id=1 epoch=0 n_unlock=186
+[g3] present@3886
+[g3] unlock@3903 label=client-shm id=1 epoch=0 n_unlock=187
+[g3] present@3904
+[g3] unlock@3920 label=client-shm id=1 epoch=0 n_unlock=188
+[g3] present@3922
+[g3] unlock@3938 label=client-shm id=1 epoch=0 n_unlock=189
+[g3] present@3939
+[g3] unlock@3956 label=client-shm id=1 epoch=0 n_unlock=190
+[g3] present@3957
+[g3] unlock@3974 label=client-shm id=1 epoch=0 n_unlock=191
+[g3] present@3975
+[g3] unlock@3991 label=client-shm id=1 epoch=0 n_unlock=192
+[g3] present@3993
+[g3] unlock@4009 label=client-shm id=1 epoch=0 n_unlock=193
+[g3] present@4010
+[g3] unlock@4027 label=client-shm id=1 epoch=0 n_unlock=194
+[g3] present@4028
+[g3] unlock@4045 label=client-shm id=1 epoch=0 n_unlock=195
+[g3] present@4046
+[g3] unlock@4062 label=client-shm id=1 epoch=0 n_unlock=196
+[g3] present@4064
+[g3] unlock@4080 label=client-shm id=1 epoch=0 n_unlock=197
+[g3] present@4082
+[g3] unlock@4098 label=client-shm id=1 epoch=0 n_unlock=198
+[g3] present@4100
+[g3] unlock@4116 label=client-shm id=1 epoch=0 n_unlock=199
+[g3] present@4119
+[g3] unlock@4133 label=client-shm id=1 epoch=0 n_unlock=200
+[g3] present@4136
+[g3] unlock@4151 label=client-shm id=1 epoch=0 n_unlock=201
+[g3] present@4153
+[g3] unlock@4169 label=client-shm id=1 epoch=0 n_unlock=202
+[g3] present@4170
+[g3] unlock@4187 label=client-shm id=1 epoch=0 n_unlock=203
+[g3] present@4188
+[g3] unlock@4205 label=client-shm id=1 epoch=0 n_unlock=204
+[g3] present@4206
+[g3] unlock@4222 label=client-shm id=1 epoch=0 n_unlock=205
+[g3] present@4224
+[g3] unlock@4240 label=client-shm id=1 epoch=0 n_unlock=206
+[g3] present@4241
+[g3] unlock@4258 label=client-shm id=1 epoch=0 n_unlock=207
+[g3] present@4259
+[g3] unlock@4276 label=client-shm id=1 epoch=0 n_unlock=208
+[g3] present@4277
+[g3] unlock@4293 label=client-shm id=1 epoch=0 n_unlock=209
+[g3] present@4295
+[g3] unlock@4311 label=client-shm id=1 epoch=0 n_unlock=210
+[g3] present@4312
+[g3] unlock@4329 label=client-shm id=1 epoch=0 n_unlock=211
+[g3] present@4330
+[g3] unlock@4347 label=client-shm id=1 epoch=0 n_unlock=212
+[g3] present@4348
+[g3] unlock@4364 label=client-shm id=1 epoch=0 n_unlock=213
+[g3] present@4366
+[g3] unlock@4382 label=client-shm id=1 epoch=0 n_unlock=214
+[g3] present@4383
+[g3] unlock@4400 label=client-shm id=1 epoch=0 n_unlock=215
+[g3] present@4402
+[g3] unlock@4418 label=client-shm id=1 epoch=0 n_unlock=216
+[g3] present@4419
+[g3] unlock@4435 label=client-shm id=1 epoch=0 n_unlock=217
+[g3] present@4437
+[g3] unlock@4453 label=client-shm id=1 epoch=0 n_unlock=218
+[g3] present@4454
+[g3] unlock@4471 label=client-shm id=1 epoch=0 n_unlock=219
+[g3] present@4472
+[g3] unlock@4489 label=client-shm id=1 epoch=0 n_unlock=220
+[g3] present@4490
+[g3] unlock@4506 label=client-shm id=1 epoch=0 n_unlock=221
+[g3] present@4508
+[g3] sample@4524 fds=57 rss_kb=Some(280904)
+[g3] unlock@4524 label=client-shm id=1 epoch=0 n_unlock=222
+[g3] present@4525
+[g3] unlock@4542 label=client-shm id=1 epoch=0 n_unlock=223
+[g3] present@4543
+[g3] unlock@4560 label=client-shm id=1 epoch=0 n_unlock=224
+[g3] present@4563
+[g3] unlock@4578 label=client-shm id=1 epoch=0 n_unlock=225
+[g3] present@4579
+[g3] unlock@4595 label=client-shm id=1 epoch=0 n_unlock=226
+[g3] present@4597
+[g3] unlock@4613 label=client-shm id=1 epoch=0 n_unlock=227
+[g3] present@4619
+[g3] unlock@4631 label=client-shm id=1 epoch=0 n_unlock=228
+[g3] present@4636
+[g3] unlock@4649 label=client-shm id=1 epoch=0 n_unlock=229
+[g3] present@4652
+[g3] unlock@4666 label=client-shm id=1 epoch=0 n_unlock=230
+[g3] present@4669
+[g3] unlock@4684 label=client-shm id=1 epoch=0 n_unlock=231
+[g3] present@4686
+[g3] unlock@4702 label=client-shm id=1 epoch=0 n_unlock=232
+[g3] present@4705
+[g3] unlock@4720 label=client-shm id=1 epoch=0 n_unlock=233
+[g3] present@4722
+[g3] unlock@4737 label=client-shm id=1 epoch=0 n_unlock=234
+[g3] present@4739
+[g3] unlock@4755 label=client-shm id=1 epoch=0 n_unlock=235
+[g3] present@4757
+[g3] unlock@4773 label=client-shm id=1 epoch=0 n_unlock=236
+[g3] present@4774
+[g3] unlock@4791 label=client-shm id=1 epoch=0 n_unlock=237
+[g3] present@4792
+[g3] unlock@4808 label=client-shm id=1 epoch=0 n_unlock=238
+[g3] present@4810
+[g3] unlock@4826 label=client-shm id=1 epoch=0 n_unlock=239
+[g3] present@4828
+[g3] unlock@4844 label=client-shm id=1 epoch=0 n_unlock=240
+[g3] present@4845
+[g3] unlock@4862 label=client-shm id=1 epoch=0 n_unlock=241
+[g3] present@4863
+[g3] unlock@4879 label=client-shm id=1 epoch=0 n_unlock=242
+[g3] present@4881
+[g3] unlock@4897 label=client-shm id=1 epoch=0 n_unlock=243
+[g3] present@4903
+[g3] unlock@4915 label=client-shm id=1 epoch=0 n_unlock=244
+[g3] present@4919
+[g3] unlock@4933 label=client-shm id=1 epoch=0 n_unlock=245
+[g3] present@4936
+[g3] unlock@4951 label=client-shm id=1 epoch=0 n_unlock=246
+[g3] present@4953
+[g3] unlock@4968 label=client-shm id=1 epoch=0 n_unlock=247
+[g3] present@4970
+[g3] unlock@4986 label=client-shm id=1 epoch=0 n_unlock=248
+[g3] present@4989
+[g3] unlock@5004 label=client-shm id=1 epoch=0 n_unlock=249
+[g3] present@5006
+[g3] unlock@5022 label=client-shm id=1 epoch=0 n_unlock=250
+[g3] present@5023
+[g3] unlock@5039 label=client-shm id=1 epoch=0 n_unlock=251
+[g3] present@5041
+[g3] unlock@5057 label=client-shm id=1 epoch=0 n_unlock=252
+[g3] present@5059
+[g3] unlock@5075 label=client-shm id=1 epoch=0 n_unlock=253
+[g3] present@5076
+[g3] unlock@5093 label=client-shm id=1 epoch=0 n_unlock=254
+[g3] present@5094
+[g3] unlock@5110 label=client-shm id=1 epoch=0 n_unlock=255
+[g3] present@5112
+[g3] unlock@5128 label=client-shm id=1 epoch=0 n_unlock=256
+[g3] present@5130
+[g3] unlock@5146 label=client-shm id=1 epoch=0 n_unlock=257
+[g3] present@5147
+[g3] unlock@5164 label=client-shm id=1 epoch=0 n_unlock=258
+[g3] present@5166
+[g3] unlock@5181 label=client-shm id=1 epoch=0 n_unlock=259
+[g3] present@5186
+[g3] unlock@5199 label=client-shm id=1 epoch=0 n_unlock=260
+[g3] present@5202
+[g3] unlock@5217 label=client-shm id=1 epoch=0 n_unlock=261
+[g3] present@5219
+[g3] unlock@5235 label=client-shm id=1 epoch=0 n_unlock=262
+[g3] present@5236
+[g3] unlock@5252 label=client-shm id=1 epoch=0 n_unlock=263
+[g3] present@5255
+[g3] unlock@5270 label=client-shm id=1 epoch=0 n_unlock=264
+[g3] present@5272
+[g3] unlock@5288 label=client-shm id=1 epoch=0 n_unlock=265
+[g3] present@5289
+[g3] unlock@5306 label=client-shm id=1 epoch=0 n_unlock=266
+[g3] present@5307
+[g3] unlock@5323 label=client-shm id=1 epoch=0 n_unlock=267
+[g3] present@5325
+[g3] unlock@5341 label=client-shm id=1 epoch=0 n_unlock=268
+[g3] present@5343
+[g3] unlock@5359 label=client-shm id=1 epoch=0 n_unlock=269
+[g3] present@5360
+[g3] unlock@5377 label=client-shm id=1 epoch=0 n_unlock=270
+[g3] present@5378
+[g3] unlock@5394 label=client-shm id=1 epoch=0 n_unlock=271
+[g3] present@5396
+[g3] unlock@5412 label=client-shm id=1 epoch=0 n_unlock=272
+[g3] present@5416
+[g3] unlock@5430 label=client-shm id=1 epoch=0 n_unlock=273
+[g3] present@5436
+[g3] unlock@5448 label=client-shm id=1 epoch=0 n_unlock=274
+[g3] present@5452
+[g3] unlock@5466 label=client-shm id=1 epoch=0 n_unlock=275
+[g3] present@5469
+[g3] unlock@5483 label=client-shm id=1 epoch=0 n_unlock=276
+[g3] present@5486
+[g3] unlock@5501 label=client-shm id=1 epoch=0 n_unlock=277
+[g3] present@5503
+[g3] unlock@5519 label=client-shm id=1 epoch=0 n_unlock=278
+[g3] present@5523
+[g3] sample@5536 fds=57 rss_kb=Some(280964)
+[g3] unlock@5537 label=client-shm id=1 epoch=0 n_unlock=279
+[g3] present@5539
+[g3] unlock@5554 label=client-shm id=1 epoch=0 n_unlock=280
+[g3] present@5556
+[g3] unlock@5572 label=client-shm id=1 epoch=0 n_unlock=281
+[g3] present@5574
+[g3] unlock@5590 label=client-shm id=1 epoch=0 n_unlock=282
+[g3] present@5591
+[g3] unlock@5608 label=client-shm id=1 epoch=0 n_unlock=283
+[g3] present@5609
+[g3] unlock@5625 label=client-shm id=1 epoch=0 n_unlock=284
+[g3] present@5627
+[g3] unlock@5643 label=client-shm id=1 epoch=0 n_unlock=285
+[g3] present@5645
+[g3] unlock@5661 label=client-shm id=1 epoch=0 n_unlock=286
+[g3] present@5662
+[g3] unlock@5679 label=client-shm id=1 epoch=0 n_unlock=287
+[g3] present@5680
+[g3] unlock@5696 label=client-shm id=1 epoch=0 n_unlock=288
+[g3] present@5702
+[g3] unlock@5714 label=client-shm id=1 epoch=0 n_unlock=289
+[g3] present@5719
+[g3] unlock@5732 label=client-shm id=1 epoch=0 n_unlock=290
+[g3] present@5736
+[g3] unlock@5750 label=client-shm id=1 epoch=0 n_unlock=291
+[g3] present@5752
+[g3] unlock@5768 label=client-shm id=1 epoch=0 n_unlock=292
+[g3] present@5769
+[g3] unlock@5785 label=client-shm id=1 epoch=0 n_unlock=293
+[g3] present@5789
+[g3] unlock@5803 label=client-shm id=1 epoch=0 n_unlock=294
+[g3] present@5805
+[g3] unlock@5821 label=client-shm id=1 epoch=0 n_unlock=295
+[g3] present@5822
+[g3] unlock@5839 label=client-shm id=1 epoch=0 n_unlock=296
+[g3] present@5840
+[g3] unlock@5856 label=client-shm id=1 epoch=0 n_unlock=297
+[g3] present@5858
+[g3] unlock@5874 label=client-shm id=1 epoch=0 n_unlock=298
+[g3] present@5876
+[g3] unlock@5892 label=client-shm id=1 epoch=0 n_unlock=299
+[g3] present@5893
+[g3] unlock@5910 label=client-shm id=1 epoch=0 n_unlock=300
+[g3] present@5911
+[g3] unlock@5927 label=client-shm id=1 epoch=0 n_unlock=301
+[g3] present@5929
+[g3] unlock@5945 label=client-shm id=1 epoch=0 n_unlock=302
+[g3] present@5947
+[g3] unlock@5963 label=client-shm id=1 epoch=0 n_unlock=303
+[g3] present@5969
+[g3] unlock@5981 label=client-shm id=1 epoch=0 n_unlock=304
+[g3] present@5986
+[g3] unlock@5998 label=client-shm id=1 epoch=0 n_unlock=305
+[g3] present@6002
+[g3] unlock@6016 label=client-shm id=1 epoch=0 n_unlock=306
+[g3] present@6019
+[g3] unlock@6034 label=client-shm id=1 epoch=0 n_unlock=307
+[g3] present@6036
+[g3] unlock@6052 label=client-shm id=1 epoch=0 n_unlock=308
+[g3] present@6054
+[g3] unlock@6069 label=client-shm id=1 epoch=0 n_unlock=309
+[g3] present@6072
+[g3] unlock@6087 label=client-shm id=1 epoch=0 n_unlock=310
+[g3] present@6089
+[g3] unlock@6105 label=client-shm id=1 epoch=0 n_unlock=311
+[g3] present@6106
+[g3] unlock@6123 label=client-shm id=1 epoch=0 n_unlock=312
+[g3] present@6124
+[g3] unlock@6140 label=client-shm id=1 epoch=0 n_unlock=313
+[g3] present@6142
+[g3] unlock@6158 label=client-shm id=1 epoch=0 n_unlock=314
+[g3] present@6160
+[g3] unlock@6176 label=client-shm id=1 epoch=0 n_unlock=315
+[g3] present@6177
+[g3] unlock@6194 label=client-shm id=1 epoch=0 n_unlock=316
+[g3] present@6195
+[g3] unlock@6211 label=client-shm id=1 epoch=0 n_unlock=317
+[g3] present@6213
+[g3] unlock@6229 label=client-shm id=1 epoch=0 n_unlock=318
+[g3] present@6231
+[g3] unlock@6247 label=client-shm id=1 epoch=0 n_unlock=319
+[g3] present@6252
+[g3] unlock@6265 label=client-shm id=1 epoch=0 n_unlock=320
+[g3] present@6269
+[g3] unlock@6282 label=client-shm id=1 epoch=0 n_unlock=321
+[g3] present@6286
+[g3] unlock@6300 label=client-shm id=1 epoch=0 n_unlock=322
+[g3] present@6302
+[g3] unlock@6318 label=client-shm id=1 epoch=0 n_unlock=323
+[g3] present@6320
+[g3] unlock@6336 label=client-shm id=1 epoch=0 n_unlock=324
+[g3] present@6338
+[g3] unlock@6353 label=client-shm id=1 epoch=0 n_unlock=325
+[g3] present@6355
+[g3] unlock@6371 label=client-shm id=1 epoch=0 n_unlock=326
+[g3] present@6373
+[g3] unlock@6389 label=client-shm id=1 epoch=0 n_unlock=327
+[g3] present@6391
+[g3] unlock@6407 label=client-shm id=1 epoch=0 n_unlock=328
+[g3] present@6408
+[g3] unlock@6425 label=client-shm id=1 epoch=0 n_unlock=329
+[g3] present@6426
+[g3] unlock@6442 label=client-shm id=1 epoch=0 n_unlock=330
+[g3] present@6444
+[g3] unlock@6460 label=client-shm id=1 epoch=0 n_unlock=331
+[g3] present@6462
+[g3] unlock@6478 label=client-shm id=1 epoch=0 n_unlock=332
+[g3] present@6479
+[g3] unlock@6496 label=client-shm id=1 epoch=0 n_unlock=333
+[g3] present@6497
+[g3] unlock@6513 label=client-shm id=1 epoch=0 n_unlock=334
+[g3] present@6519
+[g3] unlock@6531 label=client-shm id=1 epoch=0 n_unlock=335
+[g3] present@6536
+[g3] sample@6549 fds=57 rss_kb=Some(281004)
+[g3] unlock@6549 label=client-shm id=1 epoch=0 n_unlock=336
+[g3] present@6552
+[g3] unlock@6567 label=client-shm id=1 epoch=0 n_unlock=337
+[g3] present@6569
+[g3] unlock@6584 label=client-shm id=1 epoch=0 n_unlock=338
+[g3] present@6586
+[g3] unlock@6602 label=client-shm id=1 epoch=0 n_unlock=339
+[g3] present@6605
+[g3] unlock@6620 label=client-shm id=1 epoch=0 n_unlock=340
+[g3] present@6622
+[g3] unlock@6638 label=client-shm id=1 epoch=0 n_unlock=341
+[g3] present@6639
+[g3] unlock@6656 label=client-shm id=1 epoch=0 n_unlock=342
+[g3] present@6657
+[g3] unlock@6673 label=client-shm id=1 epoch=0 n_unlock=343
+[g3] present@6675
+[g3] unlock@6691 label=client-shm id=1 epoch=0 n_unlock=344
+[g3] present@6693
+[g3] unlock@6709 label=client-shm id=1 epoch=0 n_unlock=345
+[g3] present@6710
+[g3] unlock@6727 label=client-shm id=1 epoch=0 n_unlock=346
+[g3] present@6728
+[g3] unlock@6744 label=client-shm id=1 epoch=0 n_unlock=347
+[g3] present@6746
+[g3] unlock@6762 label=client-shm id=1 epoch=0 n_unlock=348
+[g3] present@6764
+[g3] unlock@6780 label=client-shm id=1 epoch=0 n_unlock=349
+[g3] present@6786
+[g3] unlock@6798 label=client-shm id=1 epoch=0 n_unlock=350
+[g3] present@6802
+[g3] unlock@6815 label=client-shm id=1 epoch=0 n_unlock=351
+[g3] present@6819
+[g3] unlock@6833 label=client-shm id=1 epoch=0 n_unlock=352
+[g3] present@6836
+[g3] unlock@6851 label=client-shm id=1 epoch=0 n_unlock=353
+[g3] present@6853
+[g3] unlock@6869 label=client-shm id=1 epoch=0 n_unlock=354
+[g3] present@6871
+[g3] unlock@6886 label=client-shm id=1 epoch=0 n_unlock=355
+[g3] present@6889
+[g3] unlock@6904 label=client-shm id=1 epoch=0 n_unlock=356
+[g3] present@6906
+[g3] unlock@6922 label=client-shm id=1 epoch=0 n_unlock=357
+[g3] present@6923
+[g3] unlock@6940 label=client-shm id=1 epoch=0 n_unlock=358
+[g3] present@6941
+[g3] unlock@6957 label=client-shm id=1 epoch=0 n_unlock=359
+[g3] present@6959
+[g3] unlock@6975 label=client-shm id=1 epoch=0 n_unlock=360
+[g3] present@6977
+[g3] unlock@6993 label=client-shm id=1 epoch=0 n_unlock=361
+[g3] present@6995
+[g3] unlock@7011 label=client-shm id=1 epoch=0 n_unlock=362
+[g3] present@7012
+[g3] unlock@7028 label=client-shm id=1 epoch=0 n_unlock=363
+[g3] present@7030
+[g3] unlock@7046 label=client-shm id=1 epoch=0 n_unlock=364
+[g3] present@7052
+[g3] unlock@7064 label=client-shm id=1 epoch=0 n_unlock=365
+[g3] present@7069
+[g3] unlock@7083 label=client-shm id=1 epoch=0 n_unlock=366
+[g3] present@7086
+[g3] unlock@7101 label=client-shm id=1 epoch=0 n_unlock=367
+[g3] present@7102
+[g3] unlock@7118 label=client-shm id=1 epoch=0 n_unlock=368
+[g3] present@7121
+[g3] unlock@7136 label=client-shm id=1 epoch=0 n_unlock=369
+[g3] present@7138
+[g3] unlock@7154 label=client-shm id=1 epoch=0 n_unlock=370
+[g3] present@7156
+[g3] unlock@7172 label=client-shm id=1 epoch=0 n_unlock=371
+[g3] present@7173
+[g3] unlock@7189 label=client-shm id=1 epoch=0 n_unlock=372
+[g3] present@7191
+[g3] unlock@7207 label=client-shm id=1 epoch=0 n_unlock=373
+[g3] present@7209
+[g3] unlock@7225 label=client-shm id=1 epoch=0 n_unlock=374
+[g3] present@7227
+[g3] unlock@7243 label=client-shm id=1 epoch=0 n_unlock=375
+[g3] present@7244
+[g3] unlock@7260 label=client-shm id=1 epoch=0 n_unlock=376
+[g3] present@7262
+[g3] unlock@7278 label=client-shm id=1 epoch=0 n_unlock=377
+[g3] present@7280
+[g3] unlock@7296 label=client-shm id=1 epoch=0 n_unlock=378
+[g3] present@7298
+[g3] unlock@7314 label=client-shm id=1 epoch=0 n_unlock=379
+[g3] present@7319
+[g3] unlock@7332 label=client-shm id=1 epoch=0 n_unlock=380
+[g3] present@7336
+[g3] unlock@7349 label=client-shm id=1 epoch=0 n_unlock=381
+[g3] present@7352
+[g3] unlock@7367 label=client-shm id=1 epoch=0 n_unlock=382
+[g3] present@7369
+[g3] unlock@7385 label=client-shm id=1 epoch=0 n_unlock=383
+[g3] present@7389
+[g3] unlock@7403 label=client-shm id=1 epoch=0 n_unlock=384
+[g3] present@7406
+[g3] unlock@7420 label=client-shm id=1 epoch=0 n_unlock=385
+[g3] present@7423
+[g3] unlock@7438 label=client-shm id=1 epoch=0 n_unlock=386
+[g3] present@7440
+[g3] unlock@7456 label=client-shm id=1 epoch=0 n_unlock=387
+[g3] present@7457
+[g3] unlock@7474 label=client-shm id=1 epoch=0 n_unlock=388
+[g3] present@7475
+[g3] unlock@7491 label=client-shm id=1 epoch=0 n_unlock=389
+[g3] present@7493
+[g3] unlock@7509 label=client-shm id=1 epoch=0 n_unlock=390
+[g3] present@7511
+[g3] unlock@7527 label=client-shm id=1 epoch=0 n_unlock=391
+[g3] present@7529
+[g3] unlock@7545 label=client-shm id=1 epoch=0 n_unlock=392
+[g3] present@7546
+[g3] sample@7562 fds=57 rss_kb=Some(281016)
+[g3] unlock@7563 label=client-shm id=1 epoch=0 n_unlock=393
+[g3] present@7564
+[g3] unlock@7580 label=client-shm id=1 epoch=0 n_unlock=394
+[g3] present@7586
+[g3] unlock@7598 label=client-shm id=1 epoch=0 n_unlock=395
+[g3] present@7602
+[g3] unlock@7616 label=client-shm id=1 epoch=0 n_unlock=396
+[g3] present@7619
+[g3] unlock@7634 label=client-shm id=1 epoch=0 n_unlock=397
+[g3] present@7636
+[g3] unlock@7651 label=client-shm id=1 epoch=0 n_unlock=398
+[g3] present@7653
+[g3] unlock@7669 label=client-shm id=1 epoch=0 n_unlock=399
+[g3] present@7671
+[g3] unlock@7687 label=client-shm id=1 epoch=0 n_unlock=400
+[g3] present@7689
+[g3] unlock@7705 label=client-shm id=1 epoch=0 n_unlock=401
+[g3] present@7706
+[g3] unlock@7722 label=client-shm id=1 epoch=0 n_unlock=402
+[g3] present@7724
+[g3] unlock@7740 label=client-shm id=1 epoch=0 n_unlock=403
+[g3] present@7742
+[g3] unlock@7758 label=client-shm id=1 epoch=0 n_unlock=404
+[g3] present@7759
+[g3] unlock@7776 label=client-shm id=1 epoch=0 n_unlock=405
+[g3] present@7777
+[g3] unlock@7793 label=client-shm id=1 epoch=0 n_unlock=406
+[g3] present@7795
+[g3] unlock@7811 label=client-shm id=1 epoch=0 n_unlock=407
+[g3] present@7813
+[g3] unlock@7829 label=client-shm id=1 epoch=0 n_unlock=408
+[g3] present@7832
+[g3] unlock@7847 label=client-shm id=1 epoch=0 n_unlock=409
+[g3] present@7852
+[g3] unlock@7864 label=client-shm id=1 epoch=0 n_unlock=410
+[g3] present@7869
+[g3] unlock@7882 label=client-shm id=1 epoch=0 n_unlock=411
+[g3] present@7886
+[g3] unlock@7900 label=client-shm id=1 epoch=0 n_unlock=412
+[g3] present@7902
+[g3] unlock@7918 label=client-shm id=1 epoch=0 n_unlock=413
+[g3] present@7919
+[g3] unlock@7935 label=client-shm id=1 epoch=0 n_unlock=414
+[g3] present@7938
+[g3] unlock@7953 label=client-shm id=1 epoch=0 n_unlock=415
+[g3] present@7955
+[g3] unlock@7971 label=client-shm id=1 epoch=0 n_unlock=416
+[g3] present@7973
+[g3] unlock@7989 label=client-shm id=1 epoch=0 n_unlock=417
+[g3] present@7990
+[g3] unlock@8006 label=client-shm id=1 epoch=0 n_unlock=418
+[g3] present@8008
+[g3] unlock@8024 label=client-shm id=1 epoch=0 n_unlock=419
+[g3] present@8026
+[g3] unlock@8042 label=client-shm id=1 epoch=0 n_unlock=420
+[g3] present@8044
+[g3] unlock@8060 label=client-shm id=1 epoch=0 n_unlock=421
+[g3] present@8061
+[g3] unlock@8077 label=client-shm id=1 epoch=0 n_unlock=422
+[g3] present@8079
+[g3] unlock@8095 label=client-shm id=1 epoch=0 n_unlock=423
+[g3] present@8097
+[g3] unlock@8113 label=client-shm id=1 epoch=0 n_unlock=424
+[g3] present@8119
+[g3] unlock@8131 label=client-shm id=1 epoch=0 n_unlock=425
+[g3] present@8136
+[g3] unlock@8149 label=client-shm id=1 epoch=0 n_unlock=426
+[g3] present@8152
+[g3] unlock@8166 label=client-shm id=1 epoch=0 n_unlock=427
+[g3] present@8169
+[g3] unlock@8184 label=client-shm id=1 epoch=0 n_unlock=428
+[g3] present@8186
+[g3] unlock@8202 label=client-shm id=1 epoch=0 n_unlock=429
+[g3] present@8205
+[g3] unlock@8220 label=client-shm id=1 epoch=0 n_unlock=430
+[g3] present@8222
+[g3] unlock@8237 label=client-shm id=1 epoch=0 n_unlock=431
+[g3] present@8239
+[g3] unlock@8255 label=client-shm id=1 epoch=0 n_unlock=432
+[g3] present@8257
+[g3] unlock@8273 label=client-shm id=1 epoch=0 n_unlock=433
+[g3] present@8274
+[g3] unlock@8291 label=client-shm id=1 epoch=0 n_unlock=434
+[g3] present@8292
+[g3] unlock@8308 label=client-shm id=1 epoch=0 n_unlock=435
+[g3] present@8310
+[g3] unlock@8326 label=client-shm id=1 epoch=0 n_unlock=436
+[g3] present@8328
+[g3] unlock@8344 label=client-shm id=1 epoch=0 n_unlock=437
+[g3] present@8346
+[g3] unlock@8362 label=client-shm id=1 epoch=0 n_unlock=438
+[g3] present@8363
+[g3] unlock@8379 label=client-shm id=1 epoch=0 n_unlock=439
+[g3] present@8386
+[g3] unlock@8397 label=client-shm id=1 epoch=0 n_unlock=440
+[g3] present@8402
+[g3] unlock@8415 label=client-shm id=1 epoch=0 n_unlock=441
+[g3] present@8419
+[g3] unlock@8433 label=client-shm id=1 epoch=0 n_unlock=442
+[g3] present@8436
+[g3] unlock@8450 label=client-shm id=1 epoch=0 n_unlock=443
+[g3] present@8452
+[g3] unlock@8468 label=client-shm id=1 epoch=0 n_unlock=444
+[g3] present@8471
+[g3] unlock@8486 label=client-shm id=1 epoch=0 n_unlock=445
+[g3] present@8488
+[g3] unlock@8504 label=client-shm id=1 epoch=0 n_unlock=446
+[g3] present@8506
+[g3] unlock@8522 label=client-shm id=1 epoch=0 n_unlock=447
+[g3] present@8523
+[g3] unlock@8539 label=client-shm id=1 epoch=0 n_unlock=448
+[g3] present@8541
+[g3] unlock@8557 label=client-shm id=1 epoch=0 n_unlock=449
+[g3] present@8559
+[g3] sample@8575 fds=57 rss_kb=Some(281028)
+[g3] unlock@8575 label=client-shm id=1 epoch=0 n_unlock=450
+[g3] present@8577
+[g3] unlock@8593 label=client-shm id=1 epoch=0 n_unlock=451
+[g3] present@8594
+[g3] unlock@8610 label=client-shm id=1 epoch=0 n_unlock=452
+[g3] present@8612
+[g3] unlock@8628 label=client-shm id=1 epoch=0 n_unlock=453
+[g3] present@8630
+[g3] unlock@8646 label=client-shm id=1 epoch=0 n_unlock=454
+[g3] present@8652
+[g3] unlock@8664 label=client-shm id=1 epoch=0 n_unlock=455
+[g3] present@8669
+[g3] unlock@8681 label=client-shm id=1 epoch=0 n_unlock=456
+[g3] present@8686
+[g3] unlock@8699 label=client-shm id=1 epoch=0 n_unlock=457
+[g3] present@8702
+[g3] unlock@8719 label=client-shm id=1 epoch=0 n_unlock=458
+[g3] present@8720
+[g3] unlock@8736 label=client-shm id=1 epoch=0 n_unlock=459
+[g3] present@8738
+[g3] unlock@8754 label=client-shm id=1 epoch=0 n_unlock=460
+[g3] present@8756
+[g3] unlock@8772 label=client-shm id=1 epoch=0 n_unlock=461
+[g3] present@8773
+[g3] unlock@8789 label=client-shm id=1 epoch=0 n_unlock=462
+[g3] present@8791
+[g3] unlock@8807 label=client-shm id=1 epoch=0 n_unlock=463
+[g3] present@8809
+[g3] unlock@8825 label=client-shm id=1 epoch=0 n_unlock=464
+[g3] present@8826
+[g3] unlock@8843 label=client-shm id=1 epoch=0 n_unlock=465
+[g3] present@8844
+[g3] unlock@8860 label=client-shm id=1 epoch=0 n_unlock=466
+[g3] present@8862
+[g3] unlock@8878 label=client-shm id=1 epoch=0 n_unlock=467
+[g3] present@8880
+[g3] unlock@8896 label=client-shm id=1 epoch=0 n_unlock=468
+[g3] present@8902
+[g3] unlock@8914 label=client-shm id=1 epoch=0 n_unlock=469
+[g3] present@8919
+[g3] unlock@8931 label=client-shm id=1 epoch=0 n_unlock=470
+[g3] present@8936
+[g3] unlock@8949 label=client-shm id=1 epoch=0 n_unlock=471
+[g3] present@8952
+[g3] unlock@8967 label=client-shm id=1 epoch=0 n_unlock=472
+[g3] present@8969
+[g3] unlock@8985 label=client-shm id=1 epoch=0 n_unlock=473
+[g3] present@8988
+[g3] unlock@9002 label=client-shm id=1 epoch=0 n_unlock=474
+[g3] present@9005
+[g3] unlock@9020 label=client-shm id=1 epoch=0 n_unlock=475
+[g3] present@9022
+[g3] unlock@9038 label=client-shm id=1 epoch=0 n_unlock=476
+[g3] present@9040
+[g3] unlock@9056 label=client-shm id=1 epoch=0 n_unlock=477
+[g3] present@9057
+[g3] unlock@9073 label=client-shm id=1 epoch=0 n_unlock=478
+[g3] present@9075
+[g3] unlock@9091 label=client-shm id=1 epoch=0 n_unlock=479
+[g3] present@9093
+[g3] unlock@9109 label=client-shm id=1 epoch=0 n_unlock=480
+[g3] present@9111
+[g3] unlock@9127 label=client-shm id=1 epoch=0 n_unlock=481
+[g3] present@9128
+[g3] unlock@9144 label=client-shm id=1 epoch=0 n_unlock=482
+[g3] present@9146
+[g3] unlock@9162 label=client-shm id=1 epoch=0 n_unlock=483
+[g3] present@9165
+[g3] unlock@9180 label=client-shm id=1 epoch=0 n_unlock=484
+[g3] present@9186
+[g3] unlock@9198 label=client-shm id=1 epoch=0 n_unlock=485
+[g3] present@9202
+[g3] unlock@9215 label=client-shm id=1 epoch=0 n_unlock=486
+[g3] present@9219
+[g3] unlock@9233 label=client-shm id=1 epoch=0 n_unlock=487
+[g3] present@9236
+[g3] unlock@9251 label=client-shm id=1 epoch=0 n_unlock=488
+[g3] present@9253
+[g3] unlock@9269 label=client-shm id=1 epoch=0 n_unlock=489
+[g3] present@9271
+[g3] unlock@9287 label=client-shm id=1 epoch=0 n_unlock=490
+[g3] present@9289
+[g3] unlock@9304 label=client-shm id=1 epoch=0 n_unlock=491
+[g3] present@9306
+[g3] unlock@9322 label=client-shm id=1 epoch=0 n_unlock=492
+[g3] present@9324
+[g3] unlock@9340 label=client-shm id=1 epoch=0 n_unlock=493
+[g3] present@9341
+[g3] unlock@9358 label=client-shm id=1 epoch=0 n_unlock=494
+[g3] present@9359
+[g3] unlock@9375 label=client-shm id=1 epoch=0 n_unlock=495
+[g3] present@9377
+[g3] unlock@9393 label=client-shm id=1 epoch=0 n_unlock=496
+[g3] present@9395
+[g3] unlock@9411 label=client-shm id=1 epoch=0 n_unlock=497
+[g3] present@9412
+[g3] unlock@9429 label=client-shm id=1 epoch=0 n_unlock=498
+[g3] present@9430
+[g3] unlock@9446 label=client-shm id=1 epoch=0 n_unlock=499
+[g3] present@9452
+[g3] unlock@9464 label=client-shm id=1 epoch=0 n_unlock=500
+[g3] present@9469
+[g3] unlock@9482 label=client-shm id=1 epoch=0 n_unlock=501
+[g3] present@9486
+[g3] unlock@9500 label=client-shm id=1 epoch=0 n_unlock=502
+[g3] present@9502
+[g3] unlock@9517 label=client-shm id=1 epoch=0 n_unlock=503
+[g3] present@9519
+[g3] unlock@9535 label=client-shm id=1 epoch=0 n_unlock=504
+[g3] present@9539
+[g3] unlock@9553 label=client-shm id=1 epoch=0 n_unlock=505
+[g3] present@9555
+[g3] unlock@9571 label=client-shm id=1 epoch=0 n_unlock=506
+[g3] present@9572
+[g3] sample@9588 fds=57 rss_kb=Some(281044)
+[g3] unlock@9589 label=client-shm id=1 epoch=0 n_unlock=507
+[g3] present@9590
+[g3] unlock@9606 label=client-shm id=1 epoch=0 n_unlock=508
+[g3] present@9608
+[g3] unlock@9624 label=client-shm id=1 epoch=0 n_unlock=509
+[g3] present@9626
+[g3] unlock@9642 label=client-shm id=1 epoch=0 n_unlock=510
+[g3] present@9643
+[g3] unlock@9660 label=client-shm id=1 epoch=0 n_unlock=511
+[g3] present@9661
+[g3] unlock@9677 label=client-shm id=1 epoch=0 n_unlock=512
+[g3] present@9679
+[g3] unlock@9695 label=client-shm id=1 epoch=0 n_unlock=513
+[g3] present@9697
+[g3] unlock@9713 label=client-shm id=1 epoch=0 n_unlock=514
+[g3] present@9719
+[g3] unlock@9731 label=client-shm id=1 epoch=0 n_unlock=515
+[g3] present@9736
+[g3] unlock@9748 label=client-shm id=1 epoch=0 n_unlock=516
+[g3] present@9752
+[g3] unlock@9766 label=client-shm id=1 epoch=0 n_unlock=517
+[g3] present@9769
+[g3] unlock@9784 label=client-shm id=1 epoch=0 n_unlock=518
+[g3] present@9786
+[g3] unlock@9802 label=client-shm id=1 epoch=0 n_unlock=519
+[g3] present@9805
+[g3] unlock@9819 label=client-shm id=1 epoch=0 n_unlock=520
+[g3] present@9822
+[g3] unlock@9837 label=client-shm id=1 epoch=0 n_unlock=521
+[g3] present@9839
+[g3] unlock@9855 label=client-shm id=1 epoch=0 n_unlock=522
+[g3] present@9856
+[g3] unlock@9873 label=client-shm id=1 epoch=0 n_unlock=523
+[g3] present@9874
+[g3] unlock@9890 label=client-shm id=1 epoch=0 n_unlock=524
+[g3] present@9892
+[g3] unlock@9908 label=client-shm id=1 epoch=0 n_unlock=525
+[g3] present@9910
+[g3] unlock@9926 label=client-shm id=1 epoch=0 n_unlock=526
+[g3] present@9927
+[g3] unlock@9944 label=client-shm id=1 epoch=0 n_unlock=527
+[g3] present@9945
+[g3] unlock@9962 label=client-shm id=1 epoch=0 n_unlock=528
+[g3] present@9963
+[g3] unlock@9979 label=client-shm id=1 epoch=0 n_unlock=529
+[g3] present@9986
+[g3] unlock@9997 label=client-shm id=1 epoch=0 n_unlock=530
+[g3] present@10002
+[g3] unlock@10015 label=client-shm id=1 epoch=0 n_unlock=531
+[g3] present@10019
+[g3] unlock@10032 label=client-shm id=1 epoch=0 n_unlock=532
+[g3] present@10036
+[g3] unlock@10050 label=client-shm id=1 epoch=0 n_unlock=533
+[g3] present@10052
+[g3] unlock@10068 label=client-shm id=1 epoch=0 n_unlock=534
+[g3] present@10070
+[g3] unlock@10086 label=client-shm id=1 epoch=0 n_unlock=535
+[g3] present@10088
+[g3] unlock@10103 label=client-shm id=1 epoch=0 n_unlock=536
+[g3] present@10106
+[g3] unlock@10121 label=client-shm id=1 epoch=0 n_unlock=537
+[g3] present@10123
+[g3] unlock@10139 label=client-shm id=1 epoch=0 n_unlock=538
+[g3] present@10141
+[g3] unlock@10157 label=client-shm id=1 epoch=0 n_unlock=539
+[g3] present@10158
+[g3] unlock@10174 label=client-shm id=1 epoch=0 n_unlock=540
+[g3] present@10176
+[g3] unlock@10192 label=client-shm id=1 epoch=0 n_unlock=541
+[g3] present@10194
+[g3] unlock@10210 label=client-shm id=1 epoch=0 n_unlock=542
+[g3] present@10212
+[g3] unlock@10228 label=client-shm id=1 epoch=0 n_unlock=543
+[g3] present@10229
+[g3] unlock@10246 label=client-shm id=1 epoch=0 n_unlock=544
+[g3] present@10248
+[g3] unlock@10263 label=client-shm id=1 epoch=0 n_unlock=545
+[g3] present@10269
+[g3] unlock@10281 label=client-shm id=1 epoch=0 n_unlock=546
+[g3] present@10286
+[g3] unlock@10299 label=client-shm id=1 epoch=0 n_unlock=547
+[g3] present@10302
+[g3] unlock@10316 label=client-shm id=1 epoch=0 n_unlock=548
+[g3] present@10319
+[g3] unlock@10334 label=client-shm id=1 epoch=0 n_unlock=549
+[g3] present@10336
+[g3] unlock@10352 label=client-shm id=1 epoch=0 n_unlock=550
+[g3] present@10355
+[g3] unlock@10372 label=client-shm id=1 epoch=0 n_unlock=551
+[g3] present@10373
+[g3] unlock@10389 label=client-shm id=1 epoch=0 n_unlock=552
+[g3] present@10390
+[g3] unlock@10406 label=client-shm id=1 epoch=0 n_unlock=553
+[g3] present@10408
+[g3] unlock@10424 label=client-shm id=1 epoch=0 n_unlock=554
+[g3] present@10426
+[g3] unlock@10442 label=client-shm id=1 epoch=0 n_unlock=555
+[g3] present@10444
+[g3] unlock@10460 label=client-shm id=1 epoch=0 n_unlock=556
+[g3] present@10461
+[g3] unlock@10477 label=client-shm id=1 epoch=0 n_unlock=557
+[g3] present@10479
+[g3] FASE no-readback-runtime: submits=555 commits=0 p50=1.08ms p95=3.55ms p99=5.88ms tardios=1 fds=54->57, rss=Some(264784)->Some(281088)
+[g3] no-readback-runtime-FIM submits=555 commits=0
+[g3] frames_total=556
+[g3] resumo label=client-shm commits=0 locks=557 unlocks=557 releases=0 epoch=0 tex_distintos=0 kind=none
+[g3] resumo label=client-dmabuf commits=0 locks=65 unlocks=65 releases=0 epoch=0 tex_distintos=0 kind=none
+[g3] resumo label=client-stress commits=0 locks=65 unlocks=65 releases=0 epoch=0 tex_distintos=0 kind=none
+[g3] resumo label=client-input commits=0 locks=65 unlocks=65 releases=0 epoch=0 tex_distintos=0 kind=none
+[g3] resumo label=epoch commits=0 locks=65 unlocks=65 releases=0 epoch=0 tex_distintos=0 kind=none
+[g3] buffer_destroyed_events=0
+G3 harness fim

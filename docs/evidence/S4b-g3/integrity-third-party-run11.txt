@@ -1,0 +1,60 @@
+# Integridade third_party/servo — 2026-12-07 (UTC)
+PIN=b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+
+$ git -C third_party/servo status --porcelain | wc -l
+433
+
+$ git -C third_party/servo diff --stat | tail -8
+ ports/servoshell/desktop/headed_window.rs          |  12 +-
+ ports/servoshell/egl/app.rs                        |   4 +-
+ ports/servoshell/parser.rs                         |   4 +-
+ ports/servoshell/running_app_state.rs              |  24 +-
+ ports/servoshell/webdriver.rs                      |   8 +-
+ ports/servoshell/window.rs                         |   5 +-
+ tests/unit/style/logical_geometry.rs               |  42 +--
+ 433 files changed, 6561 insertions(+), 6513 deletions(-)
+
+$ git -C third_party/servo diff --ignore-all-space --stat | tail -8
+ ports/servoshell/desktop/headed_window.rs          |  12 +-
+ ports/servoshell/egl/app.rs                        |   4 +-
+ ports/servoshell/parser.rs                         |   4 +-
+ ports/servoshell/running_app_state.rs              |  24 +-
+ ports/servoshell/webdriver.rs                      |   8 +-
+ ports/servoshell/window.rs                         |   5 +-
+ tests/unit/style/logical_geometry.rs               |  42 +--
+ 433 files changed, 6543 insertions(+), 6495 deletions(-)
+
+# Classificação por tokens (conteúdo sem whitespace):
+changed files: 433
+same ignoring whitespace: 423
+token-different: 10
+token-different files (all reviewed as operator/import reordering):
+components/constellation/constellation.rs
+components/layout/display_list/paint_traversal.rs
+components/layout/layout_box_base.rs
+components/layout/query.rs
+components/script/dom/document/document_event_handler.rs
+components/script/dom/html/form_controls/htmlselectelement.rs
+components/script/dom/servoparser/encoding.rs
+components/script/dom/webxr/xrsession.rs
+components/script/dom/webxr/xrwebglbinding.rs
+components/script_webcrypto/subtlecrypto.rs
+
+# Reprodução em clone limpo de HEAD: git clone --shared + cargo fmt --all
+$ git status --porcelain | wc -l  (clone limpo após cargo fmt --all)
+433
+
+# Comparação byte a byte clone-formatado vs árvore de trabalho:
+formatted files: 433
+byte-different: 0
+
+
+$ git -C third_party/servo checkout -- .   # somente após prova de que é drift de fmt
+$ git -C third_party/servo status --porcelain | wc -l
+0
+
+$ PIN=<referecias/servo>; git -C third_party/servo diff --shortstat "$PIN" HEAD -- "*.rs"
+ 11 files changed, 590 insertions(+), 36 deletions(-)
+
+$ git -C third_party/servo rev-parse HEAD
+6dbc35c717385135a91c72ba4a5d889565484018

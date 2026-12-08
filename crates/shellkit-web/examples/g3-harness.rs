@@ -34,6 +34,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicPtr, Ordering};
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
@@ -134,6 +135,43 @@ impl RefreshDriver for WinitFrameClock {
 // RenderingContext sobre EGL compartilhado (padrão S3, verbatim)
 // ---------------------------------------------------------------------------
 
+// Instrumentação do gate de runtime da restrição 3. Só existe no binário sem
+// dev-screenshot: nas capturas de evidência a leitura é permitida e não deve
+// ser contada como violação do caminho de apresentação.
+#[cfg(not(feature = "dev-screenshot"))]
+static TRACED_READ_PIXELS_REAL: AtomicPtr<()> = AtomicPtr::new(std::ptr::null_mut());
+
+#[cfg(not(feature = "dev-screenshot"))]
+extern "system" fn traced_gl_read_pixels(
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    format: u32,
+    type_: u32,
+    pixels: *mut std::ffi::c_void,
+) {
+    eprintln!("[no-readback-trace] glReadPixels chamado");
+    let real = TRACED_READ_PIXELS_REAL.load(Ordering::Relaxed);
+    if real.is_null() {
+        return;
+    }
+    let real: unsafe extern "system" fn(i32, i32, i32, i32, u32, u32, *mut std::ffi::c_void) =
+        unsafe { std::mem::transmute(real) };
+    unsafe { real(x, y, width, height, format, type_, pixels) }
+}
+
+#[cfg(not(feature = "dev-screenshot"))]
+fn trace_gl_loader(symbol: &str) -> *const std::ffi::c_void {
+    let real = unsafe { smithay::backend::egl::get_proc_address(symbol) };
+    // Substituição ativa apenas no binário sem dev-screenshot.
+    if symbol == "glReadPixels" {
+        TRACED_READ_PIXELS_REAL.store(real as *mut (), Ordering::Relaxed);
+        return traced_gl_read_pixels as *const std::ffi::c_void;
+    }
+    real
+}
+
 struct EglRenderingContext {
     size: Cell<PhysicalSize<u32>>,
     egl: EGLContext,
@@ -158,11 +196,17 @@ impl EglRenderingContext {
             egl.make_current()
                 .map_err(|e| format!("make_current: {e}"))?;
         }
+        #[cfg(not(feature = "dev-screenshot"))]
+        let gleam_gl = unsafe { gleam::gl::GlesFns::load_with(trace_gl_loader) };
+        #[cfg(feature = "dev-screenshot")]
         let gleam_gl = unsafe {
             gleam::gl::GlesFns::load_with(|s| {
                 smithay::backend::egl::get_proc_address(s) as *const _
             })
         };
+        #[cfg(not(feature = "dev-screenshot"))]
+        let glow_gl = unsafe { glow::Context::from_loader_function(trace_gl_loader) };
+        #[cfg(feature = "dev-screenshot")]
         let glow_gl = unsafe {
             glow::Context::from_loader_function(|s| {
                 smithay::backend::egl::get_proc_address(s) as *const _
@@ -1149,6 +1193,20 @@ impl Harness {
             .map(|rec| rec.surface.clone())
     }
 
+    /// `pending_label` vale para a PRÓXIMA superfície. Sem esperar o toplevel
+    /// mapping, um cliente que conecta tarde rouba o rótulo do seguinte.
+    fn wait_for_surface(&mut self, label: &str, timeout: Duration) -> bool {
+        let deadline = Instant::now() + timeout;
+        while Instant::now() < deadline {
+            if self.client_surface(label).is_some() {
+                return true;
+            }
+            self.frame_once();
+        }
+        say!("[g3] wait_for_surface TIMEOUT label={label}");
+        false
+    }
+
     /// Move o ponteiro para um ponto local do canvas #client-shm. A inversão
     /// manual de rotate/scale é exclusiva do demo; S6 usará hit-test real.
     fn foot_motion(&mut self, lx: f64, ly: f64) {
@@ -1465,6 +1523,84 @@ fn log_metric(line: &str, key: &str) -> Option<u64> {
         .and_then(|value| value.parse().ok())
 }
 
+/// Amostra pixels de uma captura já salva. Não é readback do caminho de
+/// apresentação: decodifica o PNG de evidência sob `dev-screenshot`.
+fn sample_png(path: &str, points: &[(&str, u32, u32)]) -> Vec<(String, [u8; 4])> {
+    let Ok(img) = image::open(path) else {
+        return Vec::new();
+    };
+    let img = img.to_rgba8();
+    let (width, height) = img.dimensions();
+    points
+        .iter()
+        .filter_map(|(label, x, y)| {
+            if *x >= width || *y >= height {
+                return None;
+            }
+            let offset = ((*y * width + *x) * 4) as usize;
+            let mut rgba = [0; 4];
+            rgba.copy_from_slice(&img.as_raw()[offset..offset + 4]);
+            say!("[g3] sample_png path={path} label={label} xy=({x},{y}) rgba={rgba:?}");
+            Some(((*label).to_string(), rgba))
+        })
+        .collect()
+}
+
+/// Conta texto claro numa região da captura e mede sua largura. Um cursor ou
+/// o fundo cinza do canvas isoladamente não atravessam o limiar da fase `all`.
+fn png_bright_span(
+    path: &str,
+    x: u32,
+    y: u32,
+    width: u32,
+    height: u32,
+    threshold: u8,
+) -> (usize, u32) {
+    let Ok(img) = image::open(path) else {
+        return (0, 0);
+    };
+    let img = img.to_rgba8();
+    let mut count = 0_usize;
+    let mut min_x = u32::MAX;
+    let mut max_x = 0_u32;
+    for py in y..y.saturating_add(height).min(img.height()) {
+        for px in x..x.saturating_add(width).min(img.width()) {
+            let offset = ((py * img.width() + px) * 4) as usize;
+            let rgba = &img.as_raw()[offset..offset + 4];
+            if rgba[0] > threshold && rgba[1] > threshold && rgba[2] > threshold {
+                count += 1;
+                min_x = min_x.min(px);
+                max_x = max_x.max(px);
+            }
+        }
+    }
+    let span = if count == 0 { 0 } else { max_x - min_x + 1 };
+    (count, span)
+}
+
+/// Conta pixels coloridos na região do cliente dmabuf. O gradiente é animado;
+/// um ponto isolado pode cair numa transição acinzentada mesmo com o cliente
+/// perfeitamente visível.
+fn png_colorful_count(path: &str, x: u32, y: u32, width: u32, height: u32) -> usize {
+    let Ok(img) = image::open(path) else {
+        return 0;
+    };
+    let img = img.to_rgba8();
+    let mut count = 0_usize;
+    for py in y..y.saturating_add(height).min(img.height()) {
+        for px in x..x.saturating_add(width).min(img.width()) {
+            let offset = ((py * img.width() + px) * 4) as usize;
+            let rgba = &img.as_raw()[offset..offset + 4];
+            let max = rgba[0].max(rgba[1]).max(rgba[2]);
+            let min = rgba[0].min(rgba[1]).min(rgba[2]);
+            if max > 48 && max.saturating_sub(min) > 40 {
+                count += 1;
+            }
+        }
+    }
+    count
+}
+
 fn pixel_matches(actual: Option<[u8; 4]>, expected: [u8; 4], tolerance: u8) -> bool {
     actual.is_some_and(|actual| {
         (0..3).all(|channel| actual[channel].abs_diff(expected[channel]) <= tolerance)
@@ -1497,6 +1633,9 @@ fn read_rss_kb() -> Option<u64> {
 
 #[cfg(feature = "dev-screenshot")]
 fn screenshot(harness: &mut Harness, path: &str) {
+    // Nunca deixe uma captura de uma execução anterior servir como evidência
+    // caso a captura atual falhe ou exceda o tempo limite.
+    let _ = std::fs::remove_file(path);
     let _ = screenshot_pixel(harness, path, None);
 }
 
@@ -1559,7 +1698,8 @@ fn screenshot_pixel(
 }
 
 #[cfg(not(feature = "dev-screenshot"))]
-fn screenshot(_harness: &mut Harness, _path: &str) {
+fn screenshot(_harness: &mut Harness, path: &str) {
+    let _ = std::fs::remove_file(path);
     say!("[g3] screenshot NÃO EXECUTADO (build sem feature dev-screenshot)");
 }
 
@@ -1593,7 +1733,9 @@ canvas { display: block; position: absolute; }
 #client-input  { left: 40px;  top: 430px; width: 480px; height: 320px;
                  transform: rotate(4deg) scale(1.05); z-index: 2;
                  background: #244; }
-#client-stress { left: 560px; top: 60px; width: 480px; height: 320px;
+/* Painel separado: se sobrepor #client-dmabuf, o fundo escuro deste canvas
+   esconde o cliente dmabuf e a captura vira prova falsa. */
+#client-stress { left: 760px; top: 430px; width: 480px; height: 320px;
                  z-index: 3; background: #123; }
 #epoch         { left: 600px; top: 460px; width: 128px; height: 128px;
                  z-index: 2; background: #242; }
@@ -1855,6 +1997,48 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     // =====================================================================
+    // Fase trace: 10 s de apresentação contínua para o gate de runtime do
+    // no-readback. Sem dev-screenshot, sem clientes e sem take_screenshot.
+    // =====================================================================
+    if phases.contains("trace") {
+        say!("[g3] ===== FASE no-readback-runtime (10s) =====");
+        if std::env::var_os("NO_READBACK_SELFTEST").is_some() {
+            unsafe {
+                harness
+                    .ctx
+                    .egl
+                    .make_current()
+                    .expect("contexto EGL para controle negativo");
+            }
+            let _ = harness.ctx.gleam_gl.read_pixels(
+                0,
+                0,
+                1,
+                1,
+                gleam::gl::RGBA,
+                gleam::gl::UNSIGNED_BYTE,
+            );
+            let mut glow_pixel = [0_u8; 4];
+            unsafe {
+                glow::HasContext::read_pixels(
+                    harness.ctx.glow_gl.as_ref(),
+                    0,
+                    0,
+                    1,
+                    1,
+                    gleam::gl::RGBA,
+                    gleam::gl::UNSIGNED_BYTE,
+                    glow::PixelPackData::Slice(Some(&mut glow_pixel)),
+                );
+            }
+            say!("[g3] no-readback-controle-negativo leituras 1x1 gleam+glow executadas");
+        }
+        let (submits, commits, _p50, _p95, _p99, _fds, _rss) =
+            harness.run_for(Duration::from_secs(10), "no-readback-runtime");
+        say!("[g3] no-readback-runtime-FIM submits={submits} commits={commits}");
+    }
+
+    // =====================================================================
     // Fase SHM: foot (buffers SHM) composto sob CSS
     // =====================================================================
     if phases.contains("shm") {
@@ -1963,7 +2147,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         harness.run_for(Duration::from_secs(6), "dmabuf");
         screenshot(&mut harness, "docs/evidence/S4b-g3/g3-dmabuf.png");
-        if let Some(stats) = harness.provider.borrow().stats("client-dmabuf") {
+        let _ = sample_png(
+            "docs/evidence/S4b-g3/g3-dmabuf.png",
+            &[("dmabuf-centro", 800, 220), ("dmabuf-gradiente", 750, 220)],
+        );
+        let dmabuf_colorful_pixels =
+            png_colorful_count("docs/evidence/S4b-g3/g3-dmabuf.png", 600, 40, 460, 240);
+        let dmabuf_visible = dmabuf_colorful_pixels >= 1000;
+        say!(
+            "[g3] dmabuf-visivel-por-pixels={dmabuf_visible} colorful_pixels={dmabuf_colorful_pixels} região=(600,40,460,240)"
+        );
+
+        let dmabuf_stats = harness.provider.borrow().stats("client-dmabuf");
+        if let Some(stats) = &dmabuf_stats {
             say!(
                 "[g3] dmabuf-stats commits={} locks={} unlocks={} releases={} epoch={} tex_distintos={} kind={}",
                 stats.0,
@@ -1975,6 +2171,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 stats.6
             );
         }
+        let dmabuf_protocol_ok = dmabuf_stats
+            .as_ref()
+            .is_some_and(|stats| stats.0 > 0 && stats.6 == "dmabuf");
         for child in harness.children.iter_mut() {
             let _ = child.kill();
             let _ = child.wait();
@@ -1982,6 +2181,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         harness.children.clear();
         harness.provider.borrow_mut().clear_label("client-dmabuf");
         harness.state.pending_label = None;
+        if !dmabuf_visible || !dmabuf_protocol_ok {
+            return Err("fase dmabuf sem gradiente real e import dmabuf comprovados".into());
+        }
     }
 
     // =====================================================================
@@ -2089,7 +2291,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let final_pixel = screenshot_pixel(
                 &mut harness,
                 "docs/evidence/S4b-g3/g3-soak-end.png",
-                Some((800, 220)),
+                Some((1000, 590)),
             );
             let expected = [136, 184, 232, 255]; // center_rgb(1000)
             let pixel_ok = pixel_matches(final_pixel, expected, 4);
@@ -2366,7 +2568,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 // Verificação independente: hit-test do Servo (CSS transform)
                 let hit = harness.eval_js(
-                    &format!("var e=document.elementFromPoint({cx},{cy}); e ? e.id : 'null'"),
+                    &format!(
+                        "(()=>{{const hit=document.elementFromPoint({cx},{cy});return hit?hit.id:'null';}})()"
+                    ),
                     Duration::from_secs(10),
                 );
                 say!(
@@ -2389,6 +2593,170 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             harness.children.clear();
             harness.provider.borrow_mut().clear_label("client-input");
             harness.state.pending_label = None;
+        }
+    }
+
+    // =====================================================================
+    // Fase all: quatro painéis vivos ao mesmo tempo, com sondas de pixel na
+    // captura. Evita declarar GO a partir de logs de commit enquanto o canvas
+    // está coberto ou sem textura.
+    // =====================================================================
+    if phases.contains("all") {
+        say!("[g3] ===== FASE all (quatro painéis simultâneos) =====");
+
+        harness.state.pending_label = Some("client-shm".to_string());
+        if let Some(child) = spawn_child_env(
+            "client-shm-all",
+            "/usr/bin/foot",
+            &[
+                "--log-level=error",
+                "/bin/bash",
+                "--noprofile",
+                "--norc",
+                "-i",
+            ],
+            &[("PS1", "G3> ")],
+        ) {
+            harness.children.push(child);
+        }
+        harness.wait_for_surface("client-shm", Duration::from_secs(10));
+
+        harness.state.pending_label = Some("client-dmabuf".to_string());
+        if let Some(child) = spawn_child(
+            "client-dmabuf-all",
+            "/usr/bin/weston-simple-dmabuf-egl",
+            &[],
+        ) {
+            harness.children.push(child);
+        }
+        harness.wait_for_surface("client-dmabuf", Duration::from_secs(10));
+
+        harness.state.pending_label = Some("client-input".to_string());
+        let input_bin = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.join("g3-input-client")))
+            .unwrap_or_else(|| "g3-input-client".into());
+        let stderr = std::fs::File::create("docs/evidence/S4b-g3/all-input.stderr.log")
+            .map(Stdio::from)
+            .unwrap_or_else(|_| Stdio::null());
+        if let Ok(child) = Command::new(&input_bin)
+            .env("WAYLAND_DISPLAY", "shellkit-g3-0")
+            .stdout(Stdio::null())
+            .stderr(stderr)
+            .spawn()
+        {
+            harness.children.push(child);
+        }
+        harness.wait_for_surface("client-input", Duration::from_secs(10));
+
+        harness.run_for(Duration::from_secs(3), "all-clients-warmup");
+
+        // O fundo cinza do canvas não é prova de que o foot apareceu. Digita um
+        // comando como na fase SHM e exige tanto novos commits quanto texto
+        // claro na captura final, agora com os outros três painéis vivos.
+        let foot_commits_before = harness
+            .provider
+            .borrow()
+            .stats("client-shm")
+            .map(|stats| stats.0)
+            .unwrap_or(0);
+        harness.foot_motion(240.0, 100.0);
+        harness.foot_button(ButtonState::Pressed);
+        harness.foot_focus_keyboard();
+        harness.foot_button(ButtonState::Released);
+        harness.foot_type_ascii("echo shellkit-all-ok\n");
+        harness.run_for(Duration::from_secs(2), "all-foot-input");
+        let foot_commits_after = harness
+            .provider
+            .borrow()
+            .stats("client-shm")
+            .map(|stats| stats.0)
+            .unwrap_or(0);
+        say!(
+            "[g3] all-foot-keyboard-response commits={foot_commits_before}->{foot_commits_after} delta={}",
+            foot_commits_after.saturating_sub(foot_commits_before)
+        );
+
+        // A fase all tem quatro painéis, não um quinto canvas preto do soak.
+        // Move a época para o quadrante livre e esconde o stress ausente.
+        let all_layout_result = harness.eval_js(
+            "document.getElementById('client-stress').style.display='none';\
+             document.getElementById('epoch').style.left='760px';\
+             document.getElementById('epoch').style.top='430px';\
+             document.getElementById('epoch').style.width='480px';\
+             document.getElementById('epoch').style.height='320px';\
+             document.getElementById('epoch').style.zIndex='4';\
+             'all-layout'",
+            Duration::from_secs(10),
+        );
+        let all_layout = all_layout_result.is_ok();
+        say!("[g3] all-layout-quatro-paineis={all_layout} resultado={all_layout_result:?}");
+
+        let epoch_now = harness.delegate.installed_epoch.get();
+        harness.publish_epoch_texture([32, 64, 220, 255], epoch_now);
+        harness.run_for(Duration::from_secs(1), "all-epoch");
+        screenshot(&mut harness, "docs/evidence/S4b-g3/g3-all-panels.png");
+        let pixels = sample_png(
+            "docs/evidence/S4b-g3/g3-all-panels.png",
+            &[
+                ("client-shm", 280, 220),
+                ("client-dmabuf", 800, 220),
+                ("client-input", 280, 590),
+                ("epoch", 1000, 590),
+            ],
+        );
+        let by_label = |label: &str| {
+            pixels
+                .iter()
+                .find(|(name, _)| name == label)
+                .map(|(_, rgba)| *rgba)
+        };
+        let (shm_bright_pixels, shm_bright_span) = png_bright_span(
+            "docs/evidence/S4b-g3/g3-all-panels.png",
+            60,
+            35,
+            300,
+            32,
+            110,
+        );
+        say!(
+            "[g3] all-shm-texto bright_pixels={shm_bright_pixels} bright_span={shm_bright_span}px região=(60,35,300,32)"
+        );
+        let shm_ok = foot_commits_after > foot_commits_before
+            && shm_bright_pixels >= 30
+            && shm_bright_span >= 40;
+        let dmabuf_colorful_pixels =
+            png_colorful_count("docs/evidence/S4b-g3/g3-all-panels.png", 600, 80, 400, 260);
+        say!(
+            "[g3] all-dmabuf-gradiente colorful_pixels={dmabuf_colorful_pixels} região=(600,80,400,260)"
+        );
+        let dmabuf_ok = dmabuf_colorful_pixels >= 1000;
+        let input_ok = by_label("client-input")
+            .is_some_and(|rgba| pixel_matches(Some(rgba), [136, 100, 68, 255], 12));
+        let epoch_ok =
+            by_label("epoch").is_some_and(|rgba| pixel_matches(Some(rgba), [32, 64, 220, 255], 4));
+        let all_ok = all_layout && shm_ok && dmabuf_ok && input_ok && epoch_ok;
+        say!("[g3] all-RESUMO shm={shm_ok} dmabuf={dmabuf_ok} input={input_ok} epoch={epoch_ok}");
+        say!(
+            "[g3] all-VEREDICTO {}",
+            if all_ok {
+                "QUATRO PAINÉIS VISÍVEIS; FOOT COM RESPOSTA E TEXTO"
+            } else {
+                "FALHOU/NÃO PROVADO (ver g3-all-panels.png)"
+            }
+        );
+
+        for child in harness.children.iter_mut() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+        harness.children.clear();
+        for label in ["client-shm", "client-dmabuf", "client-input"] {
+            harness.provider.borrow_mut().clear_label(label);
+        }
+        harness.state.pending_label = None;
+        if !all_ok {
+            return Err("fase all sem os quatro painéis comprovados".into());
         }
     }
 

@@ -1,0 +1,15 @@
+== (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
+  [OK]   crates/shellkit-web/examples/s3-topology.rs:225:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s3-harness.rs:238:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:279:    fn read_to_image(&self, source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:311:    fn read_to_image(&self, _source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:1510:    harness.webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/s1-harness.rs:168:    webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+== (b) gate runtime: trace de 10 s ==
+  [FAIL] controle negativo não detectado (status=0 hits=0): /home/daniel/shellkit/docs/evidence/S4b-g3/no-readback-selftest-run11b.log
+  [OK]   trace de 10 s sem glReadPixels/glReadnPixels (status=0, hits=0): /home/daniel/shellkit/docs/evidence/S4b-g3/no-readback-runtime-trace-run11b.log
+[g3] present@10157
+[g3] present@10174
+[g3] no-readback-runtime-FIM submits=541 commits=0
+
+no-readback: VERMELHO (1 violação(ões))

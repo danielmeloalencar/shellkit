@@ -24,10 +24,11 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   `patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch`,
   `patches/servo/0004-paint-use-top-left-uvs-for-embedder-textures.patch` e
   `patches/servo/0005-paint-enforce-external-image-epochs.patch`
-  (sha256 em `docs/evidence/S4b-g3/series-sha256-run9.txt`; aplica na base
-  pinada, verificada em clone temporário `/tmp/opencode/servo-g3-apply9` —
-  log em `docs/evidence/S4b-g3/preflight-run9.log`). O que **sempre** entra no git
-  é `patches/`.
+  (SHA-256 e aplicação histórica em `series-sha256-run9.txt`/`preflight-run9.log`;
+  revalidação final em `docs/evidence/S4b-g3/integrity-final-run14.txt`: cinco
+  patches aplicados em clone limpo do pin produziram a árvore
+  `31b71a81c65fc045c52434fd7980b4d77066481b`, idêntica à de `third_party/servo`,
+  com 590/600 linhas). O que **sempre** entra no git é `patches/`.
 - `third_party/` fica **fora** do git do shellkit (`.gitignore`; decisão
   ADR-0004 no primeiro patch real, 2026-12-06 — ver `docs/adr/0004-local-dos-patches.md`).
   Clone recriável:

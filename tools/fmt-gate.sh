@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Gate de formatação ESCOPADO (S4b/G3, 2026-12-06):
-#  (a) crates próprios do workspace shellkit: `cargo fmt --all --check`;
+#  (a) crates próprios do workspace shellkit: `cargo fmt --check -p` explícito;
 #  (b) arquivos PATCHED do clone de trabalho third_party/servo: `rustfmt --check`
 #      por arquivo, aceitando apenas diffs dentro da própria lista de patched.
 #     上游 não é reformatado: rustfmt segue declarações `mod` e reporta diffs de
@@ -12,8 +12,11 @@ cd "$(dirname "$0")/.."
 PIN=b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
 fail=0
 
-echo "== (a) cargo fmt --all --check (crates próprios) =="
-if cargo fmt --all --check; then
+echo "== (a) cargo fmt --check (somente crates próprios) =="
+# `cargo fmt --all` segue dependências de caminho do Servo e tenta reformatar
+# terceiros; isso recriaria as 433 alterações de drift já provadas em
+# docs/evidence/S4b-g3/integrity-third-party-run11.txt. Escopo explícito.
+if cargo fmt --check -p shellkit-protocol -p shellkit-web; then
   echo "  [OK] crates próprios formatados"
 else
   echo "  [FAIL] crates próprios fora do padrão rustfmt"

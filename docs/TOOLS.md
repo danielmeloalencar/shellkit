@@ -76,6 +76,21 @@ Limitações observadas:
 
 - `bash tools/doctor.sh` · VERDE com 3 avisos · exit 0. Falha (exit 1) só
   em item obrigatório (toolchains, SHAs, codegraph, python3).
+- `bash tools/evidence/no-readback.sh` (2026-12-07, S4b/G3): parte (a)
+  estática como antes; parte (b) runtime com
+  `NO_READBACK_TRACE_BIN=<binário de apresentação>`,
+  `NO_READBACK_TRACE_LOG=<arquivo>` e `NO_READBACK_SELFTEST_LOG=<arquivo>`.
+  O binário é compilado sem `dev-screenshot` e substitui o ponteiro de
+  `glReadPixels` por wrappers nos loaders gleam e glow do `g3-harness`; o gate
+  roda 10 s e exige zero chamadas registradas. Controle negativo obrigatório:
+  o mesmo binário com `NO_READBACK_SELFTEST=1` faz uma leitura 1x1 por loader
+  e as duas precisam ser detectadas; se não forem, o gate falha. Sem
+  `NO_READBACK_TRACE_BIN`, o runtime fica **NÃO EXECUTADO**, a saída diz
+  explicitamente "somente estático" e o gate não pode ser anunciado como
+  estático + runtime. A exceção estática aceita somente o cfg positivo exato
+  `#[cfg(feature = "dev-screenshot")]`; controle temporário sob `cfg(not(...))`
+  foi rejeitado com exit 1 em
+  `docs/evidence/S4b-g3/no-readback-static-negative-run14.log`.
 - `bash tools/api-check.sh --verify-ledger` · gate = **0 falhas**
   (símbolo ausente do arquivo). A coluna "linha" do ledger é
   informativa: o script imprime deriva (`símbolo: antiga -> nova`) como
@@ -83,8 +98,8 @@ Limitações observadas:
   não compara literalmente (vira WARN); a escolha da linha segue
   definição-known-kind → `fn <símbolo>` → primeira ocorrência.
 - `bash tools/api-check.sh <projeto> <símbolo>` · confere uma linha.
-- `bash tools/evidence/no-readback.sh` · VERDE estático (runtime pendente
-  até existir `shellkitd`, M2+). Desde 2026-12-06 varre também `patches/**/*.patch`,
+- Registro histórico: `bash tools/evidence/no-readback.sh` era somente estático
+  antes do gate runtime do G3. Desde 2026-12-06 varre também `patches/**/*.patch`,
   cobrindo a série local; teste negativo temporário com `glReadPixels` em um
   patch falha como esperado (`docs/evidence/S4b/no-readback.txt`).
   Melhorias de 2026-12-05 (S2): exclui
