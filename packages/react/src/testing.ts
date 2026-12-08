@@ -31,6 +31,8 @@ export function MockDesktop({ state, children }: MockDesktopProps) {
   const handle = useMemo(() => {
     const calls: MockCall[] = [];
     const shell = createShell({
+      // Mock é dev/teste e não faz tráfego de eventos: paridade vem de push().
+      autoPoll: false,
       fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         const method = url.includes("/rpc/") ? url.split("/rpc/")[1] : "";

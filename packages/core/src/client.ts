@@ -161,6 +161,9 @@ export class ShellClient {
       }
       const events = (await res.json()) as ShellEvent[];
       for (const event of events) {
+        // Push primário pode ter avançado o seq enquanto este poll estava
+        // pendente: duplicata/atraso não é lacuna e não volta para a store.
+        if (event.seq <= this.#seq) continue;
         if (event.seq !== this.#seq + 1) {
           onGap(this.#seq + 1, event.seq);
         }

@@ -9,6 +9,7 @@ import {
   createContext,
   createElement,
   useContext,
+  useEffect,
   useMemo,
   type ReactNode,
 } from "react";
@@ -35,5 +36,12 @@ export interface ShellProviderProps extends CreateShellOptions {
 export function ShellProvider({ shell, children, ...opts }: ShellProviderProps) {
   // opts vale na criação; trocar de shell em runtime = trocar a prop `shell`.
   const handle = useMemo(() => shell ?? createShell(opts), [shell]);
+  useEffect(
+    () => () => {
+      // Só fecha o long-poll de handles que este provider criou.
+      if (!shell) handle.close();
+    },
+    [handle, shell],
+  );
   return createElement(ShellContext.Provider, { value: handle }, children);
 }

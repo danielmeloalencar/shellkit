@@ -27,36 +27,49 @@ export interface ShellHandle {
   /** Entrada única de eventos: alimenta a store e despacha domínios. O push
    *  do navegador (ADR-0006) e os testes/Mock usam este mesmo caminho. */
   push(event: ShellEvent): void;
+  /** Encerra o long-poll pertencente a este handle. */
+  close(): void;
 }
 
 export interface CreateShellOptions extends ShellClientOptions {
   client?: ShellClient;
+  /** No navegador, inicia poll de ressincronização após o hello (default true). */
+  autoPoll?: boolean;
 }
 
 export function createShell(opts: CreateShellOptions = {}): ShellHandle {
   const client = opts.client ?? new ShellClient(opts);
   const listeners = new Map<string, Set<DomainListener>>();
   let helloPromise: Promise<void> | null = null;
+  let syncPromise: Promise<void> | null = null;
+  let closed = false;
 
-  const store = new ShellStore({
-    // Lacuna de seq ⇒ novo snapshot obrigatório (SPEC 6.1).
-    onGap: () => {
-      void client
-        .hello()
-        .then((h) => store.hydrate(h.snapshot, h.seq))
-        .catch(() => {});
-    },
-  });
-
-  const hello = (): Promise<void> => {
-    if (!helloPromise) {
-      helloPromise = client
+  // Toda lacuna faz um handshake novo; o hello inicial memoizado não pode ser
+  // reutilizado para reidratar depois que o compositor já avançou o seq.
+  const synchronize = (): Promise<void> => {
+    if (!syncPromise) {
+      syncPromise = client
         .hello()
         .then((h) => {
           store.hydrate(h.snapshot, h.seq);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          syncPromise = null;
+        });
     }
+    return syncPromise;
+  };
+
+  const store = new ShellStore({
+    // Lacuna de seq ⇒ novo snapshot obrigatório (SPEC 6.1).
+    onGap: () => {
+      void synchronize();
+    },
+  });
+
+  const hello = (): Promise<void> => {
+    if (!helloPromise) helloPromise = synchronize();
     return helloPromise;
   };
 
@@ -68,11 +81,24 @@ export function createShell(opts: CreateShellOptions = {}): ShellHandle {
     }
   };
 
-  // Push por frame (ADR-0006) só existe com window (navegador); em Node puro
-  // os testes/Mock chamam handle.push diretamente.
+  // Push por frame é primário; long-poll fecha lacunas e recupera falhas de
+  // transporte (ADR-0006). Em Node puro os testes/Mock chamam push diretamente.
   const win = (globalThis as unknown as { window?: Window }).window;
   if (win) {
     client.installPush(push);
+    if (opts.autoPoll ?? true) {
+      void hello().then(async () => {
+        while (!closed) {
+          try {
+            await client.pollEvents(push, () => {}, () => closed);
+          } catch {
+            if (closed) break;
+            await new Promise((resolve) => setTimeout(resolve, 25));
+            await synchronize();
+          }
+        }
+      });
+    }
   }
   void hello();
 
@@ -94,6 +120,9 @@ export function createShell(opts: CreateShellOptions = {}): ShellHandle {
     ready: hello,
     snapshot: () => store.getSnapshot().data as unknown as ShellSnapshot,
     push,
+    close: () => {
+      closed = true;
+    },
   };
 }
 

@@ -1,0 +1,33 @@
+
+> @shellkit/core@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (19.771357ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (0.82261ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (0.536171ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (0.84851ms)
+✔ sem shell padrão configurado o erro é claro (0.27474ms)
+✔ estado inicial é loading, imutável e com identidade estável (1.00912ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.52597ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.429ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.238451ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.13175ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.17696ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.18634ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.12031ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.22743ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.24774ms)
+✔ pollEvents ignora duplicata já entregue pelo push e só processa o evento novo (18.856917ms)
+✔ createShell inicia poll após hello e reidrata por handshake numa lacuna real (5.665072ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.359677
