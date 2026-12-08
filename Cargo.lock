@@ -6615,6 +6615,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "shellkit-compositor"
+version = "0.1.0"
+dependencies = [
+ "smithay",
+]
+
+[[package]]
 name = "shellkit-protocol"
 version = "0.1.0"
 dependencies = [

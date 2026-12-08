@@ -88,8 +88,13 @@ Emergência (decisão humana 2026-12-08, registrada no STATE):
 2. [x] `shellkit-web`: extrair `render.rs` + `external_images.rs` do s6-harness
        (limpos, sem métricas de spike); testes unitários do que não precisa de GPU.
        Evidência: `docs/evidence/P1/step2-*` (9 testes, clippy EXIT=0, estático VERDE).
-3. [ ] `crates/shellkit-compositor`: estado Smithay + handlers + import de
+3. [x] `crates/shellkit-compositor`: estado Smithay + handlers + import de
        buffers + eventos de superfície; compila e passa nos gates.
+       Evidência: `docs/evidence/P1/step3-*` (2 testes, clippy 0, api-check
+       229 ok/0 falhas, fmt-gate VERDE). APIs novas no ledger (seção P1):
+       title/app_id via `XdgToplevelSurfaceData` (não `ToplevelState`);
+       xdg não tem estado "minimized" → `Suspended` + esconder na cena;
+       `allocator::Format` é reexport de `drm_fourcc::DrmFormat`.
 4. [ ] `crates/shellkitd` (nested): loop + modelo de janelas + RPC
        `windows.*` + snapshot/patches; prova scriptada com foot (página de
        teste mínima antes do React).

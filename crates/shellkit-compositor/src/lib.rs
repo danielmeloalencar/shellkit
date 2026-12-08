@@ -1,0 +1,597 @@
+//! `shellkit-compositor` — estado Wayland do shellkit sobre Smithay (SPEC 4.2).
+//!
+//! Nasce no P1 a partir do compositor aninhado dos harnesses G3/S6 (congelados).
+//! Responsabilidades:
+//! - `Display` + socket próprio para clientes reais (xdg-shell, SHM, dmabuf);
+//! - ciclo de vida de toplevels e metadados (título/app_id) como **eventos**
+//!   para o modelo de janelas autoritativo do `shellkitd`;
+//! - import de buffers commitados em texturas GL ([`Compositor::import_dirty`]);
+//! - entrega de frame callbacks **após o present** (invariante 5.3);
+//! - seat/teclado/ponteiro para o mecanismo de entrada do `shellkitd`.
+//!
+//! O que este crate NÃO faz (política/produto, SPEC 4.3/5.2): decidir geometria,
+//! foco ou stacking; publicar texturas no Servo; falar com a web. O `shellkitd`
+//! consome os eventos e comanda configure/close/foco.
+//!
+//! APIs verificadas na fonte pinada (`docs/API-LEDGER.md`, seções S3/S6/G3 e P1).
+
+use std::io::Write;
+use std::sync::Arc;
+
+use smithay::backend::allocator::dmabuf::Dmabuf;
+use smithay::backend::allocator::Format;
+use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
+use smithay::backend::renderer::utils::{
+    on_commit_buffer_handler, with_renderer_surface_state, Buffer as SurfaceBuffer,
+};
+use smithay::backend::renderer::{buffer_type, BufferType, ImportAll};
+use smithay::input::keyboard::KeyboardHandle;
+use smithay::input::pointer::PointerHandle;
+use smithay::input::{Seat, SeatHandler, SeatState};
+use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
+use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
+use smithay::reexports::wayland_server::backend::{ClientData, ClientId, DisconnectReason};
+use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_surface::WlSurface};
+use smithay::reexports::wayland_server::{Client, Display, ListeningSocket, Resource};
+use smithay::utils::{Logical, Physical, Rectangle, Serial, Size};
+use smithay::wayland::buffer::BufferHandler;
+use smithay::wayland::compositor::{
+    with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
+    CompositorState, SurfaceAttributes, TraversalAction,
+};
+use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
+use smithay::wayland::output::{OutputHandler, OutputManagerState};
+use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
+use smithay::wayland::selection::data_device::{
+    DataDeviceHandler, DataDeviceState, WaylandDndGrabHandler,
+};
+use smithay::wayland::selection::SelectionHandler;
+use smithay::wayland::shell::xdg::{
+    PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
+    XdgToplevelSurfaceData,
+};
+use smithay::wayland::shm::{ShmHandler, ShmState};
+
+macro_rules! log {
+    ($($arg:tt)*) => {{
+        println!($($arg)*);
+        let _ = std::io::stdout().flush();
+    }};
+}
+
+/// Evento de ciclo de vida/_metadados para o modelo de janelas do shellkitd.
+#[derive(Debug, Clone)]
+pub enum Event {
+    ToplevelNew {
+        surface: WlSurface,
+    },
+    ToplevelDestroyed {
+        surface: WlSurface,
+    },
+    TitleChanged {
+        surface: WlSurface,
+        title: Option<String>,
+    },
+    AppIdChanged {
+        surface: WlSurface,
+        app_id: Option<String>,
+    },
+}
+
+/// Buffer importado de um commit, pronto para publicar como imagem externa.
+pub struct ImportedFrame {
+    pub surface: WlSurface,
+    /// Sequência de commits desta superfície (correlação commit→present).
+    pub seq: u64,
+    pub texture: GlesTexture,
+    /// Retido pelo provider até o unlock do WebRender (invariante 5.3).
+    pub buffer: SurfaceBuffer,
+    pub size: (i32, i32),
+    pub kind: &'static str,
+}
+
+struct ToplevelRec {
+    surface: WlSurface,
+    toplevel: ToplevelSurface,
+    commit_count: u64,
+}
+
+#[derive(Default)]
+struct ClientState {
+    compositor_state: CompositorClientState,
+}
+
+impl ClientData for ClientState {
+    fn initialized(&self, _client_id: ClientId) {}
+    fn disconnected(&self, _client_id: ClientId, _reason: DisconnectReason) {}
+}
+
+/// Título/app_id vivem nos atributos do role (`XdgToplevelSurfaceData`), não
+/// no estado de configure (`ToplevelState` só tem geometria/estados).
+fn toplevel_attrs(surface: &WlSurface) -> (Option<String>, Option<String>) {
+    with_states(surface, |states| {
+        states
+            .data_map
+            .get::<XdgToplevelSurfaceData>()
+            .map(|attrs| {
+                let attrs = attrs.lock().unwrap();
+                (attrs.title.clone(), attrs.app_id.clone())
+            })
+            .unwrap_or((None, None))
+    })
+}
+
+/// Estado Smithay (delegate de todos os handlers).
+pub struct State {
+    compositor_state: CompositorState,
+    xdg_shell_state: XdgShellState,
+    shm_state: ShmState,
+    seat_state: SeatState<Self>,
+    data_device_state: DataDeviceState,
+    dmabuf_state: DmabufState,
+    _dmabuf_global: DmabufGlobal,
+    _output_manager_state: OutputManagerState,
+    pub output: Output,
+    seat: Seat<Self>,
+
+    toplevels: Vec<ToplevelRec>,
+    dirty: Vec<(WlSurface, u64)>,
+    events: Vec<Event>,
+    commit_seq: u64,
+}
+
+impl BufferHandler for State {
+    fn buffer_destroyed(&mut self, _buffer: &wl_buffer::WlBuffer) {}
+}
+
+impl XdgShellHandler for State {
+    fn xdg_shell_state(&mut self) -> &mut XdgShellState {
+        &mut self.xdg_shell_state
+    }
+
+    fn new_toplevel(&mut self, surface: ToplevelSurface) {
+        let wl = surface.wl_surface().clone();
+        log!("[comp] toplevel-new surface={:?}", wl.id());
+        self.toplevels.push(ToplevelRec {
+            surface: wl.clone(),
+            toplevel: surface,
+            commit_count: 0,
+        });
+        self.events.push(Event::ToplevelNew { surface: wl });
+        // O configure inicial (geometria autoritativa) é decisão do shellkitd,
+        // aplicado no mesmo frame via `Compositor::configure_toplevel`.
+    }
+
+    fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
+        let wl = surface.wl_surface().clone();
+        self.toplevels.retain(|rec| rec.surface != wl);
+        self.dirty.retain(|(s, _)| *s != wl);
+        log!("[comp] toplevel-destroyed surface={:?}", wl.id());
+        self.events.push(Event::ToplevelDestroyed { surface: wl });
+    }
+
+    fn title_changed(&mut self, surface: ToplevelSurface) {
+        let wl = surface.wl_surface().clone();
+        let (title, _) = toplevel_attrs(&wl);
+        self.events.push(Event::TitleChanged { surface: wl, title });
+    }
+
+    fn app_id_changed(&mut self, surface: ToplevelSurface) {
+        let wl = surface.wl_surface().clone();
+        let (_, app_id) = toplevel_attrs(&wl);
+        self.events.push(Event::AppIdChanged {
+            surface: wl,
+            app_id,
+        });
+    }
+
+    fn new_popup(&mut self, _surface: PopupSurface, _positioner: PositionerState) {}
+
+    fn grab(&mut self, _surface: PopupSurface, _seat: wl_seat::WlSeat, _serial: Serial) {}
+
+    fn reposition_request(
+        &mut self,
+        _surface: PopupSurface,
+        _positioner: PositionerState,
+        _token: u32,
+    ) {
+    }
+}
+
+impl SelectionHandler for State {
+    type SelectionUserData = ();
+}
+
+impl DataDeviceHandler for State {
+    fn data_device_state(&mut self) -> &mut DataDeviceState {
+        &mut self.data_device_state
+    }
+}
+
+impl WaylandDndGrabHandler for State {}
+
+impl CompositorHandler for State {
+    fn compositor_state(&mut self) -> &mut CompositorState {
+        &mut self.compositor_state
+    }
+
+    fn client_compositor_state<'a>(&self, client: &'a Client) -> &'a CompositorClientState {
+        &client.get_data::<ClientState>().unwrap().compositor_state
+    }
+
+    fn commit(&mut self, surface: &WlSurface) {
+        on_commit_buffer_handler::<Self>(surface);
+        self.commit_seq += 1;
+        let seq = self.commit_seq;
+        if let Some(rec) = self
+            .toplevels
+            .iter_mut()
+            .find(|rec| &rec.surface == surface)
+        {
+            rec.commit_count += 1;
+        }
+        if !self.dirty.iter().any(|(s, _)| s == surface) {
+            self.dirty.push((surface.clone(), seq));
+        }
+    }
+}
+
+impl ShmHandler for State {
+    fn shm_state(&self) -> &ShmState {
+        &self.shm_state
+    }
+}
+
+impl SeatHandler for State {
+    type KeyboardFocus = WlSurface;
+    type PointerFocus = WlSurface;
+    type TouchFocus = WlSurface;
+
+    fn seat_state(&mut self) -> &mut SeatState<Self> {
+        &mut self.seat_state
+    }
+
+    fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
+
+    fn cursor_image(
+        &mut self,
+        _seat: &Seat<Self>,
+        _image: smithay::input::pointer::CursorImageStatus,
+    ) {
+    }
+}
+
+impl DmabufHandler for State {
+    fn dmabuf_state(&mut self) -> &mut DmabufState {
+        &mut self.dmabuf_state
+    }
+
+    /// Aceita o dmabuf (padrão mínimo); a validação real acontece no import
+    /// via `ImportAll::import_buffer` — falha lá é logada, não silenciosa.
+    fn dmabuf_imported(
+        &mut self,
+        _global: &DmabufGlobal,
+        _dmabuf: Dmabuf,
+        notifier: ImportNotifier,
+    ) {
+        let _ = notifier.successful::<State>();
+    }
+}
+
+impl PointerConstraintsHandler for State {}
+
+impl OutputHandler for State {}
+
+smithay::delegate_dispatch2!(State);
+
+/// Compositor aninhado: display Wayland + socket + estado + entrada.
+pub struct Compositor {
+    pub display: Display<State>,
+    pub state: State,
+    pub keyboard: KeyboardHandle<State>,
+    pub pointer: PointerHandle<State>,
+    listener: ListeningSocket,
+    socket_name: String,
+}
+
+impl Compositor {
+    /// Cria o display, globais (xdg/shm/dmabuf/seat/output) e o socket.
+    /// `dmabuf_formats` vem do renderer (`GlesRenderer::dmabuf_formats`).
+    pub fn new(
+        socket_name: &str,
+        seat_name: &str,
+        output_name: &str,
+        output_size: (i32, i32),
+        dmabuf_formats: Vec<Format>,
+        repeat_delay_ms: i32,
+        repeat_rate: i32,
+    ) -> Result<Self, String> {
+        let display: Display<State> =
+            Display::new().map_err(|err| format!("Display::new: {err}"))?;
+        let dh = display.handle();
+        let compositor_state = CompositorState::new::<State>(&dh);
+        let shm_state = ShmState::new::<State>(&dh, vec![]);
+        let mut seat_state = SeatState::new();
+        let seat = seat_state.new_wl_seat(&dh, seat_name);
+        let mut dmabuf_state = DmabufState::new();
+        let dmabuf_global = dmabuf_state.create_global::<State>(&dh, dmabuf_formats);
+        let data_device_state = DataDeviceState::new::<State>(&dh);
+        let xdg_shell_state = XdgShellState::new::<State>(&dh);
+        let output_manager_state = OutputManagerState::new();
+        let mode = Mode {
+            size: Size::<i32, Physical>::from(output_size),
+            refresh: 60_000,
+        };
+        let output = Output::new(
+            output_name.to_string(),
+            PhysicalProperties {
+                size: (0, 0).into(),
+                subpixel: Subpixel::Unknown,
+                make: "shellkit".into(),
+                model: "nested".into(),
+                serial_number: "0".into(),
+            },
+        );
+        let _output_global = output.create_global::<State>(&dh);
+        output.change_current_state(Some(mode), None, None, Some((0, 0).into()));
+        output.set_preferred(mode);
+        let listener = ListeningSocket::bind(socket_name)
+            .map_err(|err| format!("bind {socket_name}: {err}"))?;
+
+        let mut state = State {
+            compositor_state,
+            xdg_shell_state,
+            shm_state,
+            seat_state,
+            data_device_state,
+            dmabuf_state,
+            _dmabuf_global: dmabuf_global,
+            _output_manager_state: output_manager_state,
+            output,
+            seat,
+            toplevels: Vec::new(),
+            dirty: Vec::new(),
+            events: Vec::new(),
+            commit_seq: 0,
+        };
+        // Repetição nativa do cliente enquanto a tecla está pressionada
+        // (modelo Wayland; valores usuais 500 ms / 30 cps — correção S6 run13).
+        let keyboard = state
+            .seat
+            .add_keyboard(Default::default(), repeat_delay_ms, repeat_rate)
+            .map_err(|err| format!("add_keyboard: {err}"))?;
+        let pointer = state.seat.add_pointer();
+
+        Ok(Self {
+            display,
+            state,
+            keyboard,
+            pointer,
+            listener,
+            socket_name: socket_name.to_string(),
+        })
+    }
+
+    pub fn socket_name(&self) -> &str {
+        &self.socket_name
+    }
+
+    /// Aceita conexões novas no socket (chamar a cada frame).
+    pub fn accept_clients(&mut self) {
+        if let Ok(Some(stream)) = self.listener.accept() {
+            log!("[comp] client-connected");
+            let _ = self
+                .display
+                .handle()
+                .insert_client(stream, Arc::new(ClientState::default()));
+        }
+    }
+
+    /// Dispatch dos clientes (commits/metadados chegam aqui) + flush.
+    pub fn dispatch(&mut self) -> Result<(), String> {
+        self.display
+            .dispatch_clients(&mut self.state)
+            .map_err(|err| format!("dispatch_clients: {err}"))?;
+        let _ = self.display.flush_clients();
+        Ok(())
+    }
+
+    pub fn flush(&mut self) {
+        let _ = self.display.flush_clients();
+    }
+
+    pub fn take_events(&mut self) -> Vec<Event> {
+        std::mem::take(&mut self.state.events)
+    }
+
+    /// Metadados do toplevel (título, app_id), se existir.
+    pub fn metadata(&self, surface: &WlSurface) -> Option<(Option<String>, Option<String>)> {
+        self.state
+            .toplevels
+            .iter()
+            .any(|rec| &rec.surface == surface)
+            .then(|| toplevel_attrs(surface))
+    }
+
+    /// Configure autoritativo: geometria lógica + estados que o cliente recebe.
+    /// A política (qual geometria/estado) é do shellkitd; aqui só o mecanismo.
+    ///
+    /// Nota: o xdg_toplevel NÃO tem estado "minimized" no protocolo; minimizar
+    /// é esconder a superfície na cena (modelo/UI do shellkitd). O estado
+    /// `Suspended` informa ao cliente que ele não está visível (pode parar de
+    /// renderizar); versões antigas do protocolo filtram o estado no envio.
+    pub fn configure_toplevel(
+        &mut self,
+        surface: &WlSurface,
+        size: Option<(i32, i32)>,
+        activated: bool,
+        suspended: bool,
+        maximized: bool,
+    ) -> bool {
+        let Some(rec) = self
+            .state
+            .toplevels
+            .iter()
+            .find(|rec| &rec.surface == surface)
+        else {
+            return false;
+        };
+        rec.toplevel.with_pending_state(|state| {
+            state.size = size.map(Size::<i32, Logical>::from);
+            if activated {
+                state.states.set(xdg_toplevel::State::Activated);
+            } else {
+                state.states.unset(xdg_toplevel::State::Activated);
+            }
+            if suspended {
+                state.states.set(xdg_toplevel::State::Suspended);
+            } else {
+                state.states.unset(xdg_toplevel::State::Suspended);
+            }
+            if maximized {
+                state.states.set(xdg_toplevel::State::Maximized);
+            } else {
+                state.states.unset(xdg_toplevel::State::Maximized);
+            }
+        });
+        rec.toplevel.send_configure();
+        true
+    }
+
+    /// Pede o fechamento ao cliente (xdg_toplevel.close); ele decide sair.
+    pub fn close_toplevel(&mut self, surface: &WlSurface) -> bool {
+        let Some(rec) = self
+            .state
+            .toplevels
+            .iter()
+            .find(|rec| &rec.surface == surface)
+        else {
+            return false;
+        };
+        rec.toplevel.send_close();
+        true
+    }
+
+    /// Drena os commits e importa os buffers em texturas GL. A publicação no
+    /// Servo (imagem externa) é do shellkitd — este crate não conhece o Servo.
+    pub fn import_dirty(&mut self, renderer: &mut GlesRenderer) -> Vec<ImportedFrame> {
+        let dirty: Vec<(WlSurface, u64)> = std::mem::take(&mut self.state.dirty);
+        let mut frames = Vec::new();
+        for (surface, _seq) in dirty {
+            let Some(commit_count) = self
+                .state
+                .toplevels
+                .iter()
+                .find(|rec| rec.surface == surface)
+                .map(|rec| rec.commit_count)
+            else {
+                continue;
+            };
+            let Some((buffer, buf_size)) = with_renderer_surface_state(&surface, |state| {
+                (state.buffer().cloned(), state.buffer_size())
+            }) else {
+                continue;
+            };
+            let (Some(buffer), Some(size)) = (buffer, buf_size) else {
+                continue;
+            };
+            let kind = match buffer_type(&buffer) {
+                Some(BufferType::Dma) => "dmabuf",
+                Some(BufferType::Shm) => "shm",
+                _ => "other",
+            };
+            let damage = [Rectangle::<i32, smithay::utils::Buffer>::from_size(
+                Size::from((size.w, size.h)),
+            )];
+            let imported = with_states(&surface, |states| {
+                renderer.import_buffer(&buffer, Some(states), &damage)
+            });
+            match imported {
+                Some(Ok(texture)) => {
+                    log!(
+                        "[comp] {kind}-imported surface={:?} seq={commit_count} tex={} size={}x{}",
+                        surface.id(),
+                        texture.tex_id(),
+                        size.w,
+                        size.h
+                    );
+                    frames.push(ImportedFrame {
+                        surface,
+                        seq: commit_count,
+                        texture,
+                        buffer,
+                        size: (size.w, size.h),
+                        kind,
+                    });
+                }
+                Some(Err(err)) => {
+                    log!(
+                        "[comp] import-failed surface={:?} kind={kind} err={err}",
+                        surface.id()
+                    );
+                }
+                None => {
+                    log!(
+                        "[comp] import-unclassified surface={:?} kind={kind}",
+                        surface.id()
+                    );
+                }
+            }
+        }
+        frames
+    }
+
+    /// Frame callbacks DEPOIS do present (invariante 5.3: nunca no commit).
+    pub fn send_frame_callbacks(&mut self, time_ms: u32) {
+        for rec in &self.state.toplevels {
+            with_surface_tree_downward(
+                &rec.surface,
+                (),
+                |_, _, &()| TraversalAction::DoChildren(()),
+                |_surf, states, &()| {
+                    for callback in states
+                        .cached_state
+                        .get::<SurfaceAttributes>()
+                        .current()
+                        .frame_callbacks
+                        .drain(..)
+                    {
+                        callback.done(time_ms);
+                    }
+                },
+                |_, _, &()| true,
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn compositor(name: &str) -> Compositor {
+        Compositor::new(name, "seat-test", "out-test", (800, 600), vec![], 500, 30)
+            .expect("compositor headless")
+    }
+
+    #[test]
+    fn socket_e_estado_inicial() {
+        let mut comp = compositor("shellkit-p1-test-0");
+        assert_eq!(comp.socket_name(), "shellkit-p1-test-0");
+        assert!(comp.take_events().is_empty());
+    }
+
+    #[test]
+    fn configure_close_e_metadata_de_superficie_nao_toplevel() {
+        // Recurso nulo é um WlSurface válido (wayland-server aceita null id),
+        // mas não é um toplevel registrado: o mecanismo devolve false/None em
+        // vez de panificar. A prova com toplevel real (foot) é o run scriptado
+        // do shellkitd (docs/evidence/P1/).
+        let mut comp = compositor("shellkit-p1-test-1");
+        let null_id = smithay::reexports::wayland_server::backend::ObjectId::null();
+        let surface = WlSurface::from_id(&comp.display.handle(), null_id).expect("null resource");
+        assert!(!comp.configure_toplevel(&surface, Some((100, 100)), true, false, false));
+        assert!(!comp.close_toplevel(&surface));
+        assert!(comp.metadata(&surface).is_none());
+    }
+}
