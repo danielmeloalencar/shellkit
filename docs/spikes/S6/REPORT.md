@@ -46,7 +46,7 @@ Cliente sintético de coordenadas: `s6-input-client --latency` (timestamps
 | Latência do canal `surface_placements` | medida | `rpc_apply_us≈19,3–19,6 ms` (~1,16 frame a 60 Hz) | **GO** (medida) |
 | Foco por `windows.focus`; teclado ao focado | funciona | `webview-keys antes="\|" depois="s6\|s6"`; cliente sintético recebeu teclado Wayland | **GO** |
 | Acorde desconhecido passa ao foco | não bloqueia | Q sem modificadores entregue ao foco; Rust não espera JS | **GO** |
-| Atalhos por tabela no Rust; emergência fixa | tabela compilada | `atalho-configurado ações=[Workspace(2)]`; `atalho-emergência ações=[…, RestartShell]` (F9 fixo, não sobrescrevível) | **GO** |
+| Atalhos por tabela no Rust; emergência fixa | tabela compilada | `atalho-configurado ações=[Workspace(2)]`; `atalho-emergência ações=[…, RestartShell]` (Ctrl+Shift+E fixo, não sobrescrevível) | **GO** |
 | Cursor via `notify_cursor_changed` | cursor correto | `webview-cursor=Text` | **GO** |
 | Grab implícito com botão pressionado | arrasto não se perde | teste `grab_implicito_preserva_cliente_ate_soltar` + arrasto no foot fora da janela | **GO** |
 | Cliente real `foot` composto e respondendo | digitar/clicar funciona | `foot-commits=3->26`; `foot-texto bright_pixels=380 span=136` (`shellkit-input-ok` na captura) | **GO** |
@@ -130,6 +130,45 @@ Evidência: `docs/evidence/S6/integrity-run12.txt`.
 - **(c) `surface_placements` é o único opt-in:** é o único método que insere em
   `placements`; `set_geometry` só altera a geometria lógica. Nenhum outro caminho
   altera o hit-test transformado.
+
+## Correções do aceite visual (2026-12-08, run13)
+
+O aceite visual do usuário revelou dois problemas, corrigidos sem novo patch no
+Servo (ADR-0013 mantido, 590/600):
+
+1. **Digitação embaralhada (web e foot).** Causa raiz: o `key_code()` do backend
+   winit do Smithay já retorna keycode **XKB (evdev+8)**
+   (`referecias/smithay/src/backend/winit/input.rs:72`, `(self.key + 8)`, onde
+   `self.key` é o scancode evdev de `physical_key.to_scancode()`,
+   `vendor/winit/src/platform/scancode.rs` — "Wayland/X11: keycode subtracted by
+   8"). O harness tratava esse valor como evdev e somava **+8 de novo**
+   (`Keycode::new(code+8)`) e detectava modificadores por evdev sobre um valor
+   já+8. Correção: subtrair 8 na entrada do host
+   (`u32::from(event.key_code()).saturating_sub(8)`) para obter evdev; o roteador,
+   `code_for_evdev` e o `Keycode` do Smithay voltam a casar. O mapa
+   `key_for_evdev`/`code_for_evdev` foi expandido para o layout US completo
+   (letras/dígitos/símbolos/teclas nomeadas) para a digitação na web. O foot usa o
+   próprio keymap XKB sobre o keycode correto. O teste sintético já passava porque
+   injetava evdev real direto, mascarando o bug no caminho do host.
+
+2. **Ctrl+Alt+F9 deixava a sessão GNOME principal em tela preta.** A família
+   Ctrl+Alt+F* é interceptada pelo GNOME/logind como troca de VT, antes do
+   aplicativo aninhado. Decisão humana (2026-12-08): emergência passa a
+   **Ctrl+Shift+E** (`RestartShell`, evdev 18) e **Ctrl+Shift+U**
+   (`ShowEmergencyUi`, evdev 22), fora da faixa de conflito. Continua fixa no Rust
+   (a web não sobrescreve). Testes do roteador e fase keyboard atualizados.
+
+Sobre emergência no modo aninhado: o acorde é reconhecido pela tabela no Rust e
+registrado (`global_actions`); o reinício real do shell é responsabilidade do
+`shellkitd`/P1 — no harness aninhado não há shell de produção para reiniciar, então
+a ação é logged, não um restart visível. A tela preta era exclusivamente o
+conflito de VT do GNOME, não o mecanismo de emergência.
+
+Evidência da revalidação: `docs/evidence/S6/run13.txt` (`EXIT=0`): erro 0,00 px,
+`atalho-emergência ações=[Workspace(2), RestartShell]` via Ctrl+Shift+E,
+input→present p95=14,25 ms, commit→present p95=13,19 ms (n=517), foot 3→26,
+`amostras-invertidas-descartadas=3` (fronteira do warmup, fora dos percentis).
+Testes do roteador 8/8; gates fmt/clippy/api-check/no-readback re-rodados (run13).
 
 ## Restrições de arquitetura
 
