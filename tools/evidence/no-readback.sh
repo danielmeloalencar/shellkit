@@ -42,7 +42,8 @@ else
     file=${hit%%:*}; lineno=${hit#*:}; lineno=${lineno%%:*}
     # contexto: 10 linhas acima do match
     ctx=$(sed -n "$((lineno>10 ? lineno-10 : 1)),${lineno}p" "$file" 2>/dev/null)
-    if [ "$file" = "crates/shellkit-web/examples/g3-harness.rs" ] &&
+    if { [ "$file" = "crates/shellkit-web/examples/g3-harness.rs" ] ||
+         [ "$file" = "crates/shellkit-web/examples/s6-harness.rs" ]; } &&
        printf '%s' "$hit" | grep -qE '\[no-readback-trace\] glReadPixels chamado|symbol == "glReadPixels"'; then
       # Exceção estreita: estas duas linhas são a sonda de runtime, não uma
       # leitura. cfg(not(dev-screenshot)) NÃO libera readback pelo ramo abaixo.
