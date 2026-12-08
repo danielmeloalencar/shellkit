@@ -947,6 +947,14 @@ enum HostInput {
     Button { code: u32, state: ButtonState },
 }
 
+/// Alvo que recebeu um key-press do host, para encaminhar o release ao mesmo
+/// alvo (o foco pode mudar entre press e release).
+#[derive(Debug, Clone)]
+enum PressedTarget {
+    Client(String),
+    WebView,
+}
+
 #[derive(Debug)]
 enum WebCommand {
     Focus(Option<String>),
@@ -1006,6 +1014,14 @@ struct Harness {
     /// ocorre depois de o WebRender pintar cada uma (unlock durante o paint),
     /// para que a textura apresentada já contenha o commit mais recente.
     published_this_frame: Vec<(String, u64)>,
+    /// Teclas do host pressionadas (evdev → alvo). O release é encaminhado ao
+    /// mesmo alvo do press. Cliente repete nativamente enquanto a tecla está
+    /// pressionada (modelo Wayland); a web precisa de repetição por software.
+    pressed_keys: HashMap<u32, PressedTarget>,
+    /// Última tecla pressionada com alvo web, para repetição por software
+    /// (o Smithay filtra os eventos `repeat` do host e o Servo não auto-repete).
+    repeat_key: Option<(u32, KeyModifiers)>,
+    repeat_next: Instant,
 }
 
 impl Harness {
@@ -1055,6 +1071,7 @@ impl Harness {
             self.handle_host_input(input);
         }
         self.apply_web_commands();
+        self.tick_webview_repeat();
 
         // (2) aceita clientes novos
         if let Ok(Some(stream)) = self.listener.accept() {
@@ -1816,7 +1833,9 @@ impl Harness {
                     }
                 }
                 if press {
-                    self.keyboard_input(code, self.modifiers);
+                    self.host_key_press(code);
+                } else {
+                    self.host_key_release(code);
                 }
             }
             HostInput::Motion { x, y } if !self.synthetic_inputs_only => {
@@ -1924,6 +1943,136 @@ impl Harness {
         let serial = self.next_input_serial();
         self.keyboard.set_focus(&mut self.state, surface, serial);
         let _ = self.display.flush_clients();
+    }
+
+    /// Key-press do host: roteia pela tabela no Rust e encaminha ao alvo. O
+    /// cliente recebe o press sem release imediato e repete nativamente enquanto
+    /// a tecla está pressionada (modelo Wayland); a web recebe keydown e entra em
+    /// repetição por software.
+    fn host_key_press(&mut self, code: u32) {
+        match self.router.keyboard(code, self.modifiers) {
+            KeyboardRoute::Global(action) => self.trigger_global_action(action),
+            KeyboardRoute::Client(id) => {
+                if self.client_surface(&id).is_some() {
+                    let serial = self.next_input_serial();
+                    self.keyboard.input::<(), _>(
+                        &mut self.state,
+                        Keycode::new(code + 8),
+                        KeyState::Pressed,
+                        serial,
+                        InputTime::now(),
+                        |_, _, _| FilterResult::Forward,
+                    );
+                    let _ = self.display.flush_clients();
+                    self.pressed_keys.insert(code, PressedTarget::Client(id));
+                }
+            }
+            KeyboardRoute::WebView => {
+                self.webview.set_focused(true);
+                let event = ServoKeyboardEvent::new_without_event(
+                    ServoKeyState::Down,
+                    key_for_evdev(code),
+                    code_for_evdev(code),
+                    Location::Standard,
+                    servo_modifiers(self.modifiers),
+                    false,
+                    false,
+                );
+                self.webview
+                    .notify_input_event(ServoInputEvent::Keyboard(event));
+                self.pressed_keys.insert(code, PressedTarget::WebView);
+                self.repeat_key = Some((code, self.modifiers));
+                self.repeat_next = Instant::now() + Duration::from_millis(400);
+            }
+            KeyboardRoute::Dropped => {}
+        }
+    }
+
+    /// Key-release do host: encaminha ao mesmo alvo que recebeu o press.
+    fn host_key_release(&mut self, code: u32) {
+        if let Some(target) = self.pressed_keys.remove(&code) {
+            match target {
+                PressedTarget::Client(id) => {
+                    if self.client_surface(&id).is_some() {
+                        let serial = self.next_input_serial();
+                        self.keyboard.input::<(), _>(
+                            &mut self.state,
+                            Keycode::new(code + 8),
+                            KeyState::Released,
+                            serial,
+                            InputTime::now(),
+                            |_, _, _| FilterResult::Forward,
+                        );
+                        let _ = self.display.flush_clients();
+                    }
+                }
+                PressedTarget::WebView => {
+                    let event = ServoKeyboardEvent::new_without_event(
+                        ServoKeyState::Up,
+                        key_for_evdev(code),
+                        code_for_evdev(code),
+                        Location::Standard,
+                        servo_modifiers(self.modifiers),
+                        false,
+                        false,
+                    );
+                    self.webview
+                        .notify_input_event(ServoInputEvent::Keyboard(event));
+                }
+            }
+        }
+        if self.repeat_key.is_some_and(|(c, _)| c == code) {
+            self.repeat_key = None;
+        }
+    }
+
+    /// Ação global da tabela no Rust. No modo interativo tem efeito visível
+    /// (RestartShell recarrega o shell; ShowEmergencyUi alterna um overlay); no
+    /// modo scripted apenas registra, para não perturbar as fases de evidência.
+    fn trigger_global_action(&mut self, action: GlobalAction) {
+        say!("[s6] atalho-global action={action:?} (sem JS)");
+        self.global_actions.push(action);
+        if self.synthetic_inputs_only {
+            return;
+        }
+        match action {
+            GlobalAction::RestartShell => {
+                say!("[s6] EMERGÊNCIA: reiniciando o shell (reload)");
+                self.webview.reload();
+            }
+            GlobalAction::ShowEmergencyUi => {
+                say!("[s6] EMERGÊNCIA: alternando UI de emergência");
+                self.webview.evaluate_javascript(
+                    "(() => { const d = document.getElementById('s6-emergency'); if (d) { d.remove(); return; } const e = document.createElement('div'); e.id = 's6-emergency'; e.style.cssText = 'position:fixed;inset:0;background:#a00;color:#fff;font:32px sans-serif;display:flex;align-items:center;justify-content:center;z-index:9999'; e.textContent = 'UI DE EMERGÊNCIA — shellkit (Ctrl+Shift+U alterna)'; document.body.appendChild(e); })()",
+                    |_| {},
+                );
+            }
+            GlobalAction::Workspace(n) => say!("[s6] workspace {n}"),
+        }
+    }
+
+    /// Repetição por software da tecla web pressionada: o Servo não auto-repete e
+    /// o backend winit do Smithay filtra os eventos `repeat` do host. O cliente
+    /// não passa por aqui (repete nativamente enquanto a tecla está pressionada).
+    fn tick_webview_repeat(&mut self) {
+        let Some((code, modifiers)) = self.repeat_key else {
+            return;
+        };
+        if Instant::now() < self.repeat_next || self.router.focused_client().is_some() {
+            return;
+        }
+        let event = ServoKeyboardEvent::new_without_event(
+            ServoKeyState::Down,
+            key_for_evdev(code),
+            code_for_evdev(code),
+            Location::Standard,
+            servo_modifiers(modifiers),
+            true,
+            false,
+        );
+        self.webview
+            .notify_input_event(ServoInputEvent::Keyboard(event));
+        self.repeat_next = Instant::now() + Duration::from_millis(35);
     }
 
     fn dispatch_pointer(&mut self, route: PointerRoute, output: OutputPoint, button: Option<bool>) {
@@ -2529,7 +2678,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let keyboard = state
         .seat
-        .add_keyboard(Default::default(), 200, 200)
+        // repeat_delay=500 ms, repeat_rate=30 caracteres/s (valores usuais);
+        // o cliente (foot) repete nativamente enquanto a tecla está pressionada.
+        .add_keyboard(Default::default(), 500, 30)
         .map_err(|err| format!("add_keyboard: {err}"))?;
     let pointer = state.seat.add_pointer();
 
@@ -2624,6 +2775,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         last_pointer: None,
         synthetic_inputs_only: true,
         published_this_frame: Vec::new(),
+        pressed_keys: HashMap::new(),
+        repeat_key: None,
+        repeat_next: Instant::now(),
     };
     if phases.contains("trace") {
         harness.synthetic_inputs_only = false;
