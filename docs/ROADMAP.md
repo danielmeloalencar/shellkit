@@ -84,12 +84,14 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 ### M3 Janelas de clientes na cena
 
 - [x] S4b conforme o ADR-0001 (rota A) — partes a+b+c, quinto patch de época e demo ponta-a-ponta executados; 590/600 linhas; veredito GO em `docs/spikes/S4b/REPORT-G3.md`
-- [ ] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica; atalhos por tabela; cursor
+- [x] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica autoritativa; atalhos por tabela no Rust (emergência fixa); cursor via `notify_cursor_changed`; grab implícito — **GO 2026-12-08** (`docs/spikes/S6/REPORT.md`, run12): erro 0,00 px nos cantos/centro (geometria padrão, visualOnly e opt-in transformado); `surface_placements` único opt-in, carimbado por frame, latência do canal ~19,4 ms; sem matriz CSS hardcoded; sem patch novo no Servo (590/600, ADR-0013)
 - [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell
 
 Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entrada, com `border-radius`, `opacity`, `transform` e `z-index` corretos (na rota A).
-[ ] SPEC 6.x: latência medida em release com cliente instrumentado; p95 dentro do alvo
-    ou NO-GO de produto reportado com números
+[x] SPEC 6.3: latência medida em release/60 Hz com cliente instrumentado (S6/run12):
+    input→present p50/p95/p99 = 4.40/12.14/16.56 ms (p95 ≤ 50 ms); commit→present
+    3.40/11.12/15.52 ms (p95 ≤ 1 frame de 16,67 ms); 525 amostras, 0 perdas/coalescência,
+    fds 66→66. Correção local ao harness (espera o paint antes do present), sem patch Servo
 [x] S4b: input sob rotate/scale chega ao cliente com erro ≤ 1 px nos cantos e centro
     (mapeamento pelo ponto local do layout, não retângulo de tela; 0,00 px em run14)
 [x] S4b: release de buffer só após o último uso pelo motor; 1.000 commits com 3 buffers
