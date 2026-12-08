@@ -1722,23 +1722,7 @@ impl Harness {
         for command in commands {
             match command {
                 WebCommand::Focus(id) => {
-                    if let Some(id) = &id {
-                        if let Err(err) = self.router.focus_client(id) {
-                            say!("[s6] focus falhou: {err}");
-                            continue;
-                        }
-                    } else {
-                        self.router.focus_webview();
-                    }
-                    let focus = id
-                        .as_ref()
-                        .and_then(|id| self.client_surface(id))
-                        .or_else(|| None);
-                    self.webview.set_focused(focus.is_none());
-                    let focus_serial = self.next_input_serial();
-                    self.keyboard
-                        .set_focus(&mut self.state, focus, focus_serial);
-                    let _ = self.display.flush_clients();
+                    self.focus_target(id.as_deref());
                     say!("[s6] foco-por-comando-web id={id:?}");
                 }
                 WebCommand::Geometry(id, rect) => match self.router.set_geometry(&id, rect) {
@@ -1923,6 +1907,25 @@ impl Harness {
         }
     }
 
+    /// Aplica o alvo de foco (cliente ou web) no roteador e no mecanismo
+    /// (teclado Smithay + `WebView`). Usada pelo comando web `windows.focus` e
+    /// pelo click-to-focus no pressionar do botão.
+    fn focus_target(&mut self, id: Option<&str>) {
+        if let Some(id) = id {
+            if let Err(err) = self.router.focus_client(id) {
+                say!("[s6] focus falhou: {err}");
+                return;
+            }
+        } else {
+            self.router.focus_webview();
+        }
+        let surface = id.and_then(|id| self.client_surface(id));
+        self.webview.set_focused(surface.is_none());
+        let serial = self.next_input_serial();
+        self.keyboard.set_focus(&mut self.state, surface, serial);
+        let _ = self.display.flush_clients();
+    }
+
     fn dispatch_pointer(&mut self, route: PointerRoute, output: OutputPoint, button: Option<bool>) {
         match route {
             PointerRoute::Client {
@@ -1933,6 +1936,11 @@ impl Harness {
                 let Some(surface) = self.client_surface(&window_id) else {
                     return;
                 };
+                // Click-to-focus: pressionar sobre um cliente move o foco de
+                // teclado para ele (senão o clique chega mas a digitação não).
+                if button == Some(true) {
+                    self.focus_target(Some(&window_id));
+                }
                 let serial = self.next_input_serial();
                 self.pointer.motion(
                     &mut self.state,
@@ -1968,6 +1976,9 @@ impl Harness {
                 );
             }
             PointerRoute::WebView { output } => {
+                if button == Some(true) {
+                    self.focus_target(None);
+                }
                 let point = WebViewPoint::Page(Point2D::<f32, CSSPixel>::new(
                     output.x as f32,
                     output.y as f32,
