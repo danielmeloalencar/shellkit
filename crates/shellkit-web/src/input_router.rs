@@ -172,12 +172,15 @@ impl Default for InputRouter {
             placement_stats: PlacementStats::default(),
         };
         // Emergência é fixa no Rust e não pode ser sobrescrita pela Web.
+        // Ctrl+Shift+E/U em vez de Ctrl+Alt+F9/F10: a família Ctrl+Alt+F* é
+        // interceptada pelo GNOME/logind como troca de VT e deixa a sessão
+        // principal em tela preta no modo aninhado (decisão humana 2026-12-08).
         router.shortcuts.insert(
             Shortcut::new(
-                67, // F9
+                18, // E
                 KeyModifiers {
                     ctrl: true,
-                    alt: true,
+                    shift: true,
                     ..KeyModifiers::default()
                 },
             ),
@@ -185,10 +188,10 @@ impl Default for InputRouter {
         );
         router.shortcuts.insert(
             Shortcut::new(
-                68, // F10
+                22, // U
                 KeyModifiers {
                     ctrl: true,
-                    alt: true,
+                    shift: true,
                     ..KeyModifiers::default()
                 },
             ),
@@ -597,8 +600,18 @@ mod tests {
             router.keyboard(30, KeyModifiers::default()),
             KeyboardRoute::WebView
         );
+        // Emergência (Ctrl+Shift+E) é fixa no Rust: a web não pode sobrescrevê-la.
+        let emergency = KeyModifiers {
+            ctrl: true,
+            shift: true,
+            ..KeyModifiers::default()
+        };
+        assert_eq!(
+            router.keyboard(18, emergency),
+            KeyboardRoute::Global(GlobalAction::RestartShell)
+        );
         assert!(router
-            .compile_shortcuts(&[(Shortcut::new(67, modifiers), GlobalAction::Workspace(1),)])
+            .compile_shortcuts(&[(Shortcut::new(18, emergency), GlobalAction::Workspace(1),)])
             .is_err());
     }
 }
