@@ -1,0 +1,1042 @@
+[s6] EGL compartilhado OK; texture=1
+[2026-12-08T04:35:07Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[g3] load_status: HeadParsed
+[g3] load_status: Complete
+[s6] load Complete
+[s6] cliente-latencia spawnado bin=/home/daniel/shellkit/.target/release/examples/s6-input-client
+[s6] present@0 frame=1
+[g3] client-connected@0
+[s6] present@0 frame=2
+[g3] toplevel@0 label=client-input
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=1
+[s6] present@0 frame=3
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=2
+[g3] shm-imported@0 label=client-input tex_id=28 seq=2 size=480x320 y_inverted=false
+[s6] present@0 frame=4
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=5
+[s6] present@0 frame=6
+[s6] present@0 frame=7
+[s6] present@0 frame=8
+[s6] present@0 frame=9
+[s6] present@0 frame=10
+[s6] present@0 frame=11
+[s6] present@0 frame=12
+[s6] present@0 frame=13
+[s6] present@0 frame=14
+[s6] present@0 frame=15
+[s6] present@0 frame=16
+[s6] present@0 frame=17
+[s6] present@0 frame=18
+[s6] present@0 frame=19
+[s6] present@0 frame=20
+[s6] present@0 frame=21
+[s6] present@0 frame=22
+[s6] present@0 frame=23
+[s6] present@0 frame=24
+[s6] present@0 frame=25
+[s6] present@0 frame=26
+[s6] present@0 frame=27
+[s6] present@0 frame=28
+[s6] present@0 frame=29
+[s6] present@0 frame=30
+[s6] present@0 frame=31
+[s6] present@0 frame=32
+[g3] FASE s6-warmup: submits=28 commits=0 p50=1.09ms p95=3.65ms p99=4.47ms tardios=0 fds=65->66, rss=Some(213064)->Some(214504)
+[s6] ===== surface_placements: visualOnly e opt-in =====
+[s6] matrix-info String("{\"inline\":\"\",\"computed\":\"matrix(1.04425, 0.109755, -0.109755, 1.04425, 100, 40)\",\"offset\":[40,430,480,320],\"forward\":[1.0442500114440918,0.1097550019621849,-0.1097550019621849,1.0442500114440918,146.94079756736755,436.57879769802094],\"inverse\":[0.9471618947693862,-0.09955063871645115,0.09955063871645115,0.9471618947693862,-182.63842240373094,-398.88275099246187]}")
+[s6] surface_placements id=client-input visualOnly=true frame=32 rpc_apply_us=19465 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Err("visualOnly:true nunca altera o hit-test")
+[s6] present@0 frame=33
+[s6] present@0 frame=34
+[s6] present@0 frame=35
+[s6] present@0 frame=36
+[s6] present@0 frame=37
+[s6] present@0 frame=38
+[g3] FASE s6-visual-only: submits=5 commits=0 p50=1.10ms p95=1.23ms p99=1.23ms tardios=0 fds=66->66, rss=Some(215340)->Some(215344)
+[s6] ponteiro-cliente id=client-input local=(10.00,10.00) botao=None
+[s6] present@0 frame=39
+[s6] ponto visualOnly: seq=1 alvo=(10.00,10.00) recebido=(10.00,10.00) erro=0.00px
+[s6] visualOnly=true erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=39 rpc_apply_us=19481 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=3
+[g3] shm-imported@0 label=client-input tex_id=28 seq=3 size=480x320 y_inverted=false
+[s6] present@0 frame=40
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=41
+[s6] present@0 frame=42
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.23ms p95=1.23ms p99=1.23ms tardios=0 fds=66->66, rss=Some(215392)->Some(220672)
+[s6] ponteiro-cliente id=client-input local=(340.00,200.00) botao=None
+[s6] present@0 frame=43
+[s6] ponto centro-transform: seq=2 alvo=(240.00,160.00) recebido=(340.00,200.00) erro=100.00px
+[s6] surface_placements id=client-input visualOnly=false frame=43 rpc_apply_us=19479 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=4
+[g3] shm-imported@0 label=client-input tex_id=28 seq=4 size=480x320 y_inverted=false
+[s6] present@0 frame=44
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=45
+[s6] present@0 frame=46
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.15ms p95=1.15ms p99=1.15ms tardios=0 fds=66->66, rss=Some(220908)->Some(220916)
+[s6] ponteiro-cliente id=client-input local=(114.42,15.81) botao=None
+[s6] present@0 frame=47
+[s6] ponto canto-tl-transform: seq=3 alvo=(8.00,8.00) recebido=(114.41,15.81) erro=106.41px
+[s6] surface_placements id=client-input visualOnly=false frame=47 rpc_apply_us=19649 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=5
+[g3] shm-imported@0 label=client-input tex_id=28 seq=5 size=480x320 y_inverted=false
+[s6] present@0 frame=48
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=49
+[s6] present@0 frame=50
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.18ms p95=1.18ms p99=1.18ms tardios=0 fds=66->66, rss=Some(220940)->Some(220944)
+[s6] ponteiro-webview (638.9,496.7)
+[s6] cursor@0 Default
+[s6] present@0 frame=51
+[s6] present@0 frame=52
+[s6] present@0 frame=53
+[s6] present@0 frame=54
+[s6] present@0 frame=55
+[s6] present@0 frame=56
+[s6] present@0 frame=57
+[s6] present@0 frame=58
+[s6] present@0 frame=59
+[s6] present@0 frame=60
+[s6] present@0 frame=61
+[s6] present@0 frame=62
+[s6] present@0 frame=63
+[s6] present@0 frame=64
+[s6] present@0 frame=65
+[s6] present@0 frame=66
+[s6] present@0 frame=67
+[s6] present@0 frame=68
+[s6] present@0 frame=69
+[s6] present@0 frame=70
+[s6] present@0 frame=71
+[s6] present@0 frame=72
+[s6] present@0 frame=73
+[s6] present@0 frame=74
+[s6] present@0 frame=75
+[s6] present@0 frame=76
+[s6] present@0 frame=77
+[s6] present@0 frame=78
+[s6] present@0 frame=79
+[s6] present@0 frame=80
+[s6] present@0 frame=81
+[s6] present@0 frame=82
+[s6] present@0 frame=83
+[s6] present@0 frame=84
+[s6] present@0 frame=85
+[s6] present@0 frame=86
+[s6] present@0 frame=87
+[s6] present@0 frame=88
+[s6] present@0 frame=89
+[s6] present@0 frame=90
+[s6] present@0 frame=91
+[s6] present@0 frame=92
+[s6] present@0 frame=93
+[s6] present@0 frame=94
+[s6] present@0 frame=95
+[s6] present@0 frame=96
+[s6] present@0 frame=97
+[s6] present@0 frame=98
+[s6] present@0 frame=99
+[s6] present@0 frame=100
+[s6] present@0 frame=101
+[s6] present@0 frame=102
+[s6] present@0 frame=103
+[s6] present@0 frame=104
+[s6] present@0 frame=105
+[s6] present@0 frame=106
+[s6] present@0 frame=107
+[s6] present@0 frame=108
+[s6] present@0 frame=109
+[s6] present@0 frame=110
+[s6] present@0 frame=111
+[s6] present@0 frame=112
+[s6] present@0 frame=113
+[s6] present@0 frame=114
+[s6] present@0 frame=115
+[s6] present@0 frame=116
+[s6] present@0 frame=117
+[s6] present@0 frame=118
+[s6] present@0 frame=119
+[s6] present@0 frame=120
+[s6] present@0 frame=121
+[s6] present@0 frame=122
+[s6] present@0 frame=123
+[s6] present@0 frame=124
+[s6] present@0 frame=125
+[s6] present@0 frame=126
+[s6] present@0 frame=127
+[s6] present@0 frame=128
+[s6] present@0 frame=129
+[s6] present@0 frame=130
+[s6] present@0 frame=131
+[s6] present@0 frame=132
+[s6] present@0 frame=133
+[s6] present@0 frame=134
+[s6] present@0 frame=135
+[s6] present@0 frame=136
+[s6] present@0 frame=137
+[s6] present@0 frame=138
+[s6] present@0 frame=139
+[s6] present@0 frame=140
+[s6] present@0 frame=141
+[s6] ponteiro-webview (639.9,716.0)
+[s6] present@0 frame=142
+[s6] ponteiro-webview (639.0,716.0)
+[s6] ponteiro-webview (637.7,716.0)
+[s6] ponteiro-webview (636.0,716.0)
+[s6] ponteiro-webview (634.6,716.0)
+[s6] present@0 frame=143
+[s6] ponteiro-webview (634.6,714.9)
+[s6] ponteiro-webview (633.5,714.9)
+[s6] ponteiro-webview (633.5,713.9)
+[s6] present@0 frame=144
+[s6] ponteiro-webview (633.5,712.9)
+[s6] ponteiro-webview (633.5,712.0)
+[s6] ponteiro-webview (633.5,710.9)
+[s6] ponteiro-webview (633.5,709.9)
+[s6] present@0 frame=145
+[s6] ponteiro-webview (633.5,708.6)
+[s6] ponteiro-webview (633.5,707.0)
+[s6] ponteiro-webview (633.5,705.3)
+[s6] ponteiro-webview (633.5,703.9)
+[s6] ponteiro-webview (633.5,702.5)
+[s6] ponteiro-webview (633.5,700.9)
+[s6] ponteiro-webview (633.5,699.2)
+[s6] ponteiro-webview (633.5,697.6)
+[s6] ponteiro-webview (633.5,695.9)
+[s6] ponteiro-webview (633.5,694.2)
+[s6] ponteiro-webview (633.5,692.6)
+[s6] ponteiro-webview (633.5,690.9)
+[s6] ponteiro-webview (633.5,689.3)
+[s6] ponteiro-webview (633.5,687.6)
+[s6] ponteiro-webview (633.5,685.9)
+[s6] ponteiro-webview (633.5,684.3)
+[s6] ponteiro-webview (633.5,680.4)
+[s6] present@0 frame=146
+[s6] ponteiro-webview (633.5,678.5)
+[s6] ponteiro-webview (633.5,676.8)
+[s6] ponteiro-webview (633.5,675.1)
+[s6] ponteiro-webview (633.5,673.5)
+[s6] ponteiro-webview (633.5,671.8)
+[s6] ponteiro-webview (633.5,670.2)
+[s6] ponteiro-webview (633.5,668.5)
+[s6] ponteiro-webview (633.5,666.8)
+[s6] ponteiro-webview (633.5,665.2)
+[s6] ponteiro-webview (633.5,659.4)
+[s6] ponteiro-webview (633.5,657.4)
+[s6] ponteiro-webview (633.5,655.8)
+[s6] ponteiro-webview (633.5,654.1)
+[s6] ponteiro-webview (633.5,652.4)
+[s6] ponteiro-webview (633.5,650.8)
+[s6] ponteiro-webview (633.5,649.1)
+[s6] ponteiro-webview (633.5,647.5)
+[s6] ponteiro-webview (633.5,645.8)
+[s6] present@0 frame=147
+[s6] ponteiro-webview (633.5,640.0)
+[s6] ponteiro-webview (633.5,638.0)
+[s6] ponteiro-webview (633.5,634.7)
+[s6] ponteiro-webview (633.5,633.0)
+[s6] ponteiro-webview (633.5,631.4)
+[s6] ponteiro-webview (633.5,629.7)
+[s6] ponteiro-webview (633.5,625.8)
+[s6] ponteiro-webview (633.5,623.9)
+[s6] ponteiro-webview (633.5,620.0)
+[s6] ponteiro-webview (633.5,618.1)
+[s6] ponteiro-webview (633.5,616.4)
+[s6] ponteiro-webview (633.5,614.8)
+[s6] ponteiro-webview (633.5,613.1)
+[s6] ponteiro-webview (633.5,609.2)
+[s6] ponteiro-webview (633.5,607.3)
+[s6] ponteiro-webview (633.5,605.6)
+[s6] ponteiro-webview (633.5,603.9)
+[s6] present@0 frame=148
+[s6] ponteiro-webview (633.5,600.1)
+[s6] ponteiro-webview (631.5,596.1)
+[s6] ponteiro-webview (631.5,594.1)
+[s6] ponteiro-webview (631.5,592.5)
+[s6] ponteiro-webview (631.5,590.8)
+[s6] ponteiro-webview (631.5,589.1)
+[s6] ponteiro-webview (631.5,585.3)
+[s6] ponteiro-webview (631.5,583.3)
+[s6] ponteiro-webview (631.5,581.7)
+[s6] ponteiro-webview (631.5,580.0)
+[s6] ponteiro-webview (631.5,574.2)
+[s6] ponteiro-webview (631.5,572.2)
+[s6] ponteiro-webview (631.5,568.9)
+[s6] ponteiro-webview (631.5,567.2)
+[s6] ponteiro-webview (631.5,565.6)
+[s6] ponteiro-webview (631.5,563.9)
+[s6] ponteiro-webview (631.5,562.3)
+[s6] present@0 frame=149
+[s6] ponteiro-webview (631.5,560.6)
+[s6] ponteiro-webview (631.5,559.0)
+[s6] ponteiro-webview (631.5,553.1)
+[s6] ponteiro-webview (631.5,551.2)
+[s6] ponteiro-webview (631.5,549.5)
+[s6] ponteiro-webview (631.5,547.9)
+[s6] ponteiro-webview (631.5,546.2)
+[s6] ponteiro-webview (631.5,544.5)
+[s6] ponteiro-webview (631.5,540.7)
+[s6] ponteiro-webview (631.5,538.7)
+[s6] ponteiro-webview (631.5,537.1)
+[s6] ponteiro-webview (631.5,531.2)
+[s6] ponteiro-webview (631.5,527.3)
+[s6] ponteiro-webview (631.5,525.7)
+[s6] ponteiro-webview (631.5,524.0)
+[s6] ponteiro-webview (631.5,522.4)
+[s6] ponteiro-webview (631.5,518.5)
+[s6] present@0 frame=150
+[s6] ponteiro-webview (631.5,516.5)
+[s6] ponteiro-webview (631.5,514.9)
+[s6] ponteiro-webview (629.6,513.0)
+[s6] ponteiro-webview (629.6,509.0)
+[s6] ponteiro-webview (629.6,505.0)
+[s6] ponteiro-webview (629.6,503.1)
+[s6] ponteiro-webview (629.6,501.4)
+[s6] ponteiro-webview (627.8,499.5)
+[s6] ponteiro-webview (627.8,495.5)
+[s6] ponteiro-webview (627.8,493.6)
+[s6] ponteiro-webview (627.8,489.7)
+[s6] ponteiro-webview (627.8,487.8)
+[s6] ponteiro-webview (625.8,483.9)
+[s6] ponteiro-webview (625.8,481.9)
+[s6] ponteiro-webview (625.8,478.0)
+[s6] ponteiro-webview (625.8,476.1)
+[s6] ponteiro-webview (625.8,474.4)
+[s6] ponteiro-webview (624.0,472.6)
+[s6] ponteiro-webview (624.0,468.6)
+[s6] present@0 frame=151
+[s6] ponteiro-webview (624.0,466.6)
+[s6] ponteiro-webview (624.0,465.0)
+[s6] ponteiro-webview (622.0,459.1)
+[s6] ponteiro-webview (622.0,457.2)
+[s6] ponteiro-webview (622.0,455.5)
+[s6] ponteiro-webview (620.1,453.7)
+[s6] ponteiro-webview (620.1,449.7)
+[s6] ponteiro-webview (620.1,447.7)
+[s6] ponteiro-webview (620.1,446.1)
+[s6] ponteiro-webview (618.3,444.2)
+[s6] ponteiro-webview (618.3,442.3)
+[s6] ponteiro-webview (618.3,438.5)
+[s6] ponteiro-webview (616.3,434.5)
+[s6] ponteiro-webview (616.3,432.5)
+[s6] ponteiro-webview (616.3,430.9)
+[s6] ponteiro-webview (614.4,429.0)
+[s6] ponteiro-webview (614.4,427.1)
+[s6] ponteiro-webview (612.5,425.3)
+[s6] present@0 frame=152
+[s6] ponteiro-webview (612.5,421.3)
+[s6] ponteiro-webview (612.5,419.3)
+[s6] ponteiro-webview (610.7,417.4)
+[s6] ponteiro-webview (610.7,413.4)
+[s6] ponteiro-webview (608.7,409.4)
+[s6] ponteiro-webview (608.7,407.5)
+[s6] ponteiro-webview (608.7,405.8)
+[s6] ponteiro-webview (608.7,404.2)
+[s6] ponteiro-webview (606.8,402.3)
+[s6] ponteiro-webview (606.8,400.4)
+[s6] ponteiro-webview (606.8,398.8)
+[s6] ponteiro-webview (606.8,397.1)
+[s6] ponteiro-webview (602.9,393.2)
+[s6] ponteiro-webview (602.9,389.2)
+[s6] ponteiro-webview (602.9,387.3)
+[s6] ponteiro-webview (601.1,385.4)
+[s6] ponteiro-webview (601.1,383.6)
+[s6] ponteiro-webview (601.1,381.9)
+[s6] ponteiro-webview (599.2,380.0)
+[s6] ponteiro-webview (597.2,378.0)
+[s6] ponteiro-webview (597.2,374.0)
+[s6] present@0 frame=153
+[s6] ponteiro-webview (595.2,372.0)
+[s6] ponteiro-webview (595.2,368.0)
+[s6] ponteiro-webview (593.2,366.0)
+[s6] ponteiro-webview (593.2,364.2)
+[s6] ponteiro-webview (591.2,360.3)
+[s6] ponteiro-webview (591.2,358.3)
+[s6] ponteiro-webview (589.4,356.5)
+[s6] ponteiro-webview (589.4,354.6)
+[s6] ponteiro-webview (589.4,352.9)
+[s6] ponteiro-webview (587.4,349.1)
+[s6] ponteiro-webview (585.4,345.1)
+[s6] ponteiro-webview (585.4,343.1)
+[s6] ponteiro-webview (583.6,341.2)
+[s6] ponteiro-webview (583.6,339.4)
+[s6] ponteiro-webview (581.7,337.5)
+[s6] ponteiro-webview (581.7,335.6)
+[s6] ponteiro-webview (581.7,334.0)
+[s6] present@0 frame=154
+[s6] ponteiro-webview (579.8,332.1)
+[s6] ponteiro-webview (577.8,328.1)
+[s6] ponteiro-webview (575.9,328.1)
+[s6] ponteiro-webview (575.9,322.3)
+[s6] ponteiro-webview (573.9,322.3)
+[s6] ponteiro-webview (573.9,320.6)
+[s6] ponteiro-webview (572.0,316.7)
+[s6] ponteiro-webview (570.0,314.7)
+[s6] ponteiro-webview (570.0,313.1)
+[s6] ponteiro-webview (568.2,309.4)
+[s6] ponteiro-webview (568.2,307.5)
+[s6] ponteiro-webview (566.3,305.6)
+[s6] ponteiro-webview (566.3,303.8)
+[s6] ponteiro-webview (564.4,301.9)
+[s6] ponteiro-webview (562.4,299.9)
+[s6] present@0 frame=155
+[s6] ponteiro-webview (562.4,298.0)
+[s6] ponteiro-webview (560.5,296.2)
+[s6] ponteiro-webview (560.5,294.3)
+[s6] ponteiro-webview (558.7,292.4)
+[s6] ponteiro-webview (558.7,290.6)
+[s6] ponteiro-webview (556.8,288.7)
+[s6] ponteiro-webview (554.8,286.7)
+[s6] ponteiro-webview (552.8,284.7)
+[s6] ponteiro-webview (552.8,282.8)
+[s6] ponteiro-webview (552.8,281.2)
+[s6] ponteiro-webview (550.9,279.3)
+[s6] ponteiro-webview (550.9,277.4)
+[s6] ponteiro-webview (549.1,275.6)
+[s6] ponteiro-webview (547.1,273.6)
+[s6] ponteiro-webview (547.1,271.7)
+[s6] ponteiro-webview (543.2,269.8)
+[s6] ponteiro-webview (543.2,267.8)
+[s6] ponteiro-webview (543.2,266.2)
+[s6] present@0 frame=156
+[s6] ponteiro-webview (541.3,264.3)
+[s6] ponteiro-webview (539.3,262.3)
+[s6] ponteiro-webview (537.6,260.6)
+[s6] ponteiro-webview (537.6,259.1)
+[s6] ponteiro-webview (535.8,257.2)
+[s6] ponteiro-webview (533.8,253.3)
+[s6] ponteiro-webview (532.1,253.3)
+[s6] ponteiro-webview (530.2,249.5)
+[s6] ponteiro-webview (530.2,247.5)
+[s6] ponteiro-webview (528.5,247.5)
+[s6] ponteiro-webview (527.0,246.0)
+[s6] ponteiro-webview (525.7,244.7)
+[s6] ponteiro-webview (523.8,240.9)
+[s6] present@0 frame=157
+[s6] ponteiro-webview (521.9,239.0)
+[s6] ponteiro-webview (520.4,239.0)
+[s6] ponteiro-webview (520.4,235.7)
+[s6] ponteiro-webview (518.5,233.8)
+[s6] ponteiro-webview (516.6,233.8)
+[s6] ponteiro-webview (516.6,232.2)
+[s6] ponteiro-webview (515.1,230.7)
+[s6] ponteiro-webview (513.4,229.0)
+[s6] ponteiro-webview (511.6,229.0)
+[s6] ponteiro-webview (509.7,227.1)
+[s6] ponteiro-webview (509.7,225.2)
+[s6] ponteiro-webview (508.3,225.2)
+[s6] ponteiro-webview (508.3,223.8)
+[s6] ponteiro-webview (506.7,223.8)
+[s6] ponteiro-webview (504.7,220.0)
+[s6] cursor@0 Text
+[s6] present@0 frame=158
+[s6] ponteiro-webview (502.8,220.0)
+[s6] ponteiro-webview (502.8,218.6)
+[s6] ponteiro-webview (501.4,218.6)
+[s6] ponteiro-webview (499.9,217.1)
+[s6] ponteiro-webview (498.4,217.1)
+[s6] ponteiro-webview (498.4,215.4)
+[s6] ponteiro-webview (496.5,213.5)
+[s6] ponteiro-webview (494.8,211.8)
+[s6] ponteiro-webview (493.6,211.8)
+[s6] ponteiro-webview (493.6,210.5)
+[s6] ponteiro-webview (491.9,210.5)
+[s6] ponteiro-webview (491.9,208.8)
+[s6] ponteiro-webview (490.3,208.8)
+[s6] ponteiro-webview (488.6,208.8)
+[s6] present@0 frame=159
+[s6] ponteiro-webview (486.7,206.9)
+[s6] ponteiro-webview (484.7,204.9)
+[s6] ponteiro-webview (482.9,204.9)
+[s6] ponteiro-webview (482.9,203.3)
+[s6] ponteiro-webview (479.4,201.5)
+[s6] ponteiro-webview (479.4,199.8)
+[s6] ponteiro-webview (477.8,199.8)
+[s6] ponteiro-webview (475.9,198.0)
+[s6] ponteiro-webview (471.9,198.0)
+[s6] ponteiro-webview (471.9,196.0)
+[s6] ponteiro-webview (468.0,194.1)
+[s6] ponteiro-webview (466.1,194.1)
+[s6] ponteiro-webview (464.2,192.2)
+[s6] ponteiro-webview (464.2,190.3)
+[s6] ponteiro-webview (462.6,190.3)
+[s6] ponteiro-webview (460.9,190.3)
+[s6] ponteiro-webview (459.0,188.5)
+[s6] present@0 frame=160
+[s6] ponteiro-webview (455.0,184.5)
+[s6] ponteiro-webview (453.1,184.5)
+[s6] ponteiro-webview (451.2,182.6)
+[s6] ponteiro-webview (449.3,182.6)
+[s6] ponteiro-webview (447.5,180.7)
+[s6] ponteiro-webview (443.5,180.7)
+[s6] ponteiro-webview (443.5,178.8)
+[s6] ponteiro-webview (441.6,176.9)
+[s6] ponteiro-webview (439.6,174.9)
+[s6] ponteiro-webview (437.7,174.9)
+[s6] ponteiro-webview (431.9,171.0)
+[s6] ponteiro-webview (431.9,169.1)
+[s6] ponteiro-webview (430.3,169.1)
+[s6] ponteiro-webview (428.4,167.2)
+[s6] ponteiro-webview (426.4,165.2)
+[s6] ponteiro-webview (422.4,165.2)
+[s6] ponteiro-webview (418.4,163.2)
+[s6] ponteiro-webview (416.4,161.2)
+[s6] ponteiro-webview (414.5,161.2)
+[s6] present@0 frame=161
+[s6] ponteiro-webview (410.6,157.3)
+[s6] ponteiro-webview (408.7,157.3)
+[s6] ponteiro-webview (406.8,155.5)
+[s6] ponteiro-webview (404.8,153.5)
+[s6] ponteiro-webview (403.0,153.5)
+[s6] ponteiro-webview (401.3,153.5)
+[s6] ponteiro-webview (399.4,151.6)
+[s6] ponteiro-webview (397.6,151.6)
+[s6] ponteiro-webview (395.7,149.7)
+[s6] ponteiro-webview (393.7,147.7)
+[s6] ponteiro-webview (389.7,145.7)
+[s6] ponteiro-webview (387.7,143.7)
+[s6] ponteiro-webview (385.8,143.7)
+[s6] ponteiro-webview (381.9,141.8)
+[s6] ponteiro-webview (379.9,139.8)
+[s6] ponteiro-webview (376.1,137.9)
+[s6] ponteiro-webview (374.4,137.9)
+[s6] present@0 frame=162
+[s6] ponteiro-webview (372.5,136.0)
+[s6] ponteiro-webview (368.5,134.0)
+[s6] ponteiro-webview (364.5,132.0)
+[s6] ponteiro-webview (362.5,130.0)
+[s6] ponteiro-webview (360.6,130.0)
+[s6] ponteiro-webview (358.8,128.1)
+[s6] ponteiro-webview (356.9,128.1)
+[s6] ponteiro-webview (355.0,126.3)
+[s6] ponteiro-webview (353.1,126.3)
+[s6] ponteiro-webview (351.3,124.4)
+[s6] ponteiro-webview (349.4,124.4)
+[s6] ponteiro-webview (343.6,122.4)
+[s6] ponteiro-webview (341.6,120.4)
+[s6] ponteiro-webview (339.7,120.4)
+[s6] ponteiro-webview (337.8,118.6)
+[s6] ponteiro-webview (333.8,118.6)
+[s6] ponteiro-webview (331.8,116.6)
+[s6] ponteiro-webview (330.0,116.6)
+[s6] present@0 frame=163
+[s6] ponteiro-webview (328.3,116.6)
+[s6] ponteiro-webview (326.5,114.7)
+[s6] ponteiro-webview (322.5,110.7)
+[s6] ponteiro-webview (320.5,110.7)
+[s6] ponteiro-webview (318.9,110.7)
+[s6] ponteiro-webview (317.0,108.8)
+[s6] ponteiro-webview (315.1,108.8)
+[s6] ponteiro-webview (313.2,107.0)
+[s6] ponteiro-webview (311.4,107.0)
+[s6] ponteiro-webview (309.7,107.0)
+[s6] ponteiro-webview (305.8,105.0)
+[s6] ponteiro-webview (303.9,105.0)
+[s6] ponteiro-webview (300.0,101.1)
+[s6] ponteiro-webview (298.1,101.1)
+[s6] ponteiro-webview (296.4,101.1)
+[s6] ponteiro-webview (294.7,101.1)
+[s6] ponteiro-webview (294.7,99.5)
+[s6] ponteiro-webview (290.9,99.5)
+[s6] present@0 frame=164
+[s6] ponteiro-webview (288.9,97.5)
+[s6] ponteiro-webview (287.0,97.5)
+[s6] ponteiro-webview (285.1,95.6)
+[s6] ponteiro-webview (281.1,95.6)
+[s6] ponteiro-webview (279.1,93.6)
+[s6] ponteiro-webview (277.5,93.6)
+[s6] ponteiro-webview (276.1,93.6)
+[s6] ponteiro-webview (274.3,91.8)
+[s6] ponteiro-webview (272.3,89.8)
+[s6] ponteiro-webview (270.7,89.8)
+[s6] ponteiro-webview (267.1,89.8)
+[s6] ponteiro-webview (265.1,87.8)
+[s6] ponteiro-webview (263.2,87.8)
+[s6] ponteiro-webview (261.5,87.8)
+[s6] ponteiro-webview (259.9,87.8)
+[s6] ponteiro-webview (259.9,86.1)
+[s6] ponteiro-webview (258.0,84.2)
+[s6] present@0 frame=165
+[s6] ponteiro-webview (254.3,84.2)
+[s6] ponteiro-webview (252.6,84.2)
+[s6] ponteiro-webview (252.6,82.6)
+[s6] ponteiro-webview (251.0,82.6)
+[s6] ponteiro-webview (249.3,82.6)
+[s6] ponteiro-webview (247.6,82.6)
+[s6] ponteiro-webview (245.8,80.7)
+[s6] ponteiro-webview (243.9,80.7)
+[s6] ponteiro-webview (242.5,80.7)
+[s6] ponteiro-webview (241.3,79.5)
+[s6] ponteiro-webview (239.8,79.5)
+[s6] ponteiro-webview (238.1,79.5)
+[s6] ponteiro-webview (236.8,79.5)
+[s6] ponteiro-webview (235.4,79.5)
+[s6] present@0 frame=166
+[s6] ponteiro-webview (233.9,78.0)
+[s6] ponteiro-webview (232.7,78.0)
+[s6] ponteiro-webview (231.3,78.0)
+[s6] ponteiro-webview (229.6,78.0)
+[s6] ponteiro-webview (229.6,76.3)
+[s6] ponteiro-webview (227.9,76.3)
+[s6] ponteiro-webview (226.6,76.3)
+[s6] ponteiro-webview (225.3,76.3)
+[s6] ponteiro-webview (223.8,74.8)
+[s6] ponteiro-webview (222.6,74.8)
+[s6] ponteiro-webview (222.6,73.4)
+[s6] present@0 frame=167
+[s6] ponteiro-webview (221.0,73.4)
+[s6] ponteiro-webview (219.6,73.4)
+[s6] ponteiro-webview (218.4,72.2)
+[s6] ponteiro-webview (217.1,72.2)
+[s6] ponteiro-webview (215.7,72.2)
+[s6] ponteiro-webview (214.4,72.2)
+[s6] ponteiro-webview (214.4,70.8)
+[s6] ponteiro-webview (213.0,70.8)
+[s6] ponteiro-webview (211.9,70.8)
+[s6] ponteiro-webview (210.5,70.8)
+[s6] ponteiro-webview (209.1,70.8)
+[s6] present@0 frame=168
+[s6] ponteiro-webview (208.0,69.7)
+[s6] ponteiro-webview (207.0,69.7)
+[s6] ponteiro-webview (205.7,69.7)
+[s6] ponteiro-webview (205.7,68.1)
+[s6] ponteiro-webview (205.7,66.4)
+[s6] ponteiro-webview (204.0,66.4)
+[s6] ponteiro-webview (202.7,66.4)
+[s6] ponteiro-webview (201.7,66.4)
+[s6] ponteiro-webview (201.7,65.1)
+[s6] present@0 frame=169
+[s6] ponteiro-webview (200.3,65.1)
+[s6] ponteiro-webview (199.2,65.1)
+[s6] ponteiro-webview (198.2,65.1)
+[s6] ponteiro-webview (197.2,64.1)
+[s6] ponteiro-webview (196.2,64.1)
+[s6] present@0 frame=170
+[s6] ponteiro-webview (195.2,64.1)
+[s6] ponteiro-webview (195.2,62.8)
+[s6] ponteiro-webview (193.8,61.5)
+[s6] ponteiro-webview (192.8,61.5)
+[s6] present@0 frame=171
+[s6] ponteiro-webview (192.8,60.5)
+[s6] ponteiro-webview (191.5,60.5)
+[s6] ponteiro-webview (190.3,60.5)
+[s6] present@0 frame=172
+[s6] ponteiro-webview (189.3,60.5)
+[s6] present@0 frame=173
+[s6] present@0 frame=174
+[s6] present@0 frame=175
+[s6] present@0 frame=176
+[s6] ponteiro-webview (188.6,60.5)
+[s6] present@0 frame=177
+[s6] ponteiro-webview (188.6,61.4)
+[s6] ponteiro-webview (188.6,62.4)
+[s6] ponteiro-webview (187.3,62.4)
+[s6] ponteiro-webview (187.3,63.7)
+[s6] ponteiro-webview (187.3,64.7)
+[s6] ponteiro-webview (186.0,64.7)
+[s6] ponteiro-webview (186.0,66.3)
+[s6] present@0 frame=178
+[s6] ponteiro-webview (186.0,67.6)
+[s6] ponteiro-webview (186.0,68.6)
+[s6] ponteiro-webview (184.7,68.6)
+[s6] ponteiro-webview (184.7,70.3)
+[s6] ponteiro-webview (184.7,71.6)
+[s6] ponteiro-webview (183.6,71.6)
+[s6] ponteiro-webview (183.6,73.0)
+[s6] ponteiro-webview (183.6,74.3)
+[s6] present@0 frame=179
+[s6] ponteiro-webview (182.5,75.4)
+[s6] ponteiro-webview (182.5,76.8)
+[s6] ponteiro-webview (181.1,76.8)
+[s6] ponteiro-webview (181.1,77.8)
+[s6] ponteiro-webview (181.1,78.9)
+[s6] ponteiro-webview (179.9,80.1)
+[s6] ponteiro-webview (179.9,81.3)
+[s6] ponteiro-webview (179.9,82.4)
+[s6] present@0 frame=180
+[s6] ponteiro-webview (178.8,83.5)
+[s6] ponteiro-webview (178.8,84.6)
+[s6] ponteiro-webview (177.8,85.6)
+[s6] ponteiro-webview (177.8,86.7)
+[s6] ponteiro-webview (177.8,87.7)
+[s6] ponteiro-webview (177.8,88.7)
+[s6] ponteiro-webview (176.7,88.7)
+[s6] ponteiro-webview (176.7,90.1)
+[s6] present@0 frame=181
+[s6] ponteiro-webview (176.7,91.5)
+[s6] ponteiro-webview (176.7,92.5)
+[s6] ponteiro-webview (175.7,93.5)
+[s6] ponteiro-webview (175.7,94.5)
+[s6] present@0 frame=182
+[s6] ponteiro-webview (175.7,95.5)
+[s6] ponteiro-webview (175.7,96.6)
+[s6] ponteiro-webview (174.7,97.6)
+[s6] ponteiro-webview (174.7,98.6)
+[s6] present@0 frame=183
+[s6] present@0 frame=184
+[s6] present@0 frame=185
+[s6] present@0 frame=186
+[s6] present@0 frame=187
+[s6] present@0 frame=188
+[s6] present@0 frame=189
+[s6] present@0 frame=190
+[s6] present@0 frame=191
+[s6] ponteiro-webview (174.7,97.7)
+[s6] present@0 frame=192
+[s6] present@0 frame=193
+[s6] ponteiro-webview (174.7,97.2)
+[s6] present@0 frame=194
+[s6] present@0 frame=195
+[s6] present@0 frame=196
+[s6] present@0 frame=197
+[s6] present@0 frame=198
+[s6] present@0 frame=199
+[s6] ponteiro-webview (174.7,97.7)
+[s6] present@0 frame=200
+[s6] ponteiro-webview (175.6,97.7)
+[s6] ponteiro-webview (175.6,98.9)
+[s6] ponteiro-webview (175.6,100.2)
+[s6] present@0 frame=201
+[s6] ponteiro-webview (175.6,101.2)
+[s6] ponteiro-webview (176.6,101.2)
+[s6] ponteiro-webview (176.6,102.2)
+[s6] ponteiro-webview (176.6,103.2)
+[s6] present@0 frame=202
+[s6] ponteiro-webview (176.6,104.2)
+[s6] ponteiro-webview (176.6,105.2)
+[s6] ponteiro-webview (177.6,105.2)
+[s6] ponteiro-webview (177.6,106.5)
+[s6] ponteiro-webview (177.6,107.8)
+[s6] present@0 frame=203
+[s6] ponteiro-webview (177.6,108.8)
+[s6] ponteiro-webview (177.6,109.8)
+[s6] ponteiro-webview (177.6,110.8)
+[s6] ponteiro-webview (177.6,111.8)
+[s6] present@0 frame=204
+[s6] ponteiro-webview (177.6,112.8)
+[s6] ponteiro-webview (177.6,113.8)
+[s6] ponteiro-webview (177.6,114.8)
+[s6] ponteiro-webview (177.6,115.8)
+[s6] ponteiro-webview (177.6,116.8)
+[s6] present@0 frame=205
+[s6] ponteiro-webview (177.6,117.8)
+[s6] ponteiro-webview (177.6,118.8)
+[s6] ponteiro-webview (177.6,119.8)
+[s6] present@0 frame=206
+[s6] present@0 frame=207
+[s6] ponteiro-webview (177.6,120.8)
+[s6] present@0 frame=208
+[s6] present@0 frame=209
+[s6] ponteiro-webview (177.6,121.4)
+[s6] present@0 frame=210
+[s6] present@0 frame=211
+[s6] present@0 frame=212
+[s6] present@0 frame=213
+[s6] present@0 frame=214
+[s6] present@0 frame=215
+[s6] present@0 frame=216
+[s6] present@0 frame=217
+[s6] present@0 frame=218
+[s6] present@0 frame=219
+[s6] ponto canto-tr-transform: SEM RESPOSTA seq=4
+[s6] ponteiro-webview (177.6,121.9)
+[s6] surface_placements id=client-input visualOnly=false frame=219 rpc_apply_us=19513 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] present@0 frame=220
+[s6] ponteiro-webview (177.6,122.8)
+[s6] ponteiro-webview (177.6,123.8)
+[s6] ponteiro-webview (177.6,124.8)
+[s6] ponteiro-webview (177.6,125.8)
+[s6] ponteiro-webview (177.6,126.8)
+[s6] ponteiro-webview (177.6,127.8)
+[s6] present@0 frame=221
+[s6] ponteiro-webview (177.6,128.8)
+[s6] ponteiro-webview (177.6,129.8)
+[s6] ponteiro-webview (177.6,130.8)
+[s6] ponteiro-webview (177.6,132.0)
+[s6] ponteiro-webview (177.6,133.4)
+[s6] present@0 frame=222
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.67ms p95=1.67ms p99=1.67ms tardios=0 fds=66->66, rss=Some(219384)->Some(219448)
+[s6] ponteiro-webview (121.1,763.3)
+[s6] ponteiro-webview (177.6,134.4)
+[s6] ponteiro-webview (177.6,135.4)
+[s6] ponteiro-webview (177.6,136.4)
+[s6] ponteiro-webview (177.6,137.4)
+[s6] ponteiro-webview (177.6,138.5)
+[s6] ponteiro-webview (177.6,139.5)
+[s6] ponteiro-webview (177.6,140.5)
+[s6] cursor@0 Default
+[s6] present@0 frame=223
+[s6] ponteiro-webview (177.6,141.7)
+[s6] ponteiro-webview (177.6,142.8)
+[s6] ponteiro-webview (177.6,144.1)
+[s6] ponteiro-webview (177.6,145.5)
+[s6] ponteiro-webview (177.6,146.9)
+[s6] ponteiro-webview (177.6,148.2)
+[s6] ponteiro-webview (177.6,149.2)
+[s6] ponteiro-webview (177.6,152.7)
+[s6] ponteiro-webview (177.6,154.5)
+[s6] ponteiro-webview (177.6,155.6)
+[s6] ponteiro-webview (177.6,156.7)
+[s6] ponteiro-webview (177.6,158.1)
+[s6] ponteiro-webview (177.6,159.5)
+[s6] ponteiro-webview (177.6,160.9)
+[s6] ponteiro-webview (177.6,162.5)
+[s6] ponteiro-webview (177.6,164.2)
+[s6] ponteiro-webview (177.6,165.6)
+[s6] ponteiro-webview (177.6,166.7)
+[s6] ponteiro-webview (177.6,167.8)
+[s6] ponteiro-webview (177.6,168.8)
+[s6] ponteiro-webview (177.6,169.8)
+[s6] ponteiro-webview (177.6,170.8)
+[s6] ponteiro-webview (177.6,172.2)
+[s6] ponteiro-webview (177.6,173.6)
+[s6] ponteiro-webview (177.6,174.6)
+[s6] ponteiro-webview (177.6,175.9)
+[s6] ponteiro-webview (179.1,177.4)
+[s6] ponteiro-webview (179.1,178.9)
+[s6] ponteiro-webview (179.1,180.6)
+[s6] ponteiro-webview (179.1,184.5)
+[s6] ponteiro-webview (179.1,186.2)
+[s6] ponteiro-webview (180.9,189.8)
+[s6] present@0 frame=224
+[s6] ponteiro-webview (180.9,191.8)
+[s6] ponteiro-webview (180.9,193.2)
+[s6] ponteiro-webview (180.9,196.8)
+[s6] ponteiro-webview (180.9,198.6)
+[s6] ponteiro-webview (182.5,200.2)
+[s6] ponteiro-webview (182.5,202.0)
+[s6] ponteiro-webview (182.5,203.7)
+[s6] ponteiro-webview (182.5,205.4)
+[s6] ponteiro-webview (182.5,207.0)
+[s6] ponteiro-webview (182.5,208.7)
+[s6] ponteiro-webview (182.5,212.6)
+[s6] ponteiro-webview (182.5,214.4)
+[s6] ponteiro-webview (182.5,215.8)
+[s6] ponteiro-webview (182.5,217.4)
+[s6] ponteiro-webview (184.4,219.3)
+[s6] ponteiro-webview (184.4,220.9)
+[s6] ponteiro-webview (184.4,222.3)
+[s6] cursor@0 Text
+[s6] present@0 frame=225
+[s6] ponteiro-webview (184.4,223.9)
+[s6] ponteiro-webview (184.4,227.8)
+[s6] ponteiro-webview (184.4,231.7)
+[s6] ponteiro-webview (184.4,233.1)
+[s6] ponteiro-webview (185.9,234.7)
+[s6] ponteiro-webview (185.9,238.7)
+[s6] ponteiro-webview (185.9,240.5)
+[s6] ponteiro-webview (187.8,246.0)
+[s6] ponteiro-webview (187.8,247.9)
+[s6] ponteiro-webview (187.8,249.3)
+[s6] ponteiro-webview (187.8,250.9)
+[s6] ponteiro-webview (187.8,254.2)
+[s6] present@0 frame=226
+[s6] ponteiro-webview (189.7,256.1)
+[s6] ponteiro-webview (189.7,258.0)
+[s6] ponteiro-webview (189.7,263.7)
+[s6] ponteiro-webview (191.4,265.4)
+[s6] ponteiro-webview (191.4,266.9)
+[s6] ponteiro-webview (191.4,268.6)
+[s6] ponteiro-webview (191.4,270.2)
+[s6] ponteiro-webview (191.4,271.9)
+[s6] ponteiro-webview (191.4,273.5)
+[s6] ponteiro-webview (193.3,275.4)
+[s6] ponteiro-webview (193.3,279.4)
+[s6] ponteiro-webview (193.3,283.3)
+[s6] ponteiro-webview (195.1,285.2)
+[s6] ponteiro-webview (195.1,286.8)
+[s6] present@0 frame=227
+[s6] ponteiro-webview (195.1,290.4)
+[s6] ponteiro-webview (195.1,292.3)
+[s6] ponteiro-webview (195.1,294.0)
+[s6] ponteiro-webview (195.1,295.6)
+[s6] ponteiro-webview (197.1,299.5)
+[s6] ponteiro-webview (197.1,301.5)
+[s6] ponteiro-webview (197.1,303.1)
+[s6] ponteiro-webview (197.1,307.0)
+[s6] ponteiro-webview (199.1,309.0)
+[s6] ponteiro-webview (199.1,310.9)
+[s6] ponteiro-webview (199.1,312.5)
+[s6] ponteiro-webview (199.1,314.2)
+[s6] ponteiro-webview (199.1,315.9)
+[s6] ponteiro-webview (201.0,321.7)
+[s6] ponteiro-webview (201.0,323.6)
+[s6] ponteiro-webview (201.0,325.3)
+[s6] present@0 frame=228
+[s6] ponteiro-webview (201.0,326.9)
+[s6] ponteiro-webview (203.0,330.8)
+[s6] ponteiro-webview (203.0,332.8)
+[s6] ponteiro-webview (203.0,334.4)
+[s6] ponteiro-webview (204.8,336.3)
+[s6] ponteiro-webview (204.8,338.2)
+[s6] ponteiro-webview (204.8,344.0)
+[s6] ponteiro-webview (206.8,346.0)
+[s6] ponteiro-webview (206.8,347.9)
+[s6] ponteiro-webview (206.8,349.5)
+[s6] ponteiro-webview (208.7,351.4)
+[s6] ponteiro-webview (208.7,353.3)
+[s6] ponteiro-webview (208.7,354.9)
+[s6] ponteiro-webview (208.7,358.8)
+[s6] ponteiro-webview (210.7,360.8)
+[s6] ponteiro-webview (210.7,362.7)
+[s6] ponteiro-webview (212.6,366.6)
+[s6] ponteiro-webview (212.6,368.5)
+[s6] present@0 frame=229
+[s6] ponteiro-webview (212.6,372.4)
+[s6] ponteiro-webview (214.6,374.4)
+[s6] ponteiro-webview (214.6,376.3)
+[s6] ponteiro-webview (214.6,377.9)
+[s6] ponteiro-webview (214.6,381.8)
+[s6] ponteiro-webview (216.6,383.8)
+[s6] ponteiro-webview (218.6,385.8)
+[s6] ponteiro-webview (218.6,389.8)
+[s6] ponteiro-webview (218.6,393.8)
+[s6] ponteiro-webview (220.6,395.8)
+[s6] ponteiro-webview (220.6,399.8)
+[s6] ponteiro-webview (222.6,401.8)
+[s6] ponteiro-webview (222.6,403.7)
+[s6] ponteiro-webview (222.6,407.6)
+[s6] ponteiro-webview (224.6,409.6)
+[s6] ponteiro-webview (224.6,411.4)
+[s6] ponteiro-webview (226.6,415.3)
+[s6] ponteiro-webview (226.6,419.3)
+[s6] cursor@0 Default
+[s6] present@0 frame=230
+[s6] ponteiro-webview (226.6,421.3)
+[s6] ponteiro-webview (228.5,425.1)
+[s6] ponteiro-webview (228.5,427.1)
+[s6] ponteiro-cliente id=client-input local=(188.53,0.97) botao=None
+[s6] ponteiro-cliente id=client-input local=(190.53,2.97) botao=None
+[s6] ponteiro-cliente id=client-input local=(190.53,4.84) botao=None
+[s6] ponteiro-cliente id=client-input local=(192.40,6.71) botao=None
+[s6] ponteiro-cliente id=client-input local=(192.40,8.58) botao=None
+[s6] ponteiro-cliente id=client-input local=(192.40,14.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(194.40,16.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(194.40,18.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(196.27,20.14) botao=None
+[s6] ponteiro-cliente id=client-input local=(196.27,24.14) botao=None
+[s6] ponteiro-cliente id=client-input local=(196.27,26.09) botao=None
+[s6] ponteiro-cliente id=client-input local=(196.27,27.75) botao=None
+[s6] ponteiro-cliente id=client-input local=(198.13,29.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(198.13,33.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(200.13,35.61) botao=None
+[s6] present@0 frame=231
+[s6] ponto canto-bl-transform: seq=5 alvo=(8.00,312.00) recebido=(190.53,2.97) erro=309.03px
+[s6] ponteiro-cliente id=client-input local=(200.13,39.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(200.13,41.55) botao=None
+[s6] ponteiro-cliente id=client-input local=(202.00,43.43) botao=None
+[s6] ponteiro-cliente id=client-input local=(202.00,47.43) botao=None
+[s6] ponteiro-cliente id=client-input local=(202.00,49.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(202.00,51.03) botao=None
+[s6] ponteiro-cliente id=client-input local=(203.87,52.89) botao=None
+[s6] ponteiro-cliente id=client-input local=(203.87,54.76) botao=None
+[s6] ponteiro-cliente id=client-input local=(203.87,58.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(205.87,60.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(205.87,64.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(207.87,66.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(207.87,68.52) botao=None
+[s6] ponteiro-cliente id=client-input local=(207.87,70.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(209.73,72.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(209.73,73.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(209.73,75.57) botao=None
+[s6] ponteiro-cliente id=client-input local=(211.68,79.45) botao=None
+[s6] surface_placements id=client-input visualOnly=false frame=231 rpc_apply_us=19877 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=6
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=7
+[g3] shm-imported@0 label=client-input tex_id=28 seq=7 size=480x320 y_inverted=false
+[s6] present@0 frame=232
+[g3] frame_done@0 label=client-input callbacks=2
+[s6] ponteiro-cliente id=client-input local=(106.86,62.39) botao=None
+[s6] ponteiro-cliente id=client-input local=(108.95,64.08) botao=None
+[s6] ponteiro-cliente id=client-input local=(109.35,67.87) botao=None
+[s6] ponteiro-cliente id=client-input local=(109.54,69.71) botao=None
+[s6] ponteiro-cliente id=client-input local=(111.50,71.29) botao=None
+[s6] ponteiro-cliente id=client-input local=(111.68,73.06) botao=None
+[s6] ponteiro-cliente id=client-input local=(113.64,74.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(113.82,76.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(114.21,80.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(116.30,81.79) botao=None
+[s6] ponteiro-cliente id=client-input local=(116.70,85.58) botao=None
+[s6] ponteiro-cliente id=client-input local=(118.80,87.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(119.19,91.06) botao=None
+[s6] ponteiro-cliente id=client-input local=(121.29,92.76) botao=None
+[s6] ponteiro-cliente id=client-input local=(123.38,94.45) botao=None
+[s6] ponteiro-cliente id=client-input local=(123.57,96.22) botao=None
+[s6] ponteiro-cliente id=client-input local=(123.73,97.79) botao=None
+[s6] ponteiro-cliente id=client-input local=(125.69,99.38) botao=None
+[s6] ponteiro-cliente id=client-input local=(126.08,103.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(128.38,106.76) botao=None
+[s6] ponteiro-cliente id=client-input local=(128.57,108.59) botao=None
+[s6] ponteiro-cliente id=client-input local=(130.80,112.08) botao=None
+[s6] ponteiro-cliente id=client-input local=(130.99,113.92) botao=None
+[s6] ponteiro-cliente id=client-input local=(132.94,115.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(133.13,117.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(133.52,120.95) botao=None
+[s6] ponteiro-cliente id=client-input local=(135.61,122.65) botao=None
+[s6] ponteiro-cliente id=client-input local=(135.80,124.42) botao=None
+[s6] ponteiro-cliente id=client-input local=(135.96,125.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(138.19,129.48) botao=None
+[s6] ponteiro-cliente id=client-input local=(140.28,131.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(140.68,134.96) botao=None
+[s6] ponteiro-cliente id=client-input local=(140.88,136.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(142.83,138.38) botao=None
+[s6] ponteiro-cliente id=client-input local=(143.02,140.16) botao=None
+[s6] ponteiro-cliente id=client-input local=(143.18,141.72) botao=None
+[s6] ponteiro-cliente id=client-input local=(145.41,145.21) botao=None
+[s6] ponteiro-cliente id=client-input local=(145.60,147.05) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=8
+[g3] shm-imported@0 label=client-input tex_id=28 seq=8 size=480x320 y_inverted=false
+[s6] present@0 frame=233
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponteiro-cliente id=client-input local=(147.83,150.54) botao=None
+[s6] ponteiro-cliente id=client-input local=(148.22,154.22) botao=None
+[s6] ponteiro-cliente id=client-input local=(150.17,155.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(150.57,159.59) botao=None
+[s6] ponteiro-cliente id=client-input local=(152.55,161.19) botao=None
+[s6] ponteiro-cliente id=client-input local=(152.70,162.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(152.86,164.18) botao=None
+[s6] ponteiro-cliente id=client-input local=(153.03,165.76) botao=None
+[s6] ponteiro-cliente id=client-input local=(155.45,171.09) botao=None
+[s6] ponteiro-cliente id=client-input local=(155.63,172.84) botao=None
+[s6] ponteiro-cliente id=client-input local=(155.77,174.15) botao=None
+[s6] ponteiro-cliente id=client-input local=(157.72,175.73) botao=None
+[s6] ponteiro-cliente id=client-input local=(157.91,177.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(158.07,179.07) botao=None
+[s6] ponteiro-cliente id=client-input local=(158.40,182.21) botao=None
+[s6] ponteiro-cliente id=client-input local=(160.36,183.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(160.54,185.57) botao=None
+[s6] ponteiro-cliente id=client-input local=(160.71,187.14) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=9
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=10
+[g3] shm-imported@0 label=client-input tex_id=28 seq=10 size=480x320 y_inverted=false
+[s6] present@0 frame=234
+[g3] frame_done@0 label=client-input callbacks=2
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=2.21ms p95=2.21ms p99=2.21ms tardios=0 fds=66->66, rss=Some(219496)->Some(228308)
+[s6] ponteiro-webview (605.6,814.2)
+[s6] ponteiro-cliente id=client-input local=(254.22,221.30) botao=None
+[s6] ponteiro-cliente id=client-input local=(254.22,222.96) botao=None
+[s6] ponteiro-cliente id=client-input local=(255.72,224.45) botao=None
+[s6] ponteiro-cliente id=client-input local=(255.72,225.95) botao=None
+[s6] ponteiro-cliente id=client-input local=(255.72,227.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(255.72,229.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(255.72,233.16) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,235.16) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,236.75) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,238.13) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,239.79) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,241.18) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,242.56) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,244.22) botao=None
+[s6] ponteiro-cliente id=client-input local=(257.72,245.88) botao=None
+[s6] ponteiro-cliente id=client-input local=(259.59,247.75) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=11
+[g3] shm-imported@0 label=client-input tex_id=28 seq=11 size=480x320 y_inverted=false
+[s6] present@0 frame=235
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-br-transform: seq=6 alvo=(472.00,312.00) recebido=(190.53,4.84) erro=307.16px
+[s6] opt-in transform max_erro=infpx eventos=5
+[s6] placement-stats accepted=5 visualIgnored=1 stale=0 future=0 invalid=0
+[s6] resumo final frames=235 max_erro_px=inf placements=5 ações-globais=[]
+S6 harness fim

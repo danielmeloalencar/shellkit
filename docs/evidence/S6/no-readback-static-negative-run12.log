@@ -1,0 +1,20 @@
+== (a) gate estático: read_to_image|read_framebuffer_to_image|glReadPixels|ExportMem|take_screenshot ==
+  [OK]   crates/shellkit-web/examples/s6-harness.rs:172:    eprintln!("[no-readback-trace] glReadPixels chamado"); (sonda de runtime; chamadas são registradas e reprovam o trace)
+  [OK]   crates/shellkit-web/examples/s6-harness.rs:186:    if symbol == "glReadPixels" { (sonda de runtime; chamadas são registradas e reprovam o trace)
+  [OK]   crates/shellkit-web/examples/s6-harness.rs:341:    fn read_to_image(&self, source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/s6-harness.rs:373:    fn read_to_image(&self, _source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s6-harness.rs:1578:    harness.webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/s3-topology.rs:225:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/s3-harness.rs:238:    fn read_to_image(&self, _source_rectangle: DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [FAIL] crates/shellkit-web/examples/s6-negative-probe.rs:5:    unsafe { glReadPixels(0, 0, 1, 1, 0x1908, 0x1401, std::ptr::null_mut()) };
+  [FAIL] crates/shellkit-web/examples/s6-negative-probe.rs:8:    fn glReadPixels(x: i32, y: i32, w: i32, h: i32, fmt: u32, ty: u32, data: *mut u8);
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:154:    eprintln!("[no-readback-trace] glReadPixels chamado"); (sonda de runtime; chamadas são registradas e reprovam o trace)
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:168:    if symbol == "glReadPixels" { (sonda de runtime; chamadas são registradas e reprovam o trace)
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:323:    fn read_to_image(&self, source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:355:    fn read_to_image(&self, _source_rectangle: servo::DeviceIntRect) -> Option<RgbaImage> { (stub de trait: corpo None, sem readback)
+  [OK]   crates/shellkit-web/examples/g3-harness.rs:1649:    harness.webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+  [OK]   crates/shellkit-web/examples/s1-harness.rs:168:    webview.take_screenshot(None, move |result| { (sob cfg(dev-screenshot))
+== (b) gate runtime: trace de 10 s ==
+  [AVISO] NÃO EXECUTADO: defina NO_READBACK_TRACE_BIN com o binário de apresentação.
+
+no-readback: VERMELHO (2 violação(ões))

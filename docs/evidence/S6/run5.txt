@@ -1,0 +1,98 @@
+[s6] EGL compartilhado OK; texture=1
+[2026-12-08T04:35:36Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[g3] load_status: HeadParsed
+[g3] load_status: Complete
+[s6] load Complete
+[s6] cliente-latencia spawnado bin=/home/daniel/shellkit/.target/release/examples/s6-input-client
+[s6] present@0 frame=1
+[g3] client-connected@0
+[s6] present@0 frame=2
+[g3] toplevel@0 label=client-input
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=1
+[s6] present@0 frame=3
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=2
+[g3] shm-imported@0 label=client-input tex_id=28 seq=2 size=480x320 y_inverted=false
+[s6] present@0 frame=4
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=5
+[s6] present@0 frame=6
+[s6] present@0 frame=7
+[s6] present@0 frame=8
+[s6] present@0 frame=9
+[s6] present@0 frame=10
+[s6] present@0 frame=11
+[s6] present@0 frame=12
+[s6] present@0 frame=13
+[s6] present@0 frame=14
+[s6] present@0 frame=15
+[s6] present@0 frame=16
+[s6] present@0 frame=17
+[s6] present@0 frame=18
+[s6] present@0 frame=19
+[s6] present@0 frame=20
+[s6] present@0 frame=21
+[s6] present@0 frame=22
+[s6] present@0 frame=23
+[s6] present@0 frame=24
+[s6] present@0 frame=25
+[s6] present@0 frame=26
+[s6] present@0 frame=27
+[s6] present@0 frame=28
+[s6] present@0 frame=29
+[s6] present@0 frame=30
+[s6] present@0 frame=31
+[s6] present@0 frame=32
+[g3] FASE s6-warmup: submits=28 commits=0 p50=1.08ms p95=6.12ms p99=6.25ms tardios=0 fds=65->66, rss=Some(215736)->Some(217160)
+[s6] ===== surface_placements: visualOnly e opt-in =====
+[s6] matrix-info String("{\"inline\":\"\",\"computed\":\"matrix(1.04425, 0.109755, -0.109755, 1.04425, 100, 40)\",\"offset\":[40,430,480,320],\"forward\":[1.0442500114440918,0.1097550019621849,-0.1097550019621849,1.0442500114440918,146.94079756736755,436.57879769802094],\"inverse\":[0.9471618947693862,-0.09955063871645115,0.09955063871645115,0.9471618947693862,-182.63842240373094,-398.88275099246187]}")
+[s6] surface_placements id=client-input visualOnly=true frame=32 rpc_apply_us=19314 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Err("visualOnly:true nunca altera o hit-test")
+[s6] present@0 frame=33
+[s6] present@0 frame=34
+[s6] present@0 frame=35
+[s6] present@0 frame=36
+[s6] present@0 frame=37
+[s6] present@0 frame=38
+[g3] FASE s6-visual-only: submits=5 commits=0 p50=1.10ms p95=2.54ms p99=2.54ms tardios=0 fds=66->66, rss=Some(217868)->Some(217872)
+[s6] ponteiro-cliente id=client-input local=(10.00,10.00) botao=None
+[s6] present@0 frame=39
+[s6] ponto visualOnly: seq=1 alvo=(10.00,10.00) recebido=(10.00,10.00) erro=0.00px
+[s6] visualOnly=true erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=39 rpc_apply_us=19567 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] ponteiro-cliente id=client-input local=(240.00,160.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=3
+[g3] shm-imported@0 label=client-input tex_id=28 seq=3 size=480x320 y_inverted=false
+[s6] present@0 frame=40
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto centro-transform: seq=2 alvo=(240.00,160.00) recebido=(240.00,160.00) erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=40 rpc_apply_us=19600 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] ponteiro-cliente id=client-input local=(8.00,8.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=4
+[g3] shm-imported@0 label=client-input tex_id=28 seq=4 size=480x320 y_inverted=false
+[s6] present@0 frame=41
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-tl-transform: seq=3 alvo=(8.00,8.00) recebido=(8.00,8.00) erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=41 rpc_apply_us=19423 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] ponteiro-cliente id=client-input local=(472.00,8.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=5
+[g3] shm-imported@0 label=client-input tex_id=28 seq=5 size=480x320 y_inverted=false
+[s6] present@0 frame=42
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-tr-transform: seq=4 alvo=(472.00,8.00) recebido=(472.00,8.00) erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=42 rpc_apply_us=19567 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] ponteiro-cliente id=client-input local=(8.00,312.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=6
+[g3] shm-imported@0 label=client-input tex_id=28 seq=6 size=480x320 y_inverted=false
+[s6] present@0 frame=43
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-bl-transform: seq=5 alvo=(8.00,312.00) recebido=(8.00,312.00) erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=43 rpc_apply_us=19666 map=[0.9471618947693862, -0.09955063871645116, 0.09955063871645116, 0.9471618947693862, -182.63842240373097, -398.88275099246187] accepted=Ok(())
+[s6] ponteiro-cliente id=client-input local=(472.00,312.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=7
+[g3] shm-imported@0 label=client-input tex_id=28 seq=7 size=480x320 y_inverted=false
+[s6] present@0 frame=44
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-br-transform: seq=6 alvo=(472.00,312.00) recebido=(472.00,312.00) erro=0.00px
+[s6] opt-in transform max_erro=0.00px eventos=5
+[s6] placement-stats accepted=5 visualIgnored=1 stale=0 future=0 invalid=0
+[s6] resumo final frames=44 max_erro_px=0.00 placements=5 ações-globais=[]
+S6 harness fim

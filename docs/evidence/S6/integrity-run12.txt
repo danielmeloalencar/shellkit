@@ -1,0 +1,12 @@
+# Integridade S6 (run12) — 2026-12-08T06:31:40Z
+## (b) Servo pin→HEAD
+PIN=b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+HEAD=6dbc35c717385135a91c72ba4a5d889565484018
+ 11 files changed, 590 insertions(+), 36 deletions(-)
+working-tree-modified=0
+## (a) sem matriz CSS hardcoded no hit-test (input_router)
+72:/// Web Platform (`DOMMatrix.inverse()`): local=(a*x+c*y+e, b*x+d*y+f).
+(linha 72 é comentário; 494/521 são testes #[cfg(test)])
+## (c) surface_placements é o único opt-in
+238:    pub fn set_geometry(&mut self, id: &str, rect: LogicalRect) -> Result<(), String> {
+282:    pub fn surface_placements(&mut self, placement: SurfacePlacement) -> Result<(), String> {

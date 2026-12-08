@@ -1,0 +1,422 @@
+[s6] EGL compartilhado OK; texture=1
+[2026-12-08T04:33:50Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[g3] load_status: HeadParsed
+[g3] load_status: Complete
+[s6] load Complete
+[s6] cliente-latencia spawnado bin=/home/daniel/shellkit/.target/release/examples/s6-input-client
+[s6] present@0 frame=1
+[g3] client-connected@0
+[s6] present@0 frame=2
+[g3] toplevel@0 label=client-input
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=1
+[s6] present@0 frame=3
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=2
+[g3] shm-imported@0 label=client-input tex_id=28 seq=2 size=480x320 y_inverted=false
+[s6] present@0 frame=4
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=5
+[s6] present@0 frame=6
+[s6] present@0 frame=7
+[s6] present@0 frame=8
+[s6] present@0 frame=9
+[s6] present@0 frame=10
+[s6] present@0 frame=11
+[s6] present@0 frame=12
+[s6] present@0 frame=13
+[s6] present@0 frame=14
+[s6] present@0 frame=15
+[s6] present@0 frame=16
+[s6] present@0 frame=17
+[s6] present@0 frame=18
+[s6] present@0 frame=19
+[s6] present@0 frame=20
+[s6] present@0 frame=21
+[s6] present@0 frame=22
+[s6] present@0 frame=23
+[s6] present@0 frame=24
+[s6] present@0 frame=25
+[s6] present@0 frame=26
+[s6] present@0 frame=27
+[s6] present@0 frame=28
+[s6] present@0 frame=29
+[s6] present@0 frame=30
+[s6] present@0 frame=31
+[s6] present@0 frame=32
+[g3] FASE s6-warmup: submits=28 commits=0 p50=1.09ms p95=5.74ms p99=7.85ms tardios=0 fds=65->66, rss=Some(215740)->Some(217244)
+[s6] ===== geometria lógica por padrão =====
+[s6] ponteiro-cliente id=client-input local=(240.00,160.00) botao=None
+[s6] present@0 frame=33
+[s6] ponto centro: seq=1 alvo=(240.00,160.00) recebido=(240.00,160.00) erro=0.00px
+[s6] ponteiro-cliente id=client-input local=(8.00,8.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=3
+[g3] shm-imported@0 label=client-input tex_id=28 seq=3 size=480x320 y_inverted=false
+[s6] present@0 frame=34
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-tl: seq=2 alvo=(8.00,8.00) recebido=(8.00,8.00) erro=0.00px
+[s6] ponteiro-cliente id=client-input local=(472.00,8.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=4
+[g3] shm-imported@0 label=client-input tex_id=28 seq=4 size=480x320 y_inverted=false
+[s6] present@0 frame=35
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-tr: seq=3 alvo=(472.00,8.00) recebido=(472.00,8.00) erro=0.00px
+[s6] ponteiro-cliente id=client-input local=(8.00,312.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=5
+[g3] shm-imported@0 label=client-input tex_id=28 seq=5 size=480x320 y_inverted=false
+[s6] present@0 frame=36
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-bl: seq=4 alvo=(8.00,312.00) recebido=(8.00,312.00) erro=0.00px
+[s6] ponteiro-cliente id=client-input local=(472.00,312.00) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=6
+[g3] shm-imported@0 label=client-input tex_id=28 seq=6 size=480x320 y_inverted=false
+[s6] present@0 frame=37
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponto canto-br: seq=5 alvo=(472.00,312.00) recebido=(472.00,312.00) erro=0.00px
+[s6] geometria-padrão max_erro=0.00px (CSS tem transform ativo)
+[s6] ===== surface_placements: visualOnly e opt-in =====
+[s6] surface_placements id=client-input visualOnly=true frame=37 rpc_apply_us=18863 accepted=Err("visualOnly:true nunca altera o hit-test")
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=7
+[g3] shm-imported@0 label=client-input tex_id=28 seq=7 size=480x320 y_inverted=false
+[s6] present@0 frame=38
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=39
+[s6] present@0 frame=40
+[s6] present@0 frame=41
+[s6] present@0 frame=42
+[s6] present@0 frame=43
+[g3] FASE s6-visual-only: submits=5 commits=0 p50=1.10ms p95=1.20ms p99=1.20ms tardios=0 fds=66->66, rss=Some(229396)->Some(229396)
+[s6] ponteiro-cliente id=client-input local=(10.00,10.00) botao=None
+[s6] present@0 frame=44
+[s6] ponto visualOnly: seq=6 alvo=(10.00,10.00) recebido=(10.00,10.00) erro=0.00px
+[s6] visualOnly=true erro=0.00px
+[s6] surface_placements id=client-input visualOnly=false frame=44 rpc_apply_us=19688 accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=8
+[g3] shm-imported@0 label=client-input tex_id=28 seq=8 size=480x320 y_inverted=false
+[s6] present@0 frame=45
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=46
+[s6] present@0 frame=47
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.21ms p95=1.21ms p99=1.21ms tardios=0 fds=66->66, rss=Some(229404)->Some(229924)
+[s6] ponteiro-cliente id=client-input local=(340.00,200.00) botao=None
+[s6] present@0 frame=48
+[s6] ponto centro-transform: seq=7 alvo=(240.00,160.00) recebido=(340.00,200.00) erro=100.00px
+[s6] surface_placements id=client-input visualOnly=false frame=48 rpc_apply_us=19775 accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=9
+[g3] shm-imported@0 label=client-input tex_id=28 seq=9 size=480x320 y_inverted=false
+[s6] present@0 frame=49
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=50
+[s6] present@0 frame=51
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=1.15ms p95=1.15ms p99=1.15ms tardios=0 fds=66->66, rss=Some(230024)->Some(230040)
+[s6] ponteiro-cliente id=client-input local=(114.42,15.81) botao=None
+[s6] present@0 frame=52
+[s6] ponto canto-tl-transform: seq=8 alvo=(8.00,8.00) recebido=(114.41,15.81) erro=106.41px
+[s6] surface_placements id=client-input visualOnly=false frame=52 rpc_apply_us=19500 accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=10
+[g3] shm-imported@0 label=client-input tex_id=28 seq=10 size=480x320 y_inverted=false
+[s6] present@0 frame=53
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] present@0 frame=54
+[s6] present@0 frame=55
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=2.24ms p95=2.24ms p99=2.24ms tardios=0 fds=66->66, rss=Some(230064)->Some(230064)
+[s6] ponteiro-webview (638.9,496.7)
+[s6] cursor@0 Default
+[s6] present@0 frame=56
+[s6] present@0 frame=57
+[s6] present@0 frame=58
+[s6] present@0 frame=59
+[s6] present@0 frame=60
+[s6] present@0 frame=61
+[s6] present@0 frame=62
+[s6] present@0 frame=63
+[s6] present@0 frame=64
+[s6] present@0 frame=65
+[s6] present@0 frame=66
+[s6] present@0 frame=67
+[s6] ponteiro-webview (1.0,516.0)
+[s6] ponteiro-webview (1.0,517.0)
+[s6] ponteiro-webview (2.3,517.0)
+[s6] ponteiro-webview (3.6,517.0)
+[s6] present@0 frame=68
+[s6] ponteiro-webview (4.7,518.1)
+[s6] ponteiro-webview (5.8,518.1)
+[s6] ponteiro-webview (6.9,518.1)
+[s6] ponteiro-webview (6.9,519.5)
+[s6] ponteiro-webview (8.2,519.5)
+[s6] ponteiro-webview (9.5,519.5)
+[s6] ponteiro-webview (10.9,520.8)
+[s6] ponteiro-webview (11.9,520.8)
+[s6] present@0 frame=69
+[s6] ponteiro-webview (13.1,522.0)
+[s6] ponteiro-webview (14.2,522.0)
+[s6] ponteiro-webview (15.2,522.0)
+[s6] ponteiro-webview (15.2,523.4)
+[s6] ponteiro-webview (16.9,523.4)
+[s6] ponteiro-webview (18.3,523.4)
+[s6] ponteiro-webview (19.4,523.4)
+[s6] ponteiro-webview (19.4,524.7)
+[s6] ponteiro-webview (20.8,524.7)
+[s6] ponteiro-webview (21.9,524.7)
+[s6] present@0 frame=70
+[s6] ponteiro-webview (21.9,526.1)
+[s6] ponteiro-webview (23.6,526.1)
+[s6] ponteiro-webview (24.9,526.1)
+[s6] ponteiro-webview (26.4,527.6)
+[s6] ponteiro-webview (28.0,527.6)
+[s6] ponteiro-webview (29.4,527.6)
+[s6] ponteiro-webview (33.2,529.6)
+[s6] ponteiro-webview (35.1,531.5)
+[s6] ponteiro-webview (38.1,531.5)
+[s6] ponteiro-webview (39.6,533.0)
+[s6] ponteiro-cliente id=client-input local=(2.62,102.97) botao=None
+[s6] present@0 frame=71
+[s6] ponto canto-tr-transform: seq=9 alvo=(472.00,8.00) recebido=(2.62,102.97) erro=469.38px
+[s6] ponteiro-cliente id=client-input local=(6.50,104.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(8.50,106.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(10.38,106.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(12.03,106.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(13.69,106.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(17.58,108.86) botao=None
+[s6] ponteiro-cliente id=client-input local=(19.52,108.86) botao=None
+[s6] ponteiro-cliente id=client-input local=(21.18,108.86) botao=None
+[s6] ponteiro-cliente id=client-input local=(25.07,110.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(27.01,110.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(30.89,112.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(34.89,112.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(36.89,114.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(38.76,114.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(40.42,114.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(46.25,116.68) botao=None
+[s6] ponteiro-cliente id=client-input local=(48.20,116.68) botao=None
+[s6] ponteiro-cliente id=client-input local=(52.08,118.63) botao=None
+[s6] surface_placements id=client-input visualOnly=false frame=71 rpc_apply_us=19736 accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=11
+[g3] shm-imported@0 label=client-input tex_id=28 seq=11 size=480x320 y_inverted=false
+[s6] present@0 frame=72
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponteiro-webview (94.0,548.6)
+[s6] ponteiro-webview (99.9,550.6)
+[s6] ponteiro-webview (103.9,550.6)
+[s6] ponteiro-webview (105.9,552.6)
+[s6] ponteiro-webview (109.9,552.6)
+[s6] ponteiro-webview (111.9,554.6)
+[s6] ponteiro-webview (113.7,554.6)
+[s6] ponteiro-webview (117.6,556.5)
+[s6] ponteiro-webview (121.6,556.5)
+[s6] ponteiro-webview (123.6,558.5)
+[s6] ponteiro-webview (127.6,558.5)
+[s6] ponteiro-webview (133.6,560.5)
+[s6] ponteiro-cliente id=client-input local=(1.80,120.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(5.59,120.01) botao=None
+[s6] ponteiro-cliente id=client-input local=(9.58,121.51) botao=None
+[s6] ponteiro-cliente id=client-input local=(13.57,123.00) botao=None
+[s6] ponteiro-cliente id=client-input local=(15.66,124.70) botao=None
+[s6] ponteiro-cliente id=client-input local=(19.45,124.30) botao=None
+[s6] ponteiro-cliente id=client-input local=(21.54,126.00) botao=None
+[s6] ponteiro-cliente id=client-input local=(25.33,125.60) botao=None
+[s6] ponteiro-cliente id=client-input local=(33.11,126.70) botao=None
+[s6] ponteiro-cliente id=client-input local=(35.20,128.39) botao=None
+[s6] ponteiro-cliente id=client-input local=(39.19,129.89) botao=None
+[s6] ponteiro-cliente id=client-input local=(41.03,129.69) botao=None
+[s6] ponteiro-cliente id=client-input local=(44.90,131.15) botao=None
+[s6] ponteiro-cliente id=client-input local=(46.75,130.95) botao=None
+[s6] ponteiro-cliente id=client-input local=(50.62,132.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(54.61,133.90) botao=None
+[s6] ponteiro-cliente id=client-input local=(58.40,133.51) botao=None
+[s6] ponteiro-cliente id=client-input local=(60.49,135.20) botao=None
+[s6] ponteiro-cliente id=client-input local=(68.27,136.30) botao=None
+[s6] ponteiro-cliente id=client-input local=(72.26,137.80) botao=None
+[s6] ponteiro-cliente id=client-input local=(74.35,139.49) botao=None
+[s6] ponteiro-cliente id=client-input local=(78.14,139.09) botao=None
+[s6] ponteiro-cliente id=client-input local=(80.23,140.79) botao=None
+[s6] ponteiro-cliente id=client-input local=(84.22,142.28) botao=None
+[s6] ponteiro-cliente id=client-input local=(88.01,141.89) botao=None
+[s6] ponteiro-cliente id=client-input local=(90.10,143.58) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=12
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=13
+[g3] shm-imported@0 label=client-input tex_id=28 seq=13 size=480x320 y_inverted=false
+[s6] present@0 frame=73
+[g3] frame_done@0 label=client-input callbacks=2
+[s6] ponteiro-cliente id=client-input local=(94.09,145.08) botao=None
+[s6] ponteiro-cliente id=client-input local=(101.86,146.18) botao=None
+[s6] ponteiro-cliente id=client-input local=(103.70,145.98) botao=None
+[s6] ponteiro-cliente id=client-input local=(107.58,147.43) botao=None
+[s6] ponteiro-cliente id=client-input local=(111.37,147.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(115.55,150.43) botao=None
+[s6] ponteiro-cliente id=client-input local=(117.40,150.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(121.27,151.69) botao=None
+[s6] ponteiro-cliente id=client-input local=(123.36,153.38) botao=None
+[s6] ponteiro-cliente id=client-input local=(127.15,152.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(131.14,154.48) botao=None
+[s6] ponteiro-cliente id=client-input local=(137.02,155.78) botao=None
+[s6] ponteiro-cliente id=client-input local=(140.81,155.38) botao=None
+[s6] ponteiro-cliente id=client-input local=(142.90,157.08) botao=None
+[s6] ponteiro-cliente id=client-input local=(146.89,158.57) botao=None
+[s6] ponteiro-cliente id=client-input local=(150.68,158.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(152.77,159.87) botao=None
+[s6] ponteiro-cliente id=client-input local=(156.76,161.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(158.60,161.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(162.48,162.62) botao=None
+[s6] ponteiro-cliente id=client-input local=(168.36,163.92) botao=None
+[s6] ponteiro-cliente id=client-input local=(172.35,165.42) botao=None
+[s6] ponteiro-cliente id=client-input local=(174.44,167.11) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=14
+[g3] shm-imported@0 label=client-input tex_id=28 seq=14 size=480x320 y_inverted=false
+[s6] present@0 frame=74
+[g3] frame_done@0 label=client-input callbacks=1
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=4.12ms p95=4.12ms p99=4.12ms tardios=0 fds=66->66, rss=Some(230288)->Some(238508)
+[s6] ponteiro-webview (121.1,763.3)
+[s6] ponteiro-cliente id=client-input local=(274.76,200.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(276.76,202.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(280.76,202.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(282.70,202.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(284.57,204.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(290.57,204.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(292.57,206.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(298.57,208.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(302.57,210.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(304.51,210.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(308.40,212.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(310.34,212.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(314.23,213.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(318.23,213.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(320.23,215.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(322.10,215.99) botao=None
+[s6] ponteiro-cliente id=client-input local=(329.87,219.87) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=15
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=16
+[g3] shm-imported@0 label=client-input tex_id=28 seq=16 size=480x320 y_inverted=false
+[s6] present@0 frame=75
+[g3] frame_done@0 label=client-input callbacks=2
+[s6] ponto canto-bl-transform: seq=10 alvo=(8.00,312.00) recebido=(6.50,104.91) erro=207.09px
+[s6] ponteiro-cliente id=client-input local=(331.81,219.87) botao=None
+[s6] ponteiro-cliente id=client-input local=(333.68,221.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(337.68,221.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(339.68,223.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(343.68,223.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(347.68,225.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(349.62,225.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(351.49,227.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(353.36,227.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(359.19,229.55) botao=None
+[s6] ponteiro-cliente id=client-input local=(361.13,229.55) botao=None
+[s6] ponteiro-cliente id=client-input local=(365.02,231.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(366.96,231.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(368.62,231.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(370.48,233.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(374.48,235.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(376.43,235.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(378.09,235.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(383.92,237.30) botao=None
+[s6] ponteiro-cliente id=client-input local=(385.86,237.30) botao=None
+[s6] ponteiro-cliente id=client-input local=(387.73,239.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(391.73,239.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(393.67,239.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(395.54,241.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(397.41,241.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(399.07,241.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(400.73,241.04) botao=None
+[s6] ponteiro-cliente id=client-input local=(402.59,242.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(406.59,242.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(408.59,244.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(410.46,244.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(412.12,244.91) botao=None
+[s6] ponteiro-cliente id=client-input local=(413.99,246.78) botao=None
+[s6] ponteiro-cliente id=client-input local=(415.86,246.78) botao=None
+[s6] ponteiro-cliente id=client-input local=(417.51,246.78) botao=None
+[s6] ponteiro-cliente id=client-input local=(419.17,246.78) botao=None
+[s6] ponteiro-cliente id=client-input local=(422.62,248.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(424.34,248.50) botao=None
+[s6] ponteiro-cliente id=client-input local=(426.21,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(428.08,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(429.74,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(431.12,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(432.51,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(434.17,250.37) botao=None
+[s6] ponteiro-cliente id=client-input local=(436.04,252.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(437.90,252.23) botao=None
+[s6] ponteiro-cliente id=client-input local=(439.77,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(441.64,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(443.02,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(444.41,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(446.07,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(447.45,254.10) botao=None
+[s6] ponteiro-cliente id=client-input local=(449.04,255.70) botao=None
+[s6] surface_placements id=client-input visualOnly=false frame=75 rpc_apply_us=20302 accepted=Ok(())
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=17
+[g3] shm-imported@0 label=client-input tex_id=28 seq=17 size=480x320 y_inverted=false
+[s6] present@0 frame=76
+[g3] frame_done@0 label=client-input callbacks=1
+[s6] ponteiro-cliente id=client-input local=(350.34,201.74) botao=None
+[s6] ponteiro-cliente id=client-input local=(351.65,201.60) botao=None
+[s6] ponteiro-cliente id=client-input local=(353.22,201.44) botao=None
+[s6] ponteiro-cliente id=client-input local=(353.38,203.00) botao=None
+[s6] ponteiro-cliente id=client-input local=(354.95,202.84) botao=None
+[s6] ponteiro-cliente id=client-input local=(356.53,202.67) botao=None
+[s6] ponteiro-cliente id=client-input local=(357.84,202.54) botao=None
+[s6] ponteiro-cliente id=client-input local=(359.51,203.89) botao=None
+[s6] ponteiro-cliente id=client-input local=(361.01,203.73) botao=None
+[s6] ponteiro-cliente id=client-input local=(362.32,203.59) botao=None
+[s6] ponteiro-cliente id=client-input local=(363.64,203.45) botao=None
+[s6] ponteiro-cliente id=client-input local=(364.95,203.31) botao=None
+[s6] ponteiro-cliente id=client-input local=(366.52,204.59) botao=None
+[s6] ponteiro-cliente id=client-input local=(367.93,204.44) botao=None
+[s6] ponteiro-cliente id=client-input local=(369.51,204.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(369.64,205.58) botao=None
+[s6] ponteiro-cliente id=client-input local=(370.96,205.44) botao=None
+[s6] ponteiro-cliente id=client-input local=(372.27,205.31) botao=None
+[s6] ponteiro-cliente id=client-input local=(373.58,205.17) botao=None
+[s6] ponteiro-cliente id=client-input local=(375.15,205.00) botao=None
+[s6] ponteiro-cliente id=client-input local=(375.32,206.58) botao=None
+[s6] ponteiro-cliente id=client-input local=(376.89,206.41) botao=None
+[s6] ponteiro-cliente id=client-input local=(378.20,206.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(379.51,206.14) botao=None
+[s6] ponteiro-cliente id=client-input local=(381.46,207.72) botao=None
+[s6] ponteiro-cliente id=client-input local=(382.97,207.56) botao=None
+[s6] ponteiro-cliente id=client-input local=(384.28,207.42) botao=None
+[s6] ponteiro-cliente id=client-input local=(385.59,207.28) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=18
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=19
+[g3] shm-imported@0 label=client-input tex_id=28 seq=19 size=480x320 y_inverted=false
+[s6] present@0 frame=77
+[g3] frame_done@0 label=client-input callbacks=2
+[s6] ponteiro-cliente id=client-input local=(386.90,207.15) botao=None
+[s6] ponteiro-cliente id=client-input local=(388.86,208.73) botao=None
+[s6] ponteiro-cliente id=client-input local=(390.36,208.57) botao=None
+[s6] ponteiro-cliente id=client-input local=(391.67,208.43) botao=None
+[s6] ponteiro-cliente id=client-input local=(393.25,208.27) botao=None
+[s6] ponteiro-cliente id=client-input local=(394.82,209.53) botao=None
+[s6] ponteiro-cliente id=client-input local=(398.39,209.16) botao=None
+[s6] ponteiro-cliente id=client-input local=(400.37,210.76) botao=None
+[s6] ponteiro-cliente id=client-input local=(401.79,210.61) botao=None
+[s6] ponteiro-cliente id=client-input local=(403.10,210.47) botao=None
+[s6] ponteiro-cliente id=client-input local=(404.39,211.51) botao=None
+[s6] ponteiro-cliente id=client-input local=(405.80,211.36) botao=None
+[s6] ponteiro-cliente id=client-input local=(407.38,211.20) botao=None
+[s6] ponteiro-cliente id=client-input local=(410.52,210.87) botao=None
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=20
+[g3] shm-imported@0 label=client-input tex_id=28 seq=20 size=480x320 y_inverted=false
+[s6] present@0 frame=78
+[g3] frame_done@0 label=client-input callbacks=1
+[g3] FASE s6-placement-rpc: submits=2 commits=0 p50=2.69ms p95=2.69ms p99=2.69ms tardios=0 fds=66->66, rss=Some(238544)->Some(238560)
+[s6] ponteiro-webview (605.6,814.2)
+[s6] ponteiro-webview (552.5,703.2)
+[s6] ponteiro-webview (553.9,703.2)
+[s6] ponteiro-webview (557.2,703.2)
+[s6] ponteiro-webview (558.6,703.2)
+[s6] ponteiro-webview (560.2,704.8)
+[s6] ponteiro-webview (561.8,704.8)
+[s6] ponteiro-webview (562.9,704.8)
+[s6] ponteiro-webview (564.5,706.4)
+[s6] ponteiro-webview (566.1,706.4)
+[s6] ponteiro-webview (567.2,706.4)
+[s6] ponteiro-webview (568.5,706.4)
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=21
+[g3] commit@0 surface=ObjectId(wl_surface@7) seq=22
+[g3] shm-imported@0 label=client-input tex_id=28 seq=22 size=480x320 y_inverted=false
+[s6] present@0 frame=79
+[g3] frame_done@0 label=client-input callbacks=2
+[s6] ponto canto-br-transform: seq=11 alvo=(472.00,312.00) recebido=(8.50,106.91) erro=463.50px
+[s6] opt-in transform max_erro=469.38px eventos=5
+[s6] placement-stats accepted=5 visualIgnored=1 stale=0 future=0 invalid=0
+[s6] resumo final frames=79 max_erro_px=469.38 placements=5 ações-globais=[]
+S6 harness fim

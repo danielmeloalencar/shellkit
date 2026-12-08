@@ -1,0 +1,5 @@
+Io error: Broken pipe (os error 32)
+
+thread 'main' (205792) panicked at crates/shellkit-web/examples/s6-input-client.rs:657:45:
+dispatch: Backend(Io(Os { code: 32, kind: BrokenPipe, message: "Broken pipe" }))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
