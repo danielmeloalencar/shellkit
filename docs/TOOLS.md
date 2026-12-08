@@ -72,6 +72,33 @@ Limitações observadas:
 - `ls`/`du`/`df`/`free`/`nproc`/`apt-cache search` · inspeção de ambiente
 - `cargo vendor --locked vendor` (raiz do workspace) · materializa fontes de crates externos para consulta R9.5; executado em 2026-12-05 (S3), saída em `docs/evidence/S3/cargo-vendor.log`; diretório `vendor/` é gerado (ignorado no git)
 
+## Trilha JS — SDK-DX v2 (validados em 2026-12-08)
+
+- `node --version` → `v26.14.0`; `npm --version` → `11.21.3`. O Node executa a
+  fonte TypeScript por type stripping; os typechecks usam o TypeScript do lock.
+- `npm ci --prefix packages/core`, `npm ci --prefix packages/react`,
+  `npm ci --prefix examples/minimal` e `npm ci --prefix examples/from-scratch` ·
+  instalação reproduzível executada nos quatro diretórios, 0 vulnerabilidades;
+  aviso de `allowScripts` do esbuild registrado, sem impedir os builds.
+- `bash tools/evidence/sdk-ci.sh` · gate único VERDE, saída e exit 0 em
+  `docs/evidence/JS/c6-sdk-ci.log`/`c6-sdk-ci-exit.txt`: typecheck limpo e
+  negativo dos dois pacotes, 15 testes do core, 9 do React (117 capacidades
+  imperativas, 23 hooks, 10 presets e dois providers isolados), builds dos
+  examples, lint de imports e render gate.
+- `bash tools/api-check.sh --verify-ledger` · 241 ok/0 falhas, saída e exit 0 em
+  `docs/evidence/JS/c6-api-check.log`/`c6-api-check-exit.txt`.
+- `gh api repos/actions/checkout/git/ref/tags/v6 --jq '.ref'` → `refs/tags/v6` e
+  `gh api repos/actions/setup-node/git/ref/tags/v7 --jq '.ref'` → `refs/tags/v7`;
+  majors do workflow verificadas antes do push (`c6-actions-tags.txt`).
+- `bash tools/evidence/sdk-import-lint.sh` e
+  `node tools/evidence/sdk-render-gate.mjs` · também podem rodar isoladamente;
+  ambos executados diretamente e dentro do `sdk-ci.sh`.
+- Context7 MCP: `resolve-library-id` + `query-docs` para React
+  (`/reactjs/react.dev`, `cloneElement`/`isValidElement`) e GitHub Actions
+  (`/websites/github_en_actions`, triggers/checkout/setup-node). As assinaturas
+  React foram reconferidas no `@types/react@19.3.3` instalado e registradas no
+  API-LEDGER.
+
 ## Ferramentas do repositório (criadas no S0, validadas em `docs/evidence/S0/tools-run.txt`)
 
 - `bash tools/doctor.sh` · VERDE com 3 avisos · exit 0. Falha (exit 1) só

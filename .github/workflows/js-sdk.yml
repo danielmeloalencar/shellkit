@@ -1,0 +1,30 @@
+name: JS SDK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sdk-dx:
+    name: SDK-DX v2 gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - name: Install core dependencies
+        run: npm ci --prefix packages/core
+      - name: Install React dependencies
+        run: npm ci --prefix packages/react
+      - name: Install minimal example dependencies
+        run: npm ci --prefix examples/minimal
+      - name: Install from-scratch example dependencies
+        run: npm ci --prefix examples/from-scratch
+      - name: Run SDK-DX gates
+        run: bash tools/evidence/sdk-ci.sh

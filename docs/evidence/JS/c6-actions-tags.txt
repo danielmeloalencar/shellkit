@@ -1,0 +1,5 @@
+$ gh api repos/actions/checkout/git/ref/tags/v6 --jq '.ref'
+refs/tags/v6
+
+$ gh api repos/actions/setup-node/git/ref/tags/v7 --jq '.ref'
+refs/tags/v7
