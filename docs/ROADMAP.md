@@ -34,6 +34,8 @@ Trilha JS:           M1 ──► core + MockDesktop + hooks em navegador comum 
 
 A trilha JS existe para não ficar parada esperando o compositor: com o protocolo do S2 definido, `@shellkit/core`, `@shellkit/react` e o `MockDesktop` evoluem em um navegador comum. Com um único agente, execute em série pela trilha Rust e intercale a trilha JS entre os spikes pesados.
 
+**Trilha JS — SDK-DX v2 (EM ANDAMENTO 2026-12-08, ADR-0014 emendado):** o contrato é o catálogo de capacidades do `docs/SDK-DX.md` v2 §3 (função imperativa + hook reativo sobre o mesmo core/store; tipos gerados do `shellkit-protocol`; `status`/`supported`/`has*`); componentes prontos são camada opcional headless-first; MockDesktop com paridade de toda função/hook; gates: examples `minimal` (preset) **e** `from-scratch` (zero componentes prontos), typecheck, testes, paridade, lint de imports. [P] do §3 só por ADR.
+
 ## Pontos de decisão do humano (gates)
 
 | Gate | Quando | O que se decide | Se for NO-GO |
@@ -188,6 +190,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0011 | Gate de memória: warm-up, teto empírico e re-medição de produto (emenda SPEC 6.4) | Humano | Imediato (decisão 2026-12-05) | S3 (soak limpo) + OQ-6 | **ACEITO** (2026-12-05) (`docs/adr/0011-gate-memoria-warmup.md`) |
 | 0012 | Orçamento orientativo de patch: 600 linhas de Rust por patch set, por projeto (emenda SPEC 2/2.2, AGENTS, ADR-0001) | Humano | Decisão 2026-12-06 | S4b: gancho `canvas-reuse` em 395/400; demo G3 e invariantes 5.3 pendentes | **ACEITO** (2026-12-06) (`docs/adr/0012-orcamento-600.md`) |
 | 0013 | S6/P1 sem novos patches no Servo; se API faltar, PARAR e pedir novo ADR de orçamento | Agente | Decisão 2026-12-07 | G3 fechado com série em 590/600 | **ACEITO** (2026-12-07) (`docs/adr/0013-s6-sem-novo-patch-servo.md`) |
+| 0014 | Camadas de DX: capacidades primeiro (catálogo §3 do SDK-DX v2), componentes prontos opcionais headless-first; gate from-scratch | Humano | Solicitação da camada DX; emenda v2 2026-12-08 | SPEC 7.1–7.4 + briefing trilha JS | **ACEITO + EMENDADO v2** (2026-12-08) (`docs/adr/0014-camadas-dx.md`, `docs/SDK-DX.md`) |
 
 ## Registro de riscos
 

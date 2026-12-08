@@ -1,10 +1,18 @@
 # STATE
 
-Atualizado: 2026-12-08 (UTC) · Sessão: 14 (P1 esqueleto andante EM ANDAMENTO; plano em `docs/P1/PLAN.md`)
+Atualizado: 2026-12-08 (UTC) · Sessão: 15 (trilha JS SDK-DX v2 EM ANDAMENTO; P1 passos 1–4 commitados, 5–10 retomam depois da trilha JS)
 
 ## Tarefa atual
 
 M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **S6 FECHADO com GO em 2026-12-08 (run12, `docs/spikes/S6/REPORT.md`): hit-test pela geometria lógica autoritativa (erro 0,00 px nos cantos/centro, geometria padrão + visualOnly + opt-in transformado); `surface_placements` único opt-in carimbado por frame (latência do canal ~19,4 ms); foco por `windows.focus`, atalhos por tabela no Rust com emergência fixa, cursor via `notify_cursor_changed`, grab implícito; `foot` real 3→26 commits com texto na captura; latência release/60 Hz input→present p95=12,14 ms (≤50) e commit→present p95=11,12 ms (≤16,67), 525 amostras, 0 perdas/coalescência, fds 66→66; no-readback estático+runtime VERDE com controle negativo; sem matriz CSS hardcoded e sem patch novo no Servo (590/600, ADR-0013). Tarefa atual: P1 (esqueleto andante); M4 só depois.**
+
+**TRILHA JS SDK-DX v2 EM ANDAMENTO (2026-12-08, sessão 15, decisão humana):**
+o contrato do SDK passa a ser o **catálogo de capacidades** (`docs/SDK-DX.md` v2,
+ADR-0014 emendado): função imperativa + hook reativo sobre o mesmo core/store,
+tipos gerados do `shellkit-protocol`, MockDesktop com paridade total, componentes
+prontos opcionais (headless-first), examples `minimal` (preset) e `from-scratch`
+(zero prontos) como gate. O `packages/react` provider-first do P1 passo 5 é
+refeito capacidades-first. [P] do §3 só por ADR. Sem patch Servo (ADR-0013).
 
 **P1 EM ANDAMENTO (2026-12-08, sessão 14):** plano e decisões de escopo em
 `docs/P1/PLAN.md`. Escopo decidido pelo humano: nasce `crates/shellkitd`
@@ -63,6 +71,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
+0. **Trilha JS SDK-DX v2 (sessão corrente):** (a) ADR-0014 emendado + STATE/ROADMAP;
+   (b) tipos de domínio do catálogo §3 (A–I, sem [P]) em `shellkit-protocol` +
+   regen ts-rs; (c) core: shell handle + funções imperativas do catálogo;
+   (d) react: hooks sobre a mesma store, provider opcional; (e) MockDesktop
+   paridade total + testes; (f) examples minimal + from-scratch + lint de
+   imports; (g) gates + evidência + push + resumo. Depois: P1 passos 5–10
+   consumindo o SDK novo.
 1. **P1 em execução** (`docs/P1/PLAN.md`, passos 2–10): extrair `render.rs` +
    `external_images.rs` para o lib do `shellkit-web`; criar
    `crates/shellkit-compositor` (Smithay) e `crates/shellkitd` (nested);
