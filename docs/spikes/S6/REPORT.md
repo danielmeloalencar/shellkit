@@ -158,17 +158,37 @@ Servo (ADR-0013 mantido, 590/600):
    (`ShowEmergencyUi`, evdev 22), fora da faixa de conflito. Continua fixa no Rust
    (a web não sobrescreve). Testes do roteador e fase keyboard atualizados.
 
-Sobre emergência no modo aninhado: o acorde é reconhecido pela tabela no Rust e
-registrado (`global_actions`); o reinício real do shell é responsabilidade do
-`shellkitd`/P1 — no harness aninhado não há shell de produção para reiniciar, então
-a ação é logged, não um restart visível. A tela preta era exclusivamente o
-conflito de VT do GNOME, não o mecanismo de emergência.
+3. **Click-to-focus.** Clicar num cliente entregava o clique mas não movia o foco
+   de teclado (a digitação continuava na web). Helper `focus_target` aplica o alvo
+   no roteador + mecanismo (teclado Smithay + `WebView`), reusado pelo comando
+   `windows.focus` e pelo pressionar do botão (cliente ou web).
 
-Evidência da revalidação: `docs/evidence/S6/run13.txt` (`EXIT=0`): erro 0,00 px,
-`atalho-emergência ações=[Workspace(2), RestartShell]` via Ctrl+Shift+E,
-input→present p95=14,25 ms, commit→present p95=13,19 ms (n=517), foot 3→26,
-`amostras-invertidas-descartadas=3` (fronteira do warmup, fora dos percentis).
-Testes do roteador 8/8; gates fmt/clippy/api-check/no-readback re-rodados (run13).
+4. **Repetição de tecla (segurar a tecla).** O harness enviava press+release juntos
+   (um "tap"), então nem o foot nem a web repetiam. Correção: encaminhar o press e o
+   release do host **separados** ao mesmo alvo (`pressed_keys`). O cliente (foot)
+   repete **nativamente** enquanto a tecla está pressionada (modelo Wayland;
+   `add_keyboard` com repeat_delay=500 ms / repeat_rate=30). A web precisa de
+   repetição por software: o backend winit do Smithay filtra os eventos `repeat` do
+   host (`... if !is_synthetic && !event.repeat`) e o Servo não auto-repete, então o
+   harness emite keydown `repeat=true` periódico (`tick_webview_repeat`) enquanto a
+   tecla está pressionada com alvo web. O Servo insere texto a cada keydown
+   independentemente do flag `repeat`
+   (`document_event_handler.rs:1851-1930` não pula a inserção por repeat).
+
+5. **Efeito visível da emergência no aninhado.** O acorde já era reconhecido
+   (`atalho-global code=18 action=RestartShell`), mas sem efeito visível. Agora, no
+   modo interativo, `RestartShell` recarrega o shell (`WebView::reload`,
+   webview.rs:560) e `ShowEmergencyUi` alterna um overlay de emergência. No modo
+   scripted a ação apenas registra (não perturba as fases de evidência). O restart
+   de produção continua sendo responsabilidade do `shellkitd`/P1; a tela preta era
+   exclusivamente o conflito de VT do GNOME.
+
+Evidência da revalidação: `docs/evidence/S6/run14.txt` (`EXIT=0`): erro 0,00 px,
+`atalho-emergência ações=[Workspace(2), RestartShell]` via Ctrl+Shift+E (sem reload
+no modo scripted), input→present p95=13,44 ms, commit→present p95=12,44 ms (n=510),
+foot 3→26. Testes do roteador 8/8; gates fmt/clippy/api-check/test/no-readback
+re-rodados (run14). APIs novas no ledger: `WebView::reload`, `Seat::add_keyboard`,
+`KeyboardKeyEvent::key_code`, `PhysicalKeyExtScancode::to_scancode`.
 
 ## Restrições de arquitetura
 
