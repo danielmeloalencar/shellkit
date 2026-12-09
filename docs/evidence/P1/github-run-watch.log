@@ -1,0 +1,61 @@
+Refreshing run status every 10 seconds. Press Ctrl+C to quit.
+
+* main JS SDK · 48233406618
+Triggered via push less than a minute ago
+
+JOBS
+* SDK-DX v2 gates (ID 148062533859)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Node.js 26
+  ✓ Install core dependencies
+  ✓ Install React dependencies
+  ✓ Install minimal example dependencies
+  ✓ Install from-scratch example dependencies
+  ✓ Install shellkitd integration UI dependencies
+  * Run SDK-DX gates
+  * Post Node.js 26
+  * Post Checkout
+✓ main JS SDK · 48233406618
+Triggered via push less than a minute ago
+
+JOBS
+✓ SDK-DX v2 gates in 22s (ID 148062533859)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Node.js 26
+  ✓ Install core dependencies
+  ✓ Install React dependencies
+  ✓ Install minimal example dependencies
+  ✓ Install from-scratch example dependencies
+  ✓ Install shellkitd integration UI dependencies
+  ✓ Run SDK-DX gates
+  ✓ Post Node.js 26
+  ✓ Post Checkout
+  ✓ Complete job
+
+ANNOTATIONS
+X Argument of type '{}' is not assignable to parameter of type 'WindowSurfaceProps'.
+SDK-DX v2 gates: .github#15
+
+X Argument of type 'AppEntry[]' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates: .github#13
+
+X Argument of type 'string' is not assignable to parameter of type 'WindowGeometry'.
+SDK-DX v2 gates: .github#10
+
+X Argument of type 'number' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates: .github#8
+
+X Property 'naoExiste' does not exist on type 'ShellEvent'.
+SDK-DX v2 gates: .github#25
+
+X Type 'number' is not assignable to type 'string'.
+SDK-DX v2 gates: .github#19
+
+X Argument of type 'number' is not assignable to parameter of type 'string'.
+SDK-DX v2 gates: .github#15
+
+X Type 'Promise<unknown>' is not assignable to type 'number'.
+SDK-DX v2 gates: .github#12
+

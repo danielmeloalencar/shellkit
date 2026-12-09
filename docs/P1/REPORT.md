@@ -80,6 +80,9 @@ nem token, com os dois comandos acima na própria página
 - `docs/evidence/P1/final-gates-commit.log` — gates finais sobre a árvore commitada.
 - `docs/evidence/P1/no-readback-runtime-{trace,selftest}.log` — zero leituras no trace e duas no controle negativo.
 - `docs/evidence/P1/ledger-final.log` — 256 ok / 115 avisos / **0 falhas**.
+- `docs/evidence/P1/github-run-final.json` — GitHub Actions `js-sdk.yml`
+  `success` no SHA `371d69d070c2f65f99556942c14c6497bb5188f9`, run
+  [48233406618](https://github.com/danielmeloalencar/shellkit/actions/runs/48233406618).
 
 ## Fora do escopo / pendências para M4+
 
