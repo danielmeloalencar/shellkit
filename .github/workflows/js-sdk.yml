@@ -26,5 +26,7 @@ jobs:
         run: npm ci --prefix examples/minimal
       - name: Install from-scratch example dependencies
         run: npm ci --prefix examples/from-scratch
+      - name: Install shellkitd integration UI dependencies
+        run: npm ci --prefix crates/shellkitd/shell-ui
       - name: Run SDK-DX gates
         run: bash tools/evidence/sdk-ci.sh

@@ -2,7 +2,27 @@
 // componentes próprios do dev. ZERO componentes prontos do @shellkit/react
 // (o lint de imports prova). A lógica (estado, efeitos, Context) é livre.
 import { useEffect, useRef, useState } from "react";
-import { useWindows, useApps, useSession } from "@shellkit/react";
+import { useWindows, useApps, useSession, useShell } from "@shellkit/react";
+
+function EmergencyOverlay() {
+  const shell = useShell();
+  const [visible, setVisible] = useState(false);
+  useEffect(
+    () => shell.onDomain("emergency.visible", (payload) => setVisible(Boolean(payload?.visible))),
+    [shell],
+  );
+  if (!visible) return null;
+  return (
+    <div data-shellkit-emergency="visible" style={{ position: "fixed", inset: 0, zIndex: 50000, display: "grid", placeItems: "center", background: "#350d16f2", color: "#fff" }}>
+      <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
+        <strong>Emergência — clientes Wayland preservados</strong>
+        <button data-shellkit-restart onClick={() => void shell.rpc("shell.restart", {})}>
+          Recriar WebView e reidratar
+        </button>
+      </div>
+    </div>
+  );
+}
 
 // Superfície do cliente escrita do zero: o gancho é um atributo público do
 // canvas, não um componente obrigatório (headless-first, SDK-DX v2 §4).
@@ -70,7 +90,8 @@ function MyBar() {
   return (
     <>
       <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 26, display: "flex", gap: 8, alignItems: "center", padding: "0 8px", background: "#111c", color: "#eee", font: "13px sans-serif", zIndex: 9000 }}>
-        <button onClick={() => setGridOpen(true)}>apps</button>
+        <button data-shellkit-open-apps onClick={() => setGridOpen(true)}>apps</button>
+        <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         {windows.map((w) => (
           <button key={w.id} onClick={() => void focus(w.id)} style={{ fontWeight: w.focused ? 700 : 400 }}>
             {w.title ?? w.id}
@@ -102,6 +123,7 @@ function MyGrid({ onClose }) {
         {apps.map((a) => (
           <button
             key={a.id}
+            data-shellkit-app-id={a.id}
             style={{ width: 90, height: 64 }}
             onClick={() => {
               void launch(a.id);
@@ -124,6 +146,7 @@ export default function App() {
         <MyFrame key={w.id} w={w} />
       ))}
       <MyBar />
+      <EmergencyOverlay />
     </div>
   );
 }

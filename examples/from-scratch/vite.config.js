@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 // Gate from-scratch + IIFE clássico para o WebView do Servo (SPEC 6.1).
 export default defineConfig({
+  // Library mode não substitui process.env.*: o WebView é browser, não Node.
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
   plugins: [react()],
   resolve: { dedupe: ["react", "react-dom"] },
   build: {

@@ -132,6 +132,7 @@ export function Dock({ apps, style }: DockProps) {
         {
           key: a.id,
           title: a.name,
+          "data-shellkit-app-id": a.id,
           onClick: () => void fromHook.launch(a.id),
           style: { font: "12px sans-serif" },
         },
@@ -187,6 +188,7 @@ export function Launcher({ open, onClose }: LauncherProps) {
           "button",
           {
             key: a.id,
+            "data-shellkit-app-id": a.id,
             onClick: () => {
               void launch(a.id);
               onClose?.();

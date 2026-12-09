@@ -39,8 +39,12 @@ import { useShell } from "./provider.ts";
 
 type Sel<T> = (snap: ShellSnapshot) => T;
 
+// Identidade estável também ANTES do handshake: um `{}` novo por leitura faz
+// `useSyncExternalStore` repetir o render até estourar (React #185 no minimal).
+const EMPTY_WINDOWS: NonNullable<ShellSnapshot["windows"]> = Object.freeze({});
+
 const selApps: Sel<AppsState | null> = (x) => x.apps ?? null;
-const selWindows: Sel<ShellSnapshot["windows"]> = (x) => x.windows ?? {};
+const selWindows: Sel<ShellSnapshot["windows"]> = (x) => x.windows ?? EMPTY_WINDOWS;
 const selWorkspaces: Sel<WorkspacesState | null> = (x) => x.workspaces ?? null;
 const selOutputs: Sel<OutputsState | null> = (x) => x.outputs ?? null;
 const selBrightness: Sel<BrightnessState | null> = (x) => x.brightness ?? null;

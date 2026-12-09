@@ -551,3 +551,20 @@ test("useShell sem provider nem shell padrão lança erro claro", () => {
   }
   assert.throws(() => renderToString(createElement(Orphan)), /shell padrão não configurado/);
 });
+
+test("useWindows com handshake pendente mantém recorte estável (React #185)", () => {
+  setDefaultShell(null);
+  const shell = createShell({
+    autoPoll: false,
+    // Nunca resolve: a store permanece em `loading`, como antes do shell.hello.
+    fetchImpl: () => new Promise(() => {}),
+  });
+  function Probe() {
+    const { windows } = useWindows();
+    return createElement("span", null, `janelas:${windows.length}`);
+  }
+  assert.equal(
+    renderToString(createElement(ShellProvider, { shell }, createElement(Probe))),
+    "<span>janelas:0</span>",
+  );
+});

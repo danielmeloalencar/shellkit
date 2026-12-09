@@ -1,6 +1,6 @@
 // minimal (preset): usa a camada fina OPCIONAL de componentes prontos.
 // Tudo aqui é substituível por componentes próprios (ver ../from-scratch).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Desktop,
   Dock,
@@ -8,8 +8,29 @@ import {
   Panel,
   WindowWithFrame,
   useSession,
+  useShell,
   useWindows,
 } from "@shellkit/react";
+
+function EmergencyOverlay() {
+  const shell = useShell();
+  const [visible, setVisible] = useState(false);
+  useEffect(
+    () => shell.onDomain("emergency.visible", (payload) => setVisible(Boolean(payload?.visible))),
+    [shell],
+  );
+  if (!visible) return null;
+  return (
+    <div data-shellkit-emergency="visible" style={{ position: "fixed", inset: 0, zIndex: 50000, display: "grid", placeItems: "center", background: "#350d16f2", color: "#fff" }}>
+      <div style={{ display: "grid", gap: 16, justifyItems: "center" }}>
+        <strong>Emergência — clientes Wayland preservados</strong>
+        <button data-shellkit-restart onClick={() => void shell.rpc("shell.restart", {})}>
+          Recriar WebView e reidratar
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const { windows } = useWindows();
@@ -21,7 +42,8 @@ export default function App() {
         <WindowWithFrame key={w.id} window={w} />
       ))}
       <Panel>
-        <button onClick={() => setLauncherOpen(true)}>Apps</button>
+        <button data-shellkit-open-apps onClick={() => setLauncherOpen(true)}>Apps</button>
+        <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         <span style={{ flex: 1 }}>shellkit minimal</span>
         <span>
           {user?.name ?? "—"} · {state}
@@ -29,6 +51,7 @@ export default function App() {
       </Panel>
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
+      <EmergencyOverlay />
     </Desktop>
   );
 }
