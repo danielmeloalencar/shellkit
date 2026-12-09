@@ -226,7 +226,7 @@ impl InputRouter {
 
     pub fn set_windows(&mut self, mut windows: Vec<LogicalWindow>) {
         windows.retain(|window| window.rect.is_valid());
-        windows.sort_by(|a, b| b.z_index.cmp(&a.z_index));
+        windows.sort_by_key(|a| std::cmp::Reverse(a.z_index));
         self.windows = windows;
         if self
             .focused_client

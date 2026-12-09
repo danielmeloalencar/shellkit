@@ -49,7 +49,7 @@ use euclid::Point2D;
 use servo::protocol_handler::ProtocolRegistry;
 use servo::{
     CSSPixel, Code, ConsoleLogLevel, Cursor, EmbedderExternalImageProvider, EventLoopWaker,
-    InputEvent as ServoInputEvent, Key, KeyState as ServoKeyState,
+    InputEvent as ServoInputEvent, JSValue, Key, KeyState as ServoKeyState,
     KeyboardEvent as ServoKeyboardEvent, LoadStatus, Location, Modifiers, MouseButton,
     MouseButtonAction, MouseButtonEvent, MouseMoveEvent, NavigationRequest, RenderingContext,
     SerializableImageData, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
@@ -1193,7 +1193,7 @@ impl Shell {
         }
     }
 
-    fn eval_js(&mut self, js: &str, timeout: Duration) -> Result<String, String> {
+    fn eval_js(&mut self, js: &str, timeout: Duration) -> Result<JSValue, String> {
         let (tx, rx) = std::sync::mpsc::channel();
         self.webview.evaluate_javascript(js, move |result| {
             let _ = tx.send(result);
@@ -1202,7 +1202,7 @@ impl Shell {
         loop {
             pump(&mut self.event_loop, &self.servo, Duration::from_millis(20));
             match rx.try_recv() {
-                Ok(Ok(value)) => return Ok(format!("{value:?}")),
+                Ok(Ok(value)) => return Ok(value),
                 Ok(Err(err)) => return Err(format!("{err:?}")),
                 Err(_) if Instant::now() > deadline => return Err("timeout".to_string()),
                 Err(_) => std::thread::sleep(Duration::from_millis(1)),
@@ -1223,17 +1223,17 @@ impl Shell {
     /// o resultado fica em `window.__proof` e é lido em polling — lição S6).
     fn rpc_via_page(&mut self, method: &str, params_json: &str) -> String {
         let js = format!(
-            "window.__proof=null; window.__p1.rpc('{method}', {params_json}).then(r=>{{window.__proof=JSON.stringify(r);}}); 'enviado'"
+            "window.__proof=null; (async()=>{{try{{if(!window.__proofToken){{const h=await fetch('shell://rpc/shell.hello',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:'{{}}'}}).then(r=>r.json());if(!h.ok)throw new Error('hello');window.__proofToken=h.result.token;}}const r=await fetch('shell://rpc/{method}',{{method:'POST',headers:{{'Content-Type':'application/json','x-shellkit-token':window.__proofToken}},body:JSON.stringify({params_json})}});window.__proof=JSON.stringify(await r.json());}}catch(e){{window.__proof=JSON.stringify({{ok:false,error:{{code:'proof_transport',message:String(e)}}}});}}}})(); 'enviado'"
         );
         let _ = self.eval_js(&js, Duration::from_secs(5));
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             self.frame_once();
-            let value = self
-                .eval_js("window.__proof", Duration::from_secs(5))
-                .unwrap_or_default();
-            if value != "null" && !value.is_empty() {
-                return value;
+            match self.eval_js("window.__proof", Duration::from_secs(5)) {
+                Ok(JSValue::String(value)) => return value,
+                Ok(JSValue::Null | JSValue::Undefined) => {}
+                Ok(other) => return format!("PROVA: retorno RPC inesperado: {other:?}"),
+                Err(err) => return format!("PROVA: falha ao ler RPC: {err}"),
             }
             if Instant::now() > deadline {
                 return "TIMEOUT".to_string();
@@ -1243,16 +1243,107 @@ impl Shell {
 
     /// Prova scriptada do passo 4: janela real, RPC de política, entrada no
     /// cliente, restart com cliente vivo e captura real.
-    fn run_proof(&mut self) {
-        let deadline = Instant::now() + Duration::from_secs(20);
+    fn run_proof(&mut self) -> Result<(), String> {
+        let proof_name = std::env::var("SHELLKIT_PROOF_NAME")
+            .unwrap_or_else(|_| "react".to_string())
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .collect::<String>();
+        let proof_name = if proof_name.is_empty() {
+            "react".to_string()
+        } else {
+            proof_name
+        };
+        self.run_for(Duration::from_secs(1));
+        let catalog_foot = self
+            .catalog
+            .snapshot()
+            .all
+            .into_iter()
+            .filter(|app| app.id.contains("foot"))
+            .map(|app| format!("{}={}", app.id, app.exec))
+            .collect::<Vec<_>>();
+        log!("[p1] prova {proof_name}: catalogo-foot={catalog_foot:?}");
+        let _ = self.eval_js(
+            "document.querySelector('[data-shellkit-open-apps]')?.click(); 'abrir-apps'",
+            Duration::from_secs(5),
+        );
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let app_found = loop {
+            let found = self
+                .eval_js(
+                    "!!document.querySelector('[data-shellkit-app-id=foot]')",
+                    Duration::from_secs(5),
+                )
+                .is_ok_and(|value| value == JSValue::Boolean(true));
+            if found {
+                break true;
+            }
+            if Instant::now() > deadline {
+                break false;
+            }
+            self.frame_once();
+        };
+        if !app_found {
+            let dom = self
+                .eval_js(
+                    "JSON.stringify({ids:Array.from(document.querySelectorAll('[data-shellkit-app-id]')).map(e=>e.getAttribute('data-shellkit-app-id')),count:document.querySelector('[data-shellkit-react]')?.getAttribute('data-shellkit-apps-count'),status:document.querySelector('[data-shellkit-react]')?.getAttribute('data-shellkit-apps-status')})",
+                    Duration::from_secs(5),
+                )
+                .unwrap_or(JSValue::Undefined);
+            screenshot(self, "docs/evidence/P1/step6-apps-missing.png");
+            return Err(format!(
+                "PROVA FALHOU: entry foot real não apareceu via useApps no React; catalogo={catalog_foot:?}; dom={dom:?}"
+            ));
+        }
+        log!("[p1] prova {proof_name}: useApps expôs foot no DOM");
+        let clicked = self
+            .eval_js(
+                "(()=>{const b=document.querySelector('[data-shellkit-launcher] [data-shellkit-app-id=foot]')||document.querySelector('[data-shellkit-app-id=foot]');if(!b)return 'foot-ausente';b.click();return 'foot-clicado:'+(b.closest('[data-shellkit-launcher]')?'launcher':'lista');})()",
+                Duration::from_secs(5),
+            )
+            .map(|value| format!("{value:?}"))
+            .unwrap_or_else(|err| err);
+        log!("[p1] prova launch-via-react={clicked}");
+        let deadline = Instant::now() + Duration::from_secs(30);
         while self.model.ids().is_empty() && Instant::now() < deadline {
             self.frame_once();
         }
         let Some(id) = self.model.ids().first().cloned() else {
-            log!("[p1] PROVA FALHOU: nenhuma janela apareceu (SHELLKIT_SPAWN?)");
-            return;
+            return Err("PROVA FALHOU: apps.launch(foot) não criou janela".to_string());
         };
-        log!("[p1] prova: janela={id}");
+        let deadline = Instant::now() + Duration::from_secs(15);
+        let canvas_found = loop {
+            let found = self
+                .eval_js(
+                    "document.querySelectorAll('canvas[data-shellkit-external-image]').length",
+                    Duration::from_secs(5),
+                )
+                .is_ok_and(|value| matches!(value, JSValue::Number(count) if count > 0.0));
+            if found {
+                break true;
+            }
+            if Instant::now() > deadline {
+                break false;
+            }
+            self.frame_once();
+        };
+        if !canvas_found {
+            return Err("PROVA FALHOU: React não criou canvas/WindowSurface".to_string());
+        }
+        log!("[p1] prova: janela={id} canvas-react=OK");
+        log!(
+            "[p1] prova apps.launchWith-unsupported={}",
+            self.rpc_via_page("apps.launchWith", "{\"id\":\"foot\",\"files\":[]}")
+        );
+        let react_status = self
+            .eval_js(
+                "JSON.stringify({apps:document.querySelector('[data-shellkit-react]')?.getAttribute('data-shellkit-apps-count')??'dom-sem-contador',audio:document.querySelector('[data-shellkit-react]')?.getAttribute('data-shellkit-audio-status')??'dom-sem-audio',audioSupported:document.querySelector('[data-shellkit-react]')?.getAttribute('data-shellkit-audio-supported')??'dom-sem-audio'})",
+                Duration::from_secs(5),
+            )
+            .map(|value| format!("{value:?}"))
+            .unwrap_or_else(|err| err);
+        log!("[p1] prova react-capacidades={react_status}");
 
         log!(
             "[p1] prova focus={}",
@@ -1341,46 +1432,112 @@ impl Shell {
             self.rpc_via_page("windows.fullscreen", &format!("{{\"id\":\"{id}\"}}"))
         );
 
-        screenshot(self, "docs/evidence/P1/step4-foot.png");
+        let foot_capture = format!("docs/evidence/P1/{proof_name}-foot.png");
+        screenshot(self, &foot_capture);
+
+        // A tecla global é entregue pelo caminho real do roteador Rust, sem JS.
+        for (code, state) in [
+            (29, KeyState::Pressed),
+            (42, KeyState::Pressed),
+            (22, KeyState::Pressed),
+            (22, KeyState::Released),
+            (42, KeyState::Released),
+            (29, KeyState::Released),
+        ] {
+            self.handle_host_input(HostInput::Key { code, state });
+            self.frame_once();
+        }
+        self.run_for(Duration::from_millis(500));
+        let emergency_visible = self
+            .eval_js(
+                "!!document.querySelector('[data-shellkit-emergency=visible]')",
+                Duration::from_secs(5),
+            )
+            .is_ok_and(|value| value == JSValue::Boolean(true));
+        if !emergency_visible {
+            return Err("PROVA FALHOU: Ctrl+Shift+U não abriu overlay React".to_string());
+        }
+        let emergency_capture = format!("docs/evidence/P1/{proof_name}-emergency.png");
+        screenshot(self, &emergency_capture);
 
         // Restart real com cliente vivo: a janela e os commits sobrevivem.
         let commits_antes = self.total_commits();
-        log!(
-            "[p1] prova restart={}",
-            self.rpc_via_page("shell.restart", "{}")
-        );
+        let restarts_antes = self.restart_count;
+        let clicked = self
+            .eval_js(
+                "document.querySelector('[data-shellkit-restart]').click(); 'restart-clicado'",
+                Duration::from_secs(5),
+            )
+            .map(|value| format!("{value:?}"))
+            .unwrap_or_else(|err| err);
+        log!("[p1] prova restart-via-react={clicked}");
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while self.restart_count == restarts_antes && Instant::now() < deadline {
+            self.frame_once();
+        }
+        if self.restart_count == restarts_antes {
+            return Err("PROVA FALHOU: botão React não recriou o WebView".to_string());
+        }
         let deadline = Instant::now() + Duration::from_secs(30);
         while !matches!(self.delegate.load_status.get(), Some(LoadStatus::Complete))
             && Instant::now() < deadline
         {
             self.frame_once();
         }
+        if !matches!(self.delegate.load_status.get(), Some(LoadStatus::Complete)) {
+            return Err("PROVA FALHOU: nova WebView não concluiu shell.hello/load".to_string());
+        }
         self.run_for(Duration::from_secs(2));
         // Força um commit do cliente (Enter no foot) para provar que a textura
         // volta a ser publicada na página nova após o restart.
-        if self.client_surface(&id).is_some() {
-            self.focus_target(Some(&id));
-            for state in [KeyState::Pressed, KeyState::Released] {
-                let serial = self.next_input_serial();
-                self.compositor.keyboard.input::<(), _>(
-                    &mut self.compositor.state,
-                    Keycode::new(28 + 8),
-                    state,
-                    serial,
-                    InputTime::now(),
-                    |_, _, _| FilterResult::Forward,
-                );
-            }
-            self.compositor.flush();
+        if self.client_surface(&id).is_none() {
+            return Err("PROVA FALHOU: cliente Wayland não sobreviveu ao restart".to_string());
         }
+        self.focus_target(Some(&id));
+        for state in [KeyState::Pressed, KeyState::Released] {
+            let serial = self.next_input_serial();
+            self.compositor.keyboard.input::<(), _>(
+                &mut self.compositor.state,
+                Keycode::new(28 + 8),
+                state,
+                serial,
+                InputTime::now(),
+                |_, _, _| FilterResult::Forward,
+            );
+        }
+        self.compositor.flush();
         self.run_for(Duration::from_secs(1));
+        let canvas_after_restart = self.eval_js(
+            "document.querySelectorAll('canvas[data-shellkit-external-image]').length",
+            Duration::from_secs(5),
+        );
+        if !matches!(&canvas_after_restart, Ok(JSValue::Number(count)) if *count > 0.0) {
+            return Err(format!(
+                "PROVA FALHOU: WindowSurface não reidratou após restart: {canvas_after_restart:?}"
+            ));
+        }
         log!(
-            "[p1] prova pós-restart janelas={:?} commits={commits_antes}->{} restarts={}",
+            "[p1] prova pós-restart janelas={:?} commits={commits_antes}->{} restarts={} canvases={canvas_after_restart:?}",
             self.model.ids(),
             self.total_commits(),
             self.restart_count
         );
-        screenshot(self, "docs/evidence/P1/step4-pos-restart.png");
+        let restart_capture = format!("docs/evidence/P1/{proof_name}-pos-restart.png");
+        screenshot(self, &restart_capture);
+
+        let denied_before = self.delegate.navigation_denied.get();
+        let _ = self.eval_js(
+            "window.location.href='https://example.com/'; 'navegacao-externa-solicitada'",
+            Duration::from_secs(5),
+        );
+        self.run_for(Duration::from_millis(500));
+        if self.delegate.navigation_denied.get() == denied_before {
+            return Err("PROVA FALHOU: navegação externa não foi negada".to_string());
+        }
+        log!(
+            "[p1] prova navegacao-externa-negada={}",
+            self.delegate.navigation_denied.get()
+        );
 
         log!(
             "[p1] prova close={}",
@@ -1390,53 +1547,58 @@ impl Shell {
         while !self.model.ids().is_empty() && Instant::now() < deadline {
             self.frame_once();
         }
+        if !self.model.ids().is_empty() {
+            return Err("PROVA FALHOU: windows.close não removeu o cliente".to_string());
+        }
+        for capture in [&foot_capture, &emergency_capture, &restart_capture] {
+            if cfg!(feature = "dev-screenshot") && !std::path::Path::new(capture).is_file() {
+                return Err(format!("PROVA FALHOU: captura ausente: {capture}"));
+            }
+        }
         log!("[p1] prova pós-close janelas={:?}", self.model.ids());
         log!("[p1] PROVA CONCLUÍDA");
+        Ok(())
     }
 }
 
 #[cfg(feature = "dev-screenshot")]
 fn screenshot(shell: &mut Shell, path: &str) {
     let _ = std::fs::remove_file(path);
-    let (tx, rx) = std::sync::mpsc::channel();
-    shell.webview.take_screenshot(None, move |result| {
-        let _ = tx.send(result);
-    });
-    let deadline = Instant::now() + Duration::from_secs(30);
-    loop {
-        shell.frame_once();
-        match rx.try_recv() {
-            Ok(Ok(img)) => {
-                let save = image::save_buffer(
-                    path,
-                    img.as_raw(),
-                    img.width() as u32,
-                    img.height() as u32,
-                    image::ColorType::Rgba8,
-                )
-                .is_ok();
-                let nonblack = img
-                    .as_raw()
-                    .chunks(4)
-                    .filter(|px| px[0] as u64 + px[1] as u64 + px[2] as u64 > 6)
-                    .count();
-                log!(
-                    "[p1] screenshot path={path} saved={save} nonblack={nonblack}/{}",
-                    img.as_raw().len() / 4
-                );
-                return;
-            }
-            Ok(Err(err)) => {
-                log!("[p1] screenshot path={path} ERRO {err:?}");
-                return;
-            }
-            Err(_) if Instant::now() > deadline => {
-                log!("[p1] screenshot path={path} TIMEOUT");
-                return;
-            }
-            Err(_) => std::thread::sleep(Duration::from_millis(1)),
-        }
-    }
+    // `WebView::take_screenshot` espera não haver frames pendentes; com um
+    // cliente Wayland ativo isso pode nunca acontecer (cursor do terminal,
+    // commits contínuos). A captura de evidência lê o FBO já apresentado pelo
+    // WebView, sob `dev-screenshot`, sem tocar no caminho de apresentação.
+    // O cliente pode ter o foco de teclado; devolver o foco ao WebView força
+    // um paint do estado atual da página antes de ler o FBO (evita captura
+    // de um frame anterior ao fechar o launcher).
+    shell.focus_target(None);
+    shell.run_for(Duration::from_millis(300));
+    shell.webview.paint();
+    shell.run_for(Duration::from_millis(100));
+    let size = shell.ctx.size();
+    let rect: servo::DeviceIntRect =
+        euclid::rect(0_i32, 0_i32, size.width as i32, size.height as i32).into();
+    let Some(img) = shell.ctx.read_to_image(rect) else {
+        log!("[p1] screenshot path={path} SEM IMAGEM");
+        return;
+    };
+    let save = image::save_buffer(
+        path,
+        img.as_raw(),
+        img.width() as u32,
+        img.height() as u32,
+        image::ColorType::Rgba8,
+    )
+    .is_ok();
+    let nonblack = img
+        .as_raw()
+        .chunks(4)
+        .filter(|px| px[0] as u64 + px[1] as u64 + px[2] as u64 > 6)
+        .count();
+    log!(
+        "[p1] screenshot path={path} saved={save} nonblack={nonblack}/{}",
+        img.as_raw().len() / 4
+    );
 }
 
 #[cfg(not(feature = "dev-screenshot"))]
@@ -1905,6 +2067,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     shell.children = spawn_children(&socket_name);
 
+    if let Ok(capture) = std::env::var("SHELLKIT_CAPTURE") {
+        shell.run_for(Duration::from_secs(1));
+        if cli.desktop.is_none() {
+            let welcome_probe = shell.eval_js(
+                "document.body.textContent.includes('nenhum desktop carregado')&&document.body.textContent.includes('examples/minimal/dist')&&document.body.textContent.includes('examples/from-scratch/dist')",
+                Duration::from_secs(5),
+            );
+            log!("[p1] welcome-conteudo={welcome_probe:?}");
+            let welcome_ok = welcome_probe.is_ok_and(|value| value == JSValue::Boolean(true));
+            if !welcome_ok {
+                screenshot(&mut shell, &capture);
+                return Err("welcome embutido não explica o estado e os dois comandos".into());
+            }
+            let _ = shell.eval_js(
+                "window.location.href='https://example.com/'; 'navegacao-externa-solicitada'",
+                Duration::from_secs(5),
+            );
+            shell.run_for(Duration::from_millis(300));
+            if shell.delegate.navigation_denied.get() == 0 {
+                return Err("welcome permitiu navegação externa".into());
+            }
+            log!("[p1] welcome sem desktop + navegação externa negada: OK");
+        }
+        screenshot(&mut shell, &capture);
+        if cfg!(feature = "dev-screenshot") && !std::path::Path::new(&capture).is_file() {
+            return Err(format!("captura não foi criada: {capture}").into());
+        }
+        return Ok(());
+    }
+
     if mode == "trace" {
         log!("[p1] ===== no-readback-runtime (10s) =====");
         if std::env::var_os("NO_READBACK_SELFTEST").is_some() {
@@ -1942,7 +2134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     if std::env::var_os("SHELLKIT_PROOF").is_some() {
-        shell.run_proof();
+        shell.run_proof()?;
         log!(
             "[p1] fim prova frames={} janelas={} restarts={}",
             shell.frames_presented,
