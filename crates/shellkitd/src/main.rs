@@ -11,6 +11,10 @@ Emergência fixa no Rust (decisão humana 2026-12-08): Ctrl+Shift+E recria o
 WebView e reidrata pelo handshake (clientes sobrevivem); Ctrl+Shift+U alterna
 a UI de emergência embutida. Ctrl+Alt+F* é proibido (conflito de VT GNOME).
 
+Uso: shellkitd [nested|trace] [--desktop <dist>]. O dist precisa conter
+index.html; sem --desktop, somente o welcome embutido é servido. O modo session
+já compartilha o parser, mas é recusado até o backend real do M4 existir.
+
 Modos:
   nested (padrão)  — sessão aninhada; SHELLKIT_SECONDS=N encerra após N s
                      (prova scriptada); sem a variável, roda até fechar a janela.
@@ -18,10 +22,9 @@ Modos:
                      (binário SEM dev-screenshot); NO_READBACK_SELFTEST=1 faz o
                      controle negativo (uma leitura 1x1 por loader gleam/glow).
 
-Variáveis: SHELLKIT_SOCKET (default shellkit-0), SHELLKIT_ASSETS (diretório do
-bundle servido por shell://app/), SHELLKIT_SPAWN (comandos separados por `;`
-para spawnar com WAYLAND_DISPLAY do socket — gancho de prova; o launch de
-produto é apps.launch, passo 7 do P1).
+Variáveis: SHELLKIT_SOCKET (default shellkit-0), SHELLKIT_SPAWN (comandos
+separados por `;` para spawnar com WAYLAND_DISPLAY do socket — gancho de prova;
+o launch de produto é apps.launch, passo 7 do P1).
 
 Restrições: sem hole-punch; sem readback no caminho de apresentação (capturas
 só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
@@ -32,6 +35,7 @@ mod windows;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::io::Write;
+use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -45,8 +49,9 @@ use servo::{
     CSSPixel, Code, ConsoleLogLevel, Cursor, EmbedderExternalImageProvider, EventLoopWaker,
     InputEvent as ServoInputEvent, Key, KeyState as ServoKeyState,
     KeyboardEvent as ServoKeyboardEvent, LoadStatus, Location, Modifiers, MouseButton,
-    MouseButtonAction, MouseButtonEvent, MouseMoveEvent, RenderingContext, SerializableImageData,
-    Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate, WebViewPoint,
+    MouseButtonAction, MouseButtonEvent, MouseMoveEvent, NavigationRequest, RenderingContext,
+    SerializableImageData, Servo, ServoBuilder, WebView, WebViewBuilder, WebViewDelegate,
+    WebViewPoint,
 };
 use shellkit_compositor::{Compositor, Event as CompEvent};
 use shellkit_protocol::RpcErr;
@@ -109,6 +114,7 @@ struct ShellDelegate {
     installed_epoch: Cell<u32>,
     cursor: Cell<Cursor>,
     crashed: Cell<bool>,
+    navigation_denied: Cell<u64>,
 }
 
 impl WebViewDelegate for ShellDelegate {
@@ -136,6 +142,18 @@ impl WebViewDelegate for ShellDelegate {
 
     fn show_console_message(&self, _webview: WebView, level: ConsoleLogLevel, message: String) {
         log!("[p1 console {level:?}] {message}");
+    }
+
+    /// O WebView privilegiado nunca navega para fora do esquema shell://.
+    fn request_navigation(&self, _webview: WebView, request: NavigationRequest) {
+        if request.url.scheme() == "shell" {
+            request.allow();
+        } else {
+            self.navigation_denied
+                .set(self.navigation_denied.get().saturating_add(1));
+            log!("[p1] navegação negada scheme={}://", request.url.scheme());
+            request.deny();
+        }
     }
 }
 
@@ -1606,6 +1624,67 @@ fn spawn_children(socket_name: &str) -> Vec<Child> {
     children
 }
 
+#[derive(Debug, PartialEq, Eq)]
+struct Cli {
+    mode: String,
+    desktop: Option<PathBuf>,
+}
+
+/// CLI comum aos backends. `session` compartilha a seleção de assets, embora
+/// o backend de sessão real só chegue no M4; main recusa esse modo honestamente.
+fn parse_args(args: &[String]) -> Result<Cli, String> {
+    let mut mode: Option<String> = None;
+    let mut desktop: Option<PathBuf> = None;
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--desktop" => {
+                if desktop.is_some() {
+                    return Err("--desktop foi informado mais de uma vez".into());
+                }
+                index += 1;
+                let value = args
+                    .get(index)
+                    .ok_or_else(|| "--desktop exige um diretório dist".to_string())?;
+                if value.starts_with('-') {
+                    return Err("--desktop exige um diretório dist".into());
+                }
+                let root = PathBuf::from(value)
+                    .canonicalize()
+                    .map_err(|err| format!("--desktop {value}: {err}"))?;
+                if !root.is_dir() {
+                    return Err(format!("--desktop {} não é um diretório", root.display()));
+                }
+                if !root.join("index.html").is_file() {
+                    return Err(format!(
+                        "--desktop {} precisa conter index.html (execute o build de produção)",
+                        root.display()
+                    ));
+                }
+                desktop = Some(root);
+            }
+            option if option.starts_with('-') => {
+                return Err(format!(
+                    "opção desconhecida: {option} (uso: shellkitd [nested|session|trace] [--desktop <dist>])"
+                ));
+            }
+            positional => {
+                if mode.replace(positional.to_string()).is_some() {
+                    return Err(format!("modo informado mais de uma vez: {positional}"));
+                }
+            }
+        }
+        index += 1;
+    }
+    let mode = mode.unwrap_or_else(|| "nested".to_string());
+    if !matches!(mode.as_str(), "nested" | "session" | "trace") {
+        return Err(format!(
+            "modo desconhecido: {mode} (use nested, session ou trace)"
+        ));
+    }
+    Ok(Cli { mode, desktop })
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     START.set(Instant::now()).ok();
     rustls::crypto::aws_lc_rs::default_provider()
@@ -1613,20 +1692,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .expect("erro instalando provedor de criptografia");
 
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let mode = args.first().map(String::as_str).unwrap_or("nested");
-    if mode != "nested" && mode != "trace" {
-        return Err(format!("modo desconhecido: {mode} (use nested ou trace)").into());
+    let cli = parse_args(&args)?;
+    if cli.mode == "session" {
+        return Err(
+            "modo session ainda não implementado (backend real previsto para M4); use nested"
+                .into(),
+        );
     }
+    let mode = cli.mode.as_str();
 
     let socket_name = std::env::var("SHELLKIT_SOCKET").unwrap_or_else(|_| "shellkit-0".to_string());
-    let assets =
-        std::env::var("SHELLKIT_ASSETS").unwrap_or_else(|_| "crates/shellkitd/test-page".into());
+    let assets = cli.desktop.clone().unwrap_or_default();
+    let asset_description = cli
+        .desktop
+        .as_ref()
+        .map(|path| path.display().to_string())
+        .unwrap_or_else(|| "welcome embutido".to_string());
     let url = url::Url::parse("shell://app/index.html")?;
 
     let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
     // P1 não tem greeter/lock: a senha de session.authenticate é um placeholder
     // não usado (o segredo real chega no M6, com zeroize já implementado).
-    let shell_state = ShellState::new(assets, "p1-placeholder");
+    let shell_state = if cli.desktop.is_some() {
+        ShellState::new(assets, "p1-placeholder")
+    } else {
+        ShellState::new_embedded(include_str!("welcome.html"), "p1-placeholder")
+    };
     register_rpc(&shell_state, &commands);
 
     let (mut backend, winit_evt) =
@@ -1681,6 +1772,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         installed_epoch: Cell::new(0),
         cursor: Cell::new(Cursor::Default),
         crashed: Cell::new(false),
+        navigation_denied: Cell::new(0),
     });
     let webview = WebViewBuilder::new(&servo, ctx.clone() as Rc<dyn RenderingContext>)
         .delegate(delegate.clone())
@@ -1742,10 +1834,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("timeout no load de shell://app/index.html".into());
         }
     }
-    log!(
-        "[p1] load Complete assets={}",
-        std::env::var("SHELLKIT_ASSETS").unwrap_or_else(|_| "crates/shellkitd/test-page".into())
-    );
+    log!("[p1] load Complete assets={asset_description}");
 
     shell.children = spawn_children(&socket_name);
 
@@ -1816,4 +1905,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod cli_tests {
+    use super::{parse_args, Cli};
+    use std::path::PathBuf;
+
+    fn args(values: &[&str]) -> Vec<String> {
+        values.iter().map(|value| (*value).to_string()).collect()
+    }
+
+    fn valid_dist() -> String {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("test-page")
+            .display()
+            .to_string()
+    }
+
+    #[test]
+    fn sem_argumentos_seleciona_welcome_em_nested() {
+        assert_eq!(
+            parse_args(&[]).unwrap(),
+            Cli {
+                mode: "nested".into(),
+                desktop: None,
+            }
+        );
+    }
+
+    #[test]
+    fn desktop_compilado_vale_para_nested_e_session_em_qualquer_ordem() {
+        let dist = valid_dist();
+        for parsed in [
+            parse_args(&args(&["nested", "--desktop", &dist])).unwrap(),
+            parse_args(&args(&["--desktop", &dist, "session"])).unwrap(),
+        ] {
+            assert!(parsed.desktop.unwrap().join("index.html").is_file());
+        }
+    }
+
+    #[test]
+    fn recusa_opcao_incompleta_modo_invalido_e_dist_sem_index() {
+        assert!(parse_args(&args(&["--desktop"])).is_err());
+        assert!(parse_args(&args(&["unknown"])).is_err());
+        assert!(parse_args(&args(&["--desktop", env!("CARGO_MANIFEST_DIR")])).is_err());
+    }
 }

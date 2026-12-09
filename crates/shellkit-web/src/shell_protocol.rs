@@ -53,6 +53,7 @@ const EVENTS_QUEUE_CAP: usize = 100_000;
 /// tabela de métodos RPC. `Clone` por `Arc`.
 pub struct ShellState {
     assets_dir: PathBuf,
+    embedded_index: Option<&'static str>,
     seq: AtomicU64,
     tokens: Mutex<HashSet<String>>,
     snapshot: Mutex<serde_json::Value>,
@@ -64,8 +65,23 @@ pub struct ShellState {
 
 impl ShellState {
     pub fn new(assets_dir: impl Into<PathBuf>, expected_password: &str) -> Arc<Self> {
+        Self::with_assets(assets_dir.into(), None, expected_password)
+    }
+
+    /// Assets estáticos embutidos no binário: somente `/` e `/index.html` são
+    /// servidos, sem fallback para um diretório de desenvolvimento.
+    pub fn new_embedded(index: &'static str, expected_password: &str) -> Arc<Self> {
+        Self::with_assets(PathBuf::new(), Some(index), expected_password)
+    }
+
+    fn with_assets(
+        assets_dir: PathBuf,
+        embedded_index: Option<&'static str>,
+        expected_password: &str,
+    ) -> Arc<Self> {
         let state = Arc::new(Self {
-            assets_dir: assets_dir.into(),
+            assets_dir,
+            embedded_index,
             seq: AtomicU64::new(0),
             tokens: Mutex::new(HashSet::new()),
             snapshot: Mutex::new(serde_json::json!({})),
@@ -302,6 +318,25 @@ impl ProtocolHandler for ShellProtocolHandler {
 
         match (method.as_str(), host.as_str()) {
             ("GET", "app") => {
+                if let Some(index) = self.state.embedded_index {
+                    if path == "/" || path == "/index.html" {
+                        let mut response = Response::new(url, timing);
+                        response.status = HttpStatus::default();
+                        response.headers.insert(
+                            http::header::CONTENT_TYPE,
+                            HeaderValue::from_static("text/html; charset=utf-8"),
+                        );
+                        *response.body.lock() = ResponseBody::Done(index.as_bytes().to_vec());
+                        return Box::pin(std::future::ready(response));
+                    }
+                    return Box::pin(std::future::ready(error_response(
+                        url,
+                        timing,
+                        404,
+                        errors::NOT_FOUND,
+                        "o desktop embutido só possui index.html",
+                    )));
+                }
                 let file_path = self.resolve_asset(&path);
                 match file_path {
                     Some(file) => match std::fs::read(&file) {
