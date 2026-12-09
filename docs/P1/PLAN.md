@@ -111,12 +111,17 @@ Emergência (decisão humana 2026-12-08, registrada no STATE):
        capacidades imperativas, 23 hooks, ações isoladas por provider, 10
        presets opcionais, 9 testes React e CI verde (run 48145279492).
        Evidência: `docs/evidence/JS/c6-*`.
-6. [ ] `shell-ui` React + bundle iife + integração no shellkitd.
-7. [ ] Apps: dependência `freedesktop-desktop-entry` verificada (R9.5) +
+6. [x] `shell-ui` React + bundle iife + integração no shellkitd. O bundle
+   clássico precisou de `define.process.env.NODE_ENV` (library mode do Vite
+   não substitui `process.env.*`); gate anti-vazamento no `sdk-bundle-gate`.
+7. [x] Apps: dependência `freedesktop-desktop-entry` verificada (R9.5) +
        ledger + RPC `apps.*` + `useApps` real + launch.
-8. [ ] Emergência embutida + restart real (recriar WebView, clientes sobrevivem).
-9. [ ] Evidência completa + gates (no-readback runtime no shellkitd) + REPORT.
-10. [ ] Aceite visual do usuário (sessão aninhada aberta, ponto a ponto) →
+8. [x] Emergência embutida + restart real (recriar WebView, clientes sobrevivem);
+        prova tipada com `JSValue` (o callback do Servo devolve `Boolean(true)`,
+        não o texto `true`) e capturas do FBO composto.
+9. [x] Evidência completa + gates (no-readback runtime no shellkitd) + REPORT
+        em `docs/P1/REPORT.md`; ledger 0 falhas.
+10. [x] Aceite visual do usuário (sessão aninhada aberta, ponto a ponto) →
         correções → STATE/ROADMAP (P1 concluído) → push → resumo leigo.
 
 ## Riscos e limites

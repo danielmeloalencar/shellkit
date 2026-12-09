@@ -1,0 +1,881 @@
+== sdk-ci com teste de regressão ==
+== @shellkit/core: typecheck, testes e gate negativo ==
+
+> @shellkit/core@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (22.759428ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (0.797351ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (0.54406ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (0.93118ms)
+✔ sem shell padrão configurado o erro é claro (0.2961ms)
+✔ estado inicial é loading, imutável e com identidade estável (1.08658ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.568111ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.43877ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.24379ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.13506ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.18404ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.17934ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.12861ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.25675ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.23163ms)
+✔ pollEvents ignora duplicata já entregue pelo push e só processa o evento novo (21.725298ms)
+✔ createShell inicia poll após hello e reidrata por handshake numa lacuna real (6.350392ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.879551
+
+> @shellkit/core@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(12,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.
+src/__typecheck__/bad.ts(15,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(19,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/__typecheck__/bad.ts(25,25): error TS2339: Property 'naoExiste' does not exist on type 'ShellEvent'.
+[OK] gate negativo rejeitou tipos inválidos: packages/core
+== @shellkit/react: typecheck, paridade, testes e gate negativo ==
+
+> @shellkit/react@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (23.563608ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.08183ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.4895ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (2.608741ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (6.350943ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.66636ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (7.917603ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (1.20102ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.28217ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.276041ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.772814
+
+> @shellkit/react@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(8,17): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(10,29): error TS2345: Argument of type 'string' is not assignable to parameter of type 'WindowGeometry'.
+src/__typecheck__/bad.ts(13,15): error TS2345: Argument of type 'AppEntry[]' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(15,24): error TS2345: Argument of type '{}' is not assignable to parameter of type 'WindowSurfaceProps'.
+  Property 'id' is missing in type '{}' but required in type 'WindowSurfaceProps'.
+[OK] gate negativo rejeitou tipos inválidos: packages/react
+== Examples: builds de produção ==
+
+> shellkit-example-minimal@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  241.77 kB │ gzip: 75.63 kB
+✓ built in 616ms
+
+> shellkit-example-from-scratch@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  240.27 kB │ gzip: 75.09 kB
+✓ built in 602ms
+
+> shellkitd-integration-ui@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  242.19 kB │ gzip: 75.81 kB
+✓ built in 592ms
+[OK] examples/minimal: index clássico + shell.js IIFE, sem mock
+[OK] examples/from-scratch: index clássico + shell.js IIFE, sem mock
+[OK] crates/shellkitd/shell-ui: index clássico + shell.js IIFE, sem mock
+sdk-bundle-gate: VERDE
+== Imports públicos e renderização real dos examples ==
+== (a) examples importam só @shellkit/react (+ react/react-dom) ==
+  [OK] nenhum import interno/fora do catálogo
+== (b) from-scratch: zero componentes prontos ==
+  [OK] from-scratch só com funções/hooks + componentes próprios
+
+sdk-import-lint: VERDE
+[sdk-render] minimal OK (preset com componentes prontos)
+[sdk-render] from-scratch OK (zero componentes prontos)
+sdk-render-gate: VERDE
+== Higiene do diff ==
+sdk-ci: VERDE
+sdk_ci=0
+== sessao interativa minimal 12s ==
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[2026-12-09T04:59:06Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-minimal-check
+[p1] load_status@176 HeadParsed
+[p1] load_status@251 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] resized 1280x800
+[p1] resized 960x1013
+[p1] resized 1280x800
+[p1] fim scriptado frames=645 janelas=0 restarts=0
+interactive=0
+== provas com bundles reconstruidos ==
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[p1] socket wayland=shellkit-0
+[p1] load_status@216 HeadParsed
+[p1] load_status@291 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] resized 1280x800
+[p1] prova regression-shell-ui: catalogo-foot=["foot=foot", "footclient=footclient", "foot-server=foot --server"]
+[p1] prova regression-shell-ui: useApps expôs foot no DOM
+[p1] prova launch-via-react=String("foot-clicado")
+[p1] apps.launch retido id=foot pid=588294
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+[p1] prova: janela=w1 canvas-react=OK
+[p1] ponteiro-cliente id=w1 local=(442.31,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(443.41,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(444.52,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(445.63,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(447.01,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(448.32,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(449.35,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(450.38,38.42) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=32 size=480x286
+[p1] publish id=w1 seq=2 epoch=1 kind=shm
+[img] unlock label=w1 id=1 epoch=1 n_unlock=1
+[img] lock label=w1 id=2 epoch=1 tex=32
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[p1] prova apps.launchWith-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação de apps fora do subconjunto do P1 (M5)"}}
+[p1] prova react-capacidades=String("{\"apps\":\"84\",\"audio\":\"unavailable\",\"audioSupported\":\"false\"}")
+[p1] ponteiro-cliente id=w1 local=(451.68,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(453.07,38.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(454.16,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(455.26,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(456.37,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(457.38,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(458.38,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(459.38,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(460.41,37.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(461.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(462.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(463.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(464.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(465.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(466.45,36.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(466.45,35.25) botao=None
+[p1] windows.focus id=Some("w1")
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=32 size=480x286
+[p1] publish id=w1 seq=3 epoch=2 kind=shm
+[img] lock label=w1 id=3 epoch=2 tex=32
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[p1] prova focus={"ok":true,"result":{"accepted":true}}
+[p1] prova modelo-focado=Some("w1")
+[p1] ponteiro-cliente id=w1 local=(467.47,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(468.47,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(469.47,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(470.47,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(471.47,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(471.47,34.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(472.49,34.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(473.45,34.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(473.45,33.30) botao=None
+[p1] windows.setGeometry id=w1 rect=(80,60,400,280)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=32 size=480x286
+[p1] publish id=w1 seq=4 epoch=3 kind=shm
+[img] lock label=w1 id=3 epoch=3 tex=32
+[img] unlock label=w1 id=3 epoch=3 n_unlock=4
+[img] release label=w1 seq=3 n_release=2
+[img] lock label=w1 id=4 epoch=3 tex=32
+[img] unlock label=w1 id=4 epoch=3 n_unlock=5
+[img] registered id=ExternalImageId(1) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=3
+[p1] prova setGeometry={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-modelo=Some(LogicalRect { x: 80.0, y: 60.0, width: 400.0, height: 280.0 })
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=38 size=396x247
+[p1] publish id=w1 seq=5 epoch=4 kind=shm
+[img] unlock label=w1 id=1 epoch=4 n_unlock=6
+[img] release label=w1 seq=4 n_release=3
+[img] lock label=w1 id=5 epoch=4 tex=38
+[img] unlock label=w1 id=5 epoch=4 n_unlock=7
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=38 size=396x247
+[p1] publish id=w1 seq=6 epoch=5 kind=shm
+[img] lock label=w1 id=6 epoch=5 tex=38
+[img] unlock label=w1 id=6 epoch=5 n_unlock=8
+[img] release label=w1 seq=5 n_release=4
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=38 size=396x247
+[p1] publish id=w1 seq=7 epoch=6 kind=shm
+[img] lock label=w1 id=7 epoch=6 tex=38
+[img] unlock label=w1 id=7 epoch=6 n_unlock=9
+[img] release label=w1 seq=6 n_release=5
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=38 size=396x247
+[p1] publish id=w1 seq=8 epoch=7 kind=shm
+[img] lock label=w1 id=8 epoch=7 tex=38
+[img] unlock label=w1 id=8 epoch=7 n_unlock=10
+[img] release label=w1 seq=7 n_release=6
+[p1] prova teclado-cliente commits=3->7 (ls+Enter no foot)
+[p1] windows.maximize id=w1 value=true
+[img] registered id=ExternalImageId(1) key=#1:91 1280x280 label=w1 generation=4
+[img] registered id=ExternalImageId(1) key=#1:91 1280x800 label=w1 generation=5
+[p1] prova maximize={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-maximizada=Some(LogicalRect { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 })
+[p1] windows.maximize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=9 tex=32 size=1280x774
+[p1] publish id=w1 seq=9 epoch=8 kind=shm
+[img] lock label=w1 id=8 epoch=8 tex=38
+[img] unlock label=w1 id=8 epoch=8 n_unlock=11
+[img] release label=w1 seq=8 n_release=7
+[img] unlock label=w1 id=1 epoch=8 n_unlock=12
+[img] lock label=w1 id=9 epoch=8 tex=32
+[img] unlock label=w1 id=9 epoch=8 n_unlock=13
+[img] registered id=ExternalImageId(1) key=#1:91 400x800 label=w1 generation=6
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=7
+[p1] prova unmaximize={"ok":true,"result":{"accepted":true}}
+[p1] windows.minimize id=w1 value=true
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=38 size=396x247
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] unlock label=w1 id=1 epoch=9 n_unlock=14
+[img] release label=w1 seq=9 n_release=8
+[img] lock label=w1 id=10 epoch=9 tex=38
+[img] unlock label=w1 id=10 epoch=9 n_unlock=15
+[p1] prova minimize={"ok":true,"result":{"accepted":true}}
+[p1] prova logical-windows-minimizada=0
+[p1] windows.minimize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=38 size=396x247
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[p1] prova unminimize={"ok":true,"result":{"accepted":true}}
+[p1] windows.raise id=w1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=38 size=396x247
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=11 epoch=11 tex=38
+[img] unlock label=w1 id=11 epoch=11 n_unlock=16
+[img] release label=w1 seq=11 n_release=9
+[img] release label=w1 seq=12 n_release=10
+[img] lock label=w1 id=12 epoch=11 tex=38
+[img] unlock label=w1 id=12 epoch=11 n_unlock=17
+[p1] prova raise={"ok":true,"result":{"accepted":true}}
+[p1] prova fullscreen-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação fora do subconjunto do P1 (M4/M7)"}}
+[p1] screenshot path=docs/evidence/P1/regression-shell-ui-foot.png saved=true nonblack=1023999/1024000
+[p1] ponteiro-cliente id=w1 local=(399.06,16.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(397.40,16.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(395.74,16.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(392.29,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(390.57,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(387.25,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(385.86,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(384.48,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(382.82,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(381.16,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.84,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(376.18,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.52,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.86,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.21,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.55,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.89,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.23,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.57,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.91,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.25,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.59,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.93,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.27,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.62,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.96,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.30,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.91,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.30,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(344.35,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(342.97,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.59,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.93,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.27,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(336.88,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.27,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.32,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.94,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.55,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(326.90,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.51,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.12,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(322.46,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.81,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.15,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.77,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.38,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.00,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.61,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.29,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.91,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.80,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.69,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.31,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.92,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(302.54,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.15,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.12,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.82,18.37) botao=None
+[p1] atalho-global action=ShowEmergencyUi (sem JS)
+[p1] EMERGÊNCIA: UI de emergência visible=true
+[p1] ponteiro-cliente id=w1 local=(295.86,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.66,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.63,18.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.63,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.25,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.59,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.31,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.31,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.31,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.03,17.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.03,16.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.00,16.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.97,16.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.97,16.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.97,15.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.97,15.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.97,15.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(278.97,15.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.97,15.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.97,13.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.73,13.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.73,13.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.73,12.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.73,12.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(273.73,12.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.73,12.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.73,11.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(271.50,11.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(270.25,11.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.25,11.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(268.25,10.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(267.25,10.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.25,10.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.25,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.25,9.79) botao=Some(true)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=38 size=396x247
+[p1] publish id=w1 seq=14 epoch=12 kind=shm
+[img] lock label=w1 id=13 epoch=12 tex=38
+[img] unlock label=w1 id=13 epoch=12 n_unlock=18
+[img] release label=w1 seq=13 n_release=11
+[p1] ponteiro-cliente id=w1 local=(267.14,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(268.05,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.05,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(270.05,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(271.05,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.07,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(273.11,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.14,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.52,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.91,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.94,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.24,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.63,9.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.52,11.23) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=15 tex=38 size=396x247
+[p1] publish id=w1 seq=15 epoch=13 kind=shm
+[img] lock label=w1 id=14 epoch=13 tex=38
+[img] unlock label=w1 id=14 epoch=13 n_unlock=19
+[img] release label=w1 seq=14 n_release=12
+[p1] ponteiro-cliente id=w1 local=(284.97,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.36,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.74,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.12,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.51,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.12,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.93,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.04,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.43,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.09,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.74,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.40,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.06,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.72,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.38,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.76,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.14,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.80,11.23) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=16 tex=38 size=396x247
+[p1] publish id=w1 seq=16 epoch=14 kind=shm
+[img] lock label=w1 id=15 epoch=14 tex=38
+[img] unlock label=w1 id=15 epoch=14 n_unlock=20
+[img] release label=w1 seq=15 n_release=13
+[p1] ponteiro-cliente id=w1 local=(314.46,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.85,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.23,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(318.89,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.55,11.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(322.42,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.01,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.40,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.06,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(330.38,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.76,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.14,13.10) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=17 tex=38 size=396x247
+[p1] publish id=w1 seq=17 epoch=15 kind=shm
+[img] lock label=w1 id=16 epoch=15 tex=38
+[img] unlock label=w1 id=16 epoch=15 n_unlock=21
+[img] release label=w1 seq=16 n_release=14
+[p1] ponteiro-cliente id=w1 local=(334.53,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.91,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.29,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.41,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.79,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.17,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(342.29,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(343.39,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(344.50,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(345.61,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.64,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(347.64,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(348.64,13.10) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=18 tex=38 size=396x247
+[p1] publish id=w1 seq=18 epoch=16 kind=shm
+[img] lock label=w1 id=17 epoch=16 tex=38
+[img] unlock label=w1 id=17 epoch=16 n_unlock=22
+[img] release label=w1 seq=17 n_release=15
+[p1] ponteiro-cliente id=w1 local=(349.64,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.64,13.10) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=19 tex=38 size=396x247
+[p1] publish id=w1 seq=19 epoch=17 kind=shm
+[img] lock label=w1 id=18 epoch=17 tex=38
+[img] unlock label=w1 id=18 epoch=17 n_unlock=23
+[img] release label=w1 seq=18 n_release=16
+[p1] ponteiro-cliente id=w1 local=(351.58,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.20,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.74,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.74,13.10) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(353.25,13.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(353.25,14.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.27,14.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.27,15.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.50,15.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.50,15.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.50,16.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.61,16.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.65,17.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.65,17.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.67,17.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.89,18.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.12,18.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.21,19.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.58,19.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.62,21.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.86,21.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.09,22.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.31,22.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.42,22.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.01,23.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(376.88,23.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(378.38,25.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(379.88,25.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(381.26,25.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(382.65,25.46) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=20 tex=38 size=396x247
+[p1] publish id=w1 seq=20 epoch=18 kind=shm
+[img] lock label=w1 id=19 epoch=18 tex=38
+[img] unlock label=w1 id=19 epoch=18 n_unlock=24
+[img] release label=w1 seq=19 n_release=17
+[p1] ponteiro-cliente id=w1 local=(384.52,27.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(386.38,27.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(388.25,29.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(389.84,29.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(390.95,29.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(392.55,30.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(394.41,30.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(395.91,32.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(399.69,32.29) botao=None
+[img] lock label=w1 id=19 epoch=18 tex=38
+[img] unlock label=w1 id=19 epoch=18 n_unlock=25
+[p1] screenshot path=docs/evidence/P1/regression-shell-ui-emergency.png saved=true nonblack=1024000/1024000
+[p1] prova restart-via-react=String("restart-clicado")
+[p1] EMERGÊNCIA: reiniciando o shell (recriar WebView + reidratar)
+[p1] shell-reiniciado n=1 (clientes vivos)
+[p1] load_status@5162 HeadParsed
+[img] registered id=ExternalImageId(20) key=#1:102 400x280 label=w1 generation=8
+[p1] load_status@5217 Complete
+[img] unlock label=w1 id=20 epoch=0 n_unlock=1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=21 tex=38 size=396x247
+[p1] publish id=w1 seq=21 epoch=1 kind=shm
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=22 tex=38 size=396x247
+[p1] publish id=w1 seq=22 epoch=2 kind=shm
+[img] lock label=w1 id=21 epoch=2 tex=38
+[img] unlock label=w1 id=21 epoch=2 n_unlock=2
+[img] release label=w1 seq=21 n_release=1
+[img] lock label=w1 id=22 epoch=2 tex=38
+[img] unlock label=w1 id=22 epoch=2 n_unlock=3
+[p1] prova pós-restart janelas=["w1"] commits=18->2 restarts=1 canvases=Ok(Number(1.0))
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=23 tex=38 size=396x247
+[p1] publish id=w1 seq=23 epoch=3 kind=shm
+[img] lock label=w1 id=22 epoch=3 tex=38
+[img] unlock label=w1 id=22 epoch=3 n_unlock=4
+[img] release label=w1 seq=22 n_release=2
+[img] lock label=w1 id=23 epoch=3 tex=38
+[img] unlock label=w1 id=23 epoch=3 n_unlock=5
+[p1] screenshot path=docs/evidence/P1/regression-shell-ui-pos-restart.png saved=true nonblack=1023999/1024000
+[p1] navegação negada scheme=https://
+[p1] prova navegacao-externa-negada=1
+[p1] windows.close id=w1 send_close=true
+[p1] prova close={"ok":true,"result":{"accepted":true}}
+[comp] toplevel-destroyed surface=ObjectId(wl_surface@3)
+[img] clear label=w1
+[p1] janela-removida id=w1
+[p1] prova pós-close janelas=[]
+[p1] PROVA CONCLUÍDA
+[p1] fim prova frames=357 janelas=0 restarts=1
+proof_shell_ui=0
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[p1] socket wayland=shellkit-0
+[p1] load_status@209 HeadParsed
+[p1] load_status@284 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] resized 1280x800
+[p1] prova regression-minimal: catalogo-foot=["foot=foot", "footclient=footclient", "foot-server=foot --server"]
+[p1] prova regression-minimal: useApps expôs foot no DOM
+[p1] prova launch-via-react=String("foot-clicado")
+[p1] apps.launch retido id=foot pid=588556
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+[p1] prova: janela=w1 canvas-react=OK
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=28 size=480x286
+[p1] publish id=w1 seq=2 epoch=1 kind=shm
+[img] unlock label=w1 id=1 epoch=1 n_unlock=1
+[img] lock label=w1 id=2 epoch=1 tex=28
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[p1] prova apps.launchWith-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação de apps fora do subconjunto do P1 (M5)"}}
+[p1] prova react-capacidades=String("{\"apps\":\"dom-sem-contador\",\"audio\":\"dom-sem-audio\",\"audioSupported\":\"dom-sem-audio\"}")
+[p1] windows.focus id=Some("w1")
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=28 size=480x286
+[p1] publish id=w1 seq=3 epoch=2 kind=shm
+[img] lock label=w1 id=3 epoch=2 tex=28
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[p1] prova focus={"ok":true,"result":{"accepted":true}}
+[p1] prova modelo-focado=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(80,60,400,280)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=28 size=480x286
+[p1] publish id=w1 seq=4 epoch=3 kind=shm
+[img] registered id=ExternalImageId(1) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=3
+[img] lock label=w1 id=4 epoch=3 tex=28
+[img] unlock label=w1 id=4 epoch=3 n_unlock=4
+[img] release label=w1 seq=3 n_release=2
+[img] release label=w1 seq=4 n_release=3
+[p1] prova setGeometry={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-modelo=Some(LogicalRect { x: 80.0, y: 60.0, width: 400.0, height: 280.0 })
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=34 size=396x247
+[p1] publish id=w1 seq=5 epoch=4 kind=shm
+[img] unlock label=w1 id=1 epoch=4 n_unlock=5
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=34 size=396x247
+[p1] publish id=w1 seq=6 epoch=5 kind=shm
+[img] lock label=w1 id=5 epoch=5 tex=34
+[img] unlock label=w1 id=5 epoch=5 n_unlock=6
+[img] release label=w1 seq=5 n_release=4
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=34 size=396x247
+[p1] publish id=w1 seq=7 epoch=6 kind=shm
+[img] lock label=w1 id=6 epoch=6 tex=34
+[img] unlock label=w1 id=6 epoch=6 n_unlock=7
+[img] release label=w1 seq=6 n_release=5
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=34 size=396x247
+[p1] publish id=w1 seq=8 epoch=7 kind=shm
+[img] lock label=w1 id=7 epoch=7 tex=34
+[img] unlock label=w1 id=7 epoch=7 n_unlock=8
+[img] release label=w1 seq=7 n_release=6
+[img] lock label=w1 id=8 epoch=7 tex=34
+[img] unlock label=w1 id=8 epoch=7 n_unlock=9
+[p1] prova teclado-cliente commits=3->7 (ls+Enter no foot)
+[p1] windows.maximize id=w1 value=true
+[img] registered id=ExternalImageId(1) key=#1:91 1280x280 label=w1 generation=4
+[img] registered id=ExternalImageId(1) key=#1:91 1280x800 label=w1 generation=5
+[p1] prova maximize={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-maximizada=Some(LogicalRect { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 })
+[p1] windows.maximize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=9 tex=5 size=1280x774
+[p1] publish id=w1 seq=9 epoch=8 kind=shm
+[img] unlock label=w1 id=1 epoch=8 n_unlock=10
+[img] release label=w1 seq=8 n_release=7
+[img] registered id=ExternalImageId(1) key=#1:91 400x800 label=w1 generation=6
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=7
+[img] lock label=w1 id=9 epoch=8 tex=5
+[img] unlock label=w1 id=9 epoch=8 n_unlock=11
+[img] release label=w1 seq=9 n_release=8
+[p1] prova unmaximize={"ok":true,"result":{"accepted":true}}
+[p1] windows.minimize id=w1 value=true
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=34 size=396x247
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] unlock label=w1 id=1 epoch=9 n_unlock=12
+[img] lock label=w1 id=10 epoch=9 tex=34
+[img] unlock label=w1 id=10 epoch=9 n_unlock=13
+[p1] prova minimize={"ok":true,"result":{"accepted":true}}
+[p1] prova logical-windows-minimizada=0
+[p1] windows.minimize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=34 size=396x247
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[p1] prova unminimize={"ok":true,"result":{"accepted":true}}
+[p1] windows.raise id=w1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=34 size=396x247
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=11 epoch=11 tex=34
+[img] unlock label=w1 id=11 epoch=11 n_unlock=14
+[img] release label=w1 seq=11 n_release=9
+[img] release label=w1 seq=12 n_release=10
+[img] lock label=w1 id=12 epoch=11 tex=34
+[img] unlock label=w1 id=12 epoch=11 n_unlock=15
+[p1] prova raise={"ok":true,"result":{"accepted":true}}
+[p1] prova fullscreen-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação fora do subconjunto do P1 (M4/M7)"}}
+[p1] screenshot path=docs/evidence/P1/regression-minimal-foot.png saved=true nonblack=1021254/1024000
+[p1] atalho-global action=ShowEmergencyUi (sem JS)
+[p1] EMERGÊNCIA: UI de emergência visible=true
+[p1] screenshot path=docs/evidence/P1/regression-minimal-emergency.png saved=true nonblack=1023978/1024000
+[p1] prova restart-via-react=String("restart-clicado")
+[p1] EMERGÊNCIA: reiniciando o shell (recriar WebView + reidratar)
+[p1] shell-reiniciado n=1 (clientes vivos)
+[p1] load_status@4789 HeadParsed
+[img] registered id=ExternalImageId(13) key=#1:102 400x280 label=w1 generation=8
+[p1] load_status@4844 Complete
+[img] unlock label=w1 id=13 epoch=0 n_unlock=1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=34 size=396x247
+[p1] publish id=w1 seq=14 epoch=1 kind=shm
+[img] lock label=w1 id=14 epoch=1 tex=34
+[img] unlock label=w1 id=14 epoch=1 n_unlock=2
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=15 tex=34 size=396x247
+[p1] publish id=w1 seq=15 epoch=2 kind=shm
+[img] lock label=w1 id=15 epoch=2 tex=34
+[img] unlock label=w1 id=15 epoch=2 n_unlock=3
+[img] release label=w1 seq=14 n_release=1
+[p1] prova pós-restart janelas=["w1"] commits=11->2 restarts=1 canvases=Ok(Number(1.0))
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=16 tex=34 size=396x247
+[p1] publish id=w1 seq=16 epoch=3 kind=shm
+[img] lock label=w1 id=16 epoch=3 tex=34
+[img] unlock label=w1 id=16 epoch=3 n_unlock=4
+[img] release label=w1 seq=15 n_release=2
+[p1] screenshot path=docs/evidence/P1/regression-minimal-pos-restart.png saved=true nonblack=1023890/1024000
+[p1] navegação negada scheme=https://
+[p1] prova navegacao-externa-negada=1
+[p1] windows.close id=w1 send_close=true
+[p1] prova close={"ok":true,"result":{"accepted":true}}
+[comp] toplevel-destroyed surface=ObjectId(wl_surface@3)
+[img] clear label=w1
+[p1] janela-removida id=w1
+[p1] prova pós-close janelas=[]
+[p1] PROVA CONCLUÍDA
+[p1] fim prova frames=368 janelas=0 restarts=1
+proof_minimal=0
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[2026-12-09T04:59:38Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-0
+[p1] load_status@217 HeadParsed
+[p1] load_status@275 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/from-scratch/dist
+[p1] resized 1280x800
+[p1] prova regression-from-scratch: catalogo-foot=["foot=foot", "footclient=footclient", "foot-server=foot --server"]
+[p1] prova regression-from-scratch: useApps expôs foot no DOM
+[p1] prova launch-via-react=String("foot-clicado")
+[p1] apps.launch retido id=foot pid=588907
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+[p1] prova: janela=w1 canvas-react=OK
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=28 size=480x286
+[p1] publish id=w1 seq=2 epoch=1 kind=shm
+[img] unlock label=w1 id=1 epoch=1 n_unlock=1
+[img] lock label=w1 id=2 epoch=1 tex=28
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[p1] prova apps.launchWith-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação de apps fora do subconjunto do P1 (M5)"}}
+[p1] prova react-capacidades=String("{\"apps\":\"dom-sem-contador\",\"audio\":\"dom-sem-audio\",\"audioSupported\":\"dom-sem-audio\"}")
+[p1] windows.focus id=Some("w1")
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=28 size=480x286
+[p1] publish id=w1 seq=3 epoch=2 kind=shm
+[img] lock label=w1 id=3 epoch=2 tex=28
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[p1] prova focus={"ok":true,"result":{"accepted":true}}
+[p1] prova modelo-focado=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(80,60,400,280)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=28 size=480x286
+[p1] publish id=w1 seq=4 epoch=3 kind=shm
+[img] lock label=w1 id=4 epoch=3 tex=28
+[img] unlock label=w1 id=4 epoch=3 n_unlock=4
+[img] release label=w1 seq=3 n_release=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=3
+[p1] prova setGeometry={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-modelo=Some(LogicalRect { x: 80.0, y: 60.0, width: 400.0, height: 280.0 })
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=31 size=396x247
+[p1] publish id=w1 seq=5 epoch=4 kind=shm
+[img] unlock label=w1 id=1 epoch=4 n_unlock=5
+[img] release label=w1 seq=4 n_release=3
+[img] lock label=w1 id=5 epoch=4 tex=31
+[img] unlock label=w1 id=5 epoch=4 n_unlock=6
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=31 size=396x247
+[p1] publish id=w1 seq=6 epoch=5 kind=shm
+[img] lock label=w1 id=6 epoch=5 tex=31
+[img] unlock label=w1 id=6 epoch=5 n_unlock=7
+[img] release label=w1 seq=5 n_release=4
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=31 size=396x247
+[p1] publish id=w1 seq=7 epoch=6 kind=shm
+[img] lock label=w1 id=7 epoch=6 tex=31
+[img] unlock label=w1 id=7 epoch=6 n_unlock=8
+[img] release label=w1 seq=6 n_release=5
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=31 size=396x247
+[p1] publish id=w1 seq=8 epoch=7 kind=shm
+[img] lock label=w1 id=8 epoch=7 tex=31
+[img] unlock label=w1 id=8 epoch=7 n_unlock=9
+[img] release label=w1 seq=7 n_release=6
+[p1] prova teclado-cliente commits=3->7 (ls+Enter no foot)
+[p1] windows.maximize id=w1 value=true
+[img] registered id=ExternalImageId(1) key=#1:91 1280x280 label=w1 generation=4
+[img] registered id=ExternalImageId(1) key=#1:91 1280x800 label=w1 generation=5
+[p1] prova maximize={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-maximizada=Some(LogicalRect { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 })
+[p1] windows.maximize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=9 tex=28 size=1280x774
+[p1] publish id=w1 seq=9 epoch=8 kind=shm
+[img] lock label=w1 id=8 epoch=8 tex=31
+[img] unlock label=w1 id=8 epoch=8 n_unlock=10
+[img] release label=w1 seq=8 n_release=7
+[img] unlock label=w1 id=1 epoch=8 n_unlock=11
+[img] lock label=w1 id=9 epoch=8 tex=28
+[img] unlock label=w1 id=9 epoch=8 n_unlock=12
+[img] registered id=ExternalImageId(1) key=#1:91 400x800 label=w1 generation=6
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=7
+[p1] prova unmaximize={"ok":true,"result":{"accepted":true}}
+[p1] windows.minimize id=w1 value=true
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=14 size=396x247
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] unlock label=w1 id=1 epoch=9 n_unlock=13
+[img] release label=w1 seq=9 n_release=8
+[img] lock label=w1 id=10 epoch=9 tex=14
+[img] unlock label=w1 id=10 epoch=9 n_unlock=14
+[p1] prova minimize={"ok":true,"result":{"accepted":true}}
+[p1] prova logical-windows-minimizada=0
+[p1] windows.minimize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=14 size=396x247
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[p1] prova unminimize={"ok":true,"result":{"accepted":true}}
+[p1] windows.raise id=w1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=14 size=396x247
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=11 epoch=11 tex=14
+[img] unlock label=w1 id=11 epoch=11 n_unlock=15
+[img] release label=w1 seq=12 n_release=9
+[img] release label=w1 seq=11 n_release=10
+[img] lock label=w1 id=12 epoch=11 tex=14
+[img] unlock label=w1 id=12 epoch=11 n_unlock=16
+[p1] prova raise={"ok":true,"result":{"accepted":true}}
+[p1] prova fullscreen-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação fora do subconjunto do P1 (M4/M7)"}}
+[p1] screenshot path=docs/evidence/P1/regression-from-scratch-foot.png saved=true nonblack=1023995/1024000
+[p1] atalho-global action=ShowEmergencyUi (sem JS)
+[p1] EMERGÊNCIA: UI de emergência visible=true
+[p1] screenshot path=docs/evidence/P1/regression-from-scratch-emergency.png saved=true nonblack=1023966/1024000
+[p1] prova restart-via-react=String("restart-clicado")
+[p1] EMERGÊNCIA: reiniciando o shell (recriar WebView + reidratar)
+[p1] shell-reiniciado n=1 (clientes vivos)
+[p1] load_status@4361 HeadParsed
+[img] registered id=ExternalImageId(13) key=#1:102 400x280 label=w1 generation=8
+[p1] load_status@4398 Complete
+[img] unlock label=w1 id=13 epoch=0 n_unlock=1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=14 size=396x247
+[p1] publish id=w1 seq=14 epoch=1 kind=shm
+[img] lock label=w1 id=14 epoch=1 tex=14
+[img] unlock label=w1 id=14 epoch=1 n_unlock=2
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=15 tex=14 size=396x247
+[p1] publish id=w1 seq=15 epoch=2 kind=shm
+[img] lock label=w1 id=15 epoch=2 tex=14
+[img] unlock label=w1 id=15 epoch=2 n_unlock=3
+[img] release label=w1 seq=14 n_release=1
+[p1] ponteiro-cliente id=w1 local=(398.83,117.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(386.83,121.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(376.83,123.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.83,127.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.83,129.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(348.83,131.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.83,135.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(318.83,141.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.83,143.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.83,145.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.83,149.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.83,151.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.83,155.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.83,157.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.83,159.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.83,163.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.83,167.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.83,169.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.83,173.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(184.83,175.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(174.83,177.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(164.83,179.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(154.83,183.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(144.83,185.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(134.83,187.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(126.83,189.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(106.83,193.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(98.83,195.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(90.83,197.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.83,199.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(72.83,201.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(62.83,203.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(54.83,203.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(46.83,205.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(38.83,207.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(20.83,209.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(14.83,211.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(6.83,213.82) botao=None
+[p1] prova pós-restart janelas=["w1"] commits=11->2 restarts=1 canvases=Ok(Number(1.0))
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=16 tex=14 size=396x247
+[p1] publish id=w1 seq=16 epoch=3 kind=shm
+[img] lock label=w1 id=16 epoch=3 tex=14
+[img] unlock label=w1 id=16 epoch=3 n_unlock=4
+[img] release label=w1 seq=15 n_release=2
+[p1] screenshot path=docs/evidence/P1/regression-from-scratch-pos-restart.png saved=true nonblack=1023995/1024000
+[p1] navegação negada scheme=https://
+[p1] prova navegacao-externa-negada=1
+[p1] windows.close id=w1 send_close=true
+[p1] prova close={"ok":true,"result":{"accepted":true}}
+[comp] toplevel-destroyed surface=ObjectId(wl_surface@3)
+[img] clear label=w1
+[p1] janela-removida id=w1
+[p1] prova pós-close janelas=[]
+[p1] PROVA CONCLUÍDA
+[p1] fim prova frames=369 janelas=0 restarts=1
+proof_from_scratch=0

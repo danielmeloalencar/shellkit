@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | NÃO INICIADO | |
+| M4 | Sessão real (DRM, multi-saída) | M | **PRÓXIMO** (P1 concluído 2026-12-09; `docs/P1/REPORT.md`) | 2026-12-09 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -87,8 +87,8 @@ Saída: gate G2 **fechado 2026-12-05** (zero-copy provado, T2 aceito, jitter med
 
 - [x] S4b conforme o ADR-0001 (rota A) — partes a+b+c, quinto patch de época e demo ponta-a-ponta executados; 590/600 linhas; veredito GO em `docs/spikes/S4b/REPORT-G3.md`
 - [x] S6: teclado e mouse roteados entre shell e cliente; hit-test pela geometria lógica autoritativa; atalhos por tabela no Rust (emergência fixa); cursor via `notify_cursor_changed`; grab implícito — **GO 2026-12-08** (`docs/spikes/S6/REPORT.md`, run12): erro 0,00 px nos cantos/centro (geometria padrão, visualOnly e opt-in transformado); `surface_placements` único opt-in, carimbado por frame, latência do canal ~19,4 ms; sem matriz CSS hardcoded; sem patch novo no Servo (590/600, ADR-0013)
-- [ ] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell — **EM ANDAMENTO 2026-12-08; passos 1–5 concluídos, próximo = 6 (shell-ui React/iife no shellkitd)** (`docs/P1/PLAN.md`; passo 5 e gates JS: `docs/evidence/JS/`; escopo humano: shellkitd nested, freedesktop-desktop-entry, useWindows subconjunto + erro tipado)
-- [ ] P1/assets: `shellkitd --desktop <dist>` para nested/session, welcome HTML/CSS embutido sem RPC/token quando ausente, IIFE clássico, navegação somente `shell://` e capturas reais dos caminhos sem args + `examples/minimal/dist` — **contrato adicionado à SPEC 6.1; implementação em andamento no passo 6**
+- [x] P1 esqueleto andante: um cliente xdg real em `WindowSurface`; hooks `useWindows` e `useApps`; UI de emergência embutida e reinício do shell — **CONCLUÍDO 2026-12-09** (`docs/P1/REPORT.md`; 10/10 passos; aceite visual aprovado; três bundles provados com foot real)
+- [x] P1/assets: `shellkitd --desktop <dist>` para nested/session, welcome HTML/CSS embutido sem RPC/token quando ausente, IIFE clássico, navegação somente `shell://` e capturas reais dos caminhos sem args + `examples/minimal/dist` e `examples/from-scratch/dist` — **CONCLUÍDO 2026-12-09** (`docs/evidence/P1/welcome.png`, `launcher-*-*.png`)
 
 Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entrada, com `border-radius`, `opacity`, `transform` e `z-index` corretos (na rota A).
 [x] SPEC 6.3: latência medida em release/60 Hz com cliente instrumentado (S6/run12):

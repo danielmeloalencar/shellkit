@@ -1,0 +1,135 @@
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[p1] socket wayland=shellkit-0
+[p1] load_status@420 HeadParsed
+[p1] load_status@522 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] resized 1280x800
+[p1] prova step6-final: catalogo-foot=["foot=foot", "footclient=footclient", "foot-server=foot --server"]
+[p1] prova step6-final: useApps expôs foot no DOM
+[p1] prova launch-via-react=String("foot-clicado")
+[p1] apps.launch retido id=foot pid=547234
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+[p1] prova: janela=w1 canvas-react=OK
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=32 size=480x286
+[p1] publish id=w1 seq=2 epoch=1 kind=shm
+[img] unlock label=w1 id=1 epoch=1 n_unlock=1
+[img] lock label=w1 id=2 epoch=1 tex=32
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[p1] prova apps.launchWith-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação de apps fora do subconjunto do P1 (M5)"}}
+[p1] prova react-capacidades=String("{\"apps\":\"84\",\"audio\":\"unavailable\",\"audioSupported\":\"false\"}")
+[p1] windows.focus id=Some("w1")
+[p1] prova focus={"ok":true,"result":{"accepted":true}}
+[p1] prova modelo-focado=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(80,60,400,280)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=32 size=480x286
+[p1] publish id=w1 seq=3 epoch=2 kind=shm
+[img] lock label=w1 id=2 epoch=2 tex=32
+[img] unlock label=w1 id=2 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[img] lock label=w1 id=3 epoch=2 tex=32
+[img] unlock label=w1 id=3 epoch=2 n_unlock=4
+[img] registered id=ExternalImageId(1) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=3
+[p1] prova setGeometry={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-modelo=Some(LogicalRect { x: 80.0, y: 60.0, width: 400.0, height: 280.0 })
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=38 size=396x247
+[p1] publish id=w1 seq=4 epoch=3 kind=shm
+[img] unlock label=w1 id=1 epoch=3 n_unlock=5
+[img] release label=w1 seq=3 n_release=2
+[img] lock label=w1 id=4 epoch=3 tex=38
+[img] unlock label=w1 id=4 epoch=3 n_unlock=6
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=38 size=396x247
+[p1] publish id=w1 seq=5 epoch=4 kind=shm
+[img] lock label=w1 id=5 epoch=4 tex=38
+[img] unlock label=w1 id=5 epoch=4 n_unlock=7
+[img] release label=w1 seq=4 n_release=3
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=38 size=396x247
+[p1] publish id=w1 seq=6 epoch=5 kind=shm
+[img] lock label=w1 id=6 epoch=5 tex=38
+[img] unlock label=w1 id=6 epoch=5 n_unlock=8
+[img] release label=w1 seq=5 n_release=4
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=38 size=396x247
+[p1] publish id=w1 seq=7 epoch=6 kind=shm
+[img] lock label=w1 id=7 epoch=6 tex=38
+[img] unlock label=w1 id=7 epoch=6 n_unlock=9
+[img] release label=w1 seq=6 n_release=5
+[p1] prova teclado-cliente commits=2->6 (ls+Enter no foot)
+[p1] windows.maximize id=w1 value=true
+[img] registered id=ExternalImageId(1) key=#1:91 1280x280 label=w1 generation=4
+[img] registered id=ExternalImageId(1) key=#1:91 1280x800 label=w1 generation=5
+[p1] prova maximize={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-maximizada=Some(LogicalRect { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 })
+[p1] windows.maximize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=32 size=1280x774
+[p1] publish id=w1 seq=8 epoch=7 kind=shm
+[img] lock label=w1 id=7 epoch=7 tex=38
+[img] unlock label=w1 id=7 epoch=7 n_unlock=10
+[img] release label=w1 seq=7 n_release=6
+[img] unlock label=w1 id=1 epoch=7 n_unlock=11
+[img] lock label=w1 id=8 epoch=7 tex=32
+[img] unlock label=w1 id=8 epoch=7 n_unlock=12
+[img] registered id=ExternalImageId(1) key=#1:91 400x800 label=w1 generation=6
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=7
+[p1] prova unmaximize={"ok":true,"result":{"accepted":true}}
+[p1] windows.minimize id=w1 value=true
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=10 tex=38 size=396x247
+[p1] publish id=w1 seq=10 epoch=8 kind=shm
+[img] unlock label=w1 id=1 epoch=8 n_unlock=13
+[img] release label=w1 seq=8 n_release=7
+[img] lock label=w1 id=9 epoch=8 tex=38
+[img] unlock label=w1 id=9 epoch=8 n_unlock=14
+[p1] prova minimize={"ok":true,"result":{"accepted":true}}
+[p1] prova logical-windows-minimizada=0
+[p1] windows.minimize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=38 size=396x247
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[p1] prova unminimize={"ok":true,"result":{"accepted":true}}
+[p1] windows.raise id=w1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=38 size=396x247
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[img] lock label=w1 id=10 epoch=10 tex=38
+[img] unlock label=w1 id=10 epoch=10 n_unlock=15
+[img] release label=w1 seq=10 n_release=8
+[img] release label=w1 seq=11 n_release=9
+[img] lock label=w1 id=11 epoch=10 tex=38
+[img] unlock label=w1 id=11 epoch=10 n_unlock=16
+[p1] prova raise={"ok":true,"result":{"accepted":true}}
+[p1] prova fullscreen-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação fora do subconjunto do P1 (M4/M7)"}}
+[p1] screenshot path=docs/evidence/P1/step6-final-foot.png saved=true nonblack=1023999/1024000
+[p1] atalho-global action=ShowEmergencyUi (sem JS)
+[p1] EMERGÊNCIA: UI de emergência visible=true
+[p1] screenshot path=docs/evidence/P1/step6-final-emergency.png saved=true nonblack=1024000/1024000
+[p1] prova restart-via-react=String("restart-clicado")
+[p1] EMERGÊNCIA: reiniciando o shell (recriar WebView + reidratar)
+[p1] shell-reiniciado n=1 (clientes vivos)
+[p1] load_status@5472 HeadParsed
+[img] registered id=ExternalImageId(12) key=#1:102 400x280 label=w1 generation=8
+[p1] load_status@5527 Complete
+[img] unlock label=w1 id=12 epoch=0 n_unlock=1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=38 size=396x247
+[p1] publish id=w1 seq=13 epoch=1 kind=shm
+[img] lock label=w1 id=13 epoch=1 tex=38
+[img] unlock label=w1 id=13 epoch=1 n_unlock=2
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=38 size=396x247
+[p1] publish id=w1 seq=14 epoch=2 kind=shm
+[img] lock label=w1 id=14 epoch=2 tex=38
+[img] unlock label=w1 id=14 epoch=2 n_unlock=3
+[img] release label=w1 seq=13 n_release=1
+[p1] prova pós-restart janelas=["w1"] commits=10->2 restarts=1 canvases=Ok(Number(1.0))
+[p1] screenshot path=docs/evidence/P1/step6-final-pos-restart.png saved=true nonblack=1023999/1024000
+[p1] navegação negada scheme=https://
+[p1] prova navegacao-externa-negada=1
+[p1] windows.close id=w1 send_close=true
+[p1] prova close={"ok":true,"result":{"accepted":true}}
+[comp] toplevel-destroyed surface=ObjectId(wl_surface@3)
+[img] clear label=w1
+[p1] janela-removida id=w1
+[p1] prova pós-close janelas=[]
+[p1] PROVA CONCLUÍDA
+[p1] fim prova frames=394 janelas=0 restarts=1

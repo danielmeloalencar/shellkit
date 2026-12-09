@@ -1,0 +1,664 @@
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[p1] socket wayland=shellkit-0
+[p1] load_status@244 HeadParsed
+[p1] load_status@314 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] resized 1280x800
+[p1] prova step6-typed: catalogo-foot=["foot=foot", "footclient=footclient", "foot-server=foot --server"]
+[p1] prova step6-typed: useApps expôs foot no DOM
+[p1] prova launch-via-react=String("foot-clicado")
+[p1] apps.launch retido id=foot pid=545296
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+[p1] prova: janela=w1 canvas-react=OK
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=32 size=480x286
+[p1] publish id=w1 seq=2 epoch=1 kind=shm
+[img] unlock label=w1 id=1 epoch=1 n_unlock=1
+[img] lock label=w1 id=2 epoch=1 tex=32
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[p1] prova apps.launchWith-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação de apps fora do subconjunto do P1 (M5)"}}
+[p1] prova react-capacidades=String("{\"apps\":\"84\",\"audio\":\"unavailable\",\"audioSupported\":\"false\"}")
+[p1] windows.focus id=Some("w1")
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=32 size=480x286
+[p1] publish id=w1 seq=3 epoch=2 kind=shm
+[img] lock label=w1 id=3 epoch=2 tex=32
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[p1] prova focus={"ok":true,"result":{"accepted":true}}
+[p1] prova modelo-focado=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(80,60,400,280)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=32 size=480x286
+[p1] publish id=w1 seq=4 epoch=3 kind=shm
+[img] lock label=w1 id=3 epoch=3 tex=32
+[img] unlock label=w1 id=3 epoch=3 n_unlock=4
+[img] release label=w1 seq=3 n_release=2
+[img] lock label=w1 id=4 epoch=3 tex=32
+[img] unlock label=w1 id=4 epoch=3 n_unlock=5
+[img] registered id=ExternalImageId(1) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=3
+[p1] prova setGeometry={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-modelo=Some(LogicalRect { x: 80.0, y: 60.0, width: 400.0, height: 280.0 })
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=25 size=396x247
+[p1] publish id=w1 seq=5 epoch=4 kind=shm
+[img] unlock label=w1 id=1 epoch=4 n_unlock=6
+[img] release label=w1 seq=4 n_release=3
+[img] lock label=w1 id=5 epoch=4 tex=25
+[img] unlock label=w1 id=5 epoch=4 n_unlock=7
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=25 size=396x247
+[p1] publish id=w1 seq=6 epoch=5 kind=shm
+[img] lock label=w1 id=6 epoch=5 tex=25
+[img] unlock label=w1 id=6 epoch=5 n_unlock=8
+[img] release label=w1 seq=5 n_release=4
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=25 size=396x247
+[p1] publish id=w1 seq=7 epoch=6 kind=shm
+[img] lock label=w1 id=7 epoch=6 tex=25
+[img] unlock label=w1 id=7 epoch=6 n_unlock=9
+[img] release label=w1 seq=6 n_release=5
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=25 size=396x247
+[p1] publish id=w1 seq=8 epoch=7 kind=shm
+[img] lock label=w1 id=8 epoch=7 tex=25
+[img] unlock label=w1 id=8 epoch=7 n_unlock=10
+[img] release label=w1 seq=7 n_release=6
+[p1] prova teclado-cliente commits=3->7 (ls+Enter no foot)
+[p1] windows.maximize id=w1 value=true
+[img] registered id=ExternalImageId(1) key=#1:91 1280x280 label=w1 generation=4
+[img] registered id=ExternalImageId(1) key=#1:91 1280x800 label=w1 generation=5
+[p1] prova maximize={"ok":true,"result":{"accepted":true}}
+[p1] prova geometria-maximizada=Some(LogicalRect { x: 0.0, y: 0.0, width: 1280.0, height: 800.0 })
+[p1] windows.maximize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=9 tex=38 size=1280x774
+[p1] publish id=w1 seq=9 epoch=8 kind=shm
+[img] lock label=w1 id=8 epoch=8 tex=25
+[img] unlock label=w1 id=8 epoch=8 n_unlock=11
+[img] release label=w1 seq=8 n_release=7
+[img] unlock label=w1 id=1 epoch=8 n_unlock=12
+[img] lock label=w1 id=9 epoch=8 tex=38
+[img] unlock label=w1 id=9 epoch=8 n_unlock=13
+[img] registered id=ExternalImageId(1) key=#1:91 400x800 label=w1 generation=6
+[img] registered id=ExternalImageId(1) key=#1:91 400x280 label=w1 generation=7
+[p1] prova unmaximize={"ok":true,"result":{"accepted":true}}
+[p1] windows.minimize id=w1 value=true
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=25 size=396x247
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] unlock label=w1 id=1 epoch=9 n_unlock=14
+[img] release label=w1 seq=9 n_release=8
+[img] lock label=w1 id=10 epoch=9 tex=25
+[img] unlock label=w1 id=10 epoch=9 n_unlock=15
+[p1] prova minimize={"ok":true,"result":{"accepted":true}}
+[p1] prova logical-windows-minimizada=0
+[p1] windows.minimize id=w1 value=false
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=25 size=396x247
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[p1] prova unminimize={"ok":true,"result":{"accepted":true}}
+[p1] windows.raise id=w1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=25 size=396x247
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=11 epoch=11 tex=25
+[img] unlock label=w1 id=11 epoch=11 n_unlock=16
+[img] release label=w1 seq=11 n_release=9
+[img] release label=w1 seq=12 n_release=10
+[img] lock label=w1 id=12 epoch=11 tex=25
+[img] unlock label=w1 id=12 epoch=11 n_unlock=17
+[p1] prova raise={"ok":true,"result":{"accepted":true}}
+[p1] prova fullscreen-unsupported={"ok":false,"error":{"code":"unsupported","message":"ação fora do subconjunto do P1 (M4/M7)"}}
+[p1] ponteiro-cliente id=w1 local=(398.95,58.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(396.95,60.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(390.95,64.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(389.01,64.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(387.14,66.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(385.14,68.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(383.14,70.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(381.14,72.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(379.27,72.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.41,74.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.41,76.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.41,78.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.41,80.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.41,82.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.54,82.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.67,83.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.96,85.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.46,85.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.46,87.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.60,89.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.73,89.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.73,90.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.07,90.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.07,92.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.41,92.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.41,93.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.03,93.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.53,95.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.53,96.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.14,96.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.14,97.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.04,97.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.04,99.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.02,99.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.02,99.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.55,99.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.42,99.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.42,100.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.42,100.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.42,100.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(353.42,100.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.42,100.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.42,99.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.67,99.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.67,98.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.79,98.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.79,97.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.81,97.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.81,96.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.04,95.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.19,94.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.19,93.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.50,93.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.50,91.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.72,90.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.72,89.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.86,88.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.86,87.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.86,85.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.25,85.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.25,84.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.47,83.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.47,81.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.47,80.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.47,79.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,79.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,78.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,76.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,74.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,73.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.58,72.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,72.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,70.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,69.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,67.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,66.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.96,65.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,65.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,63.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,62.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,61.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,60.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,59.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,58.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,57.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,56.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,55.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,54.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,53.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,52.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,51.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,50.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.62,49.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.62,49.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.62,47.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.62,46.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.62,45.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.62,44.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.62,44.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.62,43.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.62,42.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.59,42.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(366.59,41.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.58,41.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.58,40.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.58,40.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.58,39.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.55,39.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.55,38.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.55,38.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.55,37.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.29,37.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.07,37.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.07,36.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.07,36.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.07,36.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.09,36.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.09,35.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.09,35.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,35.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,35.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,34.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,33.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,32.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.14,31.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.14,31.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.14,30.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.14,29.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.14,29.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.14,28.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.14,27.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.14,27.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.14,26.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.14,25.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.14,25.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.14,24.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.14,23.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.14,22.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.14,22.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.14,21.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.14,21.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.14,19.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.14,18.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.14,17.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.14,17.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.14,16.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.14,15.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,15.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,16.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,17.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,18.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,19.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,20.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,21.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,22.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,23.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,24.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,25.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,26.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,27.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,28.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,29.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,30.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,32.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,33.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,34.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,35.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,36.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,38.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,39.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,40.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,41.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,42.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.95,44.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,45.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,47.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,48.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,49.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,51.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,52.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.44,53.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.83,53.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.83,55.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.83,56.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.83,58.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.83,59.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,61.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,62.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,63.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,64.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,66.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.32,67.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.20,69.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.20,71.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.20,72.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.20,73.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.20,74.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.79,76.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.79,78.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.79,79.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.79,81.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.79,82.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,85.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,86.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,87.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,89.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,90.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,93.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,94.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,96.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.23,97.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,99.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,100.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,102.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,103.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,105.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,106.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,107.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,109.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,110.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,112.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,113.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.83,115.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,116.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,118.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,119.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,120.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,122.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,124.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,125.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,126.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,127.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,129.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,130.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,132.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,133.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,134.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,136.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,137.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,138.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,140.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,141.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.42,142.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,142.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,144.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,146.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,147.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,149.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,150.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,151.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,152.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,154.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,155.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,157.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,158.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,159.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,160.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,162.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,163.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,164.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,165.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,167.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,168.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,169.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,171.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,172.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,173.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,175.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,176.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,177.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,178.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,180.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,181.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,182.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,185.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,186.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,188.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,189.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(377.08,190.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,192.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,193.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,194.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,196.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,197.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,198.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,200.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,201.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.58,202.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,204.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,205.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,206.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,208.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,209.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(374.36,210.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,210.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,212.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,215.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,216.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,217.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,218.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.97,220.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,221.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,223.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,224.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,226.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,227.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.38,229.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,232.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,233.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,235.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,236.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,237.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,238.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.66,240.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,242.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,244.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,245.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,246.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,248.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.79,249.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,251.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,253.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,254.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,256.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,257.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,258.91) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.92,260.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.33,261.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.33,263.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.33,265.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,266.91) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,268.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,269.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,271.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,272.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,274.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,275.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(362.83,277.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.96,279.13) botao=None
+[p1] screenshot path=docs/evidence/P1/step6-typed-foot.png TIMEOUT
+[p1] atalho-global action=ShowEmergencyUi (sem JS)
+[p1] EMERGÊNCIA: UI de emergência visible=true
+[p1] screenshot path=docs/evidence/P1/step6-typed-emergency.png TIMEOUT
+[p1] prova restart-via-react=String("restart-clicado")
+[p1] EMERGÊNCIA: reiniciando o shell (recriar WebView + reidratar)
+[p1] shell-reiniciado n=1 (clientes vivos)
+[p1] load_status@63428 HeadParsed
+[img] registered id=ExternalImageId(13) key=#1:102 400x280 label=w1 generation=8
+[p1] load_status@63483 Complete
+[img] unlock label=w1 id=13 epoch=0 n_unlock=1
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=25 size=396x247
+[p1] publish id=w1 seq=14 epoch=1 kind=shm
+[img] lock label=w1 id=14 epoch=1 tex=25
+[img] unlock label=w1 id=14 epoch=1 n_unlock=2
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=15 tex=25 size=396x247
+[p1] publish id=w1 seq=15 epoch=2 kind=shm
+[img] lock label=w1 id=15 epoch=2 tex=25
+[img] unlock label=w1 id=15 epoch=2 n_unlock=3
+[img] release label=w1 seq=14 n_release=1
+[p1] prova pós-restart janelas=["w1"] commits=11->2 restarts=1 canvases=Ok(Number(1.0))
+[p1] ponteiro-cliente id=w1 local=(1.93,137.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(5.82,139.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(7.82,141.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(9.82,143.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(13.82,143.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(17.82,145.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(21.82,147.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(23.82,149.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(25.82,151.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(29.82,151.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(31.82,153.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(33.69,153.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(35.55,155.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(39.55,157.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(43.55,159.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(45.50,159.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(47.36,161.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(49.36,163.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(53.36,163.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(55.36,165.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(57.23,165.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(59.10,167.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(60.97,167.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(62.83,169.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(66.83,171.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(70.83,171.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(72.83,173.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(74.70,173.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(76.57,175.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(78.44,175.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.30,177.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(82.17,177.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(84.04,178.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.04,180.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(89.98,180.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(91.64,180.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(93.51,182.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(95.38,182.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(97.24,184.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(99.11,184.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(100.98,186.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(102.85,186.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(104.50,186.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(108.39,188.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(110.39,190.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(112.26,190.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(113.92,190.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(113.92,192.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(115.58,192.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(117.24,192.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(119.11,193.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(120.97,193.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(122.84,195.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(124.71,195.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(126.36,195.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(128.23,197.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(130.10,197.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(131.60,199.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(133.10,199.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(134.76,199.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(134.76,200.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(138.64,200.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(140.54,202.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(142.03,202.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(143.69,202.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(145.19,204.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(146.69,204.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(148.56,206.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(152.29,206.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(153.95,206.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(153.95,207.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(155.61,207.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(157.27,207.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(158.65,207.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(158.65,209.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(160.31,209.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(161.97,209.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(163.84,211.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(165.71,211.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(167.09,211.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(168.47,211.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(168.47,212.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(170.13,212.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(171.52,212.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(173.11,214.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(174.98,214.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(176.36,214.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(177.59,215.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(178.81,215.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(181.71,216.92) botao=None
+[p1] ponteiro-cliente id=w1 local=(183.07,216.92) botao=None
+[p1] ponteiro-cliente id=w1 local=(184.11,216.92) botao=None
+[p1] ponteiro-cliente id=w1 local=(184.11,218.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(185.77,218.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(187.15,218.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(188.54,218.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(188.54,219.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(189.92,219.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(191.22,219.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(192.25,219.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(193.36,219.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(193.36,220.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.75,220.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(196.05,220.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(197.05,220.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(197.05,222.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(198.44,222.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.46,222.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.48,222.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(201.50,223.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.50,223.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.50,223.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.50,223.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.50,224.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.51,224.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.51,224.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.51,225.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.51,225.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.51,225.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.51,225.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.51,226.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.51,226.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.51,226.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.51,227.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.51,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.07,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.58,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.23,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.34,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.04,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.66,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.27,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.89,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.50,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.84,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.18,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(197.53,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(195.87,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(192.55,226.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(189.10,228.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(185.65,228.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(183.99,228.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(180.11,228.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(180.11,230.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(178.45,230.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(174.56,230.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(172.56,232.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(168.56,232.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(166.62,232.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(164.96,232.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(161.07,234.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(157.07,234.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(155.13,234.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(153.26,236.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(147.26,236.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(145.26,238.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(143.39,238.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(139.51,238.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(137.51,240.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(131.51,240.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(127.51,242.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(123.51,242.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(121.51,244.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(117.51,244.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(113.51,246.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(107.51,246.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(103.51,246.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(99.51,248.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(95.51,248.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(91.51,250.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(87.51,250.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.51,252.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(79.51,252.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(73.51,252.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(69.51,254.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(61.51,256.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(57.51,256.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(51.51,256.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(47.51,258.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(43.51,258.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(39.51,258.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(33.51,260.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(29.51,260.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(25.51,262.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(15.51,262.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(9.51,264.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(3.51,264.06) botao=None
+[p1] screenshot path=docs/evidence/P1/step6-typed-pos-restart.png TIMEOUT
+[p1] navegação negada scheme=https://
+[p1] prova navegacao-externa-negada=1
+[p1] windows.close id=w1 send_close=true
+[p1] prova close={"ok":true,"result":{"accepted":true}}
+[comp] toplevel-destroyed surface=ObjectId(wl_surface@3)
+[img] clear label=w1
+[p1] janela-removida id=w1
+Error: "PROVA FALHOU: captura ausente: docs/evidence/P1/step6-typed-foot.png"

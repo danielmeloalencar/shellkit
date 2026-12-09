@@ -103,6 +103,13 @@ Limitações observadas:
   (`/websites/github_en_actions`, triggers/checkout/setup-node). As assinaturas
   React foram reconferidas no `@types/react@19.3.3` instalado e registradas no
   API-LEDGER.
+- Context7 MCP (2026-12-09, P1/shell-ui): `resolve-library-id` para "Vite" →
+  `/vitejs/vite`; `query-docs` sobre library mode/IIFE e `process.env.NODE_ENV`.
+  A documentação `guide/build.md` confirma que library mode **não** substitui
+  `process.env.*` e recomenda `define`; `config/shared-options.md` define
+  `Record<string, any>` com valores JSON-serializáveis. Aplicado nos três
+  `vite.config.js` e registrado no API-LEDGER; o vazamento virou falha explícita
+  em `tools/evidence/sdk-bundle-gate.sh`.
 
 ## Ferramentas do repositório (criadas no S0, validadas em `docs/evidence/S0/tools-run.txt`)
 
