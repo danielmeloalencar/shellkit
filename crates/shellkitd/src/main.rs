@@ -30,6 +30,7 @@ Restrições: sem hole-punch; sem readback no caminho de apresentação (captura
 só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
 */
 
+mod apps;
 mod windows;
 
 use std::cell::{Cell, RefCell};
@@ -41,6 +42,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+use apps::AppCatalog;
 use cursor_icon::CursorIcon;
 use dpi::PhysicalSize;
 use euclid::Point2D;
@@ -103,6 +105,7 @@ enum WebCommand {
     Maximize(String, bool),
     Placement(SurfacePlacement),
     Restart,
+    RetainChild { app_id: String, child: Child },
 }
 
 // ---------------------------------------------------------------------------
@@ -361,6 +364,7 @@ struct Shell {
     smithay_tex: Option<GlesTexture>,
     router: InputRouter,
     model: WindowModel,
+    catalog: Arc<AppCatalog>,
     surface_to_id: HashMap<String, WlSurface>,
     commands: Arc<Mutex<Vec<WebCommand>>>,
     shell_state: Arc<ShellState>,
@@ -389,13 +393,7 @@ impl Shell {
     fn root_snapshot(&self) -> serde_json::Value {
         let snapshot = shellkit_protocol::domain::ShellSnapshot {
             windows: self.model.windows_map(),
-            apps: shellkit_protocol::domain::AppsState {
-                all: Vec::new(),
-                by_category: std::collections::BTreeMap::new(),
-                recent: Vec::new(),
-                running: Vec::new(),
-                pinned: Vec::new(),
-            },
+            apps: self.catalog.snapshot(),
             session: shellkit_protocol::domain::SessionSnapshot {
                 state: "active".to_string(),
                 user: None,
@@ -563,6 +561,10 @@ impl Shell {
                     );
                 }
                 WebCommand::Restart => self.restart_shell(),
+                WebCommand::RetainChild { app_id, child } => {
+                    log!("[p1] apps.launch retido id={app_id} pid={}", child.id());
+                    self.children.push(child);
+                }
             }
         }
     }
@@ -1447,7 +1449,12 @@ fn screenshot(_shell: &mut Shell, path: &str) {
 // RPC: política da web → comandos tipados (mecanismo no Rust)
 // ---------------------------------------------------------------------------
 
-fn register_rpc(shell_state: &Arc<ShellState>, commands: &Arc<Mutex<Vec<WebCommand>>>) {
+fn register_rpc(
+    shell_state: &Arc<ShellState>,
+    commands: &Arc<Mutex<Vec<WebCommand>>>,
+    catalog: &Arc<AppCatalog>,
+    socket_name: &str,
+) {
     fn queue(commands: &Arc<Mutex<Vec<WebCommand>>>, command: WebCommand) {
         commands.lock().expect("fila de comandos").push(command);
     }
@@ -1552,6 +1559,63 @@ fn register_rpc(shell_state: &Arc<ShellState>, commands: &Arc<Mutex<Vec<WebComma
                 Err(RpcErr::new(
                     "unsupported",
                     "ação fora do subconjunto do P1 (M4/M7)",
+                ))
+            }),
+        );
+    }
+    {
+        let commands = commands.clone();
+        let catalog = catalog.clone();
+        let socket_name = socket_name.to_string();
+        shell_state.register_method(
+            "apps.launch",
+            Arc::new(move |_state, params| {
+                let id = params
+                    .get("id")
+                    .and_then(|value| value.as_str())
+                    .filter(|id| !id.is_empty())
+                    .ok_or_else(|| {
+                        RpcErr::new("invalid_params", "apps.launch exige id não vazio")
+                    })?;
+                let spec = catalog.launch(id)?;
+                let program = spec.argv.first().ok_or_else(|| {
+                    RpcErr::new("invalid_exec", format!("app {id}: executável vazio"))
+                })?;
+                let mut command = Command::new(program);
+                command
+                    .args(spec.argv.iter().skip(1))
+                    .env("WAYLAND_DISPLAY", &socket_name)
+                    // Um WAYLAND_SOCKET herdado apontaria para um fd do host,
+                    // não para o compositor nested que acabamos de criar.
+                    .env_remove("WAYLAND_SOCKET")
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null());
+                if let Some(cwd) = spec.cwd {
+                    command.current_dir(cwd);
+                }
+                let child = command.spawn().map_err(|err| {
+                    RpcErr::new("launch_failed", format!("app {id}: spawn: {err}"))
+                })?;
+                let pid = child.id();
+                queue(
+                    &commands,
+                    WebCommand::RetainChild {
+                        app_id: spec.id,
+                        child,
+                    },
+                );
+                Ok(serde_json::json!({ "id": id, "pid": pid, "launched": true }))
+            }),
+        );
+    }
+    for method in ["apps.launchWith", "apps.pin", "apps.unpin"] {
+        shell_state.register_method(
+            method,
+            Arc::new(move |_state, _params| {
+                Err(RpcErr::new(
+                    "unsupported",
+                    "ação de apps fora do subconjunto do P1 (M5)",
                 ))
             }),
         );
@@ -1711,6 +1775,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let url = url::Url::parse("shell://app/index.html")?;
 
     let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
+    let catalog = Arc::new(AppCatalog::discover());
+    log!("[p1] apps XDG descobertos={}", catalog.snapshot().all.len());
     // P1 não tem greeter/lock: a senha de session.authenticate é um placeholder
     // não usado (o segredo real chega no M6, com zeroize já implementado).
     let shell_state = if cli.desktop.is_some() {
@@ -1718,7 +1784,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         ShellState::new_embedded(include_str!("welcome.html"), "p1-placeholder")
     };
-    register_rpc(&shell_state, &commands);
+    register_rpc(&shell_state, &commands, &catalog, &socket_name);
 
     let (mut backend, winit_evt) =
         winit::init::<GlesRenderer>().map_err(|err| format!("winit init: {err}"))?;
@@ -1794,6 +1860,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         smithay_tex: None,
         router: InputRouter::default(),
         model: WindowModel::new(output_size),
+        catalog,
         surface_to_id: HashMap::new(),
         commands,
         shell_state: shell_state.clone(),
