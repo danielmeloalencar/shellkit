@@ -3,9 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Example minimal (preset): componentes prontos opcionais do @shellkit/react sobre MockDesktop",
+  "description": "Example minimal: presets opcionais; IIFE real no shellkitd e MockDesktop só em dev/teste",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /mock.html",
+    "dev:real": "vite --open /index.html",
     "build": "vite build",
     "preview": "vite preview"
   },

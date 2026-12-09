@@ -2,18 +2,7 @@
 // componentes próprios do dev. ZERO componentes prontos do @shellkit/react
 // (o lint de imports prova). A lógica (estado, efeitos, Context) é livre.
 import { useEffect, useRef, useState } from "react";
-import {
-  useWindows,
-  useApps,
-  useSession,
-  focusWindow,
-  closeWindow,
-  minimizeWindow,
-  maximizeWindow,
-  launchApp,
-} from "@shellkit/react";
-import { MockDesktop } from "@shellkit/react/testing";
-import { mockState } from "./mock-state.js";
+import { useWindows, useApps, useSession } from "@shellkit/react";
 
 // Superfície do cliente escrita do zero: o gancho é um atributo público do
 // canvas, não um componente obrigatório (headless-first, SDK-DX v2 §4).
@@ -34,10 +23,11 @@ function MySurface({ id, width, height }) {
 }
 
 function MyFrame({ w }) {
+  const { focus, close, minimize, maximize } = useWindows();
   const g = w.geometry;
   return (
     <div
-      onPointerDown={() => void focusWindow(w.id)}
+      onPointerDown={() => void focus(w.id)}
       style={{
         position: "absolute",
         left: g.x,
@@ -53,9 +43,9 @@ function MyFrame({ w }) {
     >
       <div style={{ display: "flex", gap: 4, background: "#223", color: "#eee", font: "12px sans-serif", padding: "2px 6px" }}>
         <span style={{ flex: 1 }}>{w.title ?? w.id}</span>
-        <button onClick={() => void minimizeWindow(w.id)}>_</button>
-        <button onClick={() => void maximizeWindow(w.id, !w.maximized)}>[]</button>
-        <button onClick={() => void closeWindow(w.id)}>x</button>
+        <button onClick={() => void minimize(w.id)}>_</button>
+        <button onClick={() => void maximize(w.id, !w.maximized)}>[]</button>
+        <button onClick={() => void close(w.id)}>x</button>
       </div>
       <div style={{ flex: 1, minHeight: 0 }}>
         <MySurface id={w.id} width={g.width} height={g.height} />
@@ -74,7 +64,7 @@ function MyClock() {
 }
 
 function MyBar() {
-  const { windows } = useWindows();
+  const { windows, focus } = useWindows();
   const { user } = useSession();
   const [gridOpen, setGridOpen] = useState(false);
   return (
@@ -82,7 +72,7 @@ function MyBar() {
       <div style={{ position: "fixed", top: 0, left: 0, right: 0, height: 26, display: "flex", gap: 8, alignItems: "center", padding: "0 8px", background: "#111c", color: "#eee", font: "13px sans-serif", zIndex: 9000 }}>
         <button onClick={() => setGridOpen(true)}>apps</button>
         {windows.map((w) => (
-          <button key={w.id} onClick={() => void focusWindow(w.id)} style={{ fontWeight: w.focused ? 700 : 400 }}>
+          <button key={w.id} onClick={() => void focus(w.id)} style={{ fontWeight: w.focused ? 700 : 400 }}>
             {w.title ?? w.id}
           </button>
         ))}
@@ -97,7 +87,7 @@ function MyBar() {
 
 function MyGrid({ onClose }) {
   const [query, setQuery] = useState("");
-  const { apps } = useApps({ query });
+  const { apps, launch } = useApps({ query });
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "#000c", zIndex: 9001, display: "flex", flexDirection: "column", alignItems: "center", padding: 40, gap: 12 }}>
       <input
@@ -114,7 +104,7 @@ function MyGrid({ onClose }) {
             key={a.id}
             style={{ width: 90, height: 64 }}
             onClick={() => {
-              void launchApp(a.id);
+              void launch(a.id);
               onClose();
             }}
           >
@@ -126,7 +116,7 @@ function MyGrid({ onClose }) {
   );
 }
 
-function MyDesktop() {
+export default function App() {
   const { windows } = useWindows();
   return (
     <div style={{ position: "fixed", inset: 0, background: "#14161c", overflow: "hidden" }}>
@@ -135,13 +125,5 @@ function MyDesktop() {
       ))}
       <MyBar />
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <MockDesktop state={mockState}>
-      <MyDesktop />
-    </MockDesktop>
   );
 }

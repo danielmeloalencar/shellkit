@@ -10,10 +10,8 @@ import {
   useSession,
   useWindows,
 } from "@shellkit/react";
-import { MockDesktop } from "@shellkit/react/testing";
-import { mockState } from "./mock-state.js";
 
-function MinimalDesktop() {
+export default function App() {
   const { windows } = useWindows();
   const { state, user } = useSession();
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -32,13 +30,5 @@ function MinimalDesktop() {
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
     </Desktop>
-  );
-}
-
-export default function App() {
-  return (
-    <MockDesktop state={mockState}>
-      <MinimalDesktop />
-    </MockDesktop>
   );
 }

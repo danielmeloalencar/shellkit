@@ -1,12 +1,18 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// Example minimal: bundle de navegador comum com MockDesktop (sem compositor).
-// @shellkit/react resolve pela exports map do pacote (fonte TS transpilada).
+// Produção = um IIFE clássico para shell://app/shell.js (SPEC 6.1).
+// O index estático em public/ é copiado ao dist sem transformar em módulo ES.
 export default defineConfig({
   plugins: [react()],
-  // O SDK resolve react pelo node_modules do pacote: sem dedupe haveria duas
-  // cópias de React (hooks quebram com "invalid hook call").
-  resolve: { dedupe: ['react', 'react-dom'] },
-  build: { target: 'es2022' },
-})
+  resolve: { dedupe: ["react", "react-dom"] },
+  build: {
+    target: "es2022",
+    lib: {
+      entry: "src/main.jsx",
+      name: "ShellkitMinimal",
+      formats: ["iife"],
+      fileName: () => "shell.js",
+    },
+  },
+});

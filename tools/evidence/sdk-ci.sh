@@ -26,6 +26,7 @@ expect_bad_types packages/react
 echo "== Examples: builds de produção =="
 npm --prefix examples/minimal run build
 npm --prefix examples/from-scratch run build
+bash tools/evidence/sdk-bundle-gate.sh
 
 echo "== Imports públicos e renderização real dos examples =="
 bash tools/evidence/sdk-import-lint.sh

@@ -3,9 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Gate SDK-DX v2 §5: desktop completo só com funções/hooks + componentes próprios (zero prontos)",
+  "description": "Gate SDK-DX v2 §5: hooks + UI própria; IIFE real no shellkitd e mock só em dev/teste",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /mock.html",
+    "dev:real": "vite --open /index.html",
     "build": "vite build",
     "preview": "vite preview"
   },

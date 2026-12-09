@@ -51,7 +51,7 @@ async function renderExample(name) {
   const dir = path.join(root, "examples", name);
   const React = sdkRequire("react");
   const { renderToString } = sdkRequire("react-dom/server");
-  const mod = await import(pathToFileURL(path.join(dir, "src/App.jsx")).href);
+  const mod = await import(pathToFileURL(path.join(dir, "src/MockApp.jsx")).href);
   return renderToString(React.createElement(mod.default));
 }
 
