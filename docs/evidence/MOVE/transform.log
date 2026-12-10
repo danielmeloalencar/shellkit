@@ -1,0 +1,159 @@
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[2026-12-10T01:38:27Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-move-transform
+[p1] load_status@189 HeadParsed
+[p1] load_status@259 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] spawn bin=/home/daniel/shellkit/.target/debug/examples/move-client args=["move"] wayland=shellkit-move-transform
+[p1] resized 1280x800
+[comp] client-connected
+READY kind=Move
+[comp] toplevel-new surface=ObjectId(wl_surface@7)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@7)
+[p1] título id=w1 title=Some("shellkit-move-client")
+[p1] appId id=w1 app_id=Some("shellkit-move-client")
+CONFIGURE serial=1 n=1
+COMMIT initial
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=2 tex=32 size=400x240
+[img] registered id=ExternalImageId(2) key=#1:91 480x320 label=w1 generation=1
+[p1] windows.setTitlebarHeight id=w1 height=40.38333333333333
+[img] unlock label=w1 id=2 epoch=0 n_unlock=1
+[p1] windows.setGeometry id=w1 rect=(100,100,400,280) configure=paced
+CONFIGURE serial=2 n=2
+COMMIT ack serial=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x280 label=w1 generation=3
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=3 tex=32 size=400x240
+[p1] publish id=w1 seq=3 epoch=1 kind=shm
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[img] unlock label=w1 id=2 epoch=1 n_unlock=3
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=4
+[p1] windows.focus id=Some("w1")
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=5
+[p1] windows.setGeometry id=w1 rect=(103,102,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=6
+[p1] windows.setGeometry id=w1 rect=(106,104,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=7
+[p1] windows.setGeometry id=w1 rect=(109,106,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=8
+[p1] windows.setGeometry id=w1 rect=(112,108,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=9
+[p1] windows.setGeometry id=w1 rect=(115,110,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=10
+[p1] windows.setGeometry id=w1 rect=(118,112,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=11
+[p1] windows.setGeometry id=w1 rect=(121,114,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=12
+[p1] windows.setGeometry id=w1 rect=(124,116,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=13
+[p1] windows.setGeometry id=w1 rect=(127,118,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=14
+[p1] windows.setGeometry id=w1 rect=(130,120,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=15
+[p1] windows.setGeometry id=w1 rect=(133,122,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=16
+[p1] windows.setGeometry id=w1 rect=(136,124,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=17
+[p1] windows.setGeometry id=w1 rect=(139,126,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=18
+[p1] windows.setGeometry id=w1 rect=(142,128,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=19
+[p1] windows.setGeometry id=w1 rect=(145,130,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=20
+[p1] windows.setGeometry id=w1 rect=(148,132,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=21
+[p1] windows.setGeometry id=w1 rect=(151,134,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=22
+[p1] windows.setGeometry id=w1 rect=(154,136,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=23
+[p1] windows.setGeometry id=w1 rect=(157,138,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=24
+[p1] windows.setGeometry id=w1 rect=(160,140,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=25
+[p1] windows.setGeometry id=w1 rect=(163,142,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=26
+[p1] windows.setGeometry id=w1 rect=(166,144,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=27
+[p1] windows.setGeometry id=w1 rect=(169,146,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=28
+[p1] windows.setGeometry id=w1 rect=(172,148,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=29
+[p1] windows.setGeometry id=w1 rect=(175,150,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=30
+[p1] windows.setGeometry id=w1 rect=(178,152,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=31
+[p1] windows.setGeometry id=w1 rect=(181,154,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=32
+[p1] windows.setGeometry id=w1 rect=(184,156,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=33
+[p1] windows.setGeometry id=w1 rect=(187,158,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=34
+[p1] windows.setGeometry id=w1 rect=(190,160,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=35
+[p1] windows.setGeometry id=w1 rect=(193,162,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=36
+[p1] windows.setGeometry id=w1 rect=(196,164,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=37
+[p1] windows.setGeometry id=w1 rect=(199,166,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=38
+[p1] windows.setGeometry id=w1 rect=(202,168,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=39
+[p1] windows.setGeometry id=w1 rect=(205,170,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=40
+[p1] windows.setGeometry id=w1 rect=(208,172,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=41
+[p1] windows.setGeometry id=w1 rect=(211,174,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=42
+[p1] windows.setGeometry id=w1 rect=(214,176,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=43
+[p1] windows.setGeometry id=w1 rect=(217,178,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=44
+[p1] windows.setGeometry id=w1 rect=(220,180,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=45
+[p1] windows.setGeometry id=w1 rect=(220,180,400,280) configure=move-only:none
+[move-proof] {"mode":"transform","samples":40,"realWaylandClient":true,"latencyMs":[2.44596,4.95082,4.937439,4.64509,4.643449,4.95474,4.751679,5.3219,4.805549999999999,5.06692,5.21706,4.81684,4.93783,4.6018,4.93284,4.711769,4.65245,5.077379,4.795050000000001,4.989459,6.0538,4.854739,5.0851999999999995,5.074729,4.628369999999999,4.67802,4.75572,4.9745800000000004,5.22425,6.01035,4.846079,4.62863,4.985059,4.67329,5.023238999999999,5.260940000000001,5.099759,5.345199999999999,5.16791,5.2366399999999995],"p50Ms":4.93783,"p95Ms":5.345199999999999,"offsetPx":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"offsetP95Px":0.0,"offsetMaxPx":0.0,"grabOffsetPx":[40.0,12.0],"finalRect":[220.0,180.0,400.0,280.0],"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"domStats":{"seq":41,"transformWrites":41,"layoutWrites":0,"rpcSent":41,"handoffs":0,"captureErrors":0,"titlebarErrors":0,"rpcErrors":0,"resizeUnsupported":0,"last":{"x":260,"y":192,"dx":120,"dy":80,"mode":"transform"}},"latencyEndpoint":"backend.submit","rectRead":"after submit; not included in latency","gate":{"p95Ms":16.67,"offsetP95Px":0.75,"offsetMaxPx":1.0}}
+[move-proof] CONCLUÍDA mode=transform p95=5.345ms offset_p95=0.000px
+Io error: Broken pipe (os error 32)

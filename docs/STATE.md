@@ -1,10 +1,10 @@
 # STATE
 
-Atualizado: 2026-12-09 (UTC) · Sessão: 16 (trilha JS SDK-DX v2 CONCLUÍDA; **P1 CONCLUÍDO** com aceite visual; próxima tarefa = M4)
+Atualizado: 2026-12-10 (UTC) · Sessão: 17 (**SPIKE DE MOVE CONCLUÍDO**: GO para A, NO-GO para B; ADR-0015 e ADR-0016; próxima tarefa = M4)
 
 ## Tarefa atual
 
-M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **S6 FECHADO com GO em 2026-12-08 (run12, `docs/spikes/S6/REPORT.md`): hit-test pela geometria lógica autoritativa (erro 0,00 px nos cantos/centro, geometria padrão + visualOnly + opt-in transformado); `surface_placements` único opt-in carimbado por frame (latência do canal ~19,4 ms); foco por `windows.focus`, atalhos por tabela no Rust com emergência fixa, cursor via `notify_cursor_changed`, grab implícito; `foot` real 3→26 commits com texto na captura; latência release/60 Hz input→present p95=12,14 ms (≤50) e commit→present p95=11,12 ms (≤16,67), 525 amostras, 0 perdas/coalescência, fds 66→66; no-readback estático+runtime VERDE com controle negativo; sem matriz CSS hardcoded e sem patch novo no Servo (590/600, ADR-0013). **P1 CONCLUÍDO em 2026-12-09** (`docs/P1/REPORT.md`); M4 é a próxima tarefa.**
+M2 — spike **S3 FECHADO** (2026-12-05, `docs/spikes/S3/REPORT.md`): rota A zero-copy comprovada, animação CSS anda, jitter medido, topologia em proxy; **ADR-0003 ACEITO** (T2; revalidar no M4 com DRM multi-saída real — condição de reversão), **ADR-0011 ACEITO** (emenda SPEC 6.4), **ADR-0012 ACEITO** (decisão humana 2026-12-06: orçamento orientativo de 600 linhas de Rust por patch set, por projeto; emenda de SPEC 2/2.2, AGENTS, ROADMAP e da cláusula de orçamento do ADR-0001), **OQ-6 RESOLVIDA**, gate G2 fechado; store do `@shellkit/core` concluída (M1, 10 testes; evidência `docs/evidence/M1/core-store.txt`); M1 e M2 CONCLUÍDOS no ROADMAP (detalhes em "Feito" abaixo). **S4b PARCIAL nesta sessão (2026-12-06): partes (a)+(b) do patch local entregues** — mecanismo de imagem externa do embedder (handler `Embedder` + trait `EmbedderExternalImageProvider` + API de registro `ServoBuilder::embedder_external_image_provider`/`Servo::paint_proxy`); commit `5f99059866e` em `third_party/servo` (branch `shellkit/patches`, base pin `b58f3fe6cd1`); série `patches/servo/0001-*.patch` aplica na base pinada; 144/400 linhas; `cargo check` 0 erros; ledger 124 ok/0 falhas; no-readback VERDE; evidência `docs/evidence/S4b/`, relatório `docs/spikes/S4b/REPORT.md`. **Parte (c) entregue nesta sessão**: gancho `canvas-reuse` por atributo `data-shellkit-external-image`, sem elemento dedicado e sem tocar `layout`; harness `s4b-harness` comprova registered/resize/unregistered/re-register com `EXIT=0`; série com 2 patches aplica na base pinada; 395/400 linhas no limite da época (395/600 sob o ADR-0012); `cargo check`, `api-check` (146 ok/0 falhas) e `no-readback` VERDE. **Gate G3/M3 REVALIDADO com GO em 2026-12-07** (`docs/spikes/S4b/REPORT-G3.md`, `run14-full.log`, EXIT=0): `foot` SHM com resposta e texto, dmabuf real por região, época enforced por pixels, 1.000 commits/3 buffers, release pós-unlock, input 0 px e callbacks pós-present. A fase `all` mostra os quatro painéis simultâneos em `g3-all-panels-run14.png`, validada pelo humano. `no-readback` fecha estático + runtime gleam/glow com controle negativo. Série Servo 0001–0005 reaplicada em clone limpo com árvore idêntica, 590/600 linhas, sem contato upstream (ADR-0010). **S6 FECHADO com GO em 2026-12-08 (run12, `docs/spikes/S6/REPORT.md`): hit-test pela geometria lógica autoritativa (erro 0,00 px nos cantos/centro, geometria padrão + visualOnly + opt-in transformado); `surface_placements` único opt-in carimbado por frame (latência do canal ~19,4 ms); foco por `windows.focus`, atalhos por tabela no Rust com emergência fixa, cursor via `notify_cursor_changed`, grab implícito; `foot` real 3→26 commits com texto na captura; latência release/60 Hz input→present p95=12,14 ms (≤50) e commit→present p95=11,12 ms (≤16,67), 525 amostras, 0 perdas/coalescência, fds 66→66; no-readback estático+runtime VERDE com controle negativo; sem matriz CSS hardcoded e sem patch novo no Servo (590/600, ADR-0013). **P1 CONCLUÍDO em 2026-12-09** (`docs/P1/REPORT.md`). **SPIKE DE MOVE CONCLUÍDO em 2026-12-10** (`docs/MOVE/REPORT.md`): A (Rust-autoritativo, `translate3d`, push antes do pump, sem configure no move) p95=5,35 ms/offset 0; B (CSS `left/top` + configure) p95=17,45 ms → reprovado; handoff SSD p95=5,72 ms; resize mostrou stretch sem commit do cliente. ADR-0016 mantém a autoridade no Rust; nenhum patch novo no Servo (590/36). M4 é a próxima tarefa.**
 
 **TRILHA JS SDK-DX v2 CONCLUÍDA (2026-12-08, sessão 15, decisão humana):**
 o contrato é o **catálogo de capacidades** (`docs/SDK-DX.md` v2, ADR-0014
@@ -29,6 +29,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **SPIKE DE MOVE = CONCLUÍDO (2026-12-10, GO para A):** titlebar React com
+  `translate3d` e ponteiro capturado, push antes do pump, `x/y` sem configure,
+  `xdg_toplevel.move/resize` com validação de serial/leave sem release e mesmo
+  controlador, pacing de configure e stretch antes do commit do cliente.
+  Titlebar medida pela web via `windows.setTitlebarHeight` (o Rust não fixa
+  altura). Cliente Wayland real e input do host isolado nas provas.
+  Números: A p50/p95=4,94/5,35 ms, handoff 4,87/5,72 ms, offset 0 px;
+  B p50/p95=15,85/17,45 ms, 82 escritas de layout e 41 configures → reprovado.
+  Gates VERDES: fmt, clippy escopo, testes Rust, ledger 267 ok/0 falhas,
+  no-readback estático+runtime com controle negativo, sdk-ci, examples
+  `minimal`/`from-scratch`, quatro provas com exit 0. Evidência em
+  `docs/evidence/MOVE/`, relatório em `docs/MOVE/REPORT.md`, arquitetura em
+  `docs/architecture/WINDOW-MOVE.md`, viabilidade em `docs/MOVE/FEASIBILITY.md`.
+  Servo permanece 590/36 com `third_party/` limpo. ADRs 0015 (custo aberto)
+  e 0016 (autoridade mantida no Rust).
 - **P1 = CONCLUÍDO (2026-12-09, aceite visual aprovado):** `shell-ui` React/iife, `shellkitd --desktop <dist>`, welcome offline, 84 apps XDG reais, `foot` composto em `<WindowSurface>` nos três shells (`shell-ui`, `minimal`, `from-scratch`), RPCs tokenizados, emergência Ctrl+Shift+U, restart real com reidratação e cliente preservado. Corrigidos: `process.env.NODE_ENV` nos bundles Vite, asserções tipadas com `JSValue` (o Servo devolve `Boolean(true)`) e seletor `selWindows` instável que causava React #185. Gates finais VERDES: fmt, clippy, testes Rust/JS, sdk-ci, ledger 256 ok/0 falhas, no-readback estático + runtime com controle negativo; CI remoto `js-sdk.yml` `success` no SHA `371d69d` (run 48233406618); evidência e capturas em `docs/evidence/P1/`, relatório em `docs/P1/REPORT.md`.
 - **Trilha JS SDK-DX v2 = CONCLUÍDA (2026-12-08):** ADR-0014 emendado; tipos de
   domínio gerados pelo ts-rs; catálogo A–I com 117 capacidades imperativas e 23
@@ -96,7 +111,9 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 0. **Próxima tarefa: M4 — sessão real (DRM, udev, libinput, libseat) e
    multi-saída.** Revalidar T2 (ADR-0003) com duas saídas físicas e medir jitter
-   com vsync físico; os números de 60 Hz do S6 são do proxy aninhado (winit).
+   com vsync físico; os números de 60 Hz do S6 e os p95≈5 ms do spike de move
+   são do proxy aninhado (winit). Revalidar move/resize também no compositor
+   real antes de tratar o gate como número de produção.
 1. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
    realista no `shellkitd` (ADR-0011), incluindo o trace `no-readback` no
    binário de produção.
@@ -106,6 +123,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Decisões tomadas
 
+- **Spike de move (2026-12-10, humano + agente):** custo de patch Servo deixou de
+  ser restrição por ADR-0015, mas a escolha do modelo foi por evidência de
+  fluidez: A venceu (5,35/5,72 ms) e B reprovou (17,45 ms). ADR-0016 mantém a
+  geometria autoritativa no Rust; nenhuma autoridade CSS foi adotada e nenhum
+  patch novo no Servo foi necessário. Plano/relatório em `docs/MOVE/`.
 - **Escopo do P1 (2026-12-08, humano):** (a) nasce `crates/shellkitd` em modo
   nested, extraindo o mecanismo do s6-harness para módulos de biblioteca
   (`shellkit-web/render.rs`, `external_images.rs`, `crates/shellkit-compositor`);
@@ -131,6 +153,10 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Riscos novos
 
+- **Move/resize:** ausência de reflow interno do Servo no caminho A é
+  NÃO VERIFICADA (sem marcador runtime); o medido é zero escrita de geometria
+  CSS. Bordas de resize por arraste e tiling/mode do manganese não foram
+  implementadas. Números vêm do proxy winit; M4 precisa revalidar com DRM.
 - **S2/memória (fechado pelo ADR-0011):** soak limpo estabiliza em ~435 MB
   após ~30 min (2,618 MB/h); não é vazamento ilimitado, mas o gate de produto
   da SPEC 6.4 segue em aberto até medição real com `shellkitd` (RELEASE, push

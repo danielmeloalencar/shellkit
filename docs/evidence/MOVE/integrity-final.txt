@@ -1,0 +1,22 @@
+Integridade do patch Servo ao final do spike (2026-12-10).
+
+$ git -C third_party/servo rev-parse --short HEAD
+6dbc35c7173
+
+$ git -C third_party/servo status --short | wc -l
+433
+
+Os 433 arquivos modificados eram reformatação involuntária causada por
+`cargo fmt --all` na raiz (o comando segue dependências por caminho). A série
+real está commitada em HEAD; por isso:
+
+$ git -C third_party/servo reset --hard HEAD
+
+$ git -C third_party/servo status --short
+(saída vazia)
+
+$ PIN=$(git -C referecias/servo rev-parse HEAD); git -C third_party/servo diff --shortstat "$PIN" HEAD -- '*.rs'
+ 11 files changed, 590 insertions(+), 36 deletions(-)
+
+Nenhum patch novo no Servo: ADR-0015 autorizou custo aberto, mas a evidência
+escolheu o modelo A sem tocar no motor.

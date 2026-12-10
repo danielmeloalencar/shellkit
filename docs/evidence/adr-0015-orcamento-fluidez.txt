@@ -1,0 +1,33 @@
+Decisão humana registrada em 2026-12-09/10 (UTC).
+
+$ PIN_SERVO=$(git -C referecias/servo rev-parse HEAD); PIN_DOM=$(git -C referecias/domicile rev-parse HEAD); printf 'PIN_SERVO=%s\nPIN_DOMICILE=%s\n' "$PIN_SERVO" "$PIN_DOM"
+PIN_SERVO=b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+PIN_DOMICILE=ec60250600c9ef1529157184939dd8f70502c6c2
+
+$ git -C third_party/servo diff --shortstat "$PIN_SERVO" HEAD -- '*.rs'
+ 11 files changed, 590 insertions(+), 36 deletions(-)
+
+$ ls referecias/domicile
+AGENTS.md
+apps
+biome.json
+bunfig.toml
+bun.lock
+Cargo.lock
+CLAUDE.md
+clippy.toml
+distro
+docs
+examples
+flake.lock
+flake.nix
+LICENSE
+package.json
+patches
+platform
+README.md
+renovate.json
+shells
+site
+tools
+turbo.json

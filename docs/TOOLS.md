@@ -167,6 +167,25 @@ Limitações observadas:
   por `git am` no preflight (`preflight-run9.log`). Um `git diff` direto não
   serve para `git am`.
 
+## Move/resize (validados em 2026-12-10)
+
+- `npm --prefix crates/shellkitd/shell-ui run build` · gera o IIFE usado pela prova.
+- `bash tools/evidence/move-proof.sh control|transform|handoff|resize` · executa
+  `shellkitd` com `SHELLKIT_PROOF=move`, cliente Wayland real, 40 amostras e
+  grava log + exit code em `docs/evidence/MOVE/`; `SHELLKIT_MOVE_SAMPLES`
+  altera a contagem; `SHELLKIT_MOVE_FRAMES=N` captura PNGs sob
+  `--features dev-screenshot`. A prova define
+  `SHELLKIT_IGNORE_HOST_POINTER=1`, ignorando motion/button reais do host para
+  que o operador não contamine as amostras.
+- `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo
+  buffer; usado pelo modo `resize` para provar stretch antes do commit.
+- `CARGO_TARGET_DIR=.target LIBCLANG_PATH=... PATH=... cargo build -p shellkitd --features dev-screenshot`
+  · necessário para as capturas; o gate `no-readback.sh` usa o binário sem a
+  feature.
+- `cargo clippy -p shellkit-compositor -p shellkit-web --lib -p shellkitd --bin shellkitd -- -D warnings`
+  · escopo verde; `--all-targets` inclui harnesses congelados com warnings
+  pré-existentes e não é o gate desta tarefa.
+
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é
 `cargo build --locked` com `CARGO_TARGET_DIR` externo (ver `docs/PINS.md`,

@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **PRÓXIMO** (P1 concluído 2026-12-09; `docs/P1/REPORT.md`) | 2026-12-09 |
+| M4 | Sessão real (DRM, multi-saída) | M | **PRÓXIMO** (P1 concluído 2026-12-09; spike de move concluído 2026-12-10 com GO para A: p95=5,35/5,72 ms, B reprovado com 17,45 ms; ADR-0016; `docs/MOVE/REPORT.md`) | 2026-12-10 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -192,11 +192,14 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0012 | Orçamento orientativo de patch: 600 linhas de Rust por patch set, por projeto (emenda SPEC 2/2.2, AGENTS, ADR-0001) | Humano | Decisão 2026-12-06 | S4b: gancho `canvas-reuse` em 395/400; demo G3 e invariantes 5.3 pendentes | **ACEITO** (2026-12-06) (`docs/adr/0012-orcamento-600.md`) |
 | 0013 | S6/P1 sem novos patches no Servo; se API faltar, PARAR e pedir novo ADR de orçamento | Agente | Decisão 2026-12-07 | G3 fechado com série em 590/600 | **ACEITO** (2026-12-07) (`docs/adr/0013-s6-sem-novo-patch-servo.md`) |
 | 0014 | Camadas de DX: capacidades primeiro (catálogo §3 do SDK-DX v2), componentes prontos opcionais headless-first; gate from-scratch | Humano | Solicitação da camada DX; emenda v2 2026-12-08 | SPEC 7.1–7.4 + briefing trilha JS | **ACEITO + EMENDADO v2** (2026-12-08) (`docs/adr/0014-camadas-dx.md`, `docs/SDK-DX.md`) |
+| 0015 | Orçamento aberto para o spike decisivo de move/resize; custo não é critério, fluidez é | Humano | Decisão 2026-12-10 | Servo 590/36, domicile @ ec60250; sem Chromium | **ACEITO** (2026-12-10) (`docs/adr/0015-orcamento-fluidez.md`) |
+| 0016 | Manter geometria autoritativa no Rust após A vencer B por evidência | Agente (decisão humana por evidência no ADR-0015) | Fim do spike 2026-12-10 | A p95=5,35/5,72 ms; B p95=17,45 ms | **ACEITO** (2026-12-10) (`docs/adr/0016-geometria-rust-autoritativa-move.md`) |
 
 ## Registro de riscos
 
 | Risco | Efeito | Gatilho de alerta | Mitigação |
 |---|---|---|---|
+| Ausência de marcador de reflow interno no spike de move | “Sem reflow” pode ser superafirmado | Relatório afirmar ausência de reflow sem evidência | Medir só escritas de geometria CSS; manter custo interno do Servo como NÃO VERIFICADO (`docs/MOVE/REPORT.md`) |
 | Embedder sem API para texturas externas no Servo (S4) | Restrição 1 inviável sem mudar `script` ou `layout` | S4a com NO-GO nas rotas A, B e C | S4a antecipado; ADR-0001; critério de parada; nunca rebaixar para hole-punch |
 | Compartilhar contexto GL entre Smithay e WebRender (S3) | Zero-copy inviável | Falha ao construir `gleam` e `glow` a partir do EGL, ou artefatos de sincronização | Spike dedicado; plano B por exportação dmabuf do surfman; parar e pedir decisão |
 | Cobertura de CSS e JS do Servo (S1) | Parte do design do shell não renderiza | Matriz com FALHA em grid, flex, transform ou animações | **Gatilho disparado no S1** (animações FALHA sem frame clock; backdrop-filter e FontFaceSet ausentes): lista de restrições de design publicada em `docs/spikes/S1/REPORT.md`; patch local só se necessário, upstreamável em forma sem submissão (ADR-0010); frame clock chega no S3/M2 |
