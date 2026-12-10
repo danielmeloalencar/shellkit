@@ -1445,7 +1445,7 @@ impl Shell {
         let mode = std::env::var("SHELLKIT_MOVE_MODE").unwrap_or_else(|_| "transform".into());
         if !matches!(
             mode.as_str(),
-            "control" | "transform" | "handoff" | "resize"
+            "control" | "transform" | "handoff" | "resize" | "minimal"
         ) {
             return Err(format!("SHELLKIT_MOVE_MODE inválido: {mode}"));
         }
@@ -1469,6 +1469,79 @@ impl Shell {
         self.run_for(Duration::from_millis(500));
         let start = self.model.get(&id).expect("janela").rect;
         let surface = self.client_surface(&id).expect("surface");
+        if mode == "minimal" {
+            let configure_before = self.compositor.configure_stats(&surface).expect("stats");
+            let grab = OutputPoint::new(start.x + 40.0, start.y + 10.0);
+            self.handle_host_input(HostInput::Motion {
+                x: grab.x,
+                y: grab.y,
+            });
+            self.handle_host_input(HostInput::Button {
+                code: 0x110,
+                state: ButtonState::Pressed,
+            });
+            self.run_for(Duration::from_millis(150));
+            if self.interactive_grab.is_some() {
+                return Err("MOVE PROVA minimal: titlebar foi ao cliente Wayland".into());
+            }
+            let mut offsets = Vec::new();
+            let mut final_point = grab;
+            for index in 1..=12 {
+                final_point =
+                    OutputPoint::new(grab.x + index as f64 * 8.0, grab.y + index as f64 * 5.0);
+                self.handle_host_input(HostInput::Motion {
+                    x: final_point.x,
+                    y: final_point.y,
+                });
+                self.frame_once();
+                let rect = self.eval_json(&format!(
+                    "JSON.stringify((()=>{{const e=document.querySelector('[data-window-frame=\"{id}\"],[data-move-frame=\"{id}\"]');if(!e)return null;const r=e.getBoundingClientRect();return {{x:r.x,y:r.y}}}})())"
+                ))?;
+                let offset = (final_point.x - 40.0 - rect["x"].as_f64().unwrap_or(f64::NAN))
+                    .hypot(final_point.y - 10.0 - rect["y"].as_f64().unwrap_or(f64::NAN));
+                if !offset.is_finite() || offset > 0.75 {
+                    return Err(format!(
+                        "MOVE PROVA minimal: amostra {index} offset={offset} rect={rect}"
+                    ));
+                }
+                offsets.push(offset);
+            }
+            self.handle_host_input(HostInput::Motion {
+                x: final_point.x,
+                y: final_point.y,
+            });
+            self.handle_host_input(HostInput::Button {
+                code: 0x110,
+                state: ButtonState::Released,
+            });
+            self.run_for(Duration::from_millis(300));
+            let expected =
+                LogicalRect::new(start.x + 96.0, start.y + 60.0, start.width, start.height);
+            let final_rect = self.model.get(&id).expect("janela").rect;
+            let configure_after = self.compositor.configure_stats(&surface).expect("stats");
+            if final_rect != expected || configure_after.sent != configure_before.sent {
+                return Err(format!(
+                    "MOVE PROVA minimal: rect={final_rect:?} esperado={expected:?} configure={configure_before:?}->{configure_after:?}"
+                ));
+            }
+            let result = serde_json::json!({
+                "mode": "minimal",
+                "samples": offsets.len(),
+                "offsetMaxPx": offsets.iter().copied().fold(0.0_f64, f64::max),
+                "finalRect": [final_rect.x, final_rect.y, final_rect.width, final_rect.height],
+                "configureBefore": configure_stats_json(configure_before),
+                "configureAfter": configure_stats_json(configure_after),
+            });
+            std::fs::create_dir_all("docs/evidence/MOVE").map_err(|err| err.to_string())?;
+            std::fs::write(
+                "docs/evidence/MOVE/minimal.json",
+                serde_json::to_vec_pretty(&result).unwrap(),
+            )
+            .map_err(|err| err.to_string())?;
+            log!("[move-proof] {result}");
+            log!("[move-proof] CONCLUÍDA mode=minimal drag no example compartilhado");
+            return Ok(());
+        }
         self.eval_js(
             &format!("window.__shellkitMoveControl={};window.__shellkitMoveStats={{seq:0,transformWrites:0,layoutWrites:0,rpcSent:0,handoffs:0,captureErrors:0,titlebarErrors:0,rpcErrors:0,resizeUnsupported:0,last:null}};'ready'",
                 if mode == "control" { "true" } else { "false" }),

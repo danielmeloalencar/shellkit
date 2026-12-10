@@ -42,8 +42,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   `minimal`/`from-scratch`, quatro provas com exit 0. Evidência em
   `docs/evidence/MOVE/`, relatório em `docs/MOVE/REPORT.md`, arquitetura em
   `docs/architecture/WINDOW-MOVE.md`, viabilidade em `docs/MOVE/FEASIBILITY.md`.
-  Servo permanece 590/36 com `third_party/` limpo. ADRs 0015 (custo aberto)
-  e 0016 (autoridade mantida no Rust).
+  O controlador foi portado para `packages/react/src/window-drag.ts`, usado por
+  `WindowFrame` e pelo hook `useMoveDrag`; provas com `foot` real minimal e
+  from-scratch: 12 amostras, offset 0,00 px, zero configures. Servo permanece
+  590/36 com `third_party/` limpo. ADRs 0015 (custo aberto) e 0016 (autoridade
+  mantida no Rust).
 - **P1 = CONCLUÍDO (2026-12-09, aceite visual aprovado):** `shell-ui` React/iife, `shellkitd --desktop <dist>`, welcome offline, 84 apps XDG reais, `foot` composto em `<WindowSurface>` nos três shells (`shell-ui`, `minimal`, `from-scratch`), RPCs tokenizados, emergência Ctrl+Shift+U, restart real com reidratação e cliente preservado. Corrigidos: `process.env.NODE_ENV` nos bundles Vite, asserções tipadas com `JSValue` (o Servo devolve `Boolean(true)`) e seletor `selWindows` instável que causava React #185. Gates finais VERDES: fmt, clippy, testes Rust/JS, sdk-ci, ledger 256 ok/0 falhas, no-readback estático + runtime com controle negativo; CI remoto `js-sdk.yml` `success` no SHA `371d69d` (run 48233406618); evidência e capturas em `docs/evidence/P1/`, relatório em `docs/P1/REPORT.md`.
 - **Trilha JS SDK-DX v2 = CONCLUÍDA (2026-12-08):** ADR-0014 emendado; tipos de
   domínio gerados pelo ts-rs; catálogo A–I com 117 capacidades imperativas e 23

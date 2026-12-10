@@ -170,6 +170,10 @@ Limitações observadas:
 ## Move/resize (validados em 2026-12-10)
 
 - `npm --prefix crates/shellkitd/shell-ui run build` · gera o IIFE usado pela prova.
+- `SHELLKIT_DESKTOP=<dist> bash tools/evidence/move-proof.sh minimal` · prova
+  o drag no componente compartilhado (`WindowFrame`/`useMoveDrag`) usando o
+  bundle informado; funciona para `examples/minimal/dist` e
+  `examples/from-scratch/dist`.
 - `bash tools/evidence/move-proof.sh control|transform|handoff|resize` · executa
   `shellkitd` com `SHELLKIT_PROOF=move`, cliente Wayland real, 40 amostras e
   grava log + exit code em `docs/evidence/MOVE/`; `SHELLKIT_MOVE_SAMPLES`

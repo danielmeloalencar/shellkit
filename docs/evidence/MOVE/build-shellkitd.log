@@ -13,6 +13,43 @@ warning: unused import: `CustomTrace`
    |         ^^^^^^^^^^^
 
 warning: `servo-script-bindings` (lib) generated 2 warnings (run `cargo fix --lib -p servo-script-bindings` to apply 1 suggestion)
+warning: unused variable: `request_id`
+   --> third_party/servo/components/net/http_loader.rs:548:5
+    |
+548 |     request_id: Option<&Uuid>,
+    |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_request_id`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `devtools_bytes`
+   --> third_party/servo/components/net/http_loader.rs:764:5
+    |
+764 |     devtools_bytes: Option<StdArc<Mutex<Vec<u8>>>>,
+    |     ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_devtools_bytes`
+
+warning: unused variable: `context`
+   --> third_party/servo/components/net/fetch/methods.rs:927:5
+    |
+927 |     context: &FetchContext,
+    |     ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_context`
+
+warning: unused variable: `msg`
+    --> third_party/servo/components/net/http_loader.rs:2241:27
+     |
+2241 |     let (response_stream, msg) = match &request.mode {
+     |                           ^^^ help: if this is intentional, prefix it with an underscore: `_msg`
+
+warning: field `devtools_sender` is never read
+   --> third_party/servo/components/net/resource_thread.rs:761:5
+    |
+760 | pub struct CoreResourceManager {
+    |            ------------------- field in this struct
+761 |     devtools_sender: Option<crossbeam_channel::Sender<DevtoolsMessage>>,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `servo-net` (lib) generated 5 warnings (run `cargo fix --lib -p servo-net` to apply 4 suggestions)
 warning: unused import: `ObjectValue`
   --> third_party/servo/components/script/dom/console.rs:23:36
    |
@@ -396,43 +433,6 @@ warning: this lint expectation is unfulfilled
     |              ^^^^^^^^^^^^^^^^^^^^
 
 warning: `servo-script` (lib) generated 51 warnings (run `cargo fix --lib -p servo-script` to apply 34 suggestions)
-warning: unused variable: `request_id`
-   --> third_party/servo/components/net/http_loader.rs:548:5
-    |
-548 |     request_id: Option<&Uuid>,
-    |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_request_id`
-    |
-    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-
-warning: unused variable: `devtools_bytes`
-   --> third_party/servo/components/net/http_loader.rs:764:5
-    |
-764 |     devtools_bytes: Option<StdArc<Mutex<Vec<u8>>>>,
-    |     ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_devtools_bytes`
-
-warning: unused variable: `context`
-   --> third_party/servo/components/net/fetch/methods.rs:927:5
-    |
-927 |     context: &FetchContext,
-    |     ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_context`
-
-warning: unused variable: `msg`
-    --> third_party/servo/components/net/http_loader.rs:2241:27
-     |
-2241 |     let (response_stream, msg) = match &request.mode {
-     |                           ^^^ help: if this is intentional, prefix it with an underscore: `_msg`
-
-warning: field `devtools_sender` is never read
-   --> third_party/servo/components/net/resource_thread.rs:761:5
-    |
-760 | pub struct CoreResourceManager {
-    |            ------------------- field in this struct
-761 |     devtools_sender: Option<crossbeam_channel::Sender<DevtoolsMessage>>,
-    |     ^^^^^^^^^^^^^^^
-    |
-    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-warning: `servo-net` (lib) generated 5 warnings (run `cargo fix --lib -p servo-net` to apply 4 suggestions)
 warning: fields `stack_ptrs` and `count` are never read
   --> third_party/servo/components/background_hang_monitor/sampler.rs:27:5
    |
@@ -489,4 +489,4 @@ warning: variable does not need to be mutable
 
 warning: `servo` (lib) generated 1 warning (run `cargo fix --lib -p servo` to apply 1 suggestion)
    Compiling shellkitd v0.1.0 (/home/daniel/shellkit/crates/shellkitd)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.01s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.39s

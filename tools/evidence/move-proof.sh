@@ -4,7 +4,7 @@ set -uo pipefail
 
 mode="${1:?uso: bash tools/evidence/move-proof.sh control|transform|handoff|resize}"
 case "$mode" in
-  control|transform|handoff|resize) ;;
+  control|transform|handoff|resize|minimal) ;;
   *) printf 'modo inválido: %s\n' "$mode" >&2; exit 2 ;;
 esac
 
@@ -32,7 +32,7 @@ if [[ -n "$hold_commit" ]]; then cmd+=(SHELLKIT_HOLD_COMMIT=1); fi
 
 timeout 180s "${cmd[@]}" \
   "$root/.target/debug/shellkitd" nested \
-    --desktop "$root/crates/shellkitd/shell-ui/dist" \
+    --desktop "${SHELLKIT_DESKTOP:-$root/crates/shellkitd/shell-ui/dist}" \
     >"$out/$mode.log" 2>&1
 status=$?
 printf '%s\n' "$status" >"$out/$mode-exit.txt"

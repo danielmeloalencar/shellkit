@@ -60,6 +60,18 @@ Runs scriptadas ignoram motion/button do host (`SHELLKIT_IGNORE_HOST_POINTER=1`)
 - Stretch visual da caixa antes de novo commit do cliente, com cliente real retendo commits.
 - Gates: fmt, clippy escopo, testes Rust, ledger 267 ok/0 falhas, no-readback estático+runtime, sdk-ci e os dois examples, todos exit 0.
 
+## Porte para os examples compartilhados
+
+O controlador foi movido para `packages/react/src/window-drag.ts` e ligado ao
+componente opcional `WindowFrame` e ao hook público `useMoveDrag`. Assim o
+`examples/minimal` (`WindowWithFrame`) e o `examples/from-scratch` (`MyFrame`)
+usam o mesmo drag do `shell-ui`, sem duplicar a lógica.
+
+Prova automatizada com `foot` real e input do host isolado: 12 amostras em cada
+example, offset máximo **0,00 px**, geometria final 196×160/400×280 e nenhum
+configure de move. Evidência em `docs/evidence/MOVE/minimal.json`,
+`from-scratch.json`, `minimal.log` e `from-scratch.log`.
+
 ## NÃO VERIFICADO / fora do escopo
 
 - Reflow interno do Servo: não há marcador runtime; o que é medido é zero escrita de geometria CSS no caminho A e escrita/custo no caminho B.
