@@ -31,6 +31,7 @@ só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
 */
 
 mod apps;
+mod metrics;
 mod windows;
 
 use std::cell::{Cell, RefCell};
@@ -40,7 +41,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use apps::AppCatalog;
 use cursor_icon::CursorIcon;
@@ -89,6 +90,13 @@ static START: OnceLock<Instant> = OnceLock::new();
 
 fn ts() -> u128 {
     START.get().map(|t| t.elapsed().as_millis()).unwrap_or(0)
+}
+
+fn current_time_ns() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos() as u64
 }
 
 fn configure_stats_json(stats: shellkit_compositor::ConfigureStats) -> serde_json::Value {
@@ -415,6 +423,7 @@ struct Shell {
     input_serial: u32,
     frames_presented: u64,
     last_submit: Option<Instant>,
+    metrics: Arc<metrics::MetricsCollector>,
     published_this_frame: Vec<(String, u64)>,
     pending_events: Vec<shellkit_protocol::ShellEvent>,
     state_dirty: bool,
@@ -657,6 +666,20 @@ impl Shell {
                 // WebView antes do pump, para cursor e janela compartilharem
                 // a apresentação.
                 self.pending_pointer = Some(output);
+                // Métricas M4: registra offset cursor-titlebar durante arraste interativo
+                if let Some(grab) = &self.interactive_grab {
+                    if let Some(window) = self.model.get(&grab.id) {
+                        let titlebar_x = window.rect.x;
+                        let titlebar_y = window.rect.y;
+                        self.metrics.record_drag_offset(0, metrics::DragOffsetSample {
+                            cursor_x: output.x,
+                            cursor_y: output.y,
+                            titlebar_x,
+                            titlebar_y,
+                            output_id: 0,
+                        });
+                    }
+                }
                 let route = if self.interactive_grab.is_some() {
                     PointerRoute::WebView { output }
                 } else {
@@ -794,6 +817,15 @@ impl Shell {
                 );
             }
             GlobalAction::Workspace(n) => log!("[p1] workspace {n} (P1: workspace único)"),
+            GlobalAction::VTSwitch(vt) => {
+                log!("[p1] VT switch solicitado para VT{vt}");
+                // Em modo aninhado (winit), não temos controle de VT real.
+                // Em sessão DRM real (M4), isto deve cooperar com libseat:
+                // - Pausar renderização
+                // - Liberar DRM master
+                // - Notificar seatd
+                // Por enquanto, apenas loga.
+            }
         }
     }
 
@@ -1374,9 +1406,14 @@ impl Shell {
             drop(fb);
         }
         let damage_all = [Rectangle::from_size(self.backend.window_size())];
+        let present_ns = current_time_ns();
         self.backend.submit(Some(&damage_all)).expect("submit");
         self.last_submit = Some(Instant::now());
         self.frames_presented += 1;
+        // Métricas M4: registra present para jitter vs vblank
+        // No modo nested (winit), não temos vblank real; usamos o frame clock como referência.
+        let target_vblank_ns = present_ns; // Placeholder: no DRM real, viria do page flip event
+        self.metrics.record_present(0, target_vblank_ns, present_ns);
         self.sync_cursor();
         self.router.begin_frame(self.frames_presented);
 
@@ -2657,6 +2694,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build();
 
     let output_size = (window_size.w as f64, window_size.h as f64);
+    // Métricas DRM para M4 (60 Hz = 16.67ms = 16_666_667 ns)
+    let metrics = Arc::new(metrics::MetricsCollector::new(16_666_667));
     let mut shell = Shell {
         backend,
         winit_evt,
@@ -2695,6 +2734,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         restart_count: 0,
         quit: false,
         children: Vec::new(),
+        metrics,
     };
     shell.shell_state.set_snapshot(shell.root_snapshot());
 
@@ -2817,6 +2857,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             while !shell.quit {
                 shell.frame_once();
             }
+            // Métricas M4: loga resumo ao encerrar
+            shell.metrics.log_summary();
+            // Também salva JSON no log para análise posterior
+            log!("[p1] metrics_json={}", shell.metrics.to_json());
             log!("[p1] encerrado frames={}", shell.frames_presented);
         }
     }

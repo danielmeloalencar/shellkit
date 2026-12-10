@@ -126,6 +126,9 @@ pub enum GlobalAction {
     RestartShell,
     ShowEmergencyUi,
     Workspace(u8),
+    /// Solicita troca de VT (ex.: Ctrl+Alt+F2). O compositor deve cooperar
+    /// com libseat/logind para liberar o DRM master e pausar a renderização.
+    VTSwitch(u8),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -200,6 +203,24 @@ impl Default for InputRouter {
             ),
             GlobalAction::ShowEmergencyUi,
         );
+        // VT switching: Ctrl+Alt+F2..F7 (evdev 60..65).
+        // Nota: no kernel/logind, Ctrl+Alt+F* troca VT diretamente.
+        // Estes atalhos servem para o compositor cooperar (pausar, liberar DRM master)
+        // quando a troca ocorre via libseat. Em modo aninhado (winit), não têm efeito.
+        for vt in 2..=7u8 {
+            let key = 58 + vt as u32; // F1=59, F2=60, ...
+            router.shortcuts.insert(
+                Shortcut::new(
+                    key,
+                    KeyModifiers {
+                        ctrl: true,
+                        alt: true,
+                        ..KeyModifiers::default()
+                    },
+                ),
+                GlobalAction::VTSwitch(vt),
+            );
+        }
         router
     }
 }

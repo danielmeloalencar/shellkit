@@ -2048,6 +2048,7 @@ impl Harness {
                 );
             }
             GlobalAction::Workspace(n) => say!("[s6] workspace {n}"),
+            GlobalAction::VTSwitch(vt) => say!("[s6] VT switch solicitado para VT{vt}"),
         }
     }
 
