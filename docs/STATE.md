@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-10 (UTC) · Sessão: 17 (**SPIKE DE MOVE CONCLUÍDO**: GO para A, NO-GO para B; ADR-0015 e ADR-0016; próxima tarefa = M4)
+Atualizado: 2026-12-10 (UTC) · Sessão: 18 (**MOVE CORRIGIDO**: offset 0 em arraste rápido, throttle RPC, cursor in-scene, display-list instrumentado; gates verdes; próxima tarefa = M4)
 
 ## Tarefa atual
 
@@ -29,24 +29,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
-- **SPIKE DE MOVE = CONCLUÍDO (2026-12-10, GO para A):** titlebar React com
-  `translate3d` e ponteiro capturado, push antes do pump, `x/y` sem configure,
-  `xdg_toplevel.move/resize` com validação de serial/leave sem release e mesmo
-  controlador, pacing de configure e stretch antes do commit do cliente.
-  Titlebar medida pela web via `windows.setTitlebarHeight` (o Rust não fixa
-  altura). Cliente Wayland real e input do host isolado nas provas.
-  Números: A p50/p95=4,94/5,35 ms, handoff 4,87/5,72 ms, offset 0 px;
-  B p50/p95=15,85/17,45 ms, 82 escritas de layout e 41 configures → reprovado.
-  Gates VERDES: fmt, clippy escopo, testes Rust, ledger 267 ok/0 falhas,
-  no-readback estático+runtime com controle negativo, sdk-ci, examples
-  `minimal`/`from-scratch`, quatro provas com exit 0. Evidência em
-  `docs/evidence/MOVE/`, relatório em `docs/MOVE/REPORT.md`, arquitetura em
-  `docs/architecture/WINDOW-MOVE.md`, viabilidade em `docs/MOVE/FEASIBILITY.md`.
-  O controlador foi portado para `packages/react/src/window-drag.ts`, usado por
-  `WindowFrame` e pelo hook `useMoveDrag`; provas com `foot` real minimal e
-  from-scratch: 12 amostras, offset 0,00 px, zero configures. Servo permanece
-  590/36 com `third_party/` limpo. ADRs 0015 (custo aberto) e 0016 (autoridade
-  mantida no Rust).
+- **MOVE CORRIGIDO (2026-12-10, sessão 18):** offset zero mantido em arraste
+  rápido (passo 20×13 px, 12 amostras: offset 0,00 px, p95 6,41 ms); 40
+  amostras (passo 20×13 px): offset 0,00 px, p95 5,90 ms. Throttle RPC a ~60 Hz
+  no SDK (`window-drag.ts`, `shell-ui`): visual local imediato por `translate3d`,
+  RPC só uma por frame, commit final no release. Cursor nativo ocultado no
+  nested (`set_cursor_visible(false)`) e cursor software desenhado na mesma
+  cena Web (`pointer.position` pushado antes do pump). Contador de display lists
+  instaladas durante o drag: 102 listas em 40 amostras (não "sem reflow
+  interno" — custo interno do Servo permanece NÃO VERIFICADO). Gates verdes:
+  fmt, clippy escopo (lib+bin), testes Rust (21 pass), ledger 268 ok/0 falhas,
+  no-readback estático, sdk-ci (core+React+examples), examples `minimal` e
+  `from-scratch` buildados. Evidência em `docs/evidence/MOVE/transform.json`
+  (velocidade, bins, epochs). Servo 590/36 sem novo patch.
 - **P1 = CONCLUÍDO (2026-12-09, aceite visual aprovado):** `shell-ui` React/iife, `shellkitd --desktop <dist>`, welcome offline, 84 apps XDG reais, `foot` composto em `<WindowSurface>` nos três shells (`shell-ui`, `minimal`, `from-scratch`), RPCs tokenizados, emergência Ctrl+Shift+U, restart real com reidratação e cliente preservado. Corrigidos: `process.env.NODE_ENV` nos bundles Vite, asserções tipadas com `JSValue` (o Servo devolve `Boolean(true)`) e seletor `selWindows` instável que causava React #185. Gates finais VERDES: fmt, clippy, testes Rust/JS, sdk-ci, ledger 256 ok/0 falhas, no-readback estático + runtime com controle negativo; CI remoto `js-sdk.yml` `success` no SHA `371d69d` (run 48233406618); evidência e capturas em `docs/evidence/P1/`, relatório em `docs/P1/REPORT.md`.
 - **Trilha JS SDK-DX v2 = CONCLUÍDA (2026-12-08):** ADR-0014 emendado; tipos de
   domínio gerados pelo ts-rs; catálogo A–I com 117 capacidades imperativas e 23
