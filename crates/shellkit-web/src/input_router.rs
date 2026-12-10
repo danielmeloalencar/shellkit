@@ -148,6 +148,8 @@ pub struct PlacementStats {
 #[derive(Debug)]
 pub struct InputRouter {
     windows: Vec<LogicalWindow>,
+    /// Altura do chrome da web, medida pela página; a área abaixo dela é do cliente.
+    titlebar_heights: HashMap<String, f64>,
     placements: HashMap<String, SurfacePlacement>,
     current_frame: u64,
     focused_client: Option<String>,
@@ -162,6 +164,7 @@ impl Default for InputRouter {
     fn default() -> Self {
         let mut router = Self {
             windows: Vec::new(),
+            titlebar_heights: HashMap::new(),
             placements: HashMap::new(),
             current_frame: 0,
             focused_client: None,
@@ -236,6 +239,20 @@ impl InputRouter {
             self.focused_client = None;
             self.webview_focused = true;
         }
+    }
+
+    /// A web mede a titlebar; o Rust não fixa altura.
+    /// Essa área fica no WebView; o restante da geometria lógica vai ao cliente.
+    pub fn set_titlebar_height(&mut self, id: &str, height: f64) -> Result<(), String> {
+        if !height.is_finite() || height < 0.0 {
+            return Err("altura de chrome inválida".to_string());
+        }
+        self.titlebar_heights.insert(id.to_string(), height);
+        Ok(())
+    }
+
+    pub fn clear_titlebar_height(&mut self, id: &str) {
+        self.titlebar_heights.remove(id);
     }
 
     pub fn set_geometry(&mut self, id: &str, rect: LogicalRect) -> Result<(), String> {
@@ -336,6 +353,14 @@ impl InputRouter {
                     };
                 }
             } else if window.rect.contains(output) {
+                let chrome = self
+                    .titlebar_heights
+                    .get(&window.id)
+                    .copied()
+                    .unwrap_or(0.0);
+                if output.y < window.rect.y + chrome {
+                    return PointerRoute::WebView { output };
+                }
                 let local = window.rect.local(output);
                 return PointerRoute::Client {
                     window_id: window.id.clone(),
@@ -378,6 +403,13 @@ impl InputRouter {
             }
         }
         route
+    }
+
+    /// Transfere um press já existente para o grab interativo do shellkitd.
+    /// Os botões físicos continuam registrados até o release; apenas o alvo do
+    /// grab implícito é removido, sem sintetizar eventos para o cliente.
+    pub fn clear_pointer_grab(&mut self) {
+        self.pointer_grab = None;
     }
 
     fn route_to_grabbed(&self, route: PointerRoute, output: OutputPoint) -> PointerRoute {
@@ -539,6 +571,22 @@ mod tests {
         assert!(matches!(
             router.pointer_motion(OutputPoint::new(520.0, 360.0)),
             PointerRoute::WebView { .. }
+        ));
+    }
+
+    #[test]
+    fn titlebar_medida_pela_web_fica_no_webview() {
+        let mut router = router();
+        router
+            .set_titlebar_height("client", 24.0)
+            .expect("altura válida");
+        assert!(matches!(
+            router.pointer_motion(OutputPoint::new(100.0, 70.0)),
+            PointerRoute::WebView { .. }
+        ));
+        assert!(matches!(
+            router.pointer_motion(OutputPoint::new(100.0, 100.0)),
+            PointerRoute::Client { .. }
         ));
     }
 

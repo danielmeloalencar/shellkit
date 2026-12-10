@@ -17,6 +17,7 @@
 
 use std::io::Write;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
 use smithay::backend::allocator::Format;
@@ -47,7 +48,7 @@ use smithay::wayland::selection::data_device::{
 };
 use smithay::wayland::selection::SelectionHandler;
 use smithay::wayland::shell::xdg::{
-    PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
+    Configure, PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
     XdgToplevelSurfaceData,
 };
 use smithay::wayland::shm::{ShmHandler, ShmState};
@@ -76,6 +77,29 @@ pub enum Event {
         surface: WlSurface,
         app_id: Option<String>,
     },
+    MoveRequest {
+        surface: WlSurface,
+        serial: Serial,
+    },
+    ResizeRequest {
+        surface: WlSurface,
+        serial: Serial,
+        edges: xdg_toplevel::ResizeEdge,
+    },
+}
+
+const MAX_CONFIGURES_IN_FLIGHT: usize = 3;
+const CONFIGURE_ACK_TIMEOUT: Duration = Duration::from_millis(500);
+
+/// Telemetria do pacing de configure; não inclui commits nem apresentação.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigureStats {
+    pub sent: u64,
+    pub acked: u64,
+    pub coalesced: u64,
+    pub timeouts: u64,
+    pub max_in_flight: usize,
+    pub in_flight: usize,
 }
 
 /// Buffer importado de um commit, pronto para publicar como imagem externa.
@@ -94,6 +118,30 @@ struct ToplevelRec {
     surface: WlSurface,
     toplevel: ToplevelSurface,
     commit_count: u64,
+    configures_in_flight: Vec<Serial>,
+    oldest_configure_at: Option<Instant>,
+    configure_stats: ConfigureStats,
+}
+
+impl ToplevelRec {
+    fn track_configure(&mut self, serial: Serial) {
+        if self.configures_in_flight.is_empty() {
+            self.oldest_configure_at = Some(Instant::now());
+        }
+        self.configures_in_flight.push(serial);
+        self.configure_stats.sent += 1;
+        self.configure_stats.in_flight = self.configures_in_flight.len();
+        self.configure_stats.max_in_flight = self
+            .configure_stats
+            .max_in_flight
+            .max(self.configures_in_flight.len());
+    }
+
+    fn send_pending_configure(&mut self) -> Option<Serial> {
+        let serial = self.toplevel.send_pending_configure()?;
+        self.track_configure(serial);
+        Some(serial)
+    }
 }
 
 #[derive(Default)]
@@ -156,6 +204,9 @@ impl XdgShellHandler for State {
             surface: wl.clone(),
             toplevel: surface,
             commit_count: 0,
+            configures_in_flight: Vec::new(),
+            oldest_configure_at: None,
+            configure_stats: ConfigureStats::default(),
         });
         self.events.push(Event::ToplevelNew { surface: wl });
         // O configure inicial (geometria autoritativa) é decisão do shellkitd,
@@ -183,6 +234,46 @@ impl XdgShellHandler for State {
             surface: wl,
             app_id,
         });
+    }
+
+    fn move_request(&mut self, surface: ToplevelSurface, _seat: wl_seat::WlSeat, serial: Serial) {
+        self.events.push(Event::MoveRequest {
+            surface: surface.wl_surface().clone(),
+            serial,
+        });
+    }
+
+    fn resize_request(
+        &mut self,
+        surface: ToplevelSurface,
+        _seat: wl_seat::WlSeat,
+        serial: Serial,
+        edges: xdg_toplevel::ResizeEdge,
+    ) {
+        self.events.push(Event::ResizeRequest {
+            surface: surface.wl_surface().clone(),
+            serial,
+            edges,
+        });
+    }
+
+    fn ack_configure(&mut self, surface: WlSurface, configure: Configure) {
+        let Configure::Toplevel(configure) = configure else {
+            return;
+        };
+        let Some(rec) = self.toplevels.iter_mut().find(|rec| rec.surface == surface) else {
+            return;
+        };
+        rec.configures_in_flight
+            .retain(|serial| *serial > configure.serial);
+        rec.configure_stats.acked += 1;
+        rec.configure_stats.in_flight = rec.configures_in_flight.len();
+        if rec.configures_in_flight.is_empty() {
+            rec.oldest_configure_at = None;
+        }
+        if rec.configures_in_flight.len() < MAX_CONFIGURES_IN_FLIGHT {
+            rec.send_pending_configure();
+        }
     }
 
     fn new_popup(&mut self, _surface: PopupSurface, _positioner: PositionerState) {}
@@ -392,8 +483,31 @@ impl Compositor {
         self.display
             .dispatch_clients(&mut self.state)
             .map_err(|err| format!("dispatch_clients: {err}"))?;
+        self.drain_configure_timeouts();
         let _ = self.display.flush_clients();
         Ok(())
+    }
+
+    fn drain_configure_timeouts(&mut self) {
+        for rec in &mut self.state.toplevels {
+            let expired = rec.configures_in_flight.len() >= MAX_CONFIGURES_IN_FLIGHT
+                && rec
+                    .oldest_configure_at
+                    .is_some_and(|sent| sent.elapsed() >= CONFIGURE_ACK_TIMEOUT);
+            if !expired {
+                continue;
+            }
+            rec.configures_in_flight.clear();
+            rec.oldest_configure_at = None;
+            rec.configure_stats.in_flight = 0;
+            rec.configure_stats.timeouts += 1;
+            rec.send_pending_configure();
+            log!(
+                "[comp] configure-timeout surface={:?} timeouts={}",
+                rec.surface.id(),
+                rec.configure_stats.timeouts
+            );
+        }
     }
 
     pub fn flush(&mut self) {
@@ -431,7 +545,7 @@ impl Compositor {
         let Some(rec) = self
             .state
             .toplevels
-            .iter()
+            .iter_mut()
             .find(|rec| &rec.surface == surface)
         else {
             return false;
@@ -454,8 +568,24 @@ impl Compositor {
                 state.states.unset(xdg_toplevel::State::Maximized);
             }
         });
-        rec.toplevel.send_configure();
+        if rec.configures_in_flight.len() < MAX_CONFIGURES_IN_FLIGHT {
+            let serial = rec.toplevel.send_configure();
+            rec.track_configure(serial);
+        } else {
+            // `server_pending` do Smithay é único: cada chamada substitui o
+            // estado ainda não enviado, portanto o mais novo vence sem fila
+            // crescente. O dreno acontece em ack_configure ou no timeout.
+            rec.configure_stats.coalesced += 1;
+        }
         true
+    }
+
+    pub fn configure_stats(&self, surface: &WlSurface) -> Option<ConfigureStats> {
+        self.state
+            .toplevels
+            .iter()
+            .find(|rec| &rec.surface == surface)
+            .map(|rec| rec.configure_stats)
     }
 
     /// Pede o fechamento ao cliente (xdg_toplevel.close); ele decide sair.
