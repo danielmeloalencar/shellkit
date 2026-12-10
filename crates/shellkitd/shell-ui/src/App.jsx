@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   WindowSurface,
   useApps,
@@ -6,6 +6,23 @@ import {
   useShell,
   useWindows,
 } from "@shellkit/react";
+
+const moveControllers = new Map();
+
+function moveStats() {
+  return (window.__shellkitMoveStats ??= {
+    seq: 0,
+    transformWrites: 0,
+    layoutWrites: 0,
+    rpcSent: 0,
+    handoffs: 0,
+    captureErrors: 0,
+    titlebarErrors: 0,
+    rpcErrors: 0,
+    resizeUnsupported: 0,
+    last: null,
+  });
+}
 
 function EmergencyOverlay() {
   const shell = useShell();
@@ -44,20 +61,127 @@ function EmergencyOverlay() {
 }
 
 function ClientWindow({ window: w }) {
-  const { focus, close, minimize, maximize } = useWindows();
+  const { focus, close, minimize, maximize, setGeometry } = useWindows();
+  const shell = useShell();
   const g = w.geometry;
+  const articleRef = useRef(null);
+  const headerRef = useRef(null);
+  const dragRef = useRef(null);
+  const geometryRef = useRef(g);
+  geometryRef.current = g;
+  const [drag, setDrag] = useState(null);
+  const transformDrag = drag?.mode === "transform";
+
+  useLayoutEffect(() => {
+    const height = headerRef.current?.getBoundingClientRect().height ?? 0;
+    void shell
+      .rpc("windows.setTitlebarHeight", { id: w.id, height })
+      .catch(() => {
+        moveStats().titlebarErrors += 1;
+      });
+  }, [shell, w.id]);
+
+  function beginMove(x, y, pointerId, capture) {
+    if (dragRef.current) return;
+    const start = { ...geometryRef.current };
+    const next = {
+      pointerId, startX: x, startY: y, start, latest: start,
+      ending: false, mode: window.__shellkitMoveControl ? "control" : "transform",
+    };
+    dragRef.current = next;
+    setDrag(next);
+    if (capture) {
+      try {
+        articleRef.current.setPointerCapture(pointerId);
+      } catch {
+        moveStats().captureErrors += 1;
+      }
+    } else {
+      moveStats().handoffs += 1;
+      try {
+        articleRef.current.setPointerCapture(pointerId);
+      } catch {
+        moveStats().captureErrors += 1;
+      }
+    }
+  }
+
+  function moveTo(x, y) {
+    const current = dragRef.current;
+    if (!current || current.ending) return;
+    const dx = x - current.startX;
+    const dy = y - current.startY;
+    const latest = { ...current.start, x: current.start.x + dx, y: current.start.y + dy };
+    current.latest = latest;
+    const stats = moveStats();
+    stats.seq += 1;
+    stats.last = { x, y, dx, dy, mode: current.mode };
+    if (current.mode === "transform") {
+      articleRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      stats.transformWrites += 1;
+    } else {
+      // Controle A/B do caminho legado: geometria CSS + configure a cada RPC.
+      articleRef.current.style.left = `${latest.x}px`;
+      articleRef.current.style.top = `${latest.y}px`;
+      stats.layoutWrites += 2;
+    }
+    stats.rpcSent += 1;
+    void setGeometry(w.id, latest).catch(() => { stats.rpcErrors += 1; });
+  }
+
+  function endMove(x, y) {
+    const current = dragRef.current;
+    if (!current || current.ending) return;
+    moveTo(x, y);
+    current.ending = true;
+    if (current.mode === "control") {
+      dragRef.current = null;
+      setDrag(null);
+    } else {
+      setDrag({ ...current });
+    }
+  }
+
+  useEffect(() => {
+    moveControllers.set(w.id, ({ x, y, pointerId }) => beginMove(x, y, pointerId, false));
+    return () => { if (moveControllers.has(w.id)) moveControllers.delete(w.id); };
+  });
+
+  useEffect(() => {
+    if (!drag?.ending || drag.mode !== "transform") return;
+    const final = drag.latest;
+    if (g.x === final.x && g.y === final.y && g.width === final.width && g.height === final.height) {
+      dragRef.current = null;
+      setDrag(null);
+    }
+  }, [g.x, g.y, g.width, g.height, drag]);
+
   return (
     <article
+      ref={articleRef}
       data-shellkit-window={w.id}
       onPointerDown={() => void focus(w.id)}
+      onPointerMove={(event) => moveTo(event.clientX, event.clientY)}
+      onPointerUp={(event) => endMove(event.clientX, event.clientY)}
+      onPointerCancel={(event) => endMove(event.clientX, event.clientY)}
       style={{
-        position: "absolute", left: g.x, top: g.y, width: g.width, height: g.height,
+        position: "absolute", left: transformDrag ? drag.start.x : g.x, top: transformDrag ? drag.start.y : g.y,
+        width: g.width, height: g.height, transform: transformDrag ? undefined : "none",
         zIndex: w.z, display: w.minimized ? "none" : "flex", flexDirection: "column",
         overflow: "hidden", border: w.focused ? "1px solid #67e8f9" : "1px solid #334155",
         borderRadius: 8, background: "#000", boxShadow: "0 18px 50px #0008",
+        willChange: transformDrag ? "transform" : undefined,
       }}
     >
-      <header style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 8px", background: "#172033", fontSize: 12 }}>
+      <header
+        ref={headerRef}
+        data-shellkit-titlebar={w.id}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || event.target.tagName === "BUTTON") return;
+          beginMove(event.clientX, event.clientY, event.pointerId, true);
+        }}
+        style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 8px", background: "#172033", fontSize: 12, cursor: drag ? "grabbing" : "grab", touchAction: "none" }}
+      >
         <span style={{ flex: 1 }}>{w.title ?? w.appId ?? w.id}</span>
         <button aria-label="minimizar" onClick={() => void minimize(w.id)}>−</button>
         <button aria-label="maximizar" onClick={() => void maximize(w.id, !w.maximized)}>□</button>
@@ -77,6 +201,21 @@ export default function App() {
   const { apps, all, status: appsStatus, launch } = useApps({ query });
   const audio = useAudio();
   const [launchError, setLaunchError] = useState("");
+  const lastResize = useRef("");
+  useEffect(() => {
+    const offMove = shell.onDomain("windows.moveRequest", (payload) => {
+      if (payload?.id) moveControllers.get(payload.id)?.(payload);
+    });
+    const offResize = shell.onDomain("windows.resizeRequest", (payload) => {
+      // Um mesmo press pode reaparecer na fila de domínio; só contamos uma vez.
+      const key = `${payload?.id}:${payload?.x}:${payload?.y}:${payload?.pointerId}`;
+      if (lastResize.current === key) return;
+      lastResize.current = key;
+      // Handoff compartilhado, mas resize não é aplicado pela UI nesta tarefa.
+      moveStats().resizeUnsupported += 1;
+    });
+    return () => { offMove(); offResize(); };
+  }, [shell]);
   const visibleApps = useMemo(
     () => [...apps].sort((a, b) => Number(b.id === "foot") - Number(a.id === "foot")).slice(0, 24),
     [apps],
