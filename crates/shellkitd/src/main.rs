@@ -145,6 +145,7 @@ struct InteractiveGrab {
 struct ShellDelegate {
     load_status: Cell<Option<LoadStatus>>,
     installed_epoch: Cell<u32>,
+    installed_epoch_count: Cell<u64>,
     cursor: Cell<Cursor>,
     crashed: Cell<bool>,
     navigation_denied: Cell<u64>,
@@ -153,6 +154,8 @@ struct ShellDelegate {
 impl WebViewDelegate for ShellDelegate {
     fn notify_display_list_installed(&self, _webview: WebView, epoch: u32) {
         self.installed_epoch.set(epoch);
+        self.installed_epoch_count
+            .set(self.installed_epoch_count.get() + 1);
     }
 
     fn notify_new_frame_ready(&self, webview: WebView) {
@@ -405,6 +408,7 @@ struct Shell {
     repeat_key: Option<(u32, KeyModifiers)>,
     repeat_next: Instant,
     last_pointer: Option<OutputPoint>,
+    pending_pointer: Option<OutputPoint>,
     interactive_grab: Option<InteractiveGrab>,
     // Somente a prova A/B liga o comportamento legado de configurar x/y.
     legacy_move_configure: bool,
@@ -649,6 +653,10 @@ impl Shell {
             HostInput::Motion { x, y } => {
                 let output = OutputPoint::new(x, y);
                 self.last_pointer = Some(output);
+                // Mesma amostra de ponteiro que move a janela: publicada no
+                // WebView antes do pump, para cursor e janela compartilharem
+                // a apresentação.
+                self.pending_pointer = Some(output);
                 let route = if self.interactive_grab.is_some() {
                     PointerRoute::WebView { output }
                 } else {
@@ -891,6 +899,9 @@ impl Shell {
     }
 
     fn sync_cursor(&self) {
+        // Cursor em cena: no nested o cursor nativo é sempre oculto e a textura
+        // web é a única apresentação visível. O DRM pode adotar um plane sincronizado.
+        self.backend.window().set_cursor_visible(false);
         let cursor = self.delegate.cursor.get();
         let window = self.backend.window();
         if let Cursor::None = cursor {
@@ -1167,6 +1178,13 @@ impl Shell {
     }
 
     fn push_web_events(&mut self) {
+        if let Some(point) = self.pending_pointer.take() {
+            let event = self.shell_state.push_event(
+                "pointer.position",
+                serde_json::json!({ "x": point.x, "y": point.y }),
+            );
+            self.pending_events.push(event);
+        }
         if self.state_dirty {
             self.state_dirty = false;
             let snapshot = self.root_snapshot();
@@ -1656,13 +1674,18 @@ impl Shell {
             return Ok(());
         }
 
+        let epoch_before_drag = self.delegate.installed_epoch_count.get();
         let grab_offset = OutputPoint::new(pointer_start.x - start.x, pointer_start.y - start.y);
         let mut latencies = Vec::new();
         let mut offsets = Vec::new();
+        let mut velocities = Vec::new();
+        let mut prior_point = pointer_start;
+        let mut prior_injected: Option<Instant> = None;
         let mut final_point = pointer_start;
         for index in 1..=samples {
-            let dx = index as f64 * 3.0;
-            let dy = index as f64 * 2.0;
+            let fast_step = 20.0;
+            let dx = index as f64 * fast_step;
+            let dy = index as f64 * fast_step * 0.65;
             let point = OutputPoint::new(pointer_start.x + dx, pointer_start.y + dy);
             final_point = point;
             let injected = Instant::now();
@@ -1699,6 +1722,18 @@ impl Shell {
             };
             latencies.push(latency);
             offsets.push(offset);
+            let moved = (point.x - prior_point.x).hypot(point.y - prior_point.y);
+            let elapsed = prior_injected
+                .map(|prior| injected.duration_since(prior).as_secs_f64())
+                .unwrap_or(0.0);
+            let velocity = if elapsed > 0.0 {
+                moved.abs() / elapsed
+            } else {
+                0.0
+            };
+            velocities.push(velocity);
+            prior_point = point;
+            prior_injected = Some(injected);
         }
         self.handle_host_input(HostInput::Motion {
             x: final_point.x,
@@ -1710,11 +1745,12 @@ impl Shell {
         });
         self.run_for(Duration::from_millis(400));
         let configure_after = self.compositor.configure_stats(&surface).expect("stats");
+        let epoch_after_drag = self.delegate.installed_epoch_count.get();
         let stats = self.eval_json("JSON.stringify(window.__shellkitMoveStats)")?;
         let final_rect = self.model.get(&id).expect("janela").rect;
         let expected = LogicalRect::new(
-            start.x + samples as f64 * 3.0,
-            start.y + samples as f64 * 2.0,
+            start.x + samples as f64 * 20.0,
+            start.y + samples as f64 * 20.0 * 0.65,
             start.width,
             start.height,
         );
@@ -1747,13 +1783,40 @@ impl Shell {
         let p95 = percentile(latencies.clone(), 0.95);
         let offset_p95 = percentile(offsets.clone(), 0.95);
         let offset_max = offsets.iter().copied().fold(0.0_f64, f64::max);
+        let velocity_max = velocities.iter().copied().fold(0.0_f64, f64::max);
+        let mut low: Vec<f64> = Vec::new();
+        let mut medium: Vec<f64> = Vec::new();
+        let mut high: Vec<f64> = Vec::new();
+        for (velocity, offset) in velocities.iter().copied().zip(offsets.iter().copied()) {
+            if velocity < 1000.0 {
+                low.push(offset);
+            } else if velocity < 5000.0 {
+                medium.push(offset);
+            } else {
+                high.push(offset);
+            }
+        }
+        let bin_p95 = |values: Vec<f64>| {
+            if values.is_empty() {
+                0.0
+            } else {
+                percentile(values, 0.95)
+            }
+        };
+        let speed_bins = vec![
+            serde_json::json!({"fromPxPerSec":0.0,"toPxPerSec":1000.0,"samples":low.len(),"offsetP95Px":bin_p95(low)}),
+            serde_json::json!({"fromPxPerSec":1000.0,"toPxPerSec":5000.0,"samples":medium.len(),"offsetP95Px":bin_p95(medium)}),
+            serde_json::json!({"fromPxPerSec":5000.0,"toPxPerSec":null,"samples":high.len(),"offsetP95Px":bin_p95(high)}),
+        ];
         let result = serde_json::json!({
             "mode": mode, "samples": samples, "realWaylandClient": true,
             "latencyMs": latencies, "p50Ms": percentile(latencies.clone(), 0.50), "p95Ms": p95,
             "offsetPx": offsets, "offsetP95Px": offset_p95, "offsetMaxPx": offset_max,
+            "velocityPxPerSec": velocities, "velocityMaxPxPerSec": velocity_max, "speedBins": speed_bins,
             "grabOffsetPx": [grab_offset.x, grab_offset.y], "finalRect": [final_rect.x, final_rect.y, final_rect.width, final_rect.height],
             "configureBefore": configure_stats_json(configure_before), "configureAfter": configure_stats_json(configure_after), "domStats": stats,
             "latencyEndpoint": "backend.submit", "rectRead": "after submit; not included in latency",
+            "servoDisplayLists": {"before": epoch_before_drag, "after": epoch_after_drag, "delta": epoch_after_drag - epoch_before_drag},
             "gate": {"p95Ms": 16.67, "offsetP95Px": 0.75, "offsetMaxPx": 1.0}
         });
         std::fs::create_dir_all("docs/evidence/MOVE").map_err(|err| err.to_string())?;
@@ -2534,6 +2597,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let (mut backend, winit_evt) =
         winit::init::<GlesRenderer>().map_err(|err| format!("winit init: {err}"))?;
+    backend.window().set_cursor_visible(false);
     let window_size = backend.window_size();
     let size = PhysicalSize {
         width: window_size.w as u32,
@@ -2582,6 +2646,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let delegate = Rc::new(ShellDelegate {
         load_status: Cell::new(None),
         installed_epoch: Cell::new(0),
+        installed_epoch_count: Cell::new(0),
         cursor: Cell::new(Cursor::Default),
         crashed: Cell::new(false),
         navigation_denied: Cell::new(0),
@@ -2617,6 +2682,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         repeat_key: None,
         repeat_next: Instant::now(),
         last_pointer: None,
+        pending_pointer: None,
         interactive_grab: None,
         legacy_move_configure: false,
         input_serial: 1,

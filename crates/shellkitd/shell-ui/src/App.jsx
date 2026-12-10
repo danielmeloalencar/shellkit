@@ -126,13 +126,20 @@ function ClientWindow({ window: w }) {
       stats.layoutWrites += 2;
     }
     stats.rpcSent += 1;
-    void setGeometry(w.id, latest).catch(() => { stats.rpcErrors += 1; });
+    const now = performance.now();
+    current.rpcAt ??= 0;
+    if (now - current.rpcAt >= 16) {
+      current.rpcAt = now;
+      void setGeometry(w.id, latest).catch(() => { stats.rpcErrors += 1; });
+    }
   }
 
   function endMove(x, y) {
     const current = dragRef.current;
     if (!current || current.ending) return;
     moveTo(x, y);
+    const final = { ...current.start, x: current.start.x + x - current.startX, y: current.start.y + y - current.startY };
+    void setGeometry(w.id, final).catch(() => { moveStats().rpcErrors += 1; });
     current.ending = true;
     if (current.mode === "control") {
       dragRef.current = null;
@@ -196,6 +203,7 @@ function ClientWindow({ window: w }) {
 
 export default function App() {
   const shell = useShell();
+  const [cursor, setCursor] = useState({ x: 0, y: 0, visible: false });
   const { windows, status: windowsStatus } = useWindows();
   const [query, setQuery] = useState("");
   const { apps, all, status: appsStatus, launch } = useApps({ query });
@@ -203,6 +211,11 @@ export default function App() {
   const [launchError, setLaunchError] = useState("");
   const lastResize = useRef("");
   useEffect(() => {
+    const offPointer = shell.onDomain("pointer.position", (payload) => {
+      if (Number.isFinite(payload?.x) && Number.isFinite(payload?.y)) {
+        setCursor({ x: payload.x, y: payload.y, visible: true });
+      }
+    });
     const offMove = shell.onDomain("windows.moveRequest", (payload) => {
       if (payload?.id) moveControllers.get(payload.id)?.(payload);
     });
@@ -214,7 +227,7 @@ export default function App() {
       // Handoff compartilhado, mas resize não é aplicado pela UI nesta tarefa.
       moveStats().resizeUnsupported += 1;
     });
-    return () => { offMove(); offResize(); };
+    return () => { offPointer(); offMove(); offResize(); };
   }, [shell]);
   const visibleApps = useMemo(
     () => [...apps].sort((a, b) => Number(b.id === "foot") - Number(a.id === "foot")).slice(0, 24),
@@ -275,6 +288,13 @@ export default function App() {
         {launchError && <p role="alert" data-shellkit-launch-error style={{ color: "#fda4af", fontSize: 12 }}>{launchError}</p>}
         <p style={{ margin: "10px 0 0", color: "#91a4bc", fontSize: 11 }}>Snapshot, busca e launch por @shellkit/react; nenhum MockDesktop.</p>
       </aside>
+      {cursor.visible && (
+        <div
+          data-shellkit-software-cursor="1"
+          aria-hidden="true"
+          style={{ position: "fixed", left: 0, top: 0, width: 14, height: 18, pointerEvents: "none", zIndex: 100000, transform: `translate3d(${cursor.x - 1}px, ${cursor.y - 1}px, 0)`, clipPath: "polygon(0 0, 0 16px, 5px 11px, 9px 18px, 12px 16px, 8px 10px, 14px 10px)", background: "#fff", filter: "drop-shadow(1px 1px 0 #000)" }}
+        />
+      )}
       <EmergencyOverlay />
     </main>
   );

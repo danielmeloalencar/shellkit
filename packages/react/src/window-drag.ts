@@ -153,6 +153,9 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     if (!current || current.ending) return;
     const latest = nextMoveRect(current.start, x, y, current.startX, current.startY);
     current.latest = latest;
+
+    // Visual local síncrono: pointermove altera apenas a composição da moldura.
+    // Não há RPC nem atualização de React neste caminho.
     if (current.mode === "transform") {
       if (frameRef.current) {
         frameRef.current.style.transform = `translate3d(${x - current.startX}px, ${y - current.startY}px, 0)`;
@@ -161,15 +164,23 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       frameRef.current.style.left = `${latest.x}px`;
       frameRef.current.style.top = `${latest.y}px`;
     }
-    void setGeometry(w.id, latest).catch(() => {
-      // O snapshot seguinte reaplica a geometria autoritativa.
-    });
+
+    // Modelo Rust/HIT: polling leve, uma RPC por frame ao invés de uma por evento.
+    // O release sempre commita a posição final imediatamente.
+    const now = performance.now();
+    const dragRecord = current as Drag & { rpcAt?: number; rpcTimer?: number };
+    if (now - (dragRecord.rpcAt ?? 0) >= 16) {
+      dragRecord.rpcAt = now;
+      void setGeometry(w.id, latest).catch(() => {});
+    }
   }
 
   function end(x: number, y: number) {
     const current = dragRef.current;
     if (!current || current.ending) return;
     moveTo(x, y);
+    const final = nextMoveRect(current.start, x, y, current.startX, current.startY);
+    void setGeometry(w.id, final).catch(() => {});
     current.ending = true;
     if (current.mode === "control") {
       dragRef.current = null;
