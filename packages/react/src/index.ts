@@ -12,6 +12,8 @@ export type { ShellProviderProps } from "./provider.ts";
 export * from "./hooks.ts";
 export { WindowSurface } from "./window-surface.ts";
 export type { WindowSurfaceProps } from "./window-surface.ts";
+export { useMoveDrag, nextMoveRect } from "./window-drag.ts";
+export type { MoveDrag } from "./window-drag.ts";
 /** Camada fina opcional (SDK-DX v2 §4); nunca o único acesso a uma capacidade. */
 export { WindowFrame, Panel, Dock, Launcher, WindowWithFrame } from "./components.ts";
 export type {

@@ -1,0 +1,205 @@
+/**
+ * Move de janelas com pointer events e geometria autoritativa no Rust (SPEC 5.2).
+ *
+ * O visual acompanha o ponteiro por `translate3d` durante o grab; cada posição
+ * também é publicada por `windows.setGeometry`. No release, o transform só sai
+ * quando o snapshot final chega, para que base e deslocamento não somem duas
+ * vezes. A altura da titlebar é medida pela página, não fixada no Rust.
+ */
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import type { WindowGeometry, WindowSnapshot } from "@shellkit/core";
+import { useShell } from "./provider.ts";
+import { useWindows } from "./hooks.ts";
+
+type Drag = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  start: WindowGeometry;
+  latest: WindowGeometry;
+  ending: boolean;
+  mode: "transform" | "control";
+};
+
+type HandedPress = { id: string; x: number; y: number; pointerId?: number };
+
+type PointerLike = {
+  button: number;
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+};
+
+const controllers = new Map<string, (press: HandedPress) => void>();
+
+export function nextMoveRect(
+  start: WindowGeometry,
+  x: number,
+  y: number,
+  startX: number,
+  startY: number,
+): WindowGeometry {
+  return {
+    ...start,
+    x: start.x + (x - startX),
+    y: start.y + (y - startY),
+  };
+}
+
+export interface MoveDrag {
+  frameRef: { current: HTMLElement | null };
+  headerRef: { current: HTMLElement | null };
+  frameStyle: CSSProperties;
+  dragging: boolean;
+  onFramePointerDown(event: PointerLike): void;
+  onHeaderPointerDown(event: PointerLike & { target?: { tagName?: string } }): void;
+  onPointerMove(event: PointerLike): void;
+  onPointerUp(event: PointerLike): void;
+}
+
+/** Use num componente de moldura para ligar o drag da titlebar e o handoff SSD. */
+export function useMoveDrag(w: WindowSnapshot): MoveDrag {
+  const shell = useShell();
+  const { setGeometry } = useWindows();
+  const g = w.geometry;
+  const frameRef = useRef<HTMLElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const geometryRef = useRef(g);
+  geometryRef.current = g;
+  const lastResize = useRef("");
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const transformDrag = drag?.mode === "transform";
+
+  useLayoutEffect(() => {
+    const height = headerRef.current?.getBoundingClientRect().height ?? 0;
+    void shell.rpc("windows.setTitlebarHeight", { id: w.id, height }).catch(() => {
+      // Sem a medida, o roteador usa altura 0; o drag ainda funciona.
+    });
+  }, [shell, w.id]);
+
+  useEffect(() => {
+    controllers.set(w.id, (press) => begin(press.x, press.y, press.pointerId ?? 1));
+    return () => {
+      if (controllers.get(w.id) !== undefined) controllers.delete(w.id);
+    };
+  }, [w.id]);
+
+  useEffect(() => {
+    const offMove = shell.onDomain("windows.moveRequest", (payload) => {
+      const press = payload as HandedPress;
+      if (press?.id) controllers.get(press.id)?.(press);
+    });
+    const offResize = shell.onDomain("windows.resizeRequest", (payload) => {
+      const press = payload as HandedPress;
+      const key = `${press?.id}:${press?.x}:${press?.y}:${press?.pointerId}`;
+      if (lastResize.current === key) return;
+      lastResize.current = key;
+      // Resize por pedido do cliente não é aplicado nesta camada.
+    });
+    return () => {
+      offMove();
+      offResize();
+    };
+  }, [shell]);
+
+  useEffect(() => {
+    if (!drag?.ending || drag.mode !== "transform") return;
+    const final = drag.latest;
+    if (
+      g.x === final.x &&
+      g.y === final.y &&
+      g.width === final.width &&
+      g.height === final.height
+    ) {
+      dragRef.current = null;
+      setDrag(null);
+    }
+  }, [g.x, g.y, g.width, g.height, drag]);
+
+  function begin(x: number, y: number, pointerId: number) {
+    if (dragRef.current) return;
+    const start = { ...geometryRef.current };
+    const next: Drag = {
+      pointerId,
+      startX: x,
+      startY: y,
+      start,
+      latest: start,
+      ending: false,
+      mode: globalThis.window && "shellkitMoveControl" in globalThis.window &&
+        (globalThis.window as unknown as { shellkitMoveControl: boolean }).shellkitMoveControl
+        ? "control"
+        : "transform",
+    };
+    dragRef.current = next;
+    setDrag(next);
+    try {
+      frameRef.current?.setPointerCapture(pointerId);
+    } catch {
+      // Servo devolve Ok sem captura quando não há ponteiro ativo.
+    }
+  }
+
+  function moveTo(x: number, y: number) {
+    const current = dragRef.current;
+    if (!current || current.ending) return;
+    const latest = nextMoveRect(current.start, x, y, current.startX, current.startY);
+    current.latest = latest;
+    if (current.mode === "transform") {
+      if (frameRef.current) {
+        frameRef.current.style.transform = `translate3d(${x - current.startX}px, ${y - current.startY}px, 0)`;
+      }
+    } else if (frameRef.current) {
+      frameRef.current.style.left = `${latest.x}px`;
+      frameRef.current.style.top = `${latest.y}px`;
+    }
+    void setGeometry(w.id, latest).catch(() => {
+      // O snapshot seguinte reaplica a geometria autoritativa.
+    });
+  }
+
+  function end(x: number, y: number) {
+    const current = dragRef.current;
+    if (!current || current.ending) return;
+    moveTo(x, y);
+    current.ending = true;
+    if (current.mode === "control") {
+      dragRef.current = null;
+      setDrag(null);
+    } else {
+      setDrag({ ...current });
+    }
+  }
+
+  const frameStyle = useMemo<CSSProperties>(
+    () => ({
+      left: transformDrag ? drag!.start.x : g.x,
+      top: transformDrag ? drag!.start.y : g.y,
+      transform: transformDrag ? undefined : "none",
+      willChange: transformDrag ? "transform" : undefined,
+    }),
+    [transformDrag, drag, g.x, g.y],
+  );
+
+  return {
+    frameRef,
+    headerRef,
+    frameStyle,
+    dragging: Boolean(drag),
+    onFramePointerDown: () => {},
+    onHeaderPointerDown: (event) => {
+      if (event.button !== 0 || event.target?.tagName === "BUTTON") return;
+      begin(event.clientX, event.clientY, event.pointerId);
+    },
+    onPointerMove: (event) => moveTo(event.clientX, event.clientY),
+    onPointerUp: (event) => end(event.clientX, event.clientY),
+  };
+}

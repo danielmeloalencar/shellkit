@@ -10,6 +10,7 @@ import { createElement, useState, type CSSProperties, type ReactNode } from "rea
 import type { AppEntry, WindowSnapshot } from "@shellkit/core";
 import { useApps, useWindows } from "./hooks.ts";
 import { WindowSurface } from "./window-surface.ts";
+import { useMoveDrag } from "./window-drag.ts";
 
 export interface WindowFrameProps {
   window: WindowSnapshot;
@@ -23,14 +24,21 @@ export interface WindowFrameProps {
 export function WindowFrame({ window: w, children, style, header }: WindowFrameProps) {
   const { focus, close, minimize, maximize } = useWindows();
   const g = w.geometry;
+  const drag = useMoveDrag(w);
   return createElement(
     "div",
     {
       "data-window-frame": w.id,
+      ref: drag.frameRef,
+      onPointerMove: drag.onPointerMove,
+      onPointerUp: drag.onPointerUp,
+      onPointerCancel: drag.onPointerUp,
       style: {
         position: "absolute",
-        left: g.x,
-        top: g.y,
+        left: drag.frameStyle.left,
+        top: drag.frameStyle.top,
+        transform: drag.frameStyle.transform,
+        willChange: drag.frameStyle.willChange,
         width: g.width,
         height: g.height,
         zIndex: w.z,
@@ -48,11 +56,15 @@ export function WindowFrame({ window: w, children, style, header }: WindowFrameP
       createElement(
         "div",
         {
+          ref: drag.headerRef,
+          onPointerDown: drag.onHeaderPointerDown,
           style: {
             display: "flex",
             gap: 4,
             alignItems: "center",
             padding: "2px 6px",
+            cursor: drag.dragging ? "grabbing" : "grab",
+            touchAction: "none",
             background: "#20242e",
             color: "#dfe3ec",
             font: "12px sans-serif",

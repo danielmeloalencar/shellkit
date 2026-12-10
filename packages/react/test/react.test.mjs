@@ -39,6 +39,7 @@ const {
   createShell,
   useShell,
   setDefaultShell,
+  nextMoveRect,
 } = sdk;
 
 const state = {
@@ -174,6 +175,17 @@ test("ações do useWindows chamam RPC tipado (mock grava)", async () => {
     "windows.minimize",
     "windows.raise",
   ]);
+});
+
+test("nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala", () => {
+  const start = { x: 40, y: 60, width: 480, height: 320 };
+  assert.deepEqual(nextMoveRect(start, 180, 140, 100, 100), {
+    x: 120,
+    y: 100,
+    width: 480,
+    height: 320,
+  });
+  assert.deepEqual(start, { x: 40, y: 60, width: 480, height: 320 });
 });
 
 test("WindowSurface renderiza canvas com o gancho e a geometria autoritativa", () => {

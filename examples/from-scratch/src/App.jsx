@@ -2,7 +2,7 @@
 // componentes próprios do dev. ZERO componentes prontos do @shellkit/react
 // (o lint de imports prova). A lógica (estado, efeitos, Context) é livre.
 import { useEffect, useRef, useState } from "react";
-import { useWindows, useApps, useSession, useShell } from "@shellkit/react";
+import { useWindows, useApps, useSession, useShell, useMoveDrag } from "@shellkit/react";
 
 function EmergencyOverlay() {
   const shell = useShell();
@@ -44,14 +44,22 @@ function MySurface({ id, width, height }) {
 
 function MyFrame({ w }) {
   const { focus, close, minimize, maximize } = useWindows();
+  const drag = useMoveDrag(w);
   const g = w.geometry;
   return (
     <div
+      data-move-frame={w.id}
+      ref={drag.frameRef}
       onPointerDown={() => void focus(w.id)}
+      onPointerMove={drag.onPointerMove}
+      onPointerUp={drag.onPointerUp}
+      onPointerCancel={drag.onPointerUp}
       style={{
         position: "absolute",
-        left: g.x,
-        top: g.y,
+        left: drag.frameStyle.left,
+        top: drag.frameStyle.top,
+        transform: drag.frameStyle.transform,
+        willChange: drag.frameStyle.willChange,
         width: g.width,
         height: g.height,
         zIndex: w.z,
@@ -61,7 +69,7 @@ function MyFrame({ w }) {
         background: "#000",
       }}
     >
-      <div style={{ display: "flex", gap: 4, background: "#223", color: "#eee", font: "12px sans-serif", padding: "2px 6px" }}>
+      <div ref={drag.headerRef} onPointerDown={drag.onHeaderPointerDown} style={{ display: "flex", gap: 4, background: "#223", color: "#eee", font: "12px sans-serif", padding: "2px 6px", cursor: drag.dragging ? "grabbing" : "grab", touchAction: "none" }}>
         <span style={{ flex: 1 }}>{w.title ?? w.id}</span>
         <button onClick={() => void minimize(w.id)}>_</button>
         <button onClick={() => void maximize(w.id, !w.maximized)}>[]</button>
