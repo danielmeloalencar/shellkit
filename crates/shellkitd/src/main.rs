@@ -91,6 +91,23 @@ fn ts() -> u128 {
     START.get().map(|t| t.elapsed().as_millis()).unwrap_or(0)
 }
 
+fn configure_stats_json(stats: shellkit_compositor::ConfigureStats) -> serde_json::Value {
+    serde_json::json!({
+        "sent": stats.sent, "acked": stats.acked, "coalesced": stats.coalesced,
+        "timeouts": stats.timeouts, "maxInFlight": stats.max_in_flight,
+        "inFlight": stats.in_flight,
+    })
+}
+
+fn percentile(mut values: Vec<f64>, percentile: f64) -> f64 {
+    if values.is_empty() {
+        return f64::NAN;
+    }
+    values.sort_by(f64::total_cmp);
+    let rank = ((values.len() as f64) * percentile).ceil() as usize;
+    values[rank.saturating_sub(1).min(values.len() - 1)]
+}
+
 // ---------------------------------------------------------------------------
 // Comandos da web (fila thread-safe; aplicados na thread principal)
 // ---------------------------------------------------------------------------
@@ -99,6 +116,7 @@ fn ts() -> u128 {
 enum WebCommand {
     Focus(Option<String>),
     Geometry(String, LogicalRect),
+    TitlebarHeight(String, f64),
     Close(String),
     Raise(String),
     Minimize(String, bool),
@@ -106,6 +124,18 @@ enum WebCommand {
     Placement(SurfacePlacement),
     Restart,
     RetainChild { app_id: String, child: Child },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum InteractiveKind {
+    Move,
+    Resize,
+}
+
+#[derive(Debug)]
+struct InteractiveGrab {
+    id: String,
+    kind: InteractiveKind,
 }
 
 // ---------------------------------------------------------------------------
@@ -375,8 +405,12 @@ struct Shell {
     repeat_key: Option<(u32, KeyModifiers)>,
     repeat_next: Instant,
     last_pointer: Option<OutputPoint>,
+    interactive_grab: Option<InteractiveGrab>,
+    // Somente a prova A/B liga o comportamento legado de configurar x/y.
+    legacy_move_configure: bool,
     input_serial: u32,
     frames_presented: u64,
+    last_submit: Option<Instant>,
     published_this_frame: Vec<(String, u64)>,
     pending_events: Vec<shellkit_protocol::ShellEvent>,
     state_dirty: bool,
@@ -478,27 +512,53 @@ impl Shell {
                     self.focus_target(id.as_deref());
                 }
                 WebCommand::Geometry(id, rect) => {
+                    let previous = self.model.get(&id).map(|w| (w.rect, w.maximized));
                     if self.model.set_geometry(&id, rect) {
                         let _ = self.router.set_geometry(&id, rect);
-                        if let Some(surface) = self.client_surface(&id) {
-                            let focused = self.model.get(&id).is_some_and(|w| w.focused);
-                            self.compositor.configure_toplevel(
-                                &surface,
-                                Some((rect.width as i32, rect.height as i32)),
-                                focused,
-                                false,
-                                false,
-                            );
+                        let size_changed = previous.is_some_and(|(old, _)| {
+                            old.width != rect.width || old.height != rect.height
+                        });
+                        let left_maximized = previous.is_some_and(|(_, maximized)| maximized);
+                        // Posição não faz parte do xdg_toplevel.configure. Só
+                        // tamanho/estado atravessam o pacing de ack; move puro
+                        // não perturba o cliente nem o seu ciclo de buffers.
+                        // A exceção existe apenas para medir o controle A/B.
+                        let should_configure =
+                            size_changed || left_maximized || self.legacy_move_configure;
+                        if should_configure {
+                            if let Some(surface) = self.client_surface(&id) {
+                                let w = self.model.get(&id).expect("janela existe");
+                                self.compositor.configure_toplevel(
+                                    &surface,
+                                    Some((rect.width as i32, rect.height as i32)),
+                                    w.focused,
+                                    w.minimized,
+                                    w.maximized,
+                                );
+                            }
                         }
                         self.sync_router();
                         self.mark_dirty();
                         log!(
-                            "[p1] windows.setGeometry id={id} rect=({},{},{},{})",
+                            "[p1] windows.setGeometry id={id} rect=({},{},{},{}) configure={}",
                             rect.x,
                             rect.y,
                             rect.width,
-                            rect.height
+                            rect.height,
+                            if should_configure {
+                                "paced"
+                            } else {
+                                "move-only:none"
+                            }
                         );
+                    }
+                }
+                WebCommand::TitlebarHeight(id, height) => {
+                    match self.router.set_titlebar_height(&id, height) {
+                        Ok(()) => log!("[p1] windows.setTitlebarHeight id={id} height={height}"),
+                        Err(err) => {
+                            log!("[p1] windows.setTitlebarHeight-rejeitado id={id} err={err}")
+                        }
                     }
                 }
                 WebCommand::Close(id) => {
@@ -589,12 +649,43 @@ impl Shell {
             HostInput::Motion { x, y } => {
                 let output = OutputPoint::new(x, y);
                 self.last_pointer = Some(output);
-                let route = self.router.pointer_motion(output);
+                let route = if self.interactive_grab.is_some() {
+                    PointerRoute::WebView { output }
+                } else {
+                    self.router.pointer_motion(output)
+                };
                 self.dispatch_pointer(route, output, None);
             }
             HostInput::Button { code, state } => {
                 let pressed = state == ButtonState::Pressed;
                 let point = self.last_pointer.unwrap_or_default();
+                if self.interactive_grab.is_some() && code == 0x110 {
+                    let route = self.router.pointer_button(point, code, pressed);
+                    self.dispatch_pointer(
+                        PointerRoute::WebView { output: point },
+                        point,
+                        Some(pressed),
+                    );
+                    // Atualiza o estado físico do Smithay com foco vazio: o
+                    // release vai ao WebView acima, nunca de volta ao cliente.
+                    let serial = self.next_input_serial();
+                    self.compositor.pointer.button(
+                        &mut self.compositor.state,
+                        &ButtonEvent {
+                            serial,
+                            time: InputTime::now(),
+                            button: code,
+                            state,
+                        },
+                    );
+                    self.compositor.pointer.frame(&mut self.compositor.state);
+                    self.compositor.flush();
+                    if !pressed {
+                        log!("[p1] grab-interativo-release route={route:?}");
+                        self.interactive_grab = None;
+                    }
+                    return;
+                }
                 let route = self.router.pointer_button(point, code, pressed);
                 self.dispatch_pointer(route, point, Some(pressed));
             }
@@ -870,6 +961,78 @@ impl Shell {
         );
     }
 
+    fn begin_interactive_request(
+        &mut self,
+        surface: WlSurface,
+        serial: Serial,
+        kind: InteractiveKind,
+        edges: Option<
+            smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,
+        >,
+    ) {
+        let id = self.id_of_surface(&surface);
+        let valid = id.is_some()
+            && self.last_pointer.is_some()
+            && self.compositor.pointer.has_grab(serial)
+            && self.interactive_grab.is_none();
+        if !valid {
+            log!(
+                "[p1] handoff-rejeitado kind={kind:?} id={id:?} serial={} has_grab={}",
+                u32::from(serial),
+                self.compositor.pointer.has_grab(serial)
+            );
+            return;
+        }
+        let id = id.expect("validado");
+        let point = self.last_pointer.expect("validado");
+        self.compositor
+            .pointer
+            .unset_grab(&mut self.compositor.state, serial, InputTime::now());
+        let leave_serial = self.next_input_serial();
+        self.compositor.pointer.motion(
+            &mut self.compositor.state,
+            None,
+            &MotionEvent {
+                location: smithay::utils::Point::new(point.x, point.y),
+                serial: leave_serial,
+                time: InputTime::now(),
+            },
+        );
+        self.compositor.pointer.frame(&mut self.compositor.state);
+        self.router.clear_pointer_grab();
+        self.interactive_grab = Some(InteractiveGrab {
+            id: id.clone(),
+            kind,
+        });
+        // O press físico começou no cliente. Reproduzimos esse mesmo press no
+        // WebView para que o Servo tenha um ponteiro ativo e pointer capture
+        // funcione; não é um novo arraste nem um evento para o cliente.
+        self.dispatch_pointer(PointerRoute::WebView { output: point }, point, Some(true));
+        let (domain, mut payload) = match kind {
+            InteractiveKind::Move => (
+                "windows.moveRequest",
+                serde_json::json!({"id": id, "x": point.x, "y": point.y, "pointerId": 1}),
+            ),
+            InteractiveKind::Resize => (
+                "windows.resizeRequest",
+                serde_json::json!({"id": id, "x": point.x, "y": point.y, "pointerId": 1}),
+            ),
+        };
+        if let Some(edges) = edges {
+            payload["edges"] = serde_json::json!(format!("{edges:?}"));
+        }
+        let event = self.shell_state.push_event(domain, payload);
+        self.pending_events.push(event);
+        self.compositor.flush();
+        log!(
+            "[p1] handoff-aceito kind={kind:?} id={} serial={} point=({:.2},{:.2})",
+            self.interactive_grab.as_ref().expect("grab").id,
+            u32::from(serial),
+            point.x,
+            point.y
+        );
+    }
+
     /// Eventos de superfície → modelo de janelas autoritativo.
     fn process_compositor_events(&mut self) {
         for event in self.compositor.take_events() {
@@ -901,10 +1064,14 @@ impl Shell {
                         .find(|(_, s)| **s == surface)
                         .map(|(id, _)| id.clone());
                     if let Some(id) = id {
+                        if self.interactive_grab.as_ref().is_some_and(|g| g.id == id) {
+                            self.interactive_grab = None;
+                        }
                         self.surface_to_id.remove(&id);
                         let was_focused = self.model.get(&id).is_some_and(|w| w.focused);
                         self.model.remove(&id);
                         self.provider.borrow_mut().clear_label(&id);
+                        self.router.clear_titlebar_height(&id);
                         self.sync_router();
                         if was_focused {
                             self.focus_target(None);
@@ -926,6 +1093,21 @@ impl Shell {
                         self.mark_dirty();
                         log!("[p1] appId id={id} app_id={app_id:?}");
                     }
+                }
+                CompEvent::MoveRequest { surface, serial } => {
+                    self.begin_interactive_request(surface, serial, InteractiveKind::Move, None);
+                }
+                CompEvent::ResizeRequest {
+                    surface,
+                    serial,
+                    edges,
+                } => {
+                    self.begin_interactive_request(
+                        surface,
+                        serial,
+                        InteractiveKind::Resize,
+                        Some(edges),
+                    );
                 }
             }
         }
@@ -981,6 +1163,31 @@ impl Shell {
                     frame.kind
                 );
             }
+        }
+    }
+
+    fn push_web_events(&mut self) {
+        if self.state_dirty {
+            self.state_dirty = false;
+            let snapshot = self.root_snapshot();
+            self.shell_state.set_snapshot(snapshot.clone());
+            let event = self.shell_state.push_event(
+                "state.replace",
+                serde_json::json!({ "op": "replace", "value": snapshot }),
+            );
+            self.pending_events.push(event);
+        }
+        if !self.pending_events.is_empty()
+            && matches!(self.delegate.load_status.get(), Some(LoadStatus::Complete))
+        {
+            let events: Vec<shellkit_protocol::ShellEvent> =
+                std::mem::take(&mut self.pending_events);
+            let json = serde_json::to_string(&events).expect("eventos serializáveis");
+            let js = format!(
+                "window.__shellkit && window.__shellkit.push({})",
+                escape_js_line_separators(&json)
+            );
+            self.webview.evaluate_javascript(&js, |_| {});
         }
     }
 
@@ -1041,6 +1248,13 @@ impl Shell {
         }
         let inputs: Vec<HostInput> = std::mem::take(&mut self.host_inputs);
         for input in inputs {
+            // Prova scriptada: eventos reais do host não podem competir com os
+            // movimentos injetados; o operador pode usar o mouse livremente.
+            if std::env::var_os("SHELLKIT_IGNORE_HOST_POINTER").is_some()
+                && matches!(input, HostInput::Motion { .. } | HostInput::Button { .. })
+            {
+                continue;
+            }
             self.handle_host_input(input);
         }
         self.apply_web_commands();
@@ -1059,7 +1273,10 @@ impl Shell {
         let frames = self.compositor.import_dirty(self.backend.renderer());
         self.publish_frames(frames);
 
-        // (4) pump do Servo (lição S1/S2: a cada dispatch, sem sleep)
+        // (4) push ANTES do pump: o React aplica o snapshot e o handoff na
+        // mesma iteração que produz a display list (não um frame depois).
+        self.frame_clock.tick();
+        self.push_web_events();
         pump(&mut self.event_loop, &self.servo, Duration::from_millis(1));
         self.provider
             .borrow_mut()
@@ -1140,6 +1357,7 @@ impl Shell {
         }
         let damage_all = [Rectangle::from_size(self.backend.window_size())];
         self.backend.submit(Some(&damage_all)).expect("submit");
+        self.last_submit = Some(Instant::now());
         self.frames_presented += 1;
         self.sync_cursor();
         self.router.begin_frame(self.frames_presented);
@@ -1148,32 +1366,7 @@ impl Shell {
         self.compositor.send_frame_callbacks(ts() as u32);
         self.compositor.flush();
 
-        // (8) frame clock do Servo + estado para a web (coalescido por frame)
-        self.frame_clock.tick();
-        if self.state_dirty {
-            self.state_dirty = false;
-            let snapshot = self.root_snapshot();
-            self.shell_state.set_snapshot(snapshot.clone());
-            let event = self.shell_state.push_event(
-                "state.replace",
-                serde_json::json!({ "op": "replace", "value": snapshot }),
-            );
-            self.pending_events.push(event);
-        }
-        if !self.pending_events.is_empty()
-            && matches!(self.delegate.load_status.get(), Some(LoadStatus::Complete))
-        {
-            let events: Vec<shellkit_protocol::ShellEvent> =
-                std::mem::take(&mut self.pending_events);
-            let json = serde_json::to_string(&events).expect("eventos serializáveis");
-            let js = format!(
-                "window.__shellkit && window.__shellkit.push({})",
-                escape_js_line_separators(&json)
-            );
-            self.webview.evaluate_javascript(&js, |_| {});
-        }
-
-        // (9) crash do script → restart real (S1: recriar + reidratar)
+        // (8) crash do script → restart real (S1: recriar + reidratar)
         if self.delegate.crashed.get() {
             self.restart_shell();
         }
@@ -1210,6 +1403,13 @@ impl Shell {
         }
     }
 
+    fn eval_json(&mut self, expression: &str) -> Result<serde_json::Value, String> {
+        match self.eval_js(expression, Duration::from_secs(5))? {
+            JSValue::String(json) => serde_json::from_str(&json).map_err(|err| err.to_string()),
+            other => Err(format!("esperava string JSON, recebeu {other:?}")),
+        }
+    }
+
     fn total_commits(&self) -> u64 {
         self.model
             .ids()
@@ -1239,6 +1439,299 @@ impl Shell {
                 return "TIMEOUT".to_string();
             }
         }
+    }
+
+    fn run_move_proof(&mut self) -> Result<(), String> {
+        let mode = std::env::var("SHELLKIT_MOVE_MODE").unwrap_or_else(|_| "transform".into());
+        if !matches!(
+            mode.as_str(),
+            "control" | "transform" | "handoff" | "resize"
+        ) {
+            return Err(format!("SHELLKIT_MOVE_MODE inválido: {mode}"));
+        }
+        let samples: usize = std::env::var("SHELLKIT_MOVE_SAMPLES")
+            .ok()
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(40);
+        self.legacy_move_configure = mode == "control";
+        self.run_for(Duration::from_secs(1));
+        let deadline = Instant::now() + Duration::from_secs(20);
+        while self.model.ids().is_empty() && Instant::now() < deadline {
+            self.frame_once();
+        }
+        let Some(id) = self.model.ids().first().cloned() else {
+            return Err("MOVE PROVA: cliente real não criou toplevel".into());
+        };
+        self.rpc_via_page(
+            "windows.setGeometry",
+            &format!("{{\"id\":\"{id}\",\"rect\":{{\"x\":100.0,\"y\":100.0,\"width\":400.0,\"height\":280.0}}}}"),
+        );
+        self.run_for(Duration::from_millis(500));
+        let start = self.model.get(&id).expect("janela").rect;
+        let surface = self.client_surface(&id).expect("surface");
+        self.eval_js(
+            &format!("window.__shellkitMoveControl={};window.__shellkitMoveStats={{seq:0,transformWrites:0,layoutWrites:0,rpcSent:0,handoffs:0,captureErrors:0,titlebarErrors:0,rpcErrors:0,resizeUnsupported:0,last:null}};'ready'",
+                if mode == "control" { "true" } else { "false" }),
+            Duration::from_secs(5),
+        )?;
+        let handoff = matches!(mode.as_str(), "handoff" | "resize");
+        let pointer_start = if handoff {
+            OutputPoint::new(start.x + 200.0, start.y + 160.0)
+        } else {
+            OutputPoint::new(start.x + 40.0, start.y + 12.0)
+        };
+        self.handle_host_input(HostInput::Motion {
+            x: pointer_start.x,
+            y: pointer_start.y,
+        });
+        self.handle_host_input(HostInput::Button {
+            code: 0x110,
+            state: ButtonState::Pressed,
+        });
+        self.run_for(Duration::from_millis(150));
+        // O press pode mudar foco e emitir um configure legítimo. A baseline do
+        // gate de move-only começa somente depois desse efeito já ter drenado.
+        let configure_before = self.compositor.configure_stats(&surface).expect("stats");
+        if !handoff && self.interactive_grab.is_some() {
+            return Err("MOVE PROVA: titlebar foi roteada ao cliente Wayland".into());
+        }
+        if handoff {
+            let expected = if mode == "resize" {
+                InteractiveKind::Resize
+            } else {
+                InteractiveKind::Move
+            };
+            if self
+                .interactive_grab
+                .as_ref()
+                .is_none_or(|grab| grab.kind != expected)
+            {
+                return Err(format!(
+                    "MOVE PROVA: handoff real {expected:?} não foi aceito"
+                ));
+            }
+        }
+        if mode == "resize" {
+            let stats = self.eval_json("JSON.stringify(window.__shellkitMoveStats)")?;
+            // O cliente está com `SHELLKIT_HOLD_COMMIT=1`: acknowledgement sem
+            // buffers novos. A caixa CSS muda e o último texture aparece
+            // esticado nela antes de qualquer commit do cliente.
+            let stretched =
+                LogicalRect::new(start.x, start.y, start.width + 80.0, start.height + 60.0);
+            let commits_before = self.total_commits();
+            let configure_before_stretch =
+                self.compositor.configure_stats(&surface).expect("stats");
+            if std::env::var_os("SHELLKIT_MOVE_FRAMES").is_some() {
+                std::fs::create_dir_all("docs/evidence/MOVE/frames")
+                    .map_err(|err| err.to_string())?;
+                screenshot(self, "docs/evidence/MOVE/frames/resize-before.png");
+            }
+            self.rpc_via_page(
+                "windows.setGeometry",
+                &format!(
+                    "{{\"id\":\"{id}\",\"rect\":{{\"x\":{},\"y\":{},\"width\":{},\"height\":{}}}}}",
+                    stretched.x, stretched.y, stretched.width, stretched.height
+                ),
+            );
+            self.run_for(Duration::from_millis(300));
+            let canvas = self.eval_json(&format!(
+                "JSON.stringify((()=>{{const c=document.querySelector('canvas[data-shellkit-external-image=\"{id}\"]');const r=c.getBoundingClientRect();return {{attrW:c.width,attrH:c.height,cssW:r.width,cssH:r.height}}}})())"
+            ))?;
+            if std::env::var_os("SHELLKIT_MOVE_FRAMES").is_some() {
+                screenshot(self, "docs/evidence/MOVE/frames/resize-stretched.png");
+            }
+            let commits_after = self.total_commits();
+            let configure_after_stretch = self.compositor.configure_stats(&surface).expect("stats");
+            self.handle_host_input(HostInput::Button {
+                code: 0x110,
+                state: ButtonState::Released,
+            });
+            self.run_for(Duration::from_millis(200));
+            let rect = self.model.get(&id).expect("janela").rect;
+            if stats["resizeUnsupported"].as_u64() != Some(1)
+                || rect != stretched
+                || self.interactive_grab.is_some()
+                || commits_after != commits_before
+                || configure_after_stretch.sent <= configure_before_stretch.sent
+                || canvas["attrW"].as_u64() != Some(stretched.width as u64)
+                || canvas["attrH"].as_u64() != Some(stretched.height as u64)
+            {
+                return Err(format!(
+                    "MOVE PROVA stretch falhou: stats={stats} rect={rect:?} canvas={canvas} commits={commits_before}->{commits_after} configure={configure_before_stretch:?}->{configure_after_stretch:?}"
+                ));
+            }
+            let result = serde_json::json!({
+                "mode": mode,
+                "handoff": "real-xdg-resize",
+                "resizeUnsupported": 1,
+                "stretchBeforeClientCommit": true,
+                "rect": [rect.x, rect.y, rect.width, rect.height],
+                "canvas": canvas,
+                "commits": {"before": commits_before, "after": commits_after},
+                "configureBefore": configure_stats_json(configure_before_stretch),
+                "configureAfter": configure_stats_json(configure_after_stretch),
+                "clientReleaseReturned": false,
+            });
+            std::fs::create_dir_all("docs/evidence/MOVE").map_err(|err| err.to_string())?;
+            std::fs::write(
+                "docs/evidence/MOVE/resize.json",
+                serde_json::to_vec_pretty(&result).unwrap(),
+            )
+            .map_err(|err| err.to_string())?;
+            log!("[move-proof] {result}");
+            log!("[move-proof] CONCLUÍDA mode=resize stretch sem commit do cliente");
+            return Ok(());
+        }
+
+        let grab_offset = OutputPoint::new(pointer_start.x - start.x, pointer_start.y - start.y);
+        let mut latencies = Vec::new();
+        let mut offsets = Vec::new();
+        let mut final_point = pointer_start;
+        for index in 1..=samples {
+            let dx = index as f64 * 3.0;
+            let dy = index as f64 * 2.0;
+            let point = OutputPoint::new(pointer_start.x + dx, pointer_start.y + dy);
+            final_point = point;
+            let injected = Instant::now();
+            self.handle_host_input(HostInput::Motion {
+                x: point.x,
+                y: point.y,
+            });
+            let mut accepted = None;
+            let mut last_observation = serde_json::Value::Null;
+            for _ in 0..5 {
+                self.frame_once();
+                let submitted = self.last_submit.expect("frame apresentado");
+                let observed = self.eval_json(&format!(
+                    "JSON.stringify((()=>{{const e=document.querySelector('[data-shellkit-window={id}]');const r=e.getBoundingClientRect();return {{seq:window.__shellkitMoveStats.seq,x:r.x,y:r.y,width:r.width,height:r.height}}}})())"
+                ))?;
+                last_observation = observed.clone();
+                let offset_x = point.x - observed["x"].as_f64().unwrap_or(f64::NAN) - grab_offset.x;
+                let offset_y = point.y - observed["y"].as_f64().unwrap_or(f64::NAN) - grab_offset.y;
+                if observed["seq"]
+                    .as_u64()
+                    .is_some_and(|seq| seq >= index as u64)
+                    && offset_x.abs() <= 0.75
+                    && offset_y.abs() <= 0.75
+                {
+                    accepted = Some((
+                        submitted.duration_since(injected).as_secs_f64() * 1000.0,
+                        offset_x.hypot(offset_y),
+                    ));
+                    break;
+                }
+            }
+            let Some((latency, offset)) = accepted else {
+                return Err(format!("MOVE PROVA: amostra {index} não apareceu no frame apresentado: {last_observation}"));
+            };
+            latencies.push(latency);
+            offsets.push(offset);
+        }
+        self.handle_host_input(HostInput::Motion {
+            x: final_point.x,
+            y: final_point.y,
+        });
+        self.handle_host_input(HostInput::Button {
+            code: 0x110,
+            state: ButtonState::Released,
+        });
+        self.run_for(Duration::from_millis(400));
+        let configure_after = self.compositor.configure_stats(&surface).expect("stats");
+        let stats = self.eval_json("JSON.stringify(window.__shellkitMoveStats)")?;
+        let final_rect = self.model.get(&id).expect("janela").rect;
+        let expected = LogicalRect::new(
+            start.x + samples as f64 * 3.0,
+            start.y + samples as f64 * 2.0,
+            start.width,
+            start.height,
+        );
+        if final_rect != expected {
+            return Err(format!(
+                "MOVE PROVA: modelo final {final_rect:?} != {expected:?}"
+            ));
+        }
+        if mode != "control" {
+            if configure_after.sent != configure_before.sent {
+                return Err(format!("MOVE PROVA: move puro enviou configure: {configure_before:?} -> {configure_after:?}"));
+            }
+            if stats["layoutWrites"].as_u64() != Some(0)
+                || stats["captureErrors"].as_u64() != Some(0)
+                || stats["titlebarErrors"].as_u64() != Some(0)
+                || stats["rpcErrors"].as_u64() != Some(0)
+            {
+                return Err(format!("MOVE PROVA: escritas/erros inesperados: {stats}"));
+            }
+        } else if configure_after.sent <= configure_before.sent
+            || stats["layoutWrites"].as_u64().unwrap_or(0) < (samples * 2) as u64
+        {
+            return Err(format!("MOVE PROVA: controle não exerceu caminho legado: {configure_before:?} -> {configure_after:?} stats={stats}"));
+        }
+        if handoff && stats["handoffs"].as_u64() != Some(1) {
+            return Err(format!(
+                "MOVE PROVA: controlador não recebeu handoff: {stats}"
+            ));
+        }
+        let p95 = percentile(latencies.clone(), 0.95);
+        let offset_p95 = percentile(offsets.clone(), 0.95);
+        let offset_max = offsets.iter().copied().fold(0.0_f64, f64::max);
+        let result = serde_json::json!({
+            "mode": mode, "samples": samples, "realWaylandClient": true,
+            "latencyMs": latencies, "p50Ms": percentile(latencies.clone(), 0.50), "p95Ms": p95,
+            "offsetPx": offsets, "offsetP95Px": offset_p95, "offsetMaxPx": offset_max,
+            "grabOffsetPx": [grab_offset.x, grab_offset.y], "finalRect": [final_rect.x, final_rect.y, final_rect.width, final_rect.height],
+            "configureBefore": configure_stats_json(configure_before), "configureAfter": configure_stats_json(configure_after), "domStats": stats,
+            "latencyEndpoint": "backend.submit", "rectRead": "after submit; not included in latency",
+            "gate": {"p95Ms": 16.67, "offsetP95Px": 0.75, "offsetMaxPx": 1.0}
+        });
+        std::fs::create_dir_all("docs/evidence/MOVE").map_err(|err| err.to_string())?;
+        let path = format!("docs/evidence/MOVE/{mode}.json");
+        std::fs::write(&path, serde_json::to_vec_pretty(&result).unwrap())
+            .map_err(|err| err.to_string())?;
+        log!("[move-proof] {result}");
+        if let Ok(count) = std::env::var("SHELLKIT_MOVE_FRAMES") {
+            let frames: usize = count
+                .parse()
+                .map_err(|err| format!("SHELLKIT_MOVE_FRAMES: {err}"))?;
+            let frame_dir = "docs/evidence/MOVE/frames";
+            std::fs::create_dir_all(frame_dir).map_err(|err| err.to_string())?;
+            self.rpc_via_page(
+                "windows.setGeometry",
+                &format!(
+                    "{{\"id\":\"{id}\",\"rect\":{{\"x\":{},\"y\":{},\"width\":{},\"height\":{}}}}}",
+                    start.x, start.y, start.width, start.height
+                ),
+            );
+            self.run_for(Duration::from_millis(200));
+            self.handle_host_input(HostInput::Motion {
+                x: pointer_start.x,
+                y: pointer_start.y,
+            });
+            self.handle_host_input(HostInput::Button {
+                code: 0x110,
+                state: ButtonState::Pressed,
+            });
+            self.run_for(Duration::from_millis(100));
+            for index in 1..=frames {
+                self.handle_host_input(HostInput::Motion {
+                    x: pointer_start.x + index as f64 * 12.0,
+                    y: pointer_start.y + index as f64 * 8.0,
+                });
+                self.run_for(Duration::from_millis(40));
+                let frame = format!("{frame_dir}/{mode}-{index:02}.png");
+                screenshot(self, &frame);
+            }
+            self.handle_host_input(HostInput::Button {
+                code: 0x110,
+                state: ButtonState::Released,
+            });
+            self.run_for(Duration::from_millis(100));
+            log!("[move-proof] frames={frames} dir={frame_dir}");
+        }
+        if mode != "control" && (p95 > 16.67 || offset_p95 > 0.75 || offset_max > 1.0) {
+            return Err(format!("MOVE PROVA REPROVADA: p95={p95:.3}ms offset_p95={offset_p95:.3}px max={offset_max:.3}px"));
+        }
+        log!("[move-proof] CONCLUÍDA mode={mode} p95={p95:.3}ms offset_p95={offset_p95:.3}px");
+        Ok(())
     }
 
     /// Prova scriptada do passo 4: janela real, RPC de política, entrada no
@@ -1669,6 +2162,25 @@ fn register_rpc(
     {
         let commands = commands.clone();
         shell_state.register_method(
+            "windows.setTitlebarHeight",
+            Arc::new(move |_state, params| {
+                let height = params
+                    .get("height")
+                    .and_then(|value| value.as_f64())
+                    .ok_or_else(|| {
+                        RpcErr::new("invalid_params", "windows.setTitlebarHeight exige height")
+                    })?;
+                queue(
+                    &commands,
+                    WebCommand::TitlebarHeight(id_param(&params), height),
+                );
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    {
+        let commands = commands.clone();
+        shell_state.register_method(
             "windows.close",
             Arc::new(move |_state, params| {
                 queue(&commands, WebCommand::Close(id_param(&params)));
@@ -1833,13 +2345,12 @@ fn spawn_children(socket_name: &str) -> Vec<Child> {
             continue;
         };
         let args: Vec<&str> = parts.collect();
-        match Command::new(bin)
-            .args(&args)
-            .env("WAYLAND_DISPLAY", socket_name)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-        {
+        let mut command = Command::new(bin);
+        command.args(&args).env("WAYLAND_DISPLAY", socket_name);
+        if std::env::var_os("SHELLKIT_SPAWN_LOG").is_none() {
+            command.stdout(Stdio::null()).stderr(Stdio::null());
+        }
+        match command.spawn() {
             Ok(child) => {
                 log!("[p1] spawn bin={bin} args={args:?} wayland={socket_name}");
                 children.push(child);
@@ -2033,8 +2544,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         repeat_key: None,
         repeat_next: Instant::now(),
         last_pointer: None,
+        interactive_grab: None,
+        legacy_move_configure: false,
         input_serial: 1,
         frames_presented: 0,
+        last_submit: None,
         published_this_frame: Vec::new(),
         pending_events: Vec::new(),
         state_dirty: true,
@@ -2133,6 +2647,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    if std::env::var("SHELLKIT_PROOF").is_ok_and(|name| name == "move") {
+        shell.run_move_proof()?;
+        return Ok(());
+    }
     if std::env::var_os("SHELLKIT_PROOF").is_some() {
         shell.run_proof()?;
         log!(
