@@ -2,13 +2,14 @@
 
 Atualizado em 2026-12-11. Este relatório registra a preparação, as correções
 pós-reprovação e as verificações automatizadas. **Não é um relatório de GO do
-M4: a candidata mais recente de sincronização do arraste ainda não foi validada
-em DRM/KMS físico e os gates quantitativos anteriores reprovaram.**
+M4: a candidata de sincronização do arraste obteve aceite visual em DRM/KMS,
+mas os gates quantitativos anteriores reprovaram e a nova medição de 60 s ainda
+não foi executada.**
 
 ## Veredito
 
-**ACEITE FÍSICO PARCIAL; GATES DE ARRASTE E COMMIT→PRESENT REPROVADOS; M4 NÃO
-ESTÁ GO.**
+**ACEITE VISUAL DO ARRASTE APROVADO; GATES QUANTITATIVOS E ENCERRAMENTO AINDA
+ABERTOS; M4 NÃO ESTÁ GO.**
 
 O backend `shellkitd session`, o launcher, os atalhos, o roteiro e o coletor
 foram implementados e compilados. Page flips físicos reais foram observados nas
@@ -29,9 +30,10 @@ responsivo ao GNOME. A ordem dos monitores não foi confirmada explicitamente.
 Essa execução de 60,014 s produziu JSON válido e page flips nas duas saídas, mas
 reprovou arraste e `commit→present`. Ela também terminou com launcher exit 8 e
 `Failed to drop drm master state ... os error 22`. Uma terceira candidata, que
-espera a display list do arraste antes do submit, passou nas regressões Nested;
-**nenhum TTY foi executado depois dela**. OQ-7 permanece aberta somente para os
-pontos ainda não confirmados, sem reabrir o retorno ao GNOME já aprovado.
+espera a display list do arraste antes do submit, passou nas regressões Nested e
+foi aprovada visualmente pelo dono nos retestes das 12:34. A nova medição de
+60 s continua pendente. OQ-7 permanece aberta para ordem dos monitores e exit 8,
+sem reabrir o retorno ao GNOME já aprovado.
 
 ## Reteste TTY e correção da origem do FBO — 2026-12-11
 
@@ -84,8 +86,8 @@ possa ser copiado.
 Esta segunda correção foi validada depois pelo dono em TTY: orientação, clique,
 demais inputs, cursor e áudio foram aprovados. O áudio não foi atribuído ao
 Shellkit sem reprodução isolada e o retorno confirmado foi registrado como OK.
-**M4 continua NÃO GO pelos gates quantitativos e pela candidata de arraste ainda
-não retestada, detalhados na próxima seção.**
+**M4 continuou NÃO GO pelos gates quantitativos. O reteste físico posterior da
+candidata de arraste está registrado abaixo.**
 
 ## Aceite físico, reprovação do arraste e candidata de primeiro frame — 2026-12-11
 
@@ -184,11 +186,35 @@ No binário final SHA-256
 
 Evidências: `drag-first-frame-final-*-20261211.log`. A regressão exige uma nova
 época instalada, mas não faz readback nem prova pixel a pixel que toda época
-contém especificamente aquela janela; o aceite visual físico continua necessário.
-Nested não reproduz por si só o atraso observado em DRM/KMS e não substitui o
-reteste. **M4 permanece NÃO GO até o dono aprovar o arraste desta candidata em
-TTY e os gates físicos de commit→present, perdas/jitter confiáveis e saída limpa
-serem fechados.**
+contém especificamente aquela janela. Nested não substituiu o reteste físico,
+que foi executado pelo dono e está registrado na próxima seção.
+
+## Aceite visual da candidata de arraste — 2026-12-11 12:34
+
+Depois do roteiro curto focado no arraste, o dono respondeu **"está ótimo"**.
+Esse retorno fecha o aceite visual da candidata: a janela acompanha o cursor de
+forma satisfatória, sem o pequeno atraso relatado anteriormente. Não se infere
+desse retorno aceite da ordem dos monitores nem de métricas não coletadas.
+
+Foram preservadas três execuções de aproximadamente 10 s com o binário SHA-256
+`11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`:
+
+- `tty-20261211-123359.log` e `.metrics.json`;
+- `tty-20261211-123420.log` e `.metrics.json`;
+- `tty-20261211-123442.log` e `.metrics.json`.
+
+Os logs confirmam o hash e page flips nas duas saídas. Na execução 123442,
+input→present p95 foi 38,774/39,003 ms e passou no gate de 50 ms;
+commit→present p95 foi 24,690/33,298 ms e continua acima do gate de 16,67 ms,
+mas há somente três amostras de commit por saída. As três execuções têm
+`sample_counts.drag_offset=0`: **não fornecem gate quantitativo de arraste**.
+
+Todos os page flips continuam com `seq=0`, portanto perdas/jitter baseados na
+sequência seguem não confiáveis. As três execuções também repetiram launcher
+exit 8 e `Failed to drop drm master state ... os error 22`. O aceite visual não
+apaga essas falhas. O próximo passo é uma execução de 60 s com arrastes e
+commits para obter amostras suficientes; perdas/jitter e encerramento continuam
+pendências separadas. **M4 permanece NÃO GO.**
 
 ## Entrega
 
@@ -230,31 +256,26 @@ serem fechados.**
   Isso evita manter Servo/WebRender competindo pela GPU com o compositor da VT
   ativa. A retomada faz `libinput.resume()` e `drm.activate(true)` antes de
   liberar frames; o encerramento faz `libinput.suspend()` e `drm.pause()` no
-  `Drop`. A sequência tem testes com dispositivos falsos. **O travamento real
-  do GNOME e a ordem dos monitores só podem ser avaliados no teste físico.**
+  `Drop`. A sequência tem testes com dispositivos falsos. **O retorno responsivo
+  ao GNOME já foi aprovado no teste físico; a ordem dos monitores e o
+  encerramento limpo continuam pendentes.**
 - **Launcher:** `tools/test-tty-quick.sh` continua sendo o comando curto, com
   saída automática e atalhos de emergência. Ambos os launchers preservam `HOME`,
   `XCURSOR_*` e caminhos XDG para root carregar o mesmo tema do usuário.
 
 ## Comando para o dono
 
-Para o reteste manual da candidata de arraste, sem execução autônoma do agente:
-
-```bash
-./tools/test-tty-quick.sh
-```
-
-Esse teste dura 10 s. Ele deve seguir `docs/M4/MANUAL-TTY.md`, concentrar-se no
-arraste pela titlebar e devolver o checklist, o log e o JSON correspondentes.
-Se o GNOME ficar lento, travar ou exigir reinício, a candidata está reprovada e
-novos testes devem parar.
-
-**Não medir 60 s antes do aceite visual e do retorno seguro ao GNOME.** Depois
-desse aceite, a janela cronometrada usa:
+O aceite visual curto já foi obtido. Para a medição física de 60 s, executada
+pelo dono e nunca autonomamente pelo agente:
 
 ```bash
 SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
 ```
+
+Durante a janela, fazer arrastes pela titlebar e gerar commits de cliente. Ao
+final, devolver o log e o JSON. Se o GNOME ficar lento, travar ou exigir
+reinício, reprovar e parar. O exit 8 no encerramento deve ser preservado no
+relato, mesmo quando o JSON for válido.
 
 ## Gates automatizados da correção — 2026-12-11
 
@@ -291,7 +312,8 @@ O binário usado no smoke nested, antes do rebuild final, tinha SHA-256
 
 **Nested não prova vblank, DRM/KMS, libseat, troca de VT, orientação física,
 cursor XCursor em DRM, restauração do GNOME ou funcionamento com dois
-monitores.** Não houve execução TTY nesta sessão.
+monitores.** No momento desses gates ainda não havia execução TTY; os retestes
+físicos posteriores estão registrados nas seções acima.
 
 ## Teste manual do dono — resultados brutos relatados
 
@@ -323,20 +345,19 @@ monitores.** Não houve execução TTY nesta sessão.
 - Falhas relatadas na primeira rodada: GNOME trava ao voltar da VT (`OQ-7`) e
   ordem dos monitores alterada na tela de login do GDM. O retorno responsivo ao
   GNOME foi aprovado na rodada das 03:43; a ordem dos monitores continua sem
-  confirmação explícita. **O próximo teste físico da candidata de arraste deve
-  começar pelo roteiro curto de 10 s e ser executado pelo dono.**
+  confirmação explícita. **O roteiro curto da candidata de arraste já foi
+  aprovado; o próximo teste físico é a medição de 60 s executada pelo dono.**
 
 ## Pendências obrigatórias antes de GO
 
-1. Reteste manual de 10 s da candidata SHA-256 `11c0ee31…a790`, com foco no
-   arraste; nenhuma execução autônoma do agente.
-2. Preservar os aceites de orientação, input, cursor, áudio e retorno ao GNOME;
-   confirmar explicitamente a ordem dos monitores. Se houver regressão,
-   reprovar e parar.
-3. Repetir a medição física de arraste e obter commit→present p95 ≤ 16,67 ms;
-   não reutilizar os números Nested como aceite de DRM/KMS.
-4. Tornar a sequência DRM válida/invalidada explicitamente antes de usar
+1. Executar a medição física de 60 s com arrastes e commits; obter amostras de
+   drag offset e commit→present p95 ≤ 16,67 ms. O aceite visual do arraste já
+   foi obtido e não precisa ser refeito antes dessa medição.
+2. Preservar os aceites de orientação, input, cursor, áudio, arraste e retorno
+   ao GNOME; confirmar explicitamente a ordem dos monitores. Se houver
+   regressão, reprovar e parar.
+3. Tornar a sequência DRM válida/invalidada explicitamente antes de usar
    `frames_lost` e o jitter dependente dela como gates; `seq=0` não pode gerar
    zero perdas por implementação.
-5. Obter encerramento sem exit 8/`drm master ... os error 22` e revisar move,
-   resize, titlebar, CSD/SSD e reinício no relato manual.
+4. Obter encerramento sem exit 8/`drm master ... os error 22` e revisar resize,
+   titlebar, CSD/SSD e reinício no relato manual.

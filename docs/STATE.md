@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: aceite físico parcial; candidata de sincronização do arraste VERDE em Nested e gates, aguardando reteste TTY — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: arraste APROVADO visualmente em TTY; aguardando medição física de 60 s, sequência DRM confiável e encerramento limpo — NÃO GO)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR RETESTE MANUAL E GATES
-QUANTITATIVOS. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR GATES QUANTITATIVOS E
+ENCERRAMENTO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -23,7 +23,7 @@ Estado físico já observado pelo dono:
    perdas. O launcher terminou com exit 8 e `Failed to drop drm master state ...
    os error 22`, apesar do JSON válido.
 
-Candidata entregue para novo teste manual do dono:
+Candidata de sincronização do arraste:
 1. **Regressão de primeiro frame**: `run_move_proof` não tenta mais cinco frames
    nem deixa o `eval_json` posterior curar a amostra. Sem correção, a amostra 2
    falha por submit sem nova display list pintada
@@ -40,12 +40,15 @@ Candidata entregue para novo teste manual do dono:
 4. **Gates verdes**: build, 25 testes `shellkitd`, Clippy `-D warnings`,
    `fmt-gate.sh`, ledger 293 ok/0 falhas, `no-readback.sh` estático+runtime
    (controle 2, caminho normal 0, 513 submits) e `git diff --check`.
-5. **Binário candidato normal** SHA-256
-   `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`.
-   **Nenhum TTY foi executado com esta candidata. Nested não substitui DRM/KMS.**
-6. **Roteiro**: `./tools/test-tty-quick.sh` (10 s), com foco no arraste; o dono
-   executa. Depois preencher `docs/M4/CHECKLIST.md`. Não repetir 60 s se o
-   arraste ou o retorno ao GNOME regredir.
+5. **Aceite visual em TTY/DRM APROVADO pelo dono ("está ótimo")** com o binário
+   SHA-256 `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`.
+   Evidências: `tty-20261211-123359`, `123420`, `123442` e
+   `drag-visual-acceptance-20261211.txt`. As três execuções confirmam o hash e
+   page flips nas duas saídas, mas têm `sample_counts.drag_offset=0` e repetem
+   `seq=0` e launcher exit 8. A ordem dos monitores não foi confirmada.
+6. **Próximo roteiro**: o dono executa `SHELLKIT_SECONDS=60
+   ./tools/test-tty-quick.sh`, com arrastes e commits, para medir drag offset e
+   commit→present. O aceite visual não precisa ser refeito antes dessa medição.
 
 Diagnóstico completo, Domicile, resultados brutos e pendências:
 `docs/evidence/M4/REPORT.md`.
@@ -73,16 +76,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
-- **M4 ARRASTE: REGRESSÃO VERMELHA→VERDE, AGUARDANDO TTY (2026-12-11, sessão
+- **M4 ARRASTE: REGRESSÃO VERMELHA→VERDE E ACEITE VISUAL TTY (2026-12-11, sessão
   23):** a execução física anterior foi aceita para orientação/input/cursor/
   áudio/retorno ao GNOME, mas reprovou commit→present e offset de arraste. A
   prova de cinco frames foi substituída por gate de primeira display list antes
   do `eval_json`; ela reprova o binário sem correção na amostra 2. A candidata
   aguarda paint do shell no wait de 13 ms antes do present e passa handoff/
-  transform/minimal/resize, testes, Clippy, fmt, ledger e no-readback. Binário
-  SHA-256 `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`.
-  **Não houve reteste TTY; M4 NÃO GO.** Evidência: `docs/evidence/M4/REPORT.md`
-  e `drag-first-frame-*-20261211.log`.
+  transform/minimal/resize, testes, Clippy, fmt, ledger e no-readback. O dono
+  aprovou visualmente o arraste em TTY/DRM ("está ótimo") com o binário SHA-256
+  `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`. Os três
+  logs das 12:34 confirmam o binário e as duas saídas, mas não coletaram
+  `drag_offset` e repetiram `seq=0` e exit 8. **M4 NÃO GO até a medição de 60 s,
+  sequência confiável e encerramento limpo.** Evidência:
+  `docs/evidence/M4/REPORT.md`, `drag-first-frame-*-20261211.log`,
+  `tty-20261211-1233*.log`, `tty-20261211-1234*.log` e
+  `drag-visual-acceptance-20261211.txt`.
 - **M4 CANDIDATA DE CORREÇÃO VERDE NOS GATES (2026-12-11, sessão 22):**
   orientação padrão sem transformação; mapeamento Servo → `CursorIcon`
   compartilhado entre nested e DRM; XCursor real no DRM com
@@ -177,10 +185,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 arraste/commit→present/encerramento:** o aceite visual físico parcial não
-  fecha o marco. A candidata de primeiro frame ainda não rodou em TTY; a medição
-  física anterior reprovou commit→present p95 e drag offset, `seq=0` invalida o
-  gate de perdas e o launcher saiu com código 8 no drop do DRM master.
+- **M4 arraste/commit→present/encerramento:** o arraste da candidata foi
+  aprovado visualmente em TTY, mas isso não fecha o marco. A medição física
+  anterior reprovou commit→present p95 e drag offset; os retestes curtos não
+  coletaram drag offset e tiveram poucas amostras de commit. `seq=0` invalida o
+  gate de perdas e o launcher repetiu exit 8 no drop do DRM master.
 - **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
@@ -193,15 +202,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** Pedir ao dono somente
-   `./tools/test-tty-quick.sh` (10 s) com o binário SHA-256 `11c0ee31…a790`.
-1. No reteste, priorizar arraste lento/rápido pela titlebar, inclusive entre
-   monitores: a janela deve acompanhar o cursor sem pequeno atraso, rastro ou
-   elasticidade. Verificar também que orientação/input/cursor/áudio e retorno ao
-   GNOME não regrediram; preencher `docs/M4/CHECKLIST.md` e confirmar
-   explicitamente a ordem dos monitores. Se houver regressão, parar.
-2. Se o arraste for aprovado, repetir `SHELLKIT_SECONDS=60
-   ./tools/test-tty-quick.sh` com arrastes e commits. Exigir commit→present p95
-   ≤ 16,67 ms e offset dentro do gate; não declarar M4 GO com os números Nested.
+   `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` com o binário SHA-256
+   `11c0ee31…a790`.
+1. Durante a janela de 60 s, fazer arrastes lentos/rápidos pela titlebar,
+   inclusive entre monitores, e gerar commits de cliente. Preservar os aceites
+   visuais, confirmar explicitamente a ordem dos monitores e o retorno ao GNOME;
+   preencher `docs/M4/CHECKLIST.md`. Se houver regressão, parar.
+2. Exigir amostras de drag offset, commit→present p95 ≤ 16,67 ms e offset dentro
+   do gate; não declarar M4 GO com os números Nested nem com o aceite visual.
 3. Antes de usar perdas/jitter como gate, tratar sequência DRM zero como
    indisponível em vez de delta 1 e repetir a medição; investigar separadamente
    o exit 8/`drm master ... os error 22` no encerramento.

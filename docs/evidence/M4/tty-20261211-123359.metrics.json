@@ -1,0 +1,72 @@
+{
+    "start_ns": 1797003246140683641,
+    "end_ns": 1797003256152889644,
+    "duration_s": 10.012206003,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 519,
+            "frames_presented": 515,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000354,
+                "p95": 16.666364,
+                "p99": 16.715204
+            },
+            "input_to_present_ms": {
+                "p50": 27.082776,
+                "p95": 38.751582,
+                "p99": 41.085526
+            },
+            "commit_to_present_ms": {
+                "p50": 26.39107,
+                "p95": 33.858711,
+                "p99": 33.858711
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 514,
+                "input_latency": 394,
+                "commit_latency": 3,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 519,
+            "frames_presented": 515,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000484,
+                "p95": 16.668094,
+                "p99": 16.726054
+            },
+            "input_to_present_ms": {
+                "p50": 28.174546,
+                "p95": 38.544333,
+                "p99": 40.950442
+            },
+            "commit_to_present_ms": {
+                "p50": 25.99389,
+                "p95": 33.607051,
+                "p99": 33.607051
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 514,
+                "input_latency": 394,
+                "commit_latency": 3,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

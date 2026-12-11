@@ -1,0 +1,23 @@
+M4 — aceite visual humano da candidata de arraste
+Data: 2026-12-11, após os retestes TTY das 12:34 (horário local)
+
+Relato literal do dono: "está ótimo"
+
+Escopo do aceite:
+- candidata de sincronização do arraste, após o roteiro curto focado na titlebar;
+- binário registrado nos três logs com SHA-256
+  11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790;
+- execuções tty-20261211-123359, tty-20261211-123420 e tty-20261211-123442,
+  com respectivos .log e .metrics.json neste diretório.
+
+Limites explícitos:
+- este relato aprova o comportamento visual do arraste;
+- não confirma a ordem dos monitores;
+- não substitui a medição física de 60 s nem fornece drag_offset: as três
+  execuções têm sample_counts.drag_offset=0;
+- commit→present não foi aprovado por essas amostras curtas;
+- seq=0 mantém perdas/jitter dependentes da sequência não confiáveis;
+- as três execuções terminaram com launcher exit 8 e
+  "Failed to drop drm master state. Error: Invalid argument (os error 22)".
+
+Veredito: aceite visual do arraste APROVADO; M4 continua NÃO GO.
