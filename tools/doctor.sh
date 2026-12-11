@@ -66,12 +66,31 @@ done
 pkg-config --exists gstreamer-1.0 2>/dev/null && ok "gstreamer-1.0" || warnf "gstreamer-1.0 ausente (build sem media)"
 pkg-config --exists libudev 2>/dev/null && ok "libudev" || warnf "libudev ausente"
 
-echo "== Disco (target de build externo) =="
-free_kb=$(df -Pk /home/daniel/.cache 2>/dev/null | awk 'NR==2{print $4}')
+echo "== Configuração Cargo (target único forçado) =="
+if [ -f ".cargo/config.toml" ]; then
+  target_dir=$(grep 'target-dir' .cargo/config.toml | cut -d'"' -f2)
+  ok "target-dir forçado: $target_dir"
+  # Verifica se o perfil dev tem debug reduzido
+  if grep -q 'debug = "line-tables-only"' .cargo/config.toml; then
+    ok "debug = line-tables-only em .cargo/config.toml"
+  else
+    warnf "debug = line-tables-only NÃO encontrado em .cargo/config.toml (tamanho maior)"
+  fi
+else
+  bad ".cargo/config.toml ausente — target-dir não forçado, target/ pode reaparecer"
+fi
+
+echo "== Disco (target atual: ~/.cache/shellkit/shellkit-target/) =="
+free_kb=$(df -Pk "$HOME/.cache" 2>/dev/null | awk 'NR==2{print $4}')
 if [ -n "${free_kb:-}" ] && [ "$free_kb" -lt 20971520 ]; then
-  warnf "menos de 20 GB livres em /home/daniel/.cache ($((free_kb/1024/1024)) GB)"
+  warnf "menos de 20 GB livres em ~/.cache ($((free_kb/1024/1024)) GB)"
 else
   ok "espaço em disco suficiente"
+fi
+
+# Verifica se targets antigos ainda existem (limpeza recomendada)
+if [ -d "$HOME/.cache/shellkit/servo-target" ] || [ -d "$HOME/.cache/shellkit/smithay-target" ] || [ -d "$HOME/.cache/shellkit/smithay-target-1991" ] || [ -d "$HOME/.cache/shellkit/build" ] || [ -d ".target" ] || [ -d "target" ]; then
+  warnf "targets antigos detectados — execute 'tools/clean-old-targets.sh' para limpar"
 fi
 
 echo

@@ -84,20 +84,32 @@ consulta no ledger.
 ## Comandos de build
 
 Registrados no S0 (todos executados em 2026-12-05; evidência em
-`docs/evidence/S0/`). Referências somente leitura ⇒ target externo sempre.
+`docs/evidence/S0/`). **Target único forçado por `.cargo/config.toml`**:
+`target-dir = "/home/daniel/.cache/shellkit/shellkit-target/"`.
+Debuginfo reduzido: `debug = "line-tables-only"` em `[profile.dev]` e `[profile.release]`
+(corta ~70-80% do tamanho; mantém stack traces com função+linha).
+
+**Variáveis centralizadas** (carregar com `source tools/env.sh` ou `eval "$(tools/env.sh --export)"`):
+
+```sh
+# Define: LIBCLANG_PATH, PATH, RUSTUP_TOOLCHAIN,
+# SERVO_TARGET_DIR, SMITHAY_TARGET_DIR, SMITHAY_BUILD_DIR, CARGO_BUILD_JOBS
+# CARGO_TARGET_DIR já está em .cargo/config.toml — NÃO sobrescreva.
+source tools/env.sh
+```
 
 **Servo (servoshell) — build padrão (com media; funciona desde a sessão 2):**
 
 ```sh
 cd referecias/servo   # rust-toolchain.toml fixa 1.99.1 (rustup usa sozinho)
-CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/servo-target \
-LIBCLANG_PATH=/home/daniel/.cache/shellkit/lib \
-PATH=/usr/lib/llvm-19/bin:$PATH \
+CARGO_TARGET_DIR="$SERVO_TARGET_DIR" \
+LIBCLANG_PATH="$LIBCLANG_PATH" \
+PATH="$PATH" \
 cargo build --locked -p servoshell
 ```
 
 - `Finished dev profile ... in 9m 25s` (sessão 2, pós-apt), binário em
-  `~/.cache/shellkit/servo-target/debug/servoshell`; `servoshell --version`
+  `$SERVO_TARGET_DIR/debug/servoshell`; `servoshell --version`
   → `Servo 0.9.0-b58f3fe6cd1` (evidência: `servo-build-default.log`).
 - Requer os pacotes apt de `docs/evidence/S0/servo-apt-packages.txt`
   (instalados pelo humano em 2026-12-05; OQ-3 resolvido).
@@ -116,10 +128,10 @@ cargo build --locked -p servoshell
 ```sh
 # o checkout NÃO versiona Cargo.lock (git ls-files | grep -ci cargo.lock = 0)
 # e --locked não pode criá-lo dentro de referecias/ ⇒ compilar a partir de clone:
-git clone referecias/smithay ~/.cache/shellkit/build/smithay
-cd ~/.cache/shellkit/build/smithay
-CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target cargo build -p smallvil
-CARGO_TARGET_DIR=/home/daniel/.cache/shellkit/smithay-target cargo build -p anvil
+git clone referecias/smithay "$SMITHAY_BUILD_DIR"
+cd "$SMITHAY_BUILD_DIR"
+CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo build -p smallvil
+CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo build -p anvil
 ```
 
 - smallvil: `Finished ... in 28.95s` (stable 1.100.1) e também com

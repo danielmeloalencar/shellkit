@@ -188,7 +188,7 @@ Limitações observadas:
   logs `docs/evidence/M4/drag-first-frame-*-20261211.log`.
 - `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo
   buffer; usado pelo modo `resize` para provar stretch antes do commit.
-- `CARGO_TARGET_DIR=.target LIBCLANG_PATH=... PATH=... cargo build -p shellkitd --features dev-screenshot`
+- `source tools/env.sh && cargo build -p shellkitd --features dev-screenshot`
   · necessário para as capturas; o gate `no-readback.sh` usa o binário sem a
   feature.
 - `cargo clippy -p shellkit-compositor -p shellkit-web --lib -p shellkitd --bin shellkitd -- -D warnings`

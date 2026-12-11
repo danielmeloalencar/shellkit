@@ -80,8 +80,45 @@ Estes comandos **não existem até o S0 criá-los**. Não os invente nem os cham
 - `tools/doctor.sh`: versões de rustc, cargo, python, pacotes apt, SHAs pinados e disponibilidade do codegraph.
 - `tools/api-check.sh <projeto> <símbolo>` e `tools/api-check.sh --verify-ledger`.
 - `tools/evidence/no-readback.sh`: gate da restrição 3.
+- `tools/env.sh`: carrega variáveis de build centralizadas (`source tools.env.sh` ou `eval "$(tools/env.sh --export)"`).
+- `tools/clean-old-targets.sh [--dry-run]`: remove targets antigos (`.target/`, `target/`, `~/.cache/shellkit/servo-target/`, etc.).
 
 Depois do S0, o CI mínimo é: `cargo fmt --check`, `cargo clippy`, `cargo test`, `tools/api-check.sh --verify-ledger`, `tools/evidence/no-readback.sh` e os testes JS do core. Os comandos exatos de build ficam registrados em `docs/PINS.md` e no relatório do S0; os de consulta, em `docs/TOOLS.md`.
+
+## Configuração de build (target único + debuginfo reduzido)
+
+**Forçado por `.cargo/config.toml` (não edite manualmente o `CARGO_TARGET_DIR`):**
+
+```toml
+[build]
+target-dir = "/home/daniel/.cache/shellkit/shellkit-target"  # target único fora do repo
+
+[profile.dev]
+debug = "line-tables-only"   # corta ~70% do tamanho; mantém stack traces (função+linha)
+
+[profile.release]
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.bench]
+debug = "line-tables-only"
+```
+
+**Regras:**
+- **Nunca** defina `CARGO_TARGET_DIR` em scripts ou CI — o `.cargo/config.toml` já força o target único.
+- **Nunca** crie `target/` na raiz do repo — ele não será usado (o config.toml tem precedência).
+- Para builds de referências (Servo, Smithay), use as variáveis de `tools/env.sh`:
+  - `SERVO_TARGET_DIR="$HOME/.cache/shellkit/shellkit-target/referecias/servo"`
+  - `SMITHAY_TARGET_DIR="$HOME/.cache/shellkit/shellkit-target/referecias/smithay"`
+  - `SMITHAY_BUILD_DIR="$HOME/.cache/shellkit/shellkit-target/referecias/smithay/build"`
+- Debuginfo `line-tables-only` reduz binários de ~1.7 GB para ~570 MB mantendo rastreamento de pilha útil.
+- Se targets antigos aparecerem (`.target/`, `target/`, `~/.cache/shellkit/servo-target/`, etc.), rode:
+  ```bash
+  bash tools/clean-old-targets.sh --dry-run   # preview
+  bash tools/clean-old-targets.sh             # executa
+  ```
 
 ## Layout do repositório
 

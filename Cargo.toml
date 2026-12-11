@@ -5,3 +5,19 @@ members = ["crates/shellkit-web", "crates/shellkit-protocol", "crates/shellkit-c
 # herança de workspace (edition/version etc.); sem exclude, o cargo tentaria
 # resolver a herança a partir da raiz shellkit e falharia.
 exclude = ["referecias", "third_party"]
+
+# Perfis de build — reduz debuginfo (corta ~70-80% do tamanho dos artefatos)
+# "line-tables-only" mantém stack traces úteis (nomes de função + linha) sem símbolos completos.
+# O target-dir é forçado em .cargo/config.toml para ~/.cache/shellkit/shellkit-target/
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+debug = "line-tables-only"
+# lto = "thin"   # opcional: link-time optimization
+
+[profile.test]
+debug = "line-tables-only"
+
+[profile.bench]
+debug = "line-tables-only"

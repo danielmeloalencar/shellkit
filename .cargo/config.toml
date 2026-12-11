@@ -1,0 +1,26 @@
+# .cargo/config.toml — target único forçado para todo o workspace
+# Impede que `target/` (default do Cargo) reapareça na raiz do repo.
+# O target fica em ~/.cache/shellkit/shellkit-target/ (fora do repo, no cache do usuário).
+
+[build]
+target-dir = "/home/daniel/.cache/shellkit/shellkit-target"
+
+# Perfis de build — reduz debuginfo (corta ~70-80% do tamanho dos artefatos)
+# "line-tables-only" mantém stack traces úteis (nomes de função + linha) sem símbolos completos.
+[profile.dev]
+debug = "line-tables-only"
+# opt-level = 0  # padrão; sem otimização para debug rápido
+# rpath = false  # padrão
+
+[profile.release]
+debug = "line-tables-only"
+# opt-level = 3  # padrão
+# lto = "thin"   # opcional: link-time optimization
+
+# Perfil para testes (herda de dev)
+[profile.test]
+debug = "line-tables-only"
+
+# Perfil para benchmarks (herda de release)
+[profile.bench]
+debug = "line-tables-only"
