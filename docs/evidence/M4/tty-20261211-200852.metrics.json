@@ -1,0 +1,72 @@
+{
+    "start_ns": 1797030534293807308,
+    "end_ns": 1797030594313348090,
+    "duration_s": 60.019540782,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 3592,
+            "frames_presented": 3588,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000274,
+                "p95": 0.052344,
+                "p99": 0.173264
+            },
+            "input_to_present_ms": {
+                "p50": 32.854103,
+                "p95": 33.184441,
+                "p99": 33.23284
+            },
+            "commit_to_present_ms": {
+                "p50": 16.527521,
+                "p95": 32.843643,
+                "p99": 32.857294
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 3587,
+                "input_latency": 2444,
+                "commit_latency": 59,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 3592,
+            "frames_presented": 3589,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000274,
+                "p95": 0.054334,
+                "p99": 0.123334
+            },
+            "input_to_present_ms": {
+                "p50": 32.871614,
+                "p95": 33.142426,
+                "p99": 33.179504
+            },
+            "commit_to_present_ms": {
+                "p50": 32.665568,
+                "p95": 32.810569,
+                "p99": 32.848788
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 3588,
+                "input_latency": 2445,
+                "commit_latency": 59,
+                "drag_offset": 0
+            }
+        }
+    ]
+}
