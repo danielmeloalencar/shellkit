@@ -1,0 +1,2340 @@
+[02:23:22] === shellkit M4 — teste manual ===
+[02:23:22] Data: 2026-12-11T02:23:22-03:00
+[02:23:22] Usuário: root (uid=0)
+[02:23:22] Terminal: /dev/pts/3
+[02:23:22] Repositório: /home/daniel/shellkit
+[02:23:22] Git: e299e32a65e897cdc8fcd38e2032a17b59f97d15
+[02:23:22] Desktop: minimal; modo: session
+[02:23:22] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261211-022322.log
+[02:23:22] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[02:23:22] SHA256 do binário: 4a7f1eb95645f5d369525f86334dc6c483b18abd65eba69e08e56715385c99f9
+[02:23:22] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[02:23:22] === SESSION: TTY real + libseat/libinput + DRM/KMS ===
+[02:23:22] === GPU e driver ===
+total 0
+drwxr-xr-x  2 root root         80 dez 10 22:53 by-path
+crw-rw----+ 1 root video  226,   0 dez 10 22:53 card0
+crw-rw----+ 1 root render 226, 128 dez 10 22:53 renderD128
+07:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060 Lite Hash Rate] [10de:2504] (rev a1)
+[02:23:22] GPU card0: driver=nvidia
+[02:23:22] nvidia-drm.modeset=Y
+[02:23:22] VT de origem: 3; VT livre escolhida: 1
+[02:23:22] Retorno manual: Ctrl+Alt+F3. Saída normal: Ctrl+Shift+Q.
+[02:23:22] Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência.
+[02:23:22] Iniciando na VT1; toda a saída continuará em /home/daniel/shellkit/docs/evidence/M4/tty-20261211-022322.log
+[p1] apps XDG descobertos=85
+[m4] libseat seat=seat0 active=true
+[m4] DRM primário node=card0 path=/dev/dri/card0
+[02:23:23] shellkitd PID=127443 na VT1
+[m4] saída DP-3 id=0 pos=(0,0) modo=1920x1080@60Hz interval=16666666ns
+[m4] saída HDMI-A-1 id=1 pos=(1920,0) modo=1920x1080@60Hz interval=16666666ns
+[m4] cursor XCursor theme=default size=24 default_frames=6
+[p1] EGL compartilhado OK; texture=1
+[2026-12-11T05:23:24Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-1
+[p1] load_status@1085 HeadParsed
+[p1] load_status@1151 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[DEBUG-m4tty] frame=1 stage=frame:in
+[DEBUG-m4tty] frame=1 stage=inputs:out
+[DEBUG-m4tty] frame=1 stage=web-commands:out
+[DEBUG-m4tty] frame=1 stage=compositor:out
+[DEBUG-m4tty] frame=1 stage=import:out
+[DEBUG-m4tty] frame=1 stage=pump:in
+[DEBUG-m4tty] frame=1 stage=pump:out
+[DEBUG-m4tty] frame=1 stage=paint-wait:out
+[DEBUG-m4tty] frame=1 stage=present:in
+[DEBUG-m4tty] present attempt=1 active=true outputs=2
+[DEBUG-m4tty] attempt=1 output=DP-3 next_buffer:in
+[DEBUG-m4tty] attempt=1 output=DP-3 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=1 output=DP-3 bind:out render:in
+[DEBUG-m4tty] attempt=1 output=DP-3 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=1 output=DP-3 queue_buffer:out
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 next_buffer:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 bind:out render:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 queue_buffer:out
+[DEBUG-m4tty] frame=1 stage=present:out
+[DEBUG-m4tty] frame=2 stage=cursor:out
+[DEBUG-m4tty] frame=2 stage=callbacks:out
+[DEBUG-m4tty] frame=2 stage=sleep:in
+[DEBUG-m4tty] frame=2 stage=frame:out
+[DEBUG-m4tty] frame=2 stage=frame:in
+[DEBUG-m4tty] frame=2 stage=inputs:out
+[DEBUG-m4tty] frame=2 stage=web-commands:out
+[DEBUG-m4tty] frame=2 stage=compositor:out
+[DEBUG-m4tty] frame=2 stage=import:out
+[DEBUG-m4tty] frame=2 stage=pump:in
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.227
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.425
+[DEBUG-m4tty] frame=2 stage=pump:out
+[DEBUG-m4tty] frame=2 stage=paint-wait:out
+[DEBUG-m4tty] frame=2 stage=present:in
+[DEBUG-m4tty] present attempt=2 active=true outputs=2
+[DEBUG-m4tty] attempt=2 output=DP-3 next_buffer:in
+[DEBUG-m4tty] attempt=2 output=DP-3 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=2 output=DP-3 bind:out render:in
+[DEBUG-m4tty] attempt=2 output=DP-3 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=2 output=DP-3 queue_buffer:out
+[DEBUG-m4tty] attempt=2 output=HDMI-A-1 next_buffer:in
+[DEBUG-m4tty] attempt=2 output=HDMI-A-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=2 output=HDMI-A-1 bind:out render:in
+[DEBUG-m4tty] attempt=2 output=HDMI-A-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=2 output=HDMI-A-1 queue_buffer:out
+[DEBUG-m4tty] frame=2 stage=present:out
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.530
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.971
+[DEBUG-m4tty] present attempt=3 active=true outputs=2
+[DEBUG-m4tty] attempt=3 output=DP-3 next_buffer:in
+[DEBUG-m4tty] attempt=3 output=DP-3 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=3 output=DP-3 bind:out render:in
+[DEBUG-m4tty] attempt=3 output=DP-3 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=3 output=DP-3 queue_buffer:out
+[DEBUG-m4tty] attempt=3 output=HDMI-A-1 next_buffer:in
+[DEBUG-m4tty] attempt=3 output=HDMI-A-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=3 output=HDMI-A-1 bind:out render:in
+[DEBUG-m4tty] attempt=3 output=HDMI-A-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=3 output=HDMI-A-1 queue_buffer:out
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.535
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.100
+[DEBUG-m4tty] present attempt=4 active=true outputs=2
+[DEBUG-m4tty] attempt=4 output=DP-3 next_buffer:in
+[DEBUG-m4tty] attempt=4 output=DP-3 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=4 output=DP-3 bind:out render:in
+[DEBUG-m4tty] attempt=4 output=DP-3 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=4 output=DP-3 queue_buffer:out
+[DEBUG-m4tty] attempt=4 output=HDMI-A-1 next_buffer:in
+[DEBUG-m4tty] attempt=4 output=HDMI-A-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=4 output=HDMI-A-1 bind:out render:in
+[DEBUG-m4tty] attempt=4 output=HDMI-A-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=4 output=HDMI-A-1 queue_buffer:out
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.440
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=1.061
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.934
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.526
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.881
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.518
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.742
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.371
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.636
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.264
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.469
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.852
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.403
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.030
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.294
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.925
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.201
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.820
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.068
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.701
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.882
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.507
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.806
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.431
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.687
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.306
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.576
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=3.208
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.416
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.037
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.208
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.760
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.799
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.351
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.332
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.872
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.672
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.929
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.742
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.396
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.801
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.482
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.708
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.390
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.522
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.224
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.757
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.439
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.528
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.209
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.147
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.834
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.116
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.807
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.035
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.766
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.927
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.677
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.814
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.444
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.656
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.281
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.567
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.174
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.444
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.047
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.314
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.934
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.160
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.739
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.058
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.643
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.959
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.533
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.806
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.395
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.679
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.282
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.612
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.160
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.446
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.048
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.346
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.968
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.245
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=1.877
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.717
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.756
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.667
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.261
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.535
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.127
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.457
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.056
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.348
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.959
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.195
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.813
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.111
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.738
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.995
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.618
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.864
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.468
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.781
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.392
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.633
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.240
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.552
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.171
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.444
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.070
+[DEBUG-m4tty] present attempt=60 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.316
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.942
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.178
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=1.809
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.721
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.769
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.668
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.326
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.589
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.222
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.436
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.057
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.310
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.937
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.201
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.822
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.388
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.998
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.737
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.325
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.249
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.823
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.065
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.649
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.956
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.572
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.755
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.278
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.615
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=3.127
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.535
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.056
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.403
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.878
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.741
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.209
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.302
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.872
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.778
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.365
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.373
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.966
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.852
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.401
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.195
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.771
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.756
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.452
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.694
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.337
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.755
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.426
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.480
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.180
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.111
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=33.125
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.663
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=32.394
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.432
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.130
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.211
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.913
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.006
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.702
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.782
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.477
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.646
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.340
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.458
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.152
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.119
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.816
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.757
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.458
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.953
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.641
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.519
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.219
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.162
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=33.195
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.179
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.815
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.375
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.018
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.916
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.567
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.421
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.069
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.807
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.457
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.096
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.746
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.912
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.543
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.025
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.605
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.548
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=33.558
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.088
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.788
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.213
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.903
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.508
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.213
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.957
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.660
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.393
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.095
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.929
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.623
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.493
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.212
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.973
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.703
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.645
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.366
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.278
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.071
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.881
+[DEBUG-m4tty] present attempt=120 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.461
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=33.174
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.119
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.753
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.758
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.414
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.378
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.054
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.032
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.672
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.617
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.327
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.189
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.907
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.881
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.478
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.623
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.162
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.322
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.912
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.057
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.611
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.352
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.472
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.086
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.205
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.806
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.979
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.573
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.487
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.039
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.245
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.847
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.839
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.442
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.691
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.751
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.176
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.240
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.643
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.709
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.964
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.028
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.874
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.968
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.317
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.532
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.665
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.746
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.089
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.499
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.440
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.106
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.247
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.006
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.768
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.959
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.726
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.931
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.761
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.825
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.690
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.670
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.535
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.520
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.426
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.404
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.264
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.061
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.163
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.821
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.873
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.570
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.905
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.860
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.493
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.300
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.199
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.081
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.020
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.828
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.811
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.561
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.569
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.339
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.283
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.959
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.076
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.544
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.741
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.243
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.214
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.875
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.920
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.673
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.551
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.724
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.313
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.461
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.250
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.103
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.604
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.877
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.310
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.933
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.627
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.743
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.686
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.667
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.508
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.569
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.428
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.432
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.314
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.331
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.191
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.171
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.076
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.087
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.926
+[DEBUG-m4tty] present attempt=180 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.991
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.849
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.884
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.805
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.830
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.637
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.726
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.591
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.491
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.237
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.156
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.615
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.773
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.293
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.755
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.496
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.715
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.537
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.513
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.407
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.417
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.248
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.395
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.211
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.314
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.147
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.129
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.013
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.915
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.873
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.822
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.647
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.735
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.572
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.621
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.480
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.476
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.356
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.286
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.014
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.065
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.148
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.298
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.783
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.769
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.324
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.340
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.914
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.010
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.651
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.768
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.244
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.321
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.053
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.208
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.077
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.251
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.956
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.131
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.808
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.982
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.719
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.906
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.564
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.737
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.956
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.109
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.078
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.256
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.030
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.195
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.917
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.084
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.629
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.790
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.611
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.784
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.471
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.627
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.419
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.587
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.294
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.436
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.151
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.327
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.961
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.140
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.609
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.716
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.161
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.412
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.171
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=31.872
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.443
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.600
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.102
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.263
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.585
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.750
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.209
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.368
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.703
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.860
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.088
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.252
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.471
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.620
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.071
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.238
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.284
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.454
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.737
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.683
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.701
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.680
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.361
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.104
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=30.383
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.383
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.809
+[DEBUG-m4tty] present attempt=240 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.086
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.103
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.527
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.809
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.060
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.242
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.567
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.778
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.713
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.297
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.424
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.485
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.264
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.350
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.178
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.357
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.119
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=31.044
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.705
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=29.851
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.214
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.428
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.777
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.207
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.286
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.798
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.856
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.290
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.406
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.845
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.865
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.409
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.942
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.753
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.069
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.371
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.256
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.312
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.642
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.666
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.991
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.781
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.113
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.508
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.923
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.105
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.709
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.670
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.757
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.737
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.807
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.298
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.373
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.882
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.496
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.128
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.588
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.927
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.727
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.136
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.590
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.270
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.388
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.191
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.527
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.471
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.914
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.272
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.713
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.039
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.487
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.483
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.561
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.878
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.918
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.446
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.507
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.875
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.992
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.940
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.780
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.477
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.311
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.103
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.195
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.944
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.500
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.839
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.034
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.203
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.425
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.161
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.255
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.527
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.573
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.305
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.439
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.948
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.984
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.607
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.802
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.491
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.910
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.237
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.425
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.155
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.968
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.411
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.622
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.565
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.354
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.174
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.165
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.493
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.408
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.781
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.283
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.023
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.442
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.166
+[DEBUG-m4tty] present attempt=300 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.985
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.236
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.859
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.591
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.946
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.460
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.333
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.973
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.689
+[p1] apps.launch retido id=org.gnome.Evince pid=127718
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.083
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.981
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.665
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.801
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.868
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.878
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.352
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.590
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.421
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.570
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.145
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.422
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.370
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.178
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.070
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.044
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.836
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.911
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.659
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.858
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.523
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.724
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.529
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.601
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.348
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.416
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.462
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=0.354
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.473
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.282
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.499
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.503
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.075
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.310
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.746
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.850
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.999
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.120
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.623
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.714
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.778
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.868
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.398
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.495
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.517
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.637
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.488
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.649
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.429
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.755
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.226
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.323
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.217
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.584
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.083
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.527
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.443
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.774
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.055
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.251
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.089
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.522
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.212
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.248
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.502
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.594
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.245
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.416
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.932
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.015
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.665
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.735
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.958
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.046
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.080
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.177
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.503
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.615
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.573
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.619
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.283
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.717
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.387
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.941
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.494
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.948
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.190
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.237
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.091
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.171
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.705
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.098
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.232
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.443
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.654
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.698
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.957
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.112
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.425
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.514
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.694
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.203
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.750
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.776
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.631
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.971
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.827
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.300
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.505
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.117
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.159
+[DEBUG-m4tty] present attempt=360 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.745
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.646
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.296
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.324
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.898
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=3.771
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.301
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=1.715
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.327
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.495
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.058
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.518
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.005
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.728
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.158
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.906
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.205
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.020
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.072
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.971
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.383
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.481
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.533
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.394
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.524
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.110
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.187
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.798
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.851
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.653
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.733
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.550
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.604
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.610
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.441
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.949
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.383
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.048
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.244
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.040
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.555
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.928
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.006
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.813
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.911
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.465
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.569
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.876
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.910
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.429
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.522
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.070
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.120
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.724
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.780
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.252
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.890
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.550
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.037
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.733
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.039
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.684
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.204
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.263
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.323
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.128
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.191
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.465
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.460
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.992
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.030
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.942
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.058
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.599
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.659
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.452
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.709
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.254
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.351
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.787
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.894
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.592
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.784
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.899
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.038
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.252
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.613
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.040
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.176
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.318
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.638
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.189
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.720
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.907
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.465
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.239
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.686
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.201
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.641
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.477
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.079
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=6.491
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.076
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.631
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.150
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.652
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.033
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=3.279
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.913
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.026
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.628
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.777
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.613
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.548
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.694
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.939
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.378
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.800
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.001
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.703
+[DEBUG-m4tty] present attempt=420 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.656
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.452
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.485
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.040
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.095
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.383
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.159
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.031
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=7.855
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.278
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.852
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.465
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.363
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.791
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.489
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.993
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.350
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.469
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.379
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.986
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=1.280
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.250
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.431
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.291
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.714
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.759
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.027
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.966
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.488
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.121
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.199
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.588
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.627
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.335
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.394
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.027
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.081
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.413
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.464
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.822
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.884
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.181
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.217
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.894
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.847
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.861
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.037
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.288
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.799
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.716
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.823
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.578
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.668
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.714
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.785
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.456
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.635
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.891
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.037
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.324
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.434
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.976
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.139
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.612
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.526
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.130
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.570
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.069
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.662
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.310
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.834
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.912
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.186
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.055
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.127
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.581
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.667
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.538
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.584
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.961
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.080
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.648
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.750
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.790
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.850
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.811
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.753
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.857
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.966
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.331
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.673
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.715
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.928
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.915
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.836
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=12.615
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.905
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=11.518
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=10.379
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=10.414
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=9.313
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=9.381
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=8.384
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=8.220
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=7.243
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=6.827
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=5.687
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=5.812
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=4.887
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=4.445
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.998
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.416
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=2.660
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=2.001
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=0.840
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=3.024
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.640
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.259
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.922
+[DEBUG-m4tty] present attempt=480 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.681
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.029
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.194
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.357
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.629
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.045
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.478
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.610
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.040
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.103
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.867
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.035
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.631
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.748
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.273
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.426
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.813
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.886
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.763
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.999
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.804
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.235
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.552
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.927
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.060
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.257
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.652
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.805
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.385
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.569
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.090
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.170
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.314
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.384
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.092
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.175
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.881
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.959
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.658
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.700
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.362
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.199
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.347
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.727
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.889
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.904
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.569
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=30.054
+[p1] apps.launch retido id=org.gnome.Evince pid=127721
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.447
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.855
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.367
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.548
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.812
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.130
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.537
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.640
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.827
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=23.930
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.593
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.662
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.101
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.184
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.079
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.166
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=20.070
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.125
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.209
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=18.210
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.880
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.482
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.592
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.706
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.945
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.344
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=11.462
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.027
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.778
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.015
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.499
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.567
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.340
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.420
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=24.954
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.025
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.704
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.908
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.555
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.739
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.575
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.995
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=17.586
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=16.409
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.960
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.154
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.483
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.451
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.450
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.521
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.571
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.644
+[p1] apps.launch retido id=org.gnome.Evince pid=127722
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.969
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.183
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.739
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.777
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.048
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.139
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.688
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.921
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=22.286
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.371
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.310
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.750
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.982
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=15.150
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=15.395
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.962
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=13.430
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=12.506
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.189
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.501
+[DEBUG-m4tty] present attempt=540 active=true outputs=2
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.663
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.873
+[p1] apps.launch retido id=org.gnome.Evince pid=127723
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=27.677
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=26.917
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.874
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.285
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.631
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.805
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.969
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=21.376
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=19.902
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=19.264
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=18.164
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=17.754
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=16.765
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=14.592
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=14.176
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=13.169
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=29.520
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=28.584
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=28.405
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=27.453
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=26.702
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=25.797
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=25.349
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=24.488
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=23.736
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=22.829
+[DEBUG-m4tty] DRM VBlank recebido output=DP-3
+[m4] page-flip output=DP-3 seq=0 clock=monotonic commit_to_flip_ms=21.620
+[DEBUG-m4tty] DRM VBlank recebido output=HDMI-A-1
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic commit_to_flip_ms=20.706
+[p1] fim scriptado frames=555 janelas=0 restarts=0
+[metrics] Output 0: frames=553 lost=0 jitter(p50/p95/p99)=-0.00/16.66/16.68ms input(p95)=33.89ms commit(p95)=NaNms drag(p95)=NaNpx
+[metrics] Output 1: frames=553 lost=0 jitter(p50/p95/p99)=0.00/16.66/16.70ms input(p95)=34.20ms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1796966604122316210,"end_ns":1796966614138285163,"duration_s":10.015968953,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":555,"frames_presented":553,"frames_lost":0,"jitter_ms":{"p50":-0.000396,"p95":16.664324,"p99":16.681464},"input_to_present_ms":{"p50":24.217229,"p95":33.892685,"p99":35.037684},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":552,"input_latency":269,"commit_latency":0,"drag_offset":0}},{"output_id":1,"frames_submitted":555,"frames_presented":553,"frames_lost":0,"jitter_ms":{"p50":0.000314,"p95":16.662784,"p99":16.700344},"input_to_present_ms":{"p50":26.081115,"p95":34.195724,"p99":34.825225},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":552,"input_latency":269,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=555
+[2026-12-11T05:23:34Z ERROR smithay::backend::drm::device::fd] Failed to drop drm master state. Error: Invalid argument (os error 22)
+[02:23:34] shellkitd/openvt finalizado com código 8
+[02:23:34] Métricas JSON: /home/daniel/shellkit/docs/evidence/M4/tty-20261211-022322.metrics.json
+[02:23:34] Restaurando VT3...
+[02:23:34] === Fim do teste (exit code: 8) ===

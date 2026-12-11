@@ -1,0 +1,76 @@
+[p1] apps XDG descobertos=85
+[p1] EGL compartilhado OK; texture=1
+[2026-12-11T07:23:43Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-drag-first-frame-minimal
+[p1] load_status@191 HeadParsed
+[p1] load_status@258 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["move"] wayland=shellkit-drag-first-frame-minimal
+[p1] resized 1280x800
+[comp] client-connected
+READY kind=Move
+[comp] toplevel-new surface=ObjectId(wl_surface@7)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@7)
+[p1] título id=w1 title=Some("shellkit-move-client")
+[p1] appId id=w1 app_id=Some("shellkit-move-client")
+CONFIGURE serial=1 n=1
+COMMIT initial
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=2 tex=26 size=400x240
+[img] registered id=ExternalImageId(2) key=#1:91 480x320 label=w1 generation=1
+[p1] windows.setTitlebarHeight id=w1 height=30.983333333333334
+[img] unlock label=w1 id=2 epoch=0 n_unlock=1
+[p1] windows.setGeometry id=w1 rect=(100,100,400,280) configure=paced
+CONFIGURE serial=2 n=2
+COMMIT ack serial=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x280 label=w1 generation=3
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=3 tex=26 size=400x240
+[p1] publish id=w1 seq=3 epoch=1 kind=shm
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[img] unlock label=w1 id=2 epoch=1 n_unlock=3
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=4
+[p1] windows.focus id=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(108,105,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=5
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=6
+[p1] windows.setGeometry id=w1 rect=(116,110,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=7
+[p1] windows.setGeometry id=w1 rect=(124,115,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=8
+[p1] windows.setGeometry id=w1 rect=(132,120,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=9
+[p1] windows.setGeometry id=w1 rect=(140,125,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=10
+[p1] windows.setGeometry id=w1 rect=(148,130,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=11
+[p1] windows.setGeometry id=w1 rect=(156,135,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=12
+[p1] windows.setGeometry id=w1 rect=(164,140,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=13
+[p1] windows.setGeometry id=w1 rect=(172,145,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=14
+[p1] windows.setGeometry id=w1 rect=(180,150,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=15
+[p1] windows.setGeometry id=w1 rect=(188,155,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=16
+[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
+[img] lock label=w1 id=3 epoch=1 tex=26
+[img] unlock label=w1 id=3 epoch=1 n_unlock=17
+[move-proof] {"mode":"minimal","samples":12,"offsetMaxPx":0.0,"finalRect":[196.0,160.0,400.0,280.0],"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0}}
+[move-proof] CONCLUÍDA mode=minimal drag no example compartilhado
+Io error: Broken pipe (os error 32)

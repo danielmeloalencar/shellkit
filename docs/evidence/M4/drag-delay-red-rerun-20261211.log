@@ -1,0 +1,14 @@
+[p1] apps XDG descobertos=85
+[p1] EGL compartilhado OK; texture=1
+[2026-12-11T07:08:06Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-drag-delay-rerun
+[p1] load_status@192 HeadParsed
+[p1] load_status@262 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=[] wayland=shellkit-drag-delay-rerun
+[p1] resized 1280x800
+
+thread 'main' (8788) panicked at crates/shellkit-web/examples/move-client.rs:285:14:
+uso: move-client move|resize
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Error: "MOVE PROVA: cliente real não criou toplevel"

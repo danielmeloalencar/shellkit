@@ -21,6 +21,7 @@ if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
     done
     exec sudo env \
         "HOME=$HOME" \
+        "PATH=$PATH" \
         "SHELLKIT_DEBUG_DRM=${SHELLKIT_DEBUG_DRM:-1}" \
         "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-10}" \
         "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \

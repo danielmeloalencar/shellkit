@@ -1,0 +1,184 @@
+[14:13:46] === shellkit M4 — teste manual ===
+[14:13:46] Data: 2026-12-11T14:13:46-03:00
+[14:13:46] Usuário: daniel (uid=1000)
+[14:13:46] Terminal: não é um tty
+sem tty
+[14:13:46] Repositório: /home/daniel/shellkit
+[14:13:46] Git: 437774ab070695f535145d120c58a26679799eec
+[14:13:46] Desktop: minimal; modo: nested
+[14:13:46] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261211-141346.log
+[14:13:46] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[14:13:46] SHA256 do binário: 1f162a98a5be10d0156edcef10dc162b5b3506b4131e18818b6a9003f0735372
+[14:13:46] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[14:13:46] === NESTED: janela na sessão gráfica atual; não é DRM/KMS ===
+[14:13:46] Atalhos: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a emergência.
+[p1] apps XDG descobertos=85
+[p1] EGL compartilhado OK; texture=1
+[p1] socket wayland=shellkit-nested-chrome-1413
+[p1] load_status@195 HeadParsed
+[p1] load_status@261 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] spawn bin=/usr/bin/google-chrome-stable args=["--no-first-run", "--no-default-browser-check"] wayland=shellkit-nested-chrome-1413
+[p1] resized 1280x800
+[comp] client-connected
+[comp] client-connected
+[80519:80519:1211/141346.905446:ERROR:ui/ozone/platform/wayland/gpu/wayland_surface_factory.cc:248] '--ozone-platform=wayland' is not compatible with Vulkan. Consider switching to '--ozone-platform=x11' or disabling Vulkan
+[comp] toplevel-new surface=ObjectId(wl_surface@9)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@9)
+[p1] appId id=w1 app_id=Some("google-chrome")
+[p1] título id=w1 title=Some("Nova guia - Google Chrome")
+[img] registered id=ExternalImageId(1) key=#1:91 480x320 label=w1 generation=1
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[p1] windows.setTitlebarHeight id=w1 height=30.983333333333334
+[img] unlock label=w1 id=1 epoch=0 n_unlock=1
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=2 tex=14 size=532x362
+[p1] publish id=w1 seq=2 epoch=1 kind=dmabuf
+[img] lock label=w1 id=2 epoch=1 tex=14
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=3 tex=33 size=532x362
+[p1] publish id=w1 seq=3 epoch=2 kind=dmabuf
+[img] lock label=w1 id=3 epoch=2 tex=33
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=2 n_release=1
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=4 tex=34 size=532x362
+[p1] publish id=w1 seq=4 epoch=3 kind=dmabuf
+[img] lock label=w1 id=4 epoch=3 tex=34
+[img] unlock label=w1 id=4 epoch=3 n_unlock=4
+[img] release label=w1 seq=3 n_release=2
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=5 tex=14 size=532x362
+[p1] publish id=w1 seq=5 epoch=4 kind=dmabuf
+[img] lock label=w1 id=5 epoch=4 tex=14
+[img] unlock label=w1 id=5 epoch=4 n_unlock=5
+[img] release label=w1 seq=4 n_release=3
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=6 tex=33 size=532x362
+[p1] publish id=w1 seq=6 epoch=5 kind=dmabuf
+[img] lock label=w1 id=6 epoch=5 tex=33
+[img] unlock label=w1 id=6 epoch=5 n_unlock=6
+[img] release label=w1 seq=5 n_release=4
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=7 tex=34 size=532x362
+[p1] publish id=w1 seq=7 epoch=6 kind=dmabuf
+[img] lock label=w1 id=7 epoch=6 tex=34
+[img] unlock label=w1 id=7 epoch=6 n_unlock=7
+[img] release label=w1 seq=6 n_release=5
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=8 tex=14 size=532x362
+[p1] publish id=w1 seq=8 epoch=7 kind=dmabuf
+[img] lock label=w1 id=8 epoch=7 tex=14
+[img] unlock label=w1 id=8 epoch=7 n_unlock=8
+[img] release label=w1 seq=7 n_release=6
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=9 tex=33 size=532x362
+[p1] publish id=w1 seq=9 epoch=8 kind=dmabuf
+[img] lock label=w1 id=9 epoch=8 tex=33
+[img] unlock label=w1 id=9 epoch=8 n_unlock=9
+[img] release label=w1 seq=8 n_release=7
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=10 tex=34 size=532x362
+[p1] publish id=w1 seq=10 epoch=9 kind=dmabuf
+[img] lock label=w1 id=10 epoch=9 tex=34
+[img] unlock label=w1 id=10 epoch=9 n_unlock=10
+[img] release label=w1 seq=9 n_release=8
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=11 tex=14 size=532x362
+[p1] publish id=w1 seq=11 epoch=10 kind=dmabuf
+[img] lock label=w1 id=11 epoch=10 tex=14
+[img] unlock label=w1 id=11 epoch=10 n_unlock=11
+[img] release label=w1 seq=10 n_release=9
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=12 tex=33 size=532x362
+[p1] publish id=w1 seq=12 epoch=11 kind=dmabuf
+[img] lock label=w1 id=12 epoch=11 tex=33
+[img] unlock label=w1 id=12 epoch=11 n_unlock=12
+[img] release label=w1 seq=11 n_release=10
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=13 tex=34 size=532x362
+[p1] publish id=w1 seq=13 epoch=12 kind=dmabuf
+[img] lock label=w1 id=13 epoch=12 tex=34
+[img] unlock label=w1 id=13 epoch=12 n_unlock=13
+[img] release label=w1 seq=12 n_release=11
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=14 tex=14 size=532x362
+[p1] publish id=w1 seq=14 epoch=13 kind=dmabuf
+[img] lock label=w1 id=14 epoch=13 tex=14
+[img] unlock label=w1 id=14 epoch=13 n_unlock=14
+[img] release label=w1 seq=13 n_release=12
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=15 tex=33 size=532x362
+[p1] publish id=w1 seq=15 epoch=14 kind=dmabuf
+[img] lock label=w1 id=15 epoch=14 tex=33
+[img] unlock label=w1 id=15 epoch=14 n_unlock=15
+[img] release label=w1 seq=14 n_release=13
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=16 tex=34 size=532x362
+[p1] publish id=w1 seq=16 epoch=15 kind=dmabuf
+[img] lock label=w1 id=16 epoch=15 tex=34
+[img] unlock label=w1 id=16 epoch=15 n_unlock=16
+[img] release label=w1 seq=15 n_release=14
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=17 tex=14 size=532x362
+[p1] publish id=w1 seq=17 epoch=16 kind=dmabuf
+[img] lock label=w1 id=17 epoch=16 tex=14
+[img] unlock label=w1 id=17 epoch=16 n_unlock=17
+[img] release label=w1 seq=16 n_release=15
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=18 tex=33 size=532x362
+[p1] publish id=w1 seq=18 epoch=17 kind=dmabuf
+[img] lock label=w1 id=18 epoch=17 tex=33
+[img] unlock label=w1 id=18 epoch=17 n_unlock=18
+[img] release label=w1 seq=17 n_release=16
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=19 tex=34 size=532x362
+[p1] publish id=w1 seq=19 epoch=18 kind=dmabuf
+[img] lock label=w1 id=19 epoch=18 tex=34
+[img] unlock label=w1 id=19 epoch=18 n_unlock=19
+[img] release label=w1 seq=18 n_release=17
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=20 tex=14 size=532x362
+[p1] publish id=w1 seq=20 epoch=19 kind=dmabuf
+[img] lock label=w1 id=20 epoch=19 tex=14
+[img] unlock label=w1 id=20 epoch=19 n_unlock=20
+[img] release label=w1 seq=19 n_release=18
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=21 tex=33 size=532x362
+[p1] publish id=w1 seq=21 epoch=20 kind=dmabuf
+[img] lock label=w1 id=21 epoch=20 tex=33
+[img] unlock label=w1 id=21 epoch=20 n_unlock=21
+[img] release label=w1 seq=20 n_release=19
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=22 tex=34 size=532x362
+[p1] publish id=w1 seq=22 epoch=21 kind=dmabuf
+[img] lock label=w1 id=22 epoch=21 tex=34
+[img] unlock label=w1 id=22 epoch=21 n_unlock=22
+[img] release label=w1 seq=21 n_release=20
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=23 tex=14 size=532x362
+[p1] publish id=w1 seq=23 epoch=22 kind=dmabuf
+[img] lock label=w1 id=23 epoch=22 tex=14
+[img] unlock label=w1 id=23 epoch=22 n_unlock=23
+[img] release label=w1 seq=22 n_release=21
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=24 tex=33 size=532x362
+[p1] publish id=w1 seq=24 epoch=23 kind=dmabuf
+[img] lock label=w1 id=24 epoch=23 tex=33
+[img] unlock label=w1 id=24 epoch=23 n_unlock=24
+[img] release label=w1 seq=23 n_release=22
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=25 tex=34 size=532x362
+[p1] publish id=w1 seq=25 epoch=24 kind=dmabuf
+[img] lock label=w1 id=25 epoch=24 tex=34
+[img] unlock label=w1 id=25 epoch=24 n_unlock=25
+[img] release label=w1 seq=24 n_release=23
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=26 tex=14 size=532x362
+[p1] publish id=w1 seq=26 epoch=25 kind=dmabuf
+[img] lock label=w1 id=26 epoch=25 tex=14
+[img] unlock label=w1 id=26 epoch=25 n_unlock=26
+[img] release label=w1 seq=25 n_release=24
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=27 tex=33 size=532x362
+[p1] publish id=w1 seq=27 epoch=26 kind=dmabuf
+[img] lock label=w1 id=27 epoch=26 tex=33
+[img] unlock label=w1 id=27 epoch=26 n_unlock=27
+[img] release label=w1 seq=26 n_release=25
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=28 tex=34 size=532x362
+[p1] publish id=w1 seq=28 epoch=27 kind=dmabuf
+[img] lock label=w1 id=28 epoch=27 tex=34
+[img] unlock label=w1 id=28 epoch=27 n_unlock=28
+[img] release label=w1 seq=27 n_release=26
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=29 tex=14 size=532x362
+[p1] publish id=w1 seq=29 epoch=28 kind=dmabuf
+[img] lock label=w1 id=29 epoch=28 tex=14
+[img] unlock label=w1 id=29 epoch=28 n_unlock=29
+[img] release label=w1 seq=28 n_release=27
+[comp] dmabuf-imported surface=ObjectId(wl_surface@9) seq=30 tex=33 size=532x362
+[p1] publish id=w1 seq=30 epoch=29 kind=dmabuf
+[img] lock label=w1 id=30 epoch=29 tex=33
+[img] unlock label=w1 id=30 epoch=29 n_unlock=30
+[img] release label=w1 seq=29 n_release=28
+[p1] fim scriptado frames=648 janelas=1 restarts=0
+[metrics] Output 0: frames=0 lost=0 jitter(p50/p95/p99)=NaN/NaN/NaNms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1797009226621723157,"end_ns":1797009238621924521,"duration_s":12.000201364,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":648,"frames_presented":0,"frames_lost":0,"jitter_ms":{"p50":null,"p95":null,"p99":null},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":0,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=648
+[80464:80464:1211/141358.636510:ERROR:ui/events/platform/wayland/wayland_event_watcher.cc:358] Fatal Wayland communication error: Pipe quebrado.
+[14:13:58] Métricas JSON: /home/daniel/shellkit/docs/evidence/M4/tty-20261211-141346.metrics.json
+[14:13:58] === Fim do teste (exit code: 0) ===

@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: duas execuções de 60 s APROVADAS visualmente; Electron/Chrome/SuperTuxKart não abrem; gates quantitativos e encerramento pendentes — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23b (M4: abertura de clientes CORRIGIDA e aceita ("todos abriram"); lag do jogo = llvmpipe por falta de feedback dmabuf v4 — correção pronta; maximizar pegava dois monitores — corrigido; inversão do nested — corrigida; gates quantitativos e encerramento pendentes — NÃO GO)
 
 ## Tarefa atual
 
@@ -53,9 +53,22 @@ Candidata de sincronização do arraste:
    passaram input→present, mas reprovaram commit→present e repetiram `seq=0` e
    exit 8. O dono aprovou ambas visualmente, inclusive ordem dos monitores e
    retorno ao GNOME (`physical-60s-acceptance-20261211.txt`).
-7. **Falha funcional relatada pelo dono**: aplicativos Electron e Chrome não
-   abrem, nem SuperTuxKart. Esta é a próxima correção; ainda sem diagnóstico ou
-   veredito. Não atribuir causa antes de isolar logs e protocolo do cliente.
+7. **Abertura de clientes CORRIGIDA e aceita (run `141500`, binário
+   `1f162a98…3735372`)**: Chrome, Edge e SuperTuxKart abriram toplevels reais
+   ("sim. todos abriram"). Causa da falha original: `spawn_app` sem ambiente
+   Wayland/PATH correto; agora usa `setpriv` com `SUDO_UID`/`SUDO_GID`, remove
+   `DISPLAY`/`WAYLAND_SOCKET`, acrescenta `/usr/games`, herda stderr e ajusta o
+   dono do socket (run `134055` reproduziu a falha; logs em `docs/evidence/M4/`).
+8. **Lag do SuperTuxKart diagnosticado: renderização por CPU (llvmpipe)**, não
+   no compositor (que já é GPU). O global `zwp_linux_dmabuf` era v3 sem
+   `main_device`; o Mesa do cliente não acha o render node e cai para
+   llvmpipe+SHM (evidência: stdout.log do jogo e `kind=shm` em nested e TTY).
+   Correção: global v4 com `DmabufFeedback` (receita anvil winit.rs:148-189;
+   ledger 2026-12-11). **Reteste físico pendente** com binário `a72d7dcf…ea4`.
+9. **Maximize pegava os dois monitores** (session): `set_maximized` usava a
+   mesa inteira; corrigido para a saída que contém o centro da janela
+   (`WindowModel::set_outputs` + teste). O "travamento" ao maximizar é
+   consequência do llvmpipe em 3840×1080.
 
 Diagnóstico completo, Domicile, resultados brutos e pendências:
 `docs/evidence/M4/REPORT.md`.
@@ -83,6 +96,25 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 ABERTURA + GPU DO CLIENTE + MAXIMIZE + ORIENTAÇÃO NESTED (2026-12-11,
+  sessão 23b):** (1) `spawn_app` reescrito (setpriv/ambiente/socket) — run
+  `141500` aceita pelo dono ("sim. todos abriram"); gates: 27→29 testes,
+  Clippy `-D warnings`, fmt, api-check 301 ok/0 falhas, no-readback estático.
+  (2) Gancho `SHELLKIT_SPAWN` agora replica o ambiente do launch real (sem
+  `DISPLAY`), provando que o jogo abre no socket do shellkit
+  (`tty-20261211-143014.log`). (3) Diagnóstico do lag: `llvmpipe` no nested
+  (143014) e na TTY (stdout.log do jogo, mtime 16:35:36) + `kind=shm`; causa
+  raiz: global dmabuf v3 sem device. Correção: `create_global_with_default_feedback`
+  com `DmabufFeedbackBuilder` (render node via `EGLDevice::try_get_render_node`),
+  `Compositor::new` recebe `Option<DmabufFeedback>`; ledger ampliado.
+  (4) Maximize por monitor: `WindowModel::set_outputs` + `maximize_target`
+  (centro da janela), teste novo; `DrmBackend::output_rects` expõe as saídas.
+  (5) Orientação do nested: `NESTED_SERVO_TEXTURE_TRANSFORM = Transform::Normal`
+  com teste anti-regressão (`nested-orientation-red/green-20261211.log`).
+  Gates finais: 29+2 testes, Clippy, fmt, api-check 0 falhas, no-readback
+  estático VERDE (runtime pendente para o binário novo). Binário:
+  `a72d7dcf13bc02bce3f4d5ac906ddad186c89ada398409cef47c436e266d0ea4`.
+  **Reteste físico pendente; M4 NÃO GO.**
 - **M4 60 s: ACEITE VISUAL DAS DUAS RUNS; CLIENTES E MÉTRICAS PENDENTES
   (2026-12-11, sessão 23):** o dono aprovou `tty-20261211-130003` e `130128`,
   inclusive ordem dos monitores e retorno ao GNOME. O único problema funcional
@@ -218,19 +250,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** O aceite das runs `130003` e
-   `130128` já foi registrado e commitado antes de alterar código de clientes.
-1. Diagnosticar por que Electron, Chrome e SuperTuxKart não abrem: localizar os
-   launches e erros nos logs físicos, identificar a versão dos protocolos e a
-   rota de ativação no compositor e reproduzir isoladamente em nested quando
-   possível. Não chutar API nem atribuir causa sem evidência.
-2. Implementar a menor correção no mecanismo Rust, com teste/comando de
-   verificação e evidência bruta; manter política na web e restrições
-   zero-copy/no-readback. Depois pedir reteste físico ao dono.
-3. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
-   `seq=0` e exit 8; o aceite visual não fecha esses gates.
-4. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
-   geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER.
+0. **Não executar teste TTY autonomamente.** O dono executa o reteste físico
+   com o binário `a72d7dcf…ea4`: (a) nested com SuperTuxKart — conferir
+   orientação, renderer diferente de llvmpipe e `dmabuf-imported` no log;
+   (b) TTY/session — mesmo check + maximizar no monitor da janela + lag.
+1. Se o cliente continuar em llvmpipe mesmo com global v4: verificar
+   `bind_wl_display` (EGL_WL_bind_wayland_display, anvil winit.rs:187) como
+   próximo passo, e isolar com um cliente GL simples antes de atribuir causa
+   ao driver NVIDIA.
+2. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
+   `seq=0` e exit 8; o aceite visual não fecha esses gates. O runtime do
+   no-readback também precisa rodar para o binário novo.
+3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
+   geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
+   (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id).
 
 ## Decisões tomadas
 

@@ -539,6 +539,14 @@ impl DrmBackend {
             .unwrap_or(0) as u32
     }
 
+    /// Retângulos físicos das saídas em extend horizontal (`y=0`).
+    pub fn output_rects(&self) -> Vec<(i32, i32, i32, i32)> {
+        self.outputs
+            .iter()
+            .map(|output| (output.x, 0, output.size.w, output.size.h))
+            .collect()
+    }
+
     pub fn is_active(&self) -> bool {
         *self.active.borrow()
     }

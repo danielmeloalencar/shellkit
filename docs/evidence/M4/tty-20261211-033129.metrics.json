@@ -1,0 +1,72 @@
+{
+    "start_ns": 1796970691287733901,
+    "end_ns": 1796970701304239934,
+    "duration_s": 10.016506033,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 537,
+            "frames_presented": 536,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000324,
+                "p95": 16.667254,
+                "p99": 16.681254
+            },
+            "input_to_present_ms": {
+                "p50": 14.285881,
+                "p95": 32.654042,
+                "p99": 34.823127
+            },
+            "commit_to_present_ms": {
+                "p50": 22.05117,
+                "p95": 31.639191,
+                "p99": 32.213173
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 535,
+                "input_latency": 383,
+                "commit_latency": 16,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 537,
+            "frames_presented": 536,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000324,
+                "p95": 16.666504,
+                "p99": 16.717574
+            },
+            "input_to_present_ms": {
+                "p50": 17.758372,
+                "p95": 34.55623,
+                "p99": 37.342655
+            },
+            "commit_to_present_ms": {
+                "p50": 23.220903,
+                "p95": 33.299093,
+                "p99": 33.888034
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 535,
+                "input_latency": 383,
+                "commit_latency": 16,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

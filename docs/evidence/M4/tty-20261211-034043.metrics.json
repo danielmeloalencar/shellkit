@@ -1,0 +1,72 @@
+{
+    "start_ns": 1796971245158754419,
+    "end_ns": 1796971255171589640,
+    "duration_s": 10.012835221,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 479,
+            "frames_presented": 477,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.001314,
+                "p95": 16.667614,
+                "p99": 16.815304
+            },
+            "input_to_present_ms": {
+                "p50": 19.60552,
+                "p95": 33.539655,
+                "p99": 34.96869
+            },
+            "commit_to_present_ms": {
+                "p50": 22.280014,
+                "p95": 31.638262,
+                "p99": 45.732289
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 476,
+                "input_latency": 353,
+                "commit_latency": 134,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 479,
+            "frames_presented": 477,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.001264,
+                "p95": 16.676364,
+                "p99": 16.816204
+            },
+            "input_to_present_ms": {
+                "p50": 20.447641,
+                "p95": 34.206492,
+                "p99": 38.447884
+            },
+            "commit_to_present_ms": {
+                "p50": 24.895623,
+                "p95": 33.001082,
+                "p99": 48.59021
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 476,
+                "input_latency": 353,
+                "commit_latency": 134,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

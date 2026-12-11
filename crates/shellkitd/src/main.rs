@@ -67,6 +67,7 @@ use shellkit_web::input_router::{
 };
 use shellkit_web::render::{EglRenderingContext, WinitFrameClock};
 use shellkit_web::shell_protocol::{escape_js_line_separators, ShellProtocolHandler, ShellState};
+use smithay::backend::egl::EGLDevice;
 use smithay::backend::input::{
     AbsolutePositionEvent, ButtonState, InputEvent, InputTime, KeyState, KeyboardKeyEvent, Keycode,
     PointerButtonEvent,
@@ -79,6 +80,7 @@ use smithay::input::pointer::{ButtonEvent, MotionEvent};
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Physical, Rectangle, Serial, Size, Transform};
+use smithay::wayland::dmabuf::{DmabufFeedback, DmabufFeedbackBuilder};
 use windows::WindowModel;
 
 #[macro_export]
@@ -94,6 +96,9 @@ static START: OnceLock<Instant> = OnceLock::new();
 // O FBO do Servo tem origem GL inferior-esquerda; a página e o input usam
 // origem superior-esquerda. A correção pertence só à amostragem da textura.
 const SERVO_TEXTURE_TRANSFORM: Transform = Transform::Flipped180;
+// O target winit já apresenta a textura compartilhada na orientação upright;
+// ao contrário do DRM, aplicar Flipped180 aqui inverte a janela uma segunda vez.
+const NESTED_SERVO_TEXTURE_TRANSFORM: Transform = Transform::Normal;
 
 fn ts() -> u128 {
     START.get().map(|t| t.elapsed().as_millis()).unwrap_or(0)
@@ -121,6 +126,23 @@ fn percentile(mut values: Vec<f64>, percentile: f64) -> f64 {
     values.sort_by(f64::total_cmp);
     let rank = ((values.len() as f64) * percentile).ceil() as usize;
     values[rank.saturating_sub(1).min(values.len() - 1)]
+}
+
+/// Feedback dmabuf padrão (zwp_linux_dmabuf v4): `main_device` = render node do
+/// EGL do renderer. Sem ele, o Mesa do cliente não encontra a GPU e cai para
+/// llvmpipe + SHM (receita anvil winit.rs:148-189; API-LEDGER "Smithay — dmabuf").
+fn dmabuf_default_feedback(renderer: &GlesRenderer) -> Option<DmabufFeedback> {
+    let node = EGLDevice::device_for_display(renderer.egl_context().display())
+        .and_then(|device| device.try_get_render_node())
+        .ok()
+        .flatten()?;
+    match DmabufFeedbackBuilder::new(node.dev_id(), renderer.dmabuf_formats()).build() {
+        Ok(feedback) => Some(feedback),
+        Err(err) => {
+            log!("[p1] dmabuf feedback v4 indisponível: {err} (global em v3)");
+            None
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -432,6 +454,18 @@ impl OutputBackend {
         match self {
             Self::Nested(_) => 0,
             Self::Drm(backend) => backend.output_id_at(x, y),
+        }
+    }
+
+    /// Retângulos físicos das saídas ativas (extend horizontal na session;
+    /// saída única no nested). Alimenta o maximize por monitor do modelo.
+    fn output_rects(&self) -> Vec<(i32, i32, i32, i32)> {
+        match self {
+            Self::Nested(backend) => {
+                let size = backend.window_size();
+                vec![(0, 0, size.w, size.h)]
+            }
+            Self::Drm(backend) => backend.output_rects(),
         }
     }
 
@@ -1481,7 +1515,7 @@ impl Shell {
                     dst,
                     &damage,
                     &[],
-                    SERVO_TEXTURE_TRANSFORM,
+                    NESTED_SERVO_TEXTURE_TRANSFORM,
                     1.0,
                     None,
                     &[],
@@ -2545,25 +2579,7 @@ fn register_rpc(
                         RpcErr::new("invalid_params", "apps.launch exige id não vazio")
                     })?;
                 let spec = catalog.launch(id)?;
-                let program = spec.argv.first().ok_or_else(|| {
-                    RpcErr::new("invalid_exec", format!("app {id}: executável vazio"))
-                })?;
-                let mut command = Command::new(program);
-                command
-                    .args(spec.argv.iter().skip(1))
-                    .env("WAYLAND_DISPLAY", &socket_name)
-                    // Um WAYLAND_SOCKET herdado apontaria para um fd do host,
-                    // não para o compositor nested que acabamos de criar.
-                    .env_remove("WAYLAND_SOCKET")
-                    .stdin(Stdio::null())
-                    .stdout(Stdio::null())
-                    .stderr(Stdio::null());
-                if let Some(cwd) = spec.cwd {
-                    command.current_dir(cwd);
-                }
-                let child = command.spawn().map_err(|err| {
-                    RpcErr::new("launch_failed", format!("app {id}: spawn: {err}"))
-                })?;
+                let child = apps::spawn_app(&spec, &socket_name)?;
                 let pid = child.id();
                 queue(
                     &commands,
@@ -2639,7 +2655,12 @@ fn spawn_children(socket_name: &str) -> Vec<Child> {
         };
         let args: Vec<&str> = parts.collect();
         let mut command = Command::new(bin);
-        command.args(&args).env("WAYLAND_DISPLAY", socket_name);
+        command
+            .args(&args)
+            .env("WAYLAND_DISPLAY", socket_name)
+            .env("XDG_SESSION_TYPE", "wayland")
+            .env_remove("WAYLAND_SOCKET")
+            .env_remove("DISPLAY");
         if std::env::var_os("SHELLKIT_SPAWN_LOG").is_none() {
             command.stdout(Stdio::null()).stderr(Stdio::null());
         }
@@ -2800,6 +2821,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         (window_size.w, window_size.h),
         backend.renderer().dmabuf_formats().into_iter().collect(),
+        dmabuf_default_feedback(backend.renderer()),
         500,
         30,
     )?;
@@ -2819,6 +2841,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build();
 
     let output_size = (window_size.w as f64, window_size.h as f64);
+    let mut model = WindowModel::new(output_size);
+    model.set_outputs(
+        backend
+            .output_rects()
+            .into_iter()
+            .map(|(x, y, w, h)| {
+                LogicalRect::new(f64::from(x), f64::from(y), f64::from(w), f64::from(h))
+            })
+            .collect(),
+    );
     let mut shell = Shell {
         backend,
         winit_evt,
@@ -2832,7 +2864,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         compositor,
         smithay_tex: None,
         router: InputRouter::default(),
-        model: WindowModel::new(output_size),
+        model,
         catalog,
         surface_to_id: HashMap::new(),
         commands,
@@ -2995,7 +3027,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod presentation_tests {
-    use super::SERVO_TEXTURE_TRANSFORM;
+    use super::{NESTED_SERVO_TEXTURE_TRANSFORM, SERVO_TEXTURE_TRANSFORM};
     use smithay::utils::{Physical, Point, Size, Transform};
 
     #[test]
@@ -3012,6 +3044,12 @@ mod presentation_tests {
                 .transform_point_in(Point::<i32, Physical>::from((1800, 1040)), &output),
             Point::from((1800, 40))
         );
+    }
+
+    #[test]
+    fn textura_servo_nested_nao_herda_inversao_do_drm() {
+        assert_eq!(NESTED_SERVO_TEXTURE_TRANSFORM, Transform::Normal);
+        assert_eq!(SERVO_TEXTURE_TRANSFORM, Transform::Flipped180);
     }
 }
 

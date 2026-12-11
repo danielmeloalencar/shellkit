@@ -40,7 +40,9 @@ use smithay::wayland::compositor::{
     with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
     CompositorState, SurfaceAttributes, TraversalAction,
 };
-use smithay::wayland::dmabuf::{DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier};
+use smithay::wayland::dmabuf::{
+    DmabufFeedback, DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier,
+};
 use smithay::wayland::output::{OutputHandler, OutputManagerState};
 use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
 use smithay::wayland::selection::data_device::{
@@ -388,12 +390,17 @@ pub struct Compositor {
 impl Compositor {
     /// Cria o display, globais (xdg/shm/dmabuf/seat/output) e o socket.
     /// `dmabuf_formats` vem do renderer (`GlesRenderer::dmabuf_formats`).
+    /// `default_feedback` (`Some`) cria o global dmabuf v4 com `main_device`
+    /// (render node) — sem ele clientes Mesa caem para software; `None` cria
+    /// o global v3 (sem device), usado em testes.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         socket_name: &str,
         seat_name: &str,
         output_name: &str,
         output_size: (i32, i32),
         dmabuf_formats: Vec<Format>,
+        default_feedback: Option<DmabufFeedback>,
         repeat_delay_ms: i32,
         repeat_rate: i32,
     ) -> Result<Self, String> {
@@ -405,7 +412,12 @@ impl Compositor {
         let mut seat_state = SeatState::new();
         let seat = seat_state.new_wl_seat(&dh, seat_name);
         let mut dmabuf_state = DmabufState::new();
-        let dmabuf_global = dmabuf_state.create_global::<State>(&dh, dmabuf_formats);
+        let dmabuf_global = match &default_feedback {
+            Some(feedback) => {
+                dmabuf_state.create_global_with_default_feedback::<State>(&dh, feedback)
+            }
+            None => dmabuf_state.create_global::<State>(&dh, dmabuf_formats),
+        };
         let data_device_state = DataDeviceState::new::<State>(&dh);
         let xdg_shell_state = XdgShellState::new::<State>(&dh);
         let output_manager_state = OutputManagerState::new();
@@ -700,8 +712,17 @@ mod tests {
     use super::*;
 
     fn compositor(name: &str) -> Compositor {
-        Compositor::new(name, "seat-test", "out-test", (800, 600), vec![], 500, 30)
-            .expect("compositor headless")
+        Compositor::new(
+            name,
+            "seat-test",
+            "out-test",
+            (800, 600),
+            vec![],
+            None,
+            500,
+            30,
+        )
+        .expect("compositor headless")
     }
 
     #[test]

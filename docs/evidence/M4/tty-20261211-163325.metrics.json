@@ -1,0 +1,72 @@
+{
+    "start_ns": 1797017607202861825,
+    "end_ns": 1797017667222872848,
+    "duration_s": 60.020011023,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 2061,
+            "frames_presented": 2059,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 16.662314,
+                "p95": 18.160074,
+                "p99": 33.464254
+            },
+            "input_to_present_ms": {
+                "p50": 25.256853,
+                "p95": 35.325446,
+                "p99": 38.350407
+            },
+            "commit_to_present_ms": {
+                "p50": 26.045501,
+                "p95": 36.035868,
+                "p99": 39.603312
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 2058,
+                "input_latency": 1102,
+                "commit_latency": 1524,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 2061,
+            "frames_presented": 2059,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 16.659204,
+                "p95": 18.269924,
+                "p99": 33.480584
+            },
+            "input_to_present_ms": {
+                "p50": 27.581297,
+                "p95": 37.960797,
+                "p99": 41.071111
+            },
+            "commit_to_present_ms": {
+                "p50": 28.724641,
+                "p95": 39.003453,
+                "p99": 42.539936
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 2058,
+                "input_latency": 1102,
+                "commit_latency": 1524,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

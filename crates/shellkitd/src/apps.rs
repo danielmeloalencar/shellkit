@@ -3,7 +3,10 @@
 //! O Rust é dono do snapshot. A web recebe `AppEntry` e envia somente o id;
 //! argv nunca é fornecido pela página e nenhum comando passa por shell.
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::env;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
 
 #[cfg(test)]
 use freedesktop_desktop_entry::Iter;
@@ -16,6 +19,146 @@ pub struct LaunchSpec {
     pub id: String,
     pub argv: Vec<String>,
     pub cwd: Option<PathBuf>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ClientIdentity {
+    uid: u32,
+    gid: u32,
+}
+
+fn optional_id(key: &str, value: Option<OsString>) -> Result<Option<u32>, RpcErr> {
+    value
+        .map(|value| {
+            value
+                .into_string()
+                .ok()
+                .and_then(|value| value.parse::<u32>().ok())
+                .filter(|id| *id != 0)
+                .ok_or_else(|| {
+                    RpcErr::new(
+                        "invalid_launch_environment",
+                        format!("{key} deve conter um UID/GID numérico não-root"),
+                    )
+                })
+        })
+        .transpose()
+}
+
+fn client_identity() -> Result<Option<ClientIdentity>, RpcErr> {
+    client_identity_from(env::var_os("SUDO_UID"), env::var_os("SUDO_GID"))
+}
+
+fn client_identity_from(
+    uid: Option<OsString>,
+    gid: Option<OsString>,
+) -> Result<Option<ClientIdentity>, RpcErr> {
+    match (optional_id("SUDO_UID", uid)?, optional_id("SUDO_GID", gid)?) {
+        (Some(uid), Some(gid)) => Ok(Some(ClientIdentity { uid, gid })),
+        (None, None) => Ok(None),
+        _ => Err(RpcErr::new(
+            "invalid_launch_environment",
+            "SUDO_UID e SUDO_GID precisam estar definidos juntos",
+        )),
+    }
+}
+
+fn client_path(inherited: Option<OsString>) -> Result<OsString, RpcErr> {
+    let inherited = inherited.unwrap_or_default();
+    let mut paths: Vec<PathBuf> = env::split_paths(&inherited).collect();
+    for directory in ["/usr/local/games", "/usr/games"] {
+        if !paths.iter().any(|path| path == Path::new(directory)) {
+            paths.push(PathBuf::from(directory));
+        }
+    }
+    env::join_paths(paths).map_err(|err| {
+        RpcErr::new(
+            "invalid_launch_environment",
+            format!("PATH dos clientes inválido: {err}"),
+        )
+    })
+}
+
+fn app_command(
+    spec: &LaunchSpec,
+    socket_name: &str,
+    identity: Option<ClientIdentity>,
+    path: OsString,
+) -> Result<Command, RpcErr> {
+    let program = spec
+        .argv
+        .first()
+        .ok_or_else(|| RpcErr::new("invalid_exec", format!("app {}: executável vazio", spec.id)))?;
+    let mut command = if let Some(identity) = identity {
+        let mut command = Command::new("/usr/bin/setpriv");
+        command
+            .arg("--reuid")
+            .arg(identity.uid.to_string())
+            .arg("--regid")
+            .arg(identity.gid.to_string())
+            .arg("--init-groups")
+            .arg("--")
+            .arg(program)
+            .args(spec.argv.iter().skip(1));
+        command
+    } else {
+        let mut command = Command::new(program);
+        command.args(spec.argv.iter().skip(1));
+        command
+    };
+    command
+        .env("WAYLAND_DISPLAY", socket_name)
+        .env("XDG_SESSION_TYPE", "wayland")
+        .env("PATH", path)
+        // Um WAYLAND_SOCKET herdado apontaria para um fd do host, não para o
+        // compositor criado aqui. DISPLAY também não pode selecionar o host X11.
+        .env_remove("WAYLAND_SOCKET")
+        .env_remove("DISPLAY")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        // Herda o destino do log do shellkitd: erros de sandbox, permissão e
+        // protocolo não podem mais desaparecer silenciosamente.
+        .stderr(Stdio::inherit());
+    if let Some(cwd) = &spec.cwd {
+        command.current_dir(cwd);
+    }
+    Ok(command)
+}
+
+fn allow_client_socket(socket_name: &str, identity: ClientIdentity) -> Result<(), RpcErr> {
+    let runtime_dir = env::var_os("XDG_RUNTIME_DIR").ok_or_else(|| {
+        RpcErr::new(
+            "invalid_launch_environment",
+            "XDG_RUNTIME_DIR ausente ao lançar cliente do usuário",
+        )
+    })?;
+    let socket = PathBuf::from(runtime_dir).join(socket_name);
+    std::os::unix::fs::chown(&socket, Some(identity.uid), Some(identity.gid)).map_err(|err| {
+        RpcErr::new(
+            "launch_failed",
+            format!("permissão do socket Wayland {}: {err}", socket.display()),
+        )
+    })
+}
+
+/// Lança o desktop entry sem shell. Em uma sessão elevada por sudo, somente o
+/// cliente baixa para o usuário que iniciou a sessão; o compositor permanece
+/// privilegiado e nenhum sandbox de terceiros é desativado.
+pub fn spawn_app(spec: &LaunchSpec, socket_name: &str) -> Result<Child, RpcErr> {
+    let identity = client_identity()?;
+    if let Some(identity) = identity {
+        allow_client_socket(socket_name, identity)?;
+        crate::log!(
+            "[p1] apps.launch user id={} uid={} gid={} socket={socket_name}",
+            spec.id,
+            identity.uid,
+            identity.gid
+        );
+    }
+    let path = client_path(env::var_os("PATH"))?;
+    app_command(spec, socket_name, identity, path)?
+        .spawn()
+        .map_err(|err| RpcErr::new("launch_failed", format!("app {}: spawn: {err}", spec.id)))
 }
 
 #[derive(Debug)]
@@ -141,7 +284,10 @@ impl AppCatalog {
 
 #[cfg(test)]
 mod tests {
-    use super::AppCatalog;
+    use super::{
+        app_command, client_identity_from, client_path, AppCatalog, ClientIdentity, LaunchSpec,
+    };
+    use std::ffi::{OsStr, OsString};
     use std::fs;
     use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -200,5 +346,83 @@ mod tests {
             "unsupported"
         );
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn cliente_sudo_baixa_identidade_sem_desativar_sandbox() {
+        let identity = client_identity_from(Some("1000".into()), Some("1000".into()))
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            identity,
+            ClientIdentity {
+                uid: 1000,
+                gid: 1000
+            }
+        );
+        assert!(client_identity_from(Some("1000".into()), None).is_err());
+        assert!(client_identity_from(Some("0".into()), Some("0".into())).is_err());
+
+        let spec = LaunchSpec {
+            id: "example".into(),
+            argv: vec!["example-browser".into(), "--new-window".into()],
+            cwd: None,
+        };
+        let path = client_path(Some(OsString::from("/usr/bin:/bin"))).unwrap();
+        let command = app_command(&spec, "shellkit-test", Some(identity), path).unwrap();
+        assert_eq!(command.get_program(), OsStr::new("/usr/bin/setpriv"));
+        let args: Vec<String> = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args,
+            [
+                "--reuid",
+                "1000",
+                "--regid",
+                "1000",
+                "--init-groups",
+                "--",
+                "example-browser",
+                "--new-window",
+            ]
+        );
+        assert!(!args.iter().any(|arg| arg == "--no-sandbox"));
+        let path = command
+            .get_envs()
+            .find(|(key, _)| *key == OsStr::new("PATH"))
+            .and_then(|(_, value)| value)
+            .unwrap();
+        assert_eq!(
+            path,
+            OsStr::new("/usr/bin:/bin:/usr/local/games:/usr/games")
+        );
+        assert!(command
+            .get_envs()
+            .any(|(key, value)| key == OsStr::new("DISPLAY") && value.is_none()));
+        assert!(command
+            .get_envs()
+            .any(|(key, value)| key == OsStr::new("WAYLAND_DISPLAY")
+                && value == Some(OsStr::new("shellkit-test"))));
+    }
+
+    #[test]
+    fn cliente_sem_sudo_conserva_programa_do_desktop_entry() {
+        let spec = LaunchSpec {
+            id: "example".into(),
+            argv: vec!["example".into(), "--flag".into()],
+            cwd: None,
+        };
+        let command = app_command(
+            &spec,
+            "shellkit-test",
+            None,
+            OsString::from("/usr/bin:/bin"),
+        )
+        .unwrap();
+        assert_eq!(command.get_program(), OsStr::new("example"));
+        let args: Vec<_> = command.get_args().collect();
+        assert_eq!(args, [OsStr::new("--flag")]);
     }
 }

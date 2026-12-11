@@ -1,0 +1,47 @@
+/usr/bin/setpriv
+setpriv de util-linux 2.41.5
+
+Uso:
+ setpriv [opções] <programa> [<argumentos>...]
+
+Executa um programa com configurações de privilégios diferentes.
+
+Opções:
+ -d, --dump                  mostra estado atual (e não executa)
+ --nnp, --no-new-privs       proíbe concessão de novos privilégios
+ --ambient-caps <caps>       set ambient capabilities
+ --inh-caps <caps>           set inheritable capabilities
+ --bounding-set <caps>       define conjunto delimitador de capacidade
+ --ruid <uid|usuário>        define uid real
+ --euid <uid|usuário>        define uid efetivo
+ --rgid <gid|group>          set real gid
+ --egid <gid|grupo>          define gid efetivo
+ --reuid <uid|usuário>       define uid real e efetivo
+ --regid <gid|grupo>         define uid real e efetivo
+ --clear-groups              limpa grupos suplementares
+ --keep-groups               mantém grupos suplementares
+ --init-groups               inicializa grupos suplementares
+ --groups <group>[,...]      set supplementary group(s) by GID or name
+ --securebits <bits>         define securebits
+ --pdeathsig keep|clear|<nome-sinal>
+                             define ou limpa sinal de morte do processo pai
+ --ptracer <pid>|any|none    permite ptracing do processo indicado
+ --selinux-label <rótulo>    define rótulo SELinux
+ --apparmor-profile <pr>     define perfil AppArmor
+ --landlock-access <acesso>  adiciona acesso Landlock
+ --landlock-rule <regra>     adiciona regra Landlock
+ --seccomp-filter <file>     load seccomp filter from file
+ --reset-env                 limpa todos ambientes e inicializa
+                               HOME, SHELL, USER, LOGNAME e PATH
+
+ -h, --help                  exibe esta ajuda e sai
+ -V, --version               exibe a versão
+
+ Essa ferramenta pode ser perigosa. Leia a página man e tenha cuidado.
+
+Para mais detalhes, veja setpriv(1).
+
+Landlock accesses:
+ Access: fs
+ Rule types: path-beneath
+ Rules: execute,write-file,read-file,read-dir,remove-dir,remove-file,make-char,make-dir,make-reg,make-sock,make-fifo,make-block,make-sym,refer,truncate

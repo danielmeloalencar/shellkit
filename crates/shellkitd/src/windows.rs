@@ -58,6 +58,8 @@ pub struct WindowModel {
     next_id: u64,
     next_z: u64,
     output_size: (f64, f64),
+    /// Saídas ativas (extend). Vazio = mesa única `output_size` na origem.
+    outputs: Vec<LogicalRect>,
 }
 
 impl WindowModel {
@@ -67,7 +69,14 @@ impl WindowModel {
             next_id: 1,
             next_z: 1,
             output_size,
+            outputs: Vec::new(),
         }
+    }
+
+    /// Retângulos das saídas físicas ativas (geometria autoritativa, SPEC 5.2).
+    /// O maximize usa a saída que contém o centro da janela.
+    pub fn set_outputs(&mut self, outputs: Vec<LogicalRect>) {
+        self.outputs = outputs;
     }
 
     /// Janela nova com geometria padrão em cascata. O configure autoritativo
@@ -183,12 +192,15 @@ impl WindowModel {
     }
 
     pub fn set_maximized(&mut self, id: &str, maximized: bool) -> bool {
-        let output = self.output_size;
+        let Some(window_rect) = self.get(id).map(|w| w.rect) else {
+            return false;
+        };
+        let target = self.maximize_target(&window_rect);
         match self.get_mut(id) {
             Some(w) => {
                 if maximized && !w.maximized {
                     w.pre_maximize = Some(w.rect);
-                    w.rect = LogicalRect::new(0.0, 0.0, output.0, output.1);
+                    w.rect = target;
                 } else if !maximized && w.maximized {
                     if let Some(rect) = w.pre_maximize.take() {
                         w.rect = rect;
@@ -199,6 +211,23 @@ impl WindowModel {
             }
             None => false,
         }
+    }
+
+    /// Saída alvo do maximize: a que contém o centro da janela; fora de todas
+    /// (ou sem saídas registradas), a mesa inteira (comportamento anterior).
+    fn maximize_target(&self, window_rect: &LogicalRect) -> LogicalRect {
+        if !self.outputs.is_empty() {
+            let cx = window_rect.x + window_rect.width / 2.0;
+            let cy = window_rect.y + window_rect.height / 2.0;
+            if let Some(output) = self
+                .outputs
+                .iter()
+                .find(|r| cx >= r.x && cx < r.x + r.width && cy >= r.y && cy < r.y + r.height)
+            {
+                return *output;
+            }
+        }
+        LogicalRect::new(0.0, 0.0, self.output_size.0, self.output_size.1)
     }
 
     /// Stacking: maior `z` recebe o hit-test primeiro e a UI ordena por ele.
@@ -287,6 +316,34 @@ mod tests {
     }
 
     #[test]
+    fn maximizar_ocupa_apenas_a_saida_da_janela() {
+        let mut model = WindowModel::new((3840.0, 1080.0));
+        model.set_outputs(vec![
+            LogicalRect::new(0.0, 0.0, 1920.0, 1080.0),
+            LogicalRect::new(1920.0, 0.0, 1920.0, 1080.0),
+        ]);
+        let a = model.add();
+        let no_segundo = LogicalRect::new(2200.0, 100.0, 480.0, 320.0);
+        model.set_geometry(&a, no_segundo);
+        assert!(model.set_maximized(&a, true));
+        assert_eq!(
+            model.get(&a).unwrap().rect,
+            LogicalRect::new(1920.0, 0.0, 1920.0, 1080.0)
+        );
+        assert!(model.set_maximized(&a, false));
+        assert_eq!(model.get(&a).unwrap().rect, no_segundo);
+
+        // Janela no primeiro monitor maximiza no primeiro.
+        let b = model.add();
+        model.set_geometry(&b, LogicalRect::new(100.0, 50.0, 480.0, 320.0));
+        assert!(model.set_maximized(&b, true));
+        assert_eq!(
+            model.get(&b).unwrap().rect,
+            LogicalRect::new(0.0, 0.0, 1920.0, 1080.0)
+        );
+    }
+
+    #[test]
     fn raise_aumenta_z_e_snapshot_tem_forma_do_store() {
         let mut model = WindowModel::new((1280.0, 800.0));
         let a = model.add();
@@ -302,6 +359,6 @@ mod tests {
         assert_eq!(snap[&a]["appId"], serde_json::json!(null));
         assert_eq!(snap[&a]["workspace"], "current");
         assert!(model.remove(&a));
-        assert!(model.windows_map().get(&a).is_none());
+        assert!(!model.windows_map().contains_key(&a));
     }
 }
