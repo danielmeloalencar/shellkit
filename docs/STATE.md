@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23d (M4: ACEITE FÍSICO do hit-test por superfície + cursor por rota ("aprovado", binário ac2ec60c…, run 190521): interação em janela normal OK, cursor OK, sem fechamento acidental, maximizado OK; GPU do cliente OK. Gates quantitativos abertos: commit→present p95 ~33 ms, drag offset (0 amostras na rodada), seq=0, exit 8 — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); candidata de pacing vlisted: loop DRM alinhado ao vblank (flip ping) substitui o sleep livre — alvo commit→present p95 ≤ 1 intervalo; reteste físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 PACING: LOOP DRM ALINHADO AO VBLANK (2026-12-11, sessão 23e):** diagnóstico
+  do commit→present p95 ~33 ms (gate SPEC 6.3: ≤ 1 intervalo): o loop principal
+  era um sleep livre (`thread::sleep(period)` ancorado ao trabalho, não ao
+  monitor) — a fila do flip aterrissava em fase arbitrária contra o KMS e o
+  flip completava 1-2 intervalos depois do commit do cliente (p50 ~24 =
+  1,5 intervalos; p95 ~33 = 2). Correção (padrão anvil/udev — render dirigido
+  pelo evento do DRM): `DrmBackend` cria um `calloop::ping` (ledger S1,
+  calloop@0.14.5:42) pingado a cada `DrmEvent::VBlank` com contador
+  `AtomicU64`; o tail do `frame_once` no DRM espera o flip atual completar
+  (`Shell::wait_flip`, dispatch com timeout = período) em vez de dormir — o
+  próximo frame começa alinhado ao monitor e a cadeia commit→fila cabe no
+  intervalo (o jogo commita logo após nossos frame callbacks, enviados
+  pós-present). Nested mantém o sleep do winit. Gates: 32 testes, Clippy
+  `-D warnings`, fmt, api-check 304/0, no-readback estático. Binário:
+  `e0e3f56322bd218fd100119bbb676d7f3abe29fc3ed02c7a8e3b3f634b6c7207`.
+  **Reteste físico (60 s) pendente; M4 NÃO GO.**
 - **M4 ACEITE FÍSICO DO HIT-TEST POR SUPERFÍCIE (2026-12-11, sessão 23d):** o
   dono aprovou o reteste ("aprovado") com o binário `ac2ec60c…07383` via
   `tools/test-tty-quick.sh` — interação em janela normal, cursor correto,
@@ -309,16 +325,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** Próximo alvo: os gates
-   quantitativos que o aceite não fechou. Começar por `commit→present`
-   p95 ~33 ms (gate 16,67 ms): traçar o caminho commit→present no
-   `frame_once`/`present` (session.rs) contra a referência domicile
-   (`frame_publishing.rs` — pacing por CRTC) e medir isolado em nested.
-1. Em paralelo, um teste de arraste de 60 s para amostras de drag offset
-   (a rodada do aceite não coletou nenhuma) e o runtime do no-readback para
-   o binário `ac2ec60c…07383`.
-2. Investigar `seq=0` (cadeia de vblank/page-flip do DRM) e o exit 8 +
-   `Failed to drop drm master state (os error 22)` no encerramento.
+0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
+   com o binário `e0e3f563…7207` via `./tools/test-tty-quick.sh` e, de
+   preferência, arrasta uma janela durante a rodada (o aceite anterior não
+   coletou drag offset). Verificar no metrics.json: `commit_to_present_ms`
+   p95 (alvo ≤ 16,67), jitter p50/p95 (alinhamento deve dar p50 ≈ período),
+   `drag_offset_px` e frames_presented.
+1. Se o p95 ainda estiver em ~2 intervalos: medir quanto do intervalo o
+   trabalho consome (paint wait + render das duas saídas) com os marcadores
+   `debug_drm_frame` e atacar o maior (ex.: render só das saídas com dano).
+2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master,
+   runtime do no-readback.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
    (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id,

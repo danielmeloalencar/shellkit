@@ -10,6 +10,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -75,6 +76,8 @@ pub struct DrmBackend {
     inputs: Rc<RefCell<Vec<HostInput>>>,
     present_attempts: u64,
     render_node_path: PathBuf,
+    /// Vblanks recebidos — o relógio de apresentação do loop principal.
+    flip_count: Arc<AtomicU64>,
     _sources: Vec<RegistrationToken>,
 }
 
@@ -527,6 +530,19 @@ impl DrmBackend {
         );
 
         let vblank_metrics = metrics.clone();
+        // Desperta o loop principal a cada vblank: o frame seguinte começa
+        // alinhado ao monitor em vez de a um sleep livre que deriva de fase
+        // contra o KMS (anvil/udev dirige o render pelo evento do DRM).
+        let (flip_ping, flip_source) =
+            calloop::ping::make_ping().map_err(|err| format!("make_ping: {err}"))?;
+        let flip_count = Arc::new(AtomicU64::new(0));
+        sources.push(
+            event_loop
+                .insert_source(flip_source, |_, _, _| {})
+                .map_err(|err| format!("registrar flip ping: {err}"))?,
+        );
+        let vblank_flips = flip_count.clone();
+        let vblank_ping = flip_ping;
         let vblank_outputs = outputs
             .iter()
             .map(|output| {
@@ -544,6 +560,8 @@ impl DrmBackend {
             event_loop
                 .insert_source(drm_notifier, move |event, metadata, _| match event {
                     DrmEvent::VBlank(crtc) => {
+                        vblank_flips.fetch_add(1, Ordering::Relaxed);
+                        vblank_ping.ping();
                         let Some((output_id, output_name, surface)) = vblank_outputs.get(&crtc)
                         else {
                             return;
@@ -606,6 +624,7 @@ impl DrmBackend {
             inputs,
             present_attempts: 0,
             render_node_path,
+            flip_count,
             _sources: sources,
         })
     }
@@ -646,6 +665,12 @@ impl DrmBackend {
     /// dmabuf v4 anuncia aos clientes.
     pub fn render_node_path(&self) -> &Path {
         &self.render_node_path
+    }
+
+    /// Vblanks recebidos desde o início da sessão — o relógio de
+    /// apresentação que o loop principal espera para se alinhar ao monitor.
+    pub fn flip_count(&self) -> u64 {
+        self.flip_count.load(Ordering::Relaxed)
     }
 
     pub fn is_active(&self) -> bool {

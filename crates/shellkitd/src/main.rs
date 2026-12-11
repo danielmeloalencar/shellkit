@@ -1666,9 +1666,35 @@ impl Shell {
         let elapsed = tick_start.elapsed();
         self.debug_drm_frame("sleep:in");
         if elapsed < period {
-            std::thread::sleep(period - elapsed);
+            match &self.backend {
+                // Nested: sleep do winit. DRM: espera o flip do frame atual
+                // completar (evento de vblank) — o próximo frame começa
+                // alinhado ao monitor; um sleep livre derivava de fase contra
+                // o KMS e o flip completava 1-2 intervalos depois do commit
+                // (commit→present p95 ~33 ms; SPEC 6.3: ≤ 1 intervalo).
+                OutputBackend::Nested(_) => std::thread::sleep(period - elapsed),
+                OutputBackend::Drm(_) => self.wait_flip(period - elapsed),
+            }
         }
         self.debug_drm_frame("frame:out");
+    }
+
+    /// Espera o próximo vblank (flip completar) com timeout de segurança.
+    /// O timeout é o próprio período: se o flip não chegar (stall do DRM),
+    /// o loop segue sem bloquear além de um intervalo.
+    fn wait_flip(&mut self, timeout: Duration) {
+        let OutputBackend::Drm(backend) = &mut self.backend else {
+            return;
+        };
+        let before = backend.flip_count();
+        let deadline = Instant::now() + timeout;
+        while backend.flip_count() == before {
+            let now = Instant::now();
+            if now >= deadline {
+                return;
+            }
+            let _ = self.event_loop.dispatch(deadline - now, &mut ());
+        }
     }
 
     fn run_for(&mut self, duration: Duration) {
