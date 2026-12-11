@@ -690,9 +690,9 @@ impl DrmBackend {
                         dst,
                         &damage,
                         &[],
-                        // A rotação já está na projeção criada por
-                        // `render()`. Passá-la também aqui giraria duas vezes.
-                        Transform::Normal,
+                        // A rotação da saída já está na projeção criada por
+                        // `render()`. Aqui só se corrige a origem do FBO Servo.
+                        crate::SERVO_TEXTURE_TRANSFORM,
                         1.0,
                         None,
                         &[],

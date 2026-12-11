@@ -91,6 +91,10 @@ macro_rules! log {
 
 static START: OnceLock<Instant> = OnceLock::new();
 
+// O FBO do Servo tem origem GL inferior-esquerda; a página e o input usam
+// origem superior-esquerda. A correção pertence só à amostragem da textura.
+const SERVO_TEXTURE_TRANSFORM: Transform = Transform::Flipped180;
+
 fn ts() -> u128 {
     START.get().map(|t| t.elapsed().as_millis()).unwrap_or(0)
 }
@@ -1469,7 +1473,7 @@ impl Shell {
                     dst,
                     &damage,
                     &[],
-                    Transform::Normal,
+                    SERVO_TEXTURE_TRANSFORM,
                     1.0,
                     None,
                     &[],
@@ -2978,6 +2982,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     log!("[p1] metrics_json={}", shell.metrics.to_json());
     log!("[p1] encerrado frames={}", shell.frames_presented);
     Ok(())
+}
+
+#[cfg(test)]
+mod presentation_tests {
+    use super::SERVO_TEXTURE_TRANSFORM;
+    use smithay::utils::{Physical, Point, Size, Transform};
+
+    #[test]
+    fn textura_servo_inverte_somente_y_na_amostragem() {
+        assert_eq!(SERVO_TEXTURE_TRANSFORM, Transform::Flipped180);
+        let output = Size::<i32, Physical>::from((1920, 1080));
+        assert_eq!(
+            SERVO_TEXTURE_TRANSFORM
+                .transform_point_in(Point::<i32, Physical>::from((40, 20)), &output),
+            Point::from((40, 1060))
+        );
+        assert_eq!(
+            SERVO_TEXTURE_TRANSFORM
+                .transform_point_in(Point::<i32, Physical>::from((1800, 1040)), &output),
+            Point::from((1800, 40))
+        );
+    }
 }
 
 #[cfg(test)]
