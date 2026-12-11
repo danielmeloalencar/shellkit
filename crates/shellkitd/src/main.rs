@@ -40,7 +40,8 @@ mod windows;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -128,18 +129,69 @@ fn percentile(mut values: Vec<f64>, percentile: f64) -> f64 {
     values[rank.saturating_sub(1).min(values.len() - 1)]
 }
 
-/// Feedback dmabuf padrão (zwp_linux_dmabuf v4): `main_device` = render node do
-/// EGL do renderer. Sem ele, o Mesa do cliente não encontra a GPU e cai para
-/// llvmpipe + SHM (receita anvil winit.rs:148-189; API-LEDGER "Smithay — dmabuf").
-fn dmabuf_default_feedback(renderer: &GlesRenderer) -> Option<DmabufFeedback> {
-    let node = EGLDevice::device_for_display(renderer.egl_context().display())
-        .and_then(|device| device.try_get_render_node())
-        .ok()
-        .flatten()?;
-    match DmabufFeedbackBuilder::new(node.dev_id(), renderer.dmabuf_formats()).build() {
-        Ok(feedback) => Some(feedback),
+/// Feedback dmabuf padrão (zwp_linux_dmabuf v4): `main_device` = render node
+/// onde os clientes devem alocar. Sem feedback (v3), o Mesa do cliente não tem
+/// de onde tirar o device — "Without `wl_drm`, Mesa has no other source and
+/// never allocates against a v3 global" (domicile main.rs:586-588) — e cai
+/// para llvmpipe + SHM.
+///
+/// Device, em ordem: o render node do DRM da sessão (determinístico, derivado
+/// do node card por sysfs; não depende de consulta EGL — a EGL da NVIDIA não
+/// expõe `EGL_EXT_device_enumeration`, domicile dmabuf_import.rs:61-77) ou, no
+/// nested, o device EGL do renderer (receita anvil winit.rs:148-158).
+/// API-LEDGER "Smithay — dmabuf" (2026-12-11).
+fn dmabuf_default_feedback(
+    renderer: &GlesRenderer,
+    drm_render_node: Option<&Path>,
+) -> Option<DmabufFeedback> {
+    let device = drm_render_node
+        .and_then(drm_render_node_dev)
+        .or_else(|| egl_render_device(renderer));
+    let Some(device) = device else {
+        log!("[p1] dmabuf: nenhum device para o feedback — global v3; clientes Mesa renderizam por software");
+        return None;
+    };
+    match DmabufFeedbackBuilder::new(device, renderer.dmabuf_formats()).build() {
+        Ok(feedback) => {
+            log!(
+                "[p1] dmabuf global v4 device={device} formats={}",
+                renderer.dmabuf_formats().iter().count()
+            );
+            Some(feedback)
+        }
         Err(err) => {
             log!("[p1] dmabuf feedback v4 indisponível: {err} (global em v3)");
+            None
+        }
+    }
+}
+
+/// `dev_t` do render node do DRM da sessão (padrão `device_number` da
+/// domicile, dmabuf_import.rs:217-225).
+fn drm_render_node_dev(path: &Path) -> Option<u64> {
+    match std::fs::metadata(path) {
+        Ok(meta) => Some(meta.rdev()),
+        Err(err) => {
+            log!("[p1] sem stat do render node {path:?}: {err}");
+            None
+        }
+    }
+}
+
+/// `dev_t` do render node do EGL do renderer (caminho winit/anvil).
+fn egl_render_device(renderer: &GlesRenderer) -> Option<u64> {
+    let Ok(device) = EGLDevice::device_for_display(renderer.egl_context().display()) else {
+        log!("[p1] EGL não expõe device (NVIDIA: EGL_EXT_device_query ausente) — v3");
+        return None;
+    };
+    match device.try_get_render_node() {
+        Ok(Some(node)) => Some(node.dev_id()),
+        Ok(None) => {
+            log!("[p1] EGL não expõe render node (anvil: \"dmabuf will use v3\")");
+            None
+        }
+        Err(err) => {
+            log!("[p1] try_get_render_node falhou: {err}");
             None
         }
     }
@@ -466,6 +518,14 @@ impl OutputBackend {
                 vec![(0, 0, size.w, size.h)]
             }
             Self::Drm(backend) => backend.output_rects(),
+        }
+    }
+
+    /// Caminho do render node DRM (session) para o anúncio dmabuf v4.
+    fn drm_render_node(&self) -> Option<PathBuf> {
+        match self {
+            Self::Nested(_) => None,
+            Self::Drm(backend) => Some(backend.render_node_path().to_path_buf()),
         }
     }
 
@@ -2811,6 +2871,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build();
     servo.setup_logging();
 
+    let drm_render_node = backend.drm_render_node();
+    let (dmabuf_formats, default_feedback) = {
+        let renderer: &GlesRenderer = backend.renderer();
+        (
+            renderer.dmabuf_formats().into_iter().collect::<Vec<_>>(),
+            dmabuf_default_feedback(renderer, drm_render_node.as_deref()),
+        )
+    };
     let compositor = Compositor::new(
         &socket_name,
         "shellkit-seat",
@@ -2820,8 +2888,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "shellkit-nested"
         },
         (window_size.w, window_size.h),
-        backend.renderer().dmabuf_formats().into_iter().collect(),
-        dmabuf_default_feedback(backend.renderer()),
+        dmabuf_formats,
+        default_feedback,
         500,
         30,
     )?;
@@ -3055,8 +3123,14 @@ mod presentation_tests {
 
 #[cfg(test)]
 mod cli_tests {
-    use super::{parse_args, Cli};
+    use super::{drm_render_node_dev, parse_args, Cli};
+    use std::path::Path;
     use std::path::PathBuf;
+
+    #[test]
+    fn stat_de_caminho_ausente_nao_da_device_de_feedback() {
+        assert!(drm_render_node_dev(Path::new("/proc/self/inexistente-xyz")).is_none());
+    }
 
     fn args(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| (*value).to_string()).collect()

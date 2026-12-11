@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23b (M4: abertura de clientes CORRIGIDA e aceita ("todos abriram"); lag do jogo = llvmpipe por falta de feedback dmabuf v4 — correção pronta; maximizar pegava dois monitores — corrigido; inversão do nested — corrigida; gates quantitativos e encerramento pendentes — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23c (M4: nested PERFEITO com GPU — feedback dmabuf v4 funcionou (RTX 3060, dmabuf-imported); lag na TTY diagnosticado: o cliente (setpriv→Daniel) perde o ACL do render node quando a sessão do TTY (root) fica ativa — correção: compositor concede/revoga ACL (setfacl) e deriva o render node do DRM sem depender de consulta EGL; reteste físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,26 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TTY: RENDER NODE ACL + FEEDBACK DMABUF ROBUSTO (2026-12-11, sessão 23c):**
+  nested aceito pelo dono como "perfeito" com o binário `a72d7dcf…` (jogo na
+  RTX 3060, `OpenGL renderer: NVIDIA…`, `dmabuf-imported` — logs
+  `tty-20261211-172932/173403/173428`). Na session o MESMO binário manteve o
+  jogo em SHM/llvmpipe: **causa raiz** `libEGL warning: failed to open
+  /dev/dri/renderD128: Permissão negada` (`tty-20261211-173009.log:923,935`) —
+  no TTY a sessão ativa é a do compositor (root), o logind dá o ACL do device
+  a ela, e o cliente (`setpriv`→Daniel, fora do grupo `render`) perde o acesso
+  ao render node. Correção (padrão logind/uaccess; referência domicile
+  `platform/core/compositor`): (1) `DrmBackend::new` deriva o render node do
+  card por sysfs (`DrmNode::dev_path_with_type(Render)`, drm-0.14.1:77) e
+  concede `-m u:$SUDO_UID:rw-` (setfacl 2.3.2), revogando no `Drop`;
+  (2) `dmabuf_default_feedback` usa o node do DRM (determinístico) e só cai
+  para consulta EGL no nested — a EGL da NVIDIA não expõe
+  `EGL_EXT_device_enumeration` (domicile dmabuf_import.rs:61-77) — com log
+  explícito em todos os ramos (device/formats/v3), padrão
+  `advertise_dmabuf` (domicile main.rs:586-613). Gates: 32 testes, Clippy
+  `-D warnings`, fmt, api-check 304 ok/0 falhas, no-readback estático VERDE.
+  Binário: `7468796bb3cb19222e976411c7ecfd29b5d09c75603a2738bdb27e1792724934`.
+  **Reteste físico com `tools/test-tty-quick.sh` pendente; M4 NÃO GO.**
 - **M4 ABERTURA + GPU DO CLIENTE + MAXIMIZE + ORIENTAÇÃO NESTED (2026-12-11,
   sessão 23b):** (1) `spawn_app` reescrito (setpriv/ambiente/socket) — run
   `141500` aceita pelo dono ("sim. todos abriram"); gates: 27→29 testes,
@@ -251,19 +271,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** O dono executa o reteste físico
-   com o binário `a72d7dcf…ea4`: (a) nested com SuperTuxKart — conferir
-   orientação, renderer diferente de llvmpipe e `dmabuf-imported` no log;
-   (b) TTY/session — mesmo check + maximizar no monitor da janela + lag.
-1. Se o cliente continuar em llvmpipe mesmo com global v4: verificar
-   `bind_wl_display` (EGL_WL_bind_wayland_display, anvil winit.rs:187) como
-   próximo passo, e isolar com um cliente GL simples antes de atribuir causa
-   ao driver NVIDIA.
+   com o binário `7468796b…4934` via `./tools/test-tty-quick.sh` (o caminho
+   aceito, como usuário Daniel): conferir no log `[m4] render node ACL
+   concedido`, `[p1] dmabuf global v4 device=… formats=…`, o renderer do jogo
+   (≠ llvmpipe) e `dmabuf-imported` na session; no nested, continuar "perfeito".
+1. Se a session ainda cair em llvmpipe: coletar o novo log de feedback/ACL e o
+   stdout.log do jogo; só então investigar `bind_wl_display`
+   (EGL_WL_bind_wayland_display, anvil winit.rs:187) ou o caminho de
+   produção com sessão logind do próprio usuário (compositor sem root),
+   registrando em OPEN-QUESTIONS antes de decidir.
 2. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
    `seq=0` e exit 8; o aceite visual não fecha esses gates. O runtime do
    no-readback também precisa rodar para o binário novo.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
-   (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id).
+   (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id,
+   dev_path_with_type, setfacl, rdev).
 
 ## Decisões tomadas
 

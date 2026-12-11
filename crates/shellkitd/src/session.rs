@@ -8,6 +8,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -18,6 +19,7 @@ use smithay::backend::allocator::gbm::{GbmAllocator, GbmBufferFlags, GbmDevice};
 use smithay::backend::allocator::Fourcc;
 use smithay::backend::drm::{
     DrmDevice, DrmDeviceFd, DrmEvent, DrmEventMetadata, DrmEventTime, DrmNode, GbmBufferedSurface,
+    NodeType,
 };
 use smithay::backend::egl::{EGLContext, EGLDisplay};
 use smithay::backend::input::{AbsolutePositionEvent, InputEvent, PointerMotionEvent};
@@ -72,6 +74,7 @@ pub struct DrmBackend {
     size: Size<i32, Physical>,
     inputs: Rc<RefCell<Vec<HostInput>>>,
     present_attempts: u64,
+    render_node_path: PathBuf,
     _sources: Vec<RegistrationToken>,
 }
 
@@ -101,6 +104,92 @@ fn configured_transform() -> Transform {
         "270" | "_270" => Transform::_270,
         "flipped" => Transform::Flipped,
         _ => Transform::Normal,
+    }
+}
+
+/// Caminho do binário `setfacl` (acl 2.3.2; API-LEDGER 2026-12-11).
+const SETFACL: &str = "/usr/bin/setfacl";
+
+/// O uid que recebe/tem revogado o ACL do render node: o usuário dos clientes
+/// (`SUDO_UID`, o mesmo de `apps::client_identity`). Ausente, inválido ou `0`
+/// (root não precisa de concessão) devolve `None`.
+fn acl_client_uid(sudo_uid: Option<&std::ffi::OsStr>) -> Option<u32> {
+    let uid = sudo_uid?.to_str()?.parse::<u32>().ok()?;
+    (uid != 0).then_some(uid)
+}
+
+/// Argumentos para conceder o ACL: `-m u:<uid>:rw- <node>`.
+fn setfacl_grant_args(render_node: &Path, uid: u32) -> Vec<String> {
+    vec![
+        "-m".to_string(),
+        format!("u:{uid}:rw-"),
+        render_node.display().to_string(),
+    ]
+}
+
+/// Argumentos para revogar o ACL: `-x u:<uid> <node>`.
+fn setfacl_revoke_args(render_node: &Path, uid: u32) -> Vec<String> {
+    vec![
+        "-x".to_string(),
+        format!("u:{uid}"),
+        render_node.display().to_string(),
+    ]
+}
+
+fn run_setfacl(args: &[String]) -> Result<(), String> {
+    let output = std::process::Command::new(SETFACL)
+        .args(args)
+        .output()
+        .map_err(|err| format!("executar {SETFACL}: {err}"))?;
+    if output.status.success() {
+        Ok(())
+    } else {
+        Err(format!(
+            "exit {:?}: {}",
+            output.status.code(),
+            String::from_utf8_lossy(&output.stderr).trim()
+        ))
+    }
+}
+
+/// Concede ao usuário dos clientes acesso de leitura/escrita ao render node.
+///
+/// No TTY a sessão ativa é a do compositor (root, via sudo/openvt) e o logind
+/// entrega o ACL dos devices a ela; os clientes rodam sem privilégio
+/// (`setpriv` com `SUDO_UID`, `apps.rs`) e sem o acesso o Mesa deles cai para
+/// llvmpipe — `libEGL warning: failed to open /dev/dri/renderD128: Permissão
+/// negada` (run `tty-20261211-173009`). A concessão replica o que o logind
+/// faria ao usuário da sessão de desktop; é revogada no encerramento.
+fn grant_render_node_access(render_node: &Path) {
+    let Some(uid) = acl_client_uid(std::env::var_os("SUDO_UID").as_deref()) else {
+        crate::log!(
+            "[m4] render node ACL: sem uid de cliente (SUDO_UID ausente/inválido); \
+             clientes já têm acesso pela sessão do usuário"
+        );
+        return;
+    };
+    match run_setfacl(&setfacl_grant_args(render_node, uid)) {
+        Ok(()) => crate::log!(
+            "[m4] render node ACL concedido: u:{uid}:rw- em {} — clientes sem \
+             privilégio usam a GPU",
+            render_node.display()
+        ),
+        Err(err) => crate::log!(
+            "[m4] AVISO: falhou ao conceder ACL no render node {} para uid {uid}: \
+             {err} — clientes renderizam por software (llvmpipe)",
+            render_node.display()
+        ),
+    }
+}
+
+/// Revogação best-effort no encerramento; erros não impedem o desligamento
+/// (o logind reescreve os ACLs de uaccess na troca de sessão).
+fn revoke_render_node_access(render_node: &Path) {
+    let Some(uid) = acl_client_uid(std::env::var_os("SUDO_UID").as_deref()) else {
+        return;
+    };
+    if let Err(err) = run_setfacl(&setfacl_revoke_args(render_node, uid)) {
+        crate::log!("[m4] revogação do ACL do render node falhou (seguindo): {err}");
     }
 }
 
@@ -238,6 +327,11 @@ impl DrmBackend {
         let node = DrmNode::from_path(&gpu_path)
             .map_err(|err| format!("DrmNode {}: {err}", gpu_path.display()))?;
         crate::log!("[m4] DRM primário node={node} path={}", gpu_path.display());
+        let render_node_path = node
+            .dev_path_with_type(NodeType::Render)
+            .ok_or_else(|| format!("sem render node para {}", gpu_path.display()))?;
+        crate::log!("[m4] render node path={}", render_node_path.display());
+        grant_render_node_access(&render_node_path);
 
         let fd = session
             .open(
@@ -511,6 +605,7 @@ impl DrmBackend {
             size,
             inputs,
             present_attempts: 0,
+            render_node_path,
             _sources: sources,
         })
     }
@@ -545,6 +640,12 @@ impl DrmBackend {
             .iter()
             .map(|output| (output.x, 0, output.size.w, output.size.h))
             .collect()
+    }
+
+    /// Caminho do render node do DRM desta sessão — o device que o feedback
+    /// dmabuf v4 anuncia aos clientes.
+    pub fn render_node_path(&self) -> &Path {
+        &self.render_node_path
     }
 
     pub fn is_active(&self) -> bool {
@@ -758,6 +859,7 @@ impl Drop for DrmBackend {
         // destruído depois deste backend. Pausar agora marca o estado interno
         // compartilhado como inativo: o Drop tardio não tentará restaurar os
         // CRTCs antigos nem fazer ioctls depois que a VT/master já mudou.
+        revoke_render_node_access(&self.render_node_path);
         let mut drm = self.drm.borrow_mut();
         let mut devices = DrmSessionDevices {
             libinput: &mut self.libinput,
@@ -770,11 +872,13 @@ impl Drop for DrmBackend {
 #[cfg(test)]
 mod tests {
     use super::{
-        activate_session, configured_transform, pause_session, refresh_interval_ns,
-        should_produce_frames, SessionDevices,
+        acl_client_uid, activate_session, configured_transform, pause_session, refresh_interval_ns,
+        setfacl_grant_args, setfacl_revoke_args, should_produce_frames, SessionDevices,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
+    use std::ffi::OsStr;
+    use std::path::Path;
 
     #[derive(Default)]
     struct FakeDevices {
@@ -858,5 +962,27 @@ mod tests {
         activate_session(&mut devices, &active);
         assert!(!*active.borrow());
         assert!(!should_produce_frames(Some(*active.borrow())));
+    }
+
+    #[test]
+    fn acl_do_render_node_usa_o_uid_dos_clientes() {
+        assert_eq!(acl_client_uid(Some(OsStr::new("1000"))), Some(1000));
+        assert_eq!(acl_client_uid(Some(OsStr::new("0"))), None);
+        assert_eq!(acl_client_uid(Some(OsStr::new("x"))), None);
+        assert_eq!(acl_client_uid(Some(OsStr::new(""))), None);
+        assert_eq!(acl_client_uid(None), None);
+    }
+
+    #[test]
+    fn setfacl_concede_e_revoga_somente_o_uid_do_cliente() {
+        let node = Path::new("/dev/dri/renderD128");
+        assert_eq!(
+            setfacl_grant_args(node, 1000),
+            ["-m", "u:1000:rw-", "/dev/dri/renderD128"]
+        );
+        assert_eq!(
+            setfacl_revoke_args(node, 1000),
+            ["-x", "u:1000", "/dev/dri/renderD128"]
+        );
     }
 }
