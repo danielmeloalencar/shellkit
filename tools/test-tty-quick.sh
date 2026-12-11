@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Atalho para a rodada curta de verificação do M4 em TTY real.
+# Atalho para a rodada de verificação do M4 em TTY real (60 s por padrão).
 #
 # Uso:
 #   ./tools/test-tty-quick.sh
 #   ./tools/test-tty-quick.sh from-scratch
-#   SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
+#   SHELLKIT_SECONDS=10 ./tools/test-tty-quick.sh
 #
 # Equivale a:
-#   sudo env SHELLKIT_DEBUG_DRM=1 SHELLKIT_SECONDS=10 \
+#   sudo env SHELLKIT_DEBUG_DRM=1 SHELLKIT_SECONDS=60 \
 #     ./tools/test-tty.sh minimal session
 
 set -euo pipefail
@@ -23,13 +23,13 @@ if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
         "HOME=$HOME" \
         "PATH=$PATH" \
         "SHELLKIT_DEBUG_DRM=${SHELLKIT_DEBUG_DRM:-1}" \
-        "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-10}" \
+        "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-60}" \
         "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \
         "${cursor_environment[@]}" \
         bash "$0" "$@"
 fi
 
 export SHELLKIT_DEBUG_DRM="${SHELLKIT_DEBUG_DRM:-1}"
-export SHELLKIT_SECONDS="${SHELLKIT_SECONDS:-10}"
+export SHELLKIT_SECONDS="${SHELLKIT_SECONDS:-60}"
 export SHELLKIT_DRM_TRANSFORM="${SHELLKIT_DRM_TRANSFORM:-0}"
 exec bash "$SCRIPT_DIR/test-tty.sh" "${1:-minimal}" session
