@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **EM ANDAMENTO** (preparação completa: script, roteiro, checklist, atalhos, métricas, builds; **AGUARDA TESTE MANUAL DO DONO**) | 2026-12-10 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — teste manual REPROVADO**: page flips reais em 2 saídas, mas GNOME trava ao voltar da VT (OQ-7), orientação/cursor falharam; novos testes suspensos (2026-12-10) | 2026-12-10 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -118,19 +118,23 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 
 ### M4 Sessão real
 
-- [x] **Preparação do teste manual (sessão 19):**
-  - [x] Script único `tools/test-tty.sh` (detecta GPU, VT livre, libseat/DRM, log, restaura VT)
-  - [x] Atalhos de emergência fixos no Rust (Ctrl+Alt+F2..F7, Ctrl+Shift+E, Ctrl+Shift+U)
-  - [x] Roteiro leigo `docs/M4/MANUAL-TTY.md` + checklist `docs/M4/CHECKLIST.md`
-  - [x] Build `dev-screenshot` para capturas reais; no-readback runtime VERDE
-  - [x] Métricas DRM (`metrics.rs`): jitter p50/p95/p99, frames perdidos 60s, offset cursor-titlebar, 1/2 saídas
-- [ ] Execução do teste manual pelo dono (AGUARDANDO RELATO)
-- [ ] DRM, udev, libinput e libseat; modo `session` ao lado do `nested`
-- [ ] Multi-saída: `useOutputs` com um monitor, estendido e espelhado
-- [ ] CI do compositor conforme o ADR-0005
+- [x] **Backend `session` implementado (sessão 20):** libseat/udev/libinput,
+  DRM/KMS com GBM/EGL/GLES, extend horizontal no startup, `frame_submitted` no
+  vblank, atalhos de saída/restart/emergência/VT, launcher com `openvt`,
+  roteiro, checklist, métricas por saída e build `dev-screenshot`.
+- [x] **Teste manual TTY real executado (sessão 21):** page flips físicos nas
+  duas saídas confirmados; intervalo de 16.666 s entre frames corrigido e
+  testado. **Resultado: REPROVADO.**
+- [ ] **Bloqueio OQ-7:** ao voltar ao GNOME, a máquina fica extremamente lenta
+  e trava, exigindo reinício. Novos testes TTY suspensos até decisão humana.
+- [ ] Validar correção de orientação/cursor na próxima execução autorizada.
+- [ ] Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
+  single-output e layout dinâmico fora do escopo desta entrega.
+- [ ] CI do compositor conforme o ADR-0005.
 
 Saída: o desktop de teste roda numa sessão real em hardware ou VM.
-**M4 GO só será declarado após relato manual do dono (feel subjetivo).**
+**M4 GO real exige teste manual aprovado e medição de 60 s válida. Não há GO.**
+Evidência: `docs/evidence/M4/REPORT.md`; decisão pendente: `docs/OPEN-QUESTIONS.md` (OQ-7).
 
 ### M5 Serviços de sistema e integração
 

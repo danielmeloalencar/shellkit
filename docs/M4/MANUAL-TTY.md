@@ -1,167 +1,181 @@
-# Manual de Teste TTY — shellkit M4 (para o dono)
+# Manual de teste TTY — shellkit M4
 
-> **Você NÃO compila, NÃO configura ambiente, NÃO debuga.**  
-> Tudo já está pronto. Este manual explica como rodar **um único comando** e o que observar.
+> Objetivo: testar **DRM/KMS em uma VT real**, não uma janela nested.
+> Você não precisa compilar, instalar pacotes nem depurar. O launcher faz as
+> verificações e para com uma mensagem se a entrega estiver incompleta.
+>
+> **Estado da entrega:** o modo `session` está implementado e compilado, mas o
+> teste em TTY real ainda depende deste relato manual. Não há GO antecipado.
 
----
+## 1. Comando principal
 
-## 1. Preparação (feito uma vez)
-
-O desenvolvedor já fez isso. Confira apenas:
-
-- [ ] Binário existe: `target/debug/shellkitd`
-- [ ] Desktop buildado: `examples/minimal/dist/index.html` (ou `from-scratch`)
-- [ ] Você está no **Debian 13 (trixie)** com GPU Intel/AMD/NVIDIA
-- [ ] Pacotes instalados: `libseat1`, `libudev1`, `libinput10`, `libgbm1`, `libdrm2`, `seatd`
-
-> **NVIDIA:** Precisa de `nvidia-drm.modeset=1` no kernel.  
-> Verifique: `cat /sys/module/nvidia_drm/parameters/modeset` → deve mostrar `Y` ou `1`.  
-> Se não tiver, adicione na linha do kernel do GRUB e reinicie.  
-> Sem isso, o teste **não funciona** (tela preta).
-
----
-
-## 2. Como rodar (UM COMANDO)
+No console local da máquina de teste, na raiz do repositório, execute:
 
 ```bash
-sudo ./tools/test-tty.sh minimal
+./tools/test-tty-quick.sh
 ```
 
-Ou para testar o "from-scratch":
+Esse atalho já aplica `sudo`, modo `session`, desktop `minimal`, 10 segundos e
+logs de diagnóstico. Para o outro desktop:
 
 ```bash
-sudo ./tools/test-tty.sh from-scratch
+./tools/test-tty-quick.sh from-scratch
 ```
 
-**O que acontece:**
-1. O script detecta sua GPU/driver
-2. Escolhe uma VT livre (geralmente F3)
-3. Inicia `seatd` (gerenciador de assento) se necessário
-4. Troca para a VT e roda o `shellkitd` com o desktop escolhido
-5. **Loga tudo em** `docs/evidence/M4/tty-YYYYMMDD-HHMMSS.log`
+Para a medição de 60 segundos:
 
----
-
-## 3. O que você vai ver (passo a passo)
-
-### Na tela (VT gráfica)
-1. **Tela preta por 1–2 segundos** → normal, é a troca de VT + DRM master
-2. **Fundo do desktop** (cor sólida ou wallpaper do exemplo)
-3. **Painel/barra** no topo ou base (depende do exemplo)
-4. **Cursor do mouse** funcionando
-5. **Janela de terminal** (se o exemplo abrir `foot` automaticamente) ou área vazia para você abrir apps
-
-### No terminal onde rodou o sudo (VT original)
-- Log colorido com timestamps
-- Mensagens de "VT escolhido: 3", "seatd iniciado", "shellkitd iniciado (PID XXXX)"
-- Ao sair, "Limpando..." e "Restaurando VT3..."
-
----
-
-## 4. Atalhos de emergência (DECORA ESTES)
-
-| Atalho | Ação | Quando usar |
-|--------|------|-------------|
-| **Ctrl+Alt+F1** (ou F2) | **Volta para o GNOME/sua sessão gráfica** | SEMPRE funciona. É a saída de emergência #1. |
-| **Ctrl+Alt+F3..F7** | Troca entre VTs | Se travou em uma, vai para outra. |
-| **Ctrl+Shift+E** | **Encerra o shellkitd** (limpo, restaura VT) | Quer sair do teste sem reiniciar o PC. |
-| **Ctrl+Shift+U** | **Reinicia o shell** (WebView recria, apps ficam) | Interface travou mas apps estão bons. |
-
-> **NUNCA PRENDE VOCÊ:** `Ctrl+Alt+F1` **sempre** volta para o GNOME. O kernel controla VTs, não o shellkit.
-
----
-
-## 5. Checklist do que observar (marque ✓ ou ✗)
-
-Leve este papel (ou abra no celular) durante o teste.
-
-### A. Básico (obrigatório)
-- [ ] **Cursor se move suave** — sem travar na letra "F" ou qualquer outra
-- [ ] **Clique abre menu/launcher** — botão responde
-- [ ] **Teclado digita** — abre terminal (`foot` ou `alacritty` se tiver), digita `ls`, Enter funciona
-- [ ] **Fecha janela** — botão X da titlebar fecha o app
-
-### B. Move/Resize (o coração do M4)
-- [ ] **Arraste janela pela titlebar** — move **rápido**, sem lag, cursor **não gruda** na borda
-- [ ] **Resize pelo canto/aresta** — estica (stretch) em tempo real, **handoff** suave (cursor vira seta de resize)
-- [ ] **Botões titlebar** — Minimizar/Maximizar/Fechar funcionam, **sem decoração duplicada** (CSD/SSD)
-- [ ] **Arrasta rápido (shake)** — offset cursor vs titlebar **zero** (não abre distância)
-
-### C. Multi-saída (se tiver 2 monitores)
-- [ ] **Single** — só um monitor ativo, imagem correta
-- [ ] **Extend** — área de trabalho estendida, janelas passam de um pro outro
-- [ ] **Mirror** — mesma imagem nos dois, resolução compatível
-- [ ] Troca de layout via quick settings ou atalho funciona
-
-### D. Emergência
-- [ ] **Ctrl+Shift+E** → shellkitd encerra, volta pro script, VT restaurado, log finalizado
-- [ ] **Ctrl+Shift+U** → shell reinicia (tela pisca), apps (foot) **continuam abertos**
-- [ ] **Ctrl+Alt+F1** → volta pro GNOME **instantâneo**, sem tela preta presa
-
-### E. Log
-- [ ] Arquivo em `docs/evidence/M4/tty-*.log` existe e tem conteúdo
-- [ ] Não tem erros "DRM master", "permission denied", "seatd failed"
-
----
-
-## 6. Como sair com segurança
-
-**Opção 1 (normal):** `Ctrl+Shift+E` → encerra o shell, script limpa tudo, volta pro terminal do sudo.
-
-**Opção 2 (rápida):** `Ctrl+Alt+F1` → volta pro GNOME **agora**. O script detecta e limpa em background.
-
-**Opção 3 (travou tudo):** `Ctrl+Alt+F2` → login texto → `sudo pkill -9 shellkitd` → `chvt 1`.
-
-> **NUNCA** force desligar o PC. Os atalhos acima **sempre** funcionam.
-
----
-
-## 7. Onde fica o log
-
-```
-docs/evidence/M4/tty-20261210-143052.log
-           ↑ pasta      ↑ data/hora
+```bash
+SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
 ```
 
-Envie esse arquivo para o desenvolvedor. Ele contém:
-- Timestamps de cada frame
-- Jitter vs vblank (p50/p95/p99)
-- Frames perdidos em 60s
-- Offset cursor-titlebar no arraste rápido
-- Eventos de input, handoff, resize
-- Qualquer erro de DRM/GPU
+O comando completo equivalente continua disponível:
 
----
+```bash
+sudo ./tools/test-tty.sh minimal session
+```
 
-## 8. Problemas conhecidos (não é bug seu)
+Se a imagem ficar girada para o lado oposto, use uma rotação diferente sem
+recompilar:
 
-| Sintoma | Causa | O que fazer |
-|---------|-------|-------------|
-| Tela preta + cursor piscando | NVIDIA sem `modeset=1` | Reinicie com parâmetro no GRUB |
-| "Permission denied /dev/dri/card0" | Não rodou como root | Use `sudo` |
-| "seatd: failed to start" | seatd não instalado | `sudo apt install seatd` |
-| Janela não redimensiona | Exemplo minimal não tem resize | Teste `from-scratch` ou relate |
-| Cursor some | Bug conhecido no nested | Relate; `Ctrl+Shift+U` costuma trazer de volta |
+```bash
+SHELLKIT_DRM_TRANSFORM=270 ./tools/test-tty-quick.sh
+```
 
----
+Valores aceitos: `0`, `90` (padrão), `180`, `270` e `flipped`. Isso controla a
+rotação da saída DRM, não a geometria lógica das janelas.
 
-## 9. Após o teste
+O `sudo` é usado pelo launcher para `openvt`/`chvt`. O `shellkitd` adquire a
+sessão por **libseat** (logind ou seatd); o script não inventa display, não usa
+o compositor hospedeiro e não troca para software rendering como “fallback”.
 
-1. Anote **data/hora** e **qual desktop** (`minimal` ou `from-scratch`)
-2. Marque os ✓/✗ no checklist acima
-3. Pegue o log: `docs/evidence/M4/tty-*.log`
-4. Mande pro desenvolvedor com: *"Rodou, aqui está o log e o checklist"*
-5. **O desenvolvedor NÃO declara M4 GO sem seu relato manual.** (Feel é subjetivo.)
+O launcher:
 
----
+1. confirma o binário e o `dist` do desktop;
+2. registra GPU, driver e, quando aplicável, `nvidia-drm.modeset`;
+3. encontra uma VT livre com `fgconsole -n`;
+4. abre o `shellkitd session` nessa VT com `openvt`;
+5. grava `docs/evidence/M4/tty-<data>.log`;
+6. restaura a VT de origem ao terminar, inclusive em erro ou `Ctrl+C`.
 
-## 10. Contato
+Se houver NVIDIA e `nvidia-drm.modeset` não estiver `Y`/`1`, ele **para antes de
+trocar de VT**. Não tente contornar essa verificação.
 
-Qualquer dúvida durante o teste: **pare e avise o desenvolvedor**.  
-Não tente consertar, não rode outros comandos. O script já tem toda a lógica de limpeza.
+## 2. Atalhos — leia antes de iniciar
 
----
+| Atalho | Resultado |
+|---|---|
+| **Ctrl+Shift+Q** | Encerra o shellkitd; o launcher restaura a VT de origem |
+| **Ctrl+Shift+E** | Reinicia a UI/WebView; clientes Wayland devem sobreviver |
+| **Ctrl+Shift+U** | Alterna a UI de emergência |
+| **Ctrl+Alt+F1…F7** | Troca de VT; libseat/libinput e DRM são pausados/liberados |
+| **Ctrl+Alt+F&lt;VT de origem&gt;** | Retorna à sessão de onde o launcher foi chamado |
 
-**Versão do manual:** 2026-12-10  
-**Compatível com:** shellkit M4 (STATE sessão 18+)  
-**Próximo marco:** M5 (serviços de sistema) — só após seu GO.
+A VT de origem e a VT escolhida aparecem no terminal e no log antes do início.
+Se a UI travar, tente primeiro **Ctrl+Alt+F1** ou a VT de origem. Depois, num
+terminal de texto, encerre o teste com `sudo pkill shellkitd`; o launcher também
+possui limpeza por sinal. Não desligue a máquina como primeiro recurso.
+
+## 3. O que observar
+
+### Inicialização e input
+
+- O desktop escolhido aparece, sem janela do GNOME/KDE por cima.
+- Fundo, painel e cursor são visíveis.
+- O cursor percorre toda a área sem grudar em letras ou bordas.
+- Clique, digitação e foco funcionam num cliente real (`foot`, quando aberto).
+
+### Move, resize e decorações
+
+Use o `docs/M4/CHECKLIST.md` durante o teste. Em particular:
+
+- arraste uma janela pela titlebar, inclusive em movimentos rápidos;
+- redimensione por cantos e arestas;
+- verifique que não há salto no handoff nem distância crescente entre o ponto
+  de grab e a titlebar;
+- teste minimizar, maximizar, restaurar e fechar;
+- observe clientes com e sem decoração própria: não deve haver titlebar dupla.
+
+### Uma ou duas saídas
+
+A implementação atual configura **todas as saídas conectadas na inicialização**,
+em extend horizontal, recortando o mesmo WebView para cada CRTC.
+
+- Com uma saída: confirma imagem, input e page flips.
+- Com duas: mova cursor e janela entre elas e observe sincronização, recorte e
+  maximize.
+
+**Ainda não implementados:** hotplug após o startup, mirror, seleção de single
+output e troca de layout pela UI. Marque esses itens como `N/A`, não como OK.
+Se desconectar/reconectar um monitor, o log registra o evento udev como pendente.
+
+### Emergência
+
+1. `Ctrl+Shift+E`: a UI reinicia e o cliente continua aberto.
+2. `Ctrl+Shift+U`: o overlay de emergência alterna.
+3. Troque para outra VT e retorne: a sessão deve retomar sem tela preta presa.
+4. `Ctrl+Shift+Q`: encerra e retorna à VT original.
+
+## 4. Medição de 60 segundos
+
+Para uma execução que termina sozinha após 60 s de apresentação:
+
+```bash
+sudo env SHELLKIT_SECONDS=60 ./tools/test-tty.sh minimal session
+```
+
+Faça os arrastes e commits de cliente durante essa janela. O coletor começa a
+medir **depois do load da UI**. Ao final, o launcher extrai e valida:
+
+```text
+docs/evidence/M4/tty-<data>.log
+docs/evidence/M4/tty-<data>.metrics.json
+```
+
+No modo `session`:
+
+- jitter é a diferença entre page flips e a grade de vblank derivada do refresh
+  real do modo KMS;
+- frames perdidos vêm das lacunas de sequência DRM, sem dupla contagem por tempo;
+- input→present fecha no page flip, usando o instante em que o loop observou o
+  input;
+- commit→present fecha no page flip, usando o instante em que o loop importou o
+  commit sujo;
+- drag offset compara a posição real da titlebar com a posição esperada pelo
+  anchor inicial do grab.
+
+A primeira apresentação estabelece a fase e não produz uma amostra artificial de
+jitter zero. Se não houver metadata DRM ou amostras suficientes, os campos ficam
+vazios/nulos: **isso não é evidência de desempenho bom**.
+
+## 5. Modo nested — apenas diagnóstico separado
+
+Dentro de um terminal da sessão gráfica, sem `sudo`:
+
+```bash
+./tools/test-tty.sh minimal nested
+```
+
+Esse modo abre uma janela winit. Ele **não testa DRM/KMS, VT, libseat nem vblank
+físico**. O nested conta submits, mas não produz jitter/frames perdidos fingindo
+que o frame clock seja vblank de hardware.
+
+## 6. Problemas e conduta
+
+| Sintoma | O que fazer |
+|---|---|
+| Binário/dist ausente | Pare e peça uma nova entrega; não compile durante o roteiro |
+| NVIDIA modeset desabilitado | Habilite `nvidia-drm.modeset=1` fora do teste e reinicie |
+| Nenhuma VT livre/origem desconhecida | Use o console local; não rode por SSH |
+| Erro libseat/DRM/EGL/GBM | Envie o log completo; não tente outro compositor ou fallback |
+| Tela preta | Use `Ctrl+Alt+F1` ou a VT de origem; preserve o log |
+| Falha ao restaurar VT | Use `Ctrl+Alt+F<VT de origem>` e informe o horário |
+
+## 7. O que devolver
+
+1. O checklist preenchido (`✓`, `✗`, `~`, `N/A`).
+2. O log `tty-*.log` e o JSON `tty-*.metrics.json` correspondentes.
+3. GPU, driver, desktop e número de monitores.
+4. Qualquer falha visual ou sensação de lag, mesmo sem erro no log.
+
+**O M4 não será declarado GO sem esse relato manual.** Nested, compilação e
+testes unitários não substituem o teste TTY/DRM real.

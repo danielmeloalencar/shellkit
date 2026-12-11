@@ -2036,6 +2036,7 @@ impl Harness {
             return;
         }
         match action {
+            GlobalAction::QuitShell => say!("[s6] saída solicitada (registrada no harness)"),
             GlobalAction::RestartShell => {
                 say!("[s6] EMERGÊNCIA: reiniciando o shell (reload)");
                 self.webview.reload();

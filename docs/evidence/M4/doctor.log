@@ -1,0 +1,32 @@
+== Toolchains ==
+  [OK]   rustc: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+  [OK]   cargo: cargo 1.99.1 (5f94df478 2026-08-27)
+  [OK]   toolchain 1.99.1 (pin do Servo): rustc 1.99.1 (58cf8f9c3 2026-10-13)
+  [OK]   python3: Python 3.13.5
+== SHAs pinados (docs/PINS.md) ==
+  [OK]   servo: b58f3fe6cd17713d80fa1d04bc96c9d4e8072039
+  [OK]   smithay: 57e69728632a5bff49a1f278d5fc1559e847e57e
+== codegraph ==
+  [OK]   codegraph: 1.6.4
+  [OK]   índice .codegraph presente na raiz
+  [OK]   índice .codegraph em referecias/servo
+  [OK]   índice .codegraph em referecias/smithay
+== Pacotes apt do bootstrap do Servo (docs/evidence/S0/servo-apt-packages.txt) ==
+  [OK]   todos os pacotes do bootstrap instalados
+== pkg-config (dependências de build) ==
+  [OK]   gl
+  [OK]   egl
+  [OK]   fontconfig
+  [OK]   freetype2
+  [OK]   x11
+  [OK]   xkbcommon
+  [OK]   dbus-1
+  [OK]   gstreamer-1.0
+  [OK]   libudev
+== Configuração Cargo (target único forçado) ==
+  [OK]   target-dir forçado: /home/daniel/.cache/shellkit/shellkit-target
+  [OK]   debug = line-tables-only em .cargo/config.toml
+== Disco (target atual: ~/.cache/shellkit/shellkit-target/) ==
+  [OK]   espaço em disco suficiente
+
+doctor: VERDE (0 aviso(s))

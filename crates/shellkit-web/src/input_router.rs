@@ -123,6 +123,7 @@ impl Shortcut {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlobalAction {
+    QuitShell,
     RestartShell,
     ShowEmergencyUi,
     Workspace(u8),
@@ -183,6 +184,17 @@ impl Default for InputRouter {
         // principal em tela preta no modo aninhado (decisão humana 2026-12-08).
         router.shortcuts.insert(
             Shortcut::new(
+                16, // Q
+                KeyModifiers {
+                    ctrl: true,
+                    shift: true,
+                    ..KeyModifiers::default()
+                },
+            ),
+            GlobalAction::QuitShell,
+        );
+        router.shortcuts.insert(
+            Shortcut::new(
                 18, // E
                 KeyModifiers {
                     ctrl: true,
@@ -203,11 +215,11 @@ impl Default for InputRouter {
             ),
             GlobalAction::ShowEmergencyUi,
         );
-        // VT switching: Ctrl+Alt+F2..F7 (evdev 60..65).
+        // VT switching: Ctrl+Alt+F1..F7 (evdev 59..65).
         // Nota: no kernel/logind, Ctrl+Alt+F* troca VT diretamente.
         // Estes atalhos servem para o compositor cooperar (pausar, liberar DRM master)
         // quando a troca ocorre via libseat. Em modo aninhado (winit), não têm efeito.
-        for vt in 2..=7u8 {
+        for vt in 1..=7u8 {
             let key = 58 + vt as u32; // F1=59, F2=60, ...
             router.shortcuts.insert(
                 Shortcut::new(
@@ -236,7 +248,11 @@ impl InputRouter {
         for (shortcut, action) in bindings {
             if matches!(
                 self.shortcuts.get(shortcut),
-                Some(GlobalAction::RestartShell | GlobalAction::ShowEmergencyUi)
+                Some(
+                    GlobalAction::QuitShell
+                        | GlobalAction::RestartShell
+                        | GlobalAction::ShowEmergencyUi,
+                )
             ) {
                 return Err("atalho de emergência é fixo no Rust".to_string());
             }
@@ -675,6 +691,10 @@ mod tests {
             shift: true,
             ..KeyModifiers::default()
         };
+        assert_eq!(
+            router.keyboard(16, emergency),
+            KeyboardRoute::Global(GlobalAction::QuitShell)
+        );
         assert_eq!(
             router.keyboard(18, emergency),
             KeyboardRoute::Global(GlobalAction::RestartShell)

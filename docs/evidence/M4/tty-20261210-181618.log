@@ -1,0 +1,40 @@
+[18:16:18] === shellkit M4 — teste manual ===
+[18:16:18] Data: 2026-12-10T18:16:18-03:00
+[18:16:18] Usuário: root (uid=0)
+[18:16:18] Terminal: /dev/pts/2
+[18:16:18] Repositório: /home/daniel/shellkit
+[18:16:18] Git: 38973dc13f146f08ce16084e2976eef02ee335fc
+[18:16:18] Desktop: minimal; modo: session
+[18:16:18] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261210-181618.log
+[18:16:18] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[18:16:18] SHA256 do binário: a855a79f4887af266460dcc4923046da676b9d112260248297bd47f1e9cc758b
+[18:16:18] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[18:16:18] === SESSION: TTY real + libseat/libinput + DRM/KMS ===
+[18:16:18] === GPU e driver ===
+total 0
+drwxr-xr-x  2 root root         80 dez 10 11:46 by-path
+crw-rw----+ 1 root video  226,   0 dez 10 16:54 card0
+crw-rw----+ 1 root render 226, 128 dez 10 11:46 renderD128
+07:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060 Lite Hash Rate] [10de:2504] (rev a1)
+[18:16:18] GPU card0: driver=nvidia
+[18:16:18] nvidia-drm.modeset=Y
+[18:16:18] VT de origem: 3; VT livre escolhida: 1
+[18:16:18] Retorno manual: Ctrl+Alt+F3. Saída normal: Ctrl+Shift+Q.
+[18:16:18] Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência.
+[18:16:18] Iniciando na VT1; toda a saída continuará em /home/daniel/shellkit/docs/evidence/M4/tty-20261210-181618.log
+[p1] apps XDG descobertos=78
+[m4] libseat seat=seat0 active=true
+[m4] DRM primário node=card0 path=/dev/dri/card0
+[18:16:18] shellkitd PID=181833 na VT1
+[m4] saída DP-3 id=0 pos=(0,0) modo=1920x1080@60mHz
+[m4] saída HDMI-A-1 id=1 pos=(1920,0) modo=1920x1080@60mHz
+[p1] EGL compartilhado OK; texture=1
+[2026-12-10T21:16:20Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-1
+[p1] load_status@1408 HeadParsed
+[p1] load_status@1468 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] modo interativo: Ctrl+Shift+Q encerra (nested também aceita fechar a janela)
+[18:17:38] Encerrando shellkitd (PID 181833)...
+[18:17:39] Restaurando VT3...
+[18:17:40] === Fim do teste (exit code: 130) ===

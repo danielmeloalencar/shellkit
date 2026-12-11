@@ -12,7 +12,8 @@ shellkit-protocol = { path = "../shellkit-protocol" }
 # Mesma árvore patchada do shellkit-web (ADR-0004; sem patches novos — ADR-0013).
 servo = { path = "../../third_party/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
 servo-base = { path = "../../third_party/servo/components/shared/base" }
-smithay = { path = "../../referecias/smithay", default-features = false, features = ["backend_winit", "backend_egl", "renderer_gl", "use_system_lib", "wayland_frontend"] }
+smithay = { path = "../../referecias/smithay", default-features = false, features = ["backend_winit", "backend_drm", "backend_gbm", "backend_libinput", "backend_session_libseat", "backend_udev", "backend_egl", "renderer_gl", "use_system_lib", "wayland_frontend"] }
+smithay-drm-extras = { path = "../../referecias/smithay/smithay-drm-extras", default-features = false }
 calloop = "0.14"
 rustls = { version = "0.23", features = ["aws-lc-rs"] }
 url = "2"

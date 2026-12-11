@@ -1,0 +1,116 @@
+    Checking yeslogic-fontconfig-sys v6.0.2
+warning: unused import: `js::typedarray`
+  --> third_party/servo/components/script_bindings/import.rs:29:20
+   |
+29 |     pub(crate) use js::typedarray;
+   |                    ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CustomTrace`
+  --> third_party/servo/components/script_bindings/import.rs:26:9
+   |
+26 |         CustomTrace, HandleObject, HandleValue, MutableHandle, MutableHandleObject,
+   |         ^^^^^^^^^^^
+
+warning: `servo-script-bindings` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p servo-script-bindings -- -D warnings` to apply 1 suggestion)
+warning: fields `stack_ptrs` and `count` are never read
+  --> third_party/servo/components/background_hang_monitor/sampler.rs:27:5
+   |
+25 | pub struct NativeStack {
+   |            ----------- fields in this struct
+26 |     instruction_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+27 |     stack_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+   |     ^^^^^^^^^^
+28 |     count: usize,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `process_register` is never used
+  --> third_party/servo/components/background_hang_monitor/sampler.rs:50:12
+   |
+41 | impl NativeStack {
+   | ---------------- method in this implementation
+...
+50 |     pub fn process_register(
+   |            ^^^^^^^^^^^^^^^^
+
+warning: `servo-background-hang-monitor` (lib) generated 2 warnings
+    Checking shellkit-protocol v0.1.0 (/home/daniel/shellkit/crates/shellkit-protocol)
+    Checking shellkit-compositor v0.1.0 (/home/daniel/shellkit/crates/shellkit-compositor)
+    Checking servo-fonts v0.9.0 (/home/daniel/shellkit/third_party/servo/components/fonts)
+    Checking servo-layout-api v0.9.0 (/home/daniel/shellkit/third_party/servo/components/shared/layout)
+    Checking servo-canvas v0.9.0 (/home/daniel/shellkit/third_party/servo/components/canvas)
+    Checking servo-net v0.9.0 (/home/daniel/shellkit/third_party/servo/components/net)
+    Checking servo-script v0.9.0 (/home/daniel/shellkit/third_party/servo/components/script)
+third_party/servo/components/net/http_loader.rs:548:5: warning: unused variable: `request_id`: help: if this is intentional, prefix it with an underscore: `_request_id`
+third_party/servo/components/net/http_loader.rs:764:5: warning: unused variable: `devtools_bytes`: help: if this is intentional, prefix it with an underscore: `_devtools_bytes`
+third_party/servo/components/net/fetch/methods.rs:927:5: warning: unused variable: `context`: help: if this is intentional, prefix it with an underscore: `_context`
+third_party/servo/components/net/http_loader.rs:2241:27: warning: unused variable: `msg`: help: if this is intentional, prefix it with an underscore: `_msg`
+third_party/servo/components/net/resource_thread.rs:761:5: warning: field `devtools_sender` is never read
+warning: `servo-net` (lib) generated 5 warnings (run `cargo clippy --fix --lib -p servo-net -- -D warnings` to apply 4 suggestions)
+    Checking servo-constellation v0.9.0 (/home/daniel/shellkit/third_party/servo/components/constellation)
+third_party/servo/components/constellation/event_loop.rs:12:68: warning: unused import: `HangAlert`
+third_party/servo/components/constellation/event_loop.rs:20:13: warning: unused imports: `Deserialize` and `Serialize`
+third_party/servo/components/constellation/event_loop.rs:21:35: warning: unused import: `GenericReceiver`
+warning: `servo-constellation` (lib) generated 3 warnings (run `cargo clippy --fix --lib -p servo-constellation -- -D warnings` to apply 3 suggestions)
+third_party/servo/components/script/dom/console.rs:23:36: warning: unused import: `ObjectValue`
+third_party/servo/components/script/dom/console.rs:42:75: warning: unused import: `JS_GetPrototype`
+third_party/servo/components/script/dom/document/document_event_handler.rs:80:34: warning: unused import: `GlobalScope`
+third_party/servo/components/script/dom/element/element.rs:140:5: warning: unused import: `crate::dom::globalscope::GlobalScope`
+third_party/servo/components/script/dom/html/embedded_content/htmlvideoelement.rs:28:5: warning: unused import: `script_bindings::error::Fallible`
+third_party/servo/components/script/dom/node/node.rs:72:5: warning: unused import: `ShadowRootMode`
+third_party/servo/components/script/dom/window/window.rs:7:5: warning: unused import: `std::borrow::ToOwned`
+third_party/servo/components/script/dom/window/window.rs:69:44: warning: unused import: `FxHashSet`
+third_party/servo/components/script/dom/window/window.rs:85:41: warning: unused import: `GenericCallback`
+third_party/servo/components/script/dom/workers/dedicatedworkerglobalscope.rs:31:41: warning: unused import: `GenericReceiver`
+third_party/servo/components/script/dom/workers/workerglobalscope.rs:47:48: warning: unused import: `GenericSender`
+third_party/servo/components/script/event_loop/script_thread.rs:93:33: warning: unused import: `WorkerId`
+third_party/servo/components/script/event_loop/script_thread.rs:135:34: warning: unused import: `Dom`
+third_party/servo/components/script/event_loop/script_thread.rs:147:24: warning: unused import: `Node`
+third_party/servo/components/script/messaging.rs:22:35: warning: unused import: `GenericCallback`
+third_party/servo/components/script/dom/node/node.rs:69:5: warning: unused import: `crate::dom::bindings::codegen::Bindings::NodeListBinding::NodeListMethods`
+third_party/servo/components/script/dom/canvas/2d/canvas_state.rs:962:17: warning: unreachable pattern: no value can reach this
+third_party/servo/components/script/dom/console.rs:90:9: warning: unused variable: `cx`: help: if this is intentional, prefix it with an underscore: `_cx`
+third_party/servo/components/script/dom/console.rs:91:9: warning: unused variable: `global`: help: if this is intentional, prefix it with an underscore: `_global`
+third_party/servo/components/script/dom/console.rs:92:9: warning: unused variable: `level`: help: if this is intentional, prefix it with an underscore: `_level`
+third_party/servo/components/script/dom/console.rs:93:9: warning: unused variable: `messages`: help: if this is intentional, prefix it with an underscore: `_messages`
+third_party/servo/components/script/dom/console.rs:94:9: warning: unused variable: `include_stacktrace`: help: if this is intentional, prefix it with an underscore: `_include_stacktrace`
+third_party/servo/components/script/dom/document/document.rs:2585:41: warning: unused variable: `cx`: help: if this is intentional, prefix it with an underscore: `_cx`
+third_party/servo/components/script/dom/document/document.rs:7697:40: warning: unused variable: `document`: help: if this is intentional, prefix it with an underscore: `_document`
+third_party/servo/components/script/dom/serviceworker/serviceworker_manager.rs:915:5: warning: variable does not need to be mutable
+third_party/servo/components/script/dom/serviceworker/serviceworkerglobalscope.rs:288:9: warning: unused variable: `debugger_global`: help: if this is intentional, prefix it with an underscore: `_debugger_global`
+third_party/servo/components/script/dom/serviceworker/serviceworkerglobalscope.rs:327:9: warning: unused variable: `devtools_receiver`: help: if this is intentional, prefix it with an underscore: `_devtools_receiver`
+third_party/servo/components/script/dom/servoparser/mod.rs:602:40: warning: unused variable: `no_gc`: help: if this is intentional, prefix it with an underscore: `_no_gc`
+third_party/servo/components/script/dom/workers/dedicatedworkerglobalscope.rs:466:21: warning: unused variable: `pipeline_id`: help: try ignoring the field: `pipeline_id: _`
+third_party/servo/components/script/dom/workers/sharedworkerglobalscope.rs:223:9: warning: unused variable: `debugger_global`: help: if this is intentional, prefix it with an underscore: `_debugger_global`
+third_party/servo/components/script/dom/workers/sharedworkerglobalscope.rs:279:13: warning: unused variable: `pipeline_id`: help: if this is intentional, prefix it with an underscore: `_pipeline_id`
+third_party/servo/components/script/dom/workers/workerglobalscope.rs:428:9: warning: unused variable: `devtools_receiver`: help: if this is intentional, prefix it with an underscore: `_devtools_receiver`
+third_party/servo/components/script/event_loop/script_thread.rs:885:13: warning: variable does not need to be mutable
+third_party/servo/components/script/event_loop/script_thread.rs:4904:9: warning: unused variable: `cx`: help: if this is intentional, prefix it with an underscore: `_cx`
+third_party/servo/components/script/event_loop/script_thread.rs:4905:9: warning: unused variable: `pipeline_id`: help: if this is intentional, prefix it with an underscore: `_pipeline_id`
+third_party/servo/components/script/event_loop/script_thread.rs:4906:9: warning: unused variable: `window`: help: if this is intentional, prefix it with an underscore: `_window`
+third_party/servo/components/script/tasks/task_manager.rs:145:34: warning: method `gamepad_task_source` is never used
+third_party/servo/components/script/dom/animations/animationtimeline.rs:42:19: warning: method `advance_specific` is never used
+third_party/servo/components/script/dom/animations/documenttimeline.rs:80:19: warning: method `advance_specific` is never used
+third_party/servo/components/script/dom/bindings/weakref.rs:33:19: warning: method `set` is never used
+third_party/servo/components/script/dom/canvas/canvas_context.rs:75:8: warning: method `context_id` is never used
+third_party/servo/components/script/dom/canvas/imagedata.rs:192:19: warning: method `get_snapshot` is never used
+third_party/servo/components/script/dom/css/cssstylesheet.rs:175:19: warning: methods `href`, `title`, and `origin` are never used
+third_party/servo/components/script/dom/document/document.rs:5300:19: warning: method `advance_animation_timeline_for_testing` is never used
+third_party/servo/components/script/dom/html/embedded_content/htmlcanvaselement.rs:448:19: warning: method `is_valid` is never used
+third_party/servo/components/script/dom/window/window.rs:1118:19: warning: method `gc` is never used
+third_party/servo/components/script/dom/window/window.rs:2781:19: warning: method `advance_animation_clock` is never used
+third_party/servo/components/script/dom/worklet/worklet.rs:281:8: warning: method `perform_a_worklet_task` is never used
+third_party/servo/components/script/event_loop/script_thread.rs:3430:19: warning: associated function `handle_tick_all_animations_for_testing` is never used
+third_party/servo/components/script/dom/mod.rs:208:10: warning: this lint expectation is unfulfilled
+third_party/servo/components/script/dom/bindings/mod.rs:179:14: warning: this lint expectation is unfulfilled
+warning: `servo-script` (lib) generated 51 warnings (run `cargo clippy --fix --lib -p servo-script -- -D warnings` to apply 34 suggestions)
+    Checking servo-layout v0.9.0 (/home/daniel/shellkit/third_party/servo/components/layout)
+    Checking servo v0.9.0 (/home/daniel/shellkit/third_party/servo/components/servo)
+third_party/servo/components/servo/servo.rs:1166:13: warning: variable does not need to be mutable
+warning: `servo` (lib) generated 1 warning (run `cargo clippy --fix --lib -p servo -- -D warnings` to apply 1 suggestion)
+    Checking shellkit-web v0.1.0 (/home/daniel/shellkit/crates/shellkit-web)
+    Checking shellkitd v0.1.0 (/home/daniel/shellkit/crates/shellkitd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.16s

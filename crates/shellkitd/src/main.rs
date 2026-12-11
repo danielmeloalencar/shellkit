@@ -7,17 +7,19 @@ clientes Wayland reais entram como texturas na cena web (rota A, ADR-0001) via
 lógica autoritativa do Rust (`input_router` do S6, reusado intacto); a política
 (foco, geometria, stacking) chega da web por RPC tipado.
 
-Emergência fixa no Rust (decisão humana 2026-12-08): Ctrl+Shift+E recria o
-WebView e reidrata pelo handshake (clientes sobrevivem); Ctrl+Shift+U alterna
-a UI de emergência embutida. Ctrl+Alt+F* é proibido (conflito de VT GNOME).
+Emergência fixa no Rust: Ctrl+Shift+Q encerra; Ctrl+Shift+E recria o WebView
+(decisão humana 2026-12-08) e reidrata pelo handshake (clientes sobrevivem);
+Ctrl+Shift+U alterna a UI de emergência embutida. Ctrl+Alt+F1..F7 troca VT
+somente no modo session; no nested não tem efeito (decisão humana 2026-12-08).
 
-Uso: shellkitd [nested|trace] [--desktop <dist>]. O dist precisa conter
+Uso: shellkitd [nested|session|trace] [--desktop <dist>]. O dist precisa conter
 index.html; sem --desktop, somente o welcome embutido é servido. O modo session
-já compartilha o parser, mas é recusado até o backend real do M4 existir.
+usa libseat/libinput + DRM/KMS e compartilha o mesmo loop do nested.
 
 Modos:
   nested (padrão)  — sessão aninhada; SHELLKIT_SECONDS=N encerra após N s
                      (prova scriptada); sem a variável, roda até fechar a janela.
+  session          — TTY real com libseat/DRM; Ctrl+Shift+Q encerra.
   trace            — 10 s de apresentação para o gate no-readback runtime
                      (binário SEM dev-screenshot); NO_READBACK_SELFTEST=1 faz o
                      controle negativo (uma leitura 1x1 por loader gleam/glow).
@@ -32,11 +34,11 @@ só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
 
 mod apps;
 mod metrics;
+mod session;
 mod windows;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
@@ -79,10 +81,11 @@ use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Physical, Rectangle, Serial, Size, Transform};
 use windows::WindowModel;
 
+#[macro_export]
 macro_rules! log {
     ($($arg:tt)*) => {{
         println!($($arg)*);
-        let _ = std::io::stdout().flush();
+        let _ = std::io::Write::flush(&mut std::io::stdout());
     }};
 }
 
@@ -144,6 +147,8 @@ enum InteractiveKind {
 struct InteractiveGrab {
     id: String,
     kind: InteractiveKind,
+    pointer_offset_x: f64,
+    pointer_offset_y: f64,
 }
 
 // ---------------------------------------------------------------------------
@@ -391,9 +396,48 @@ fn code_for_evdev(code: u32) -> Code {
 // Shell
 // ---------------------------------------------------------------------------
 
+enum OutputBackend {
+    Nested(winit::WinitGraphicsBackend<GlesRenderer>),
+    Drm(session::DrmBackend),
+}
+
+impl OutputBackend {
+    fn renderer(&mut self) -> &mut GlesRenderer {
+        match self {
+            Self::Nested(backend) => backend.renderer(),
+            Self::Drm(backend) => backend.renderer(),
+        }
+    }
+
+    fn window_size(&self) -> Size<i32, Physical> {
+        match self {
+            Self::Nested(backend) => backend.window_size(),
+            Self::Drm(backend) => backend.size(),
+        }
+    }
+
+    fn output_id_at(&self, x: f64, y: f64) -> u32 {
+        match self {
+            Self::Nested(_) => 0,
+            Self::Drm(backend) => backend.output_id_at(x, y),
+        }
+    }
+
+    fn change_vt(&mut self, vt: u8) {
+        match self {
+            Self::Drm(backend) => {
+                if let Err(err) = backend.change_vt(vt) {
+                    log!("[m4] troca de VT falhou: {err}");
+                }
+            }
+            Self::Nested(_) => log!("[m4] VT {vt}: indisponível no nested"),
+        }
+    }
+}
+
 struct Shell {
-    backend: winit::WinitGraphicsBackend<GlesRenderer>,
-    winit_evt: winit::WinitEventLoop,
+    backend: OutputBackend,
+    winit_evt: Option<winit::WinitEventLoop>,
     event_loop: calloop::EventLoop<'static, ()>,
     servo: Servo,
     webview: WebView,
@@ -424,6 +468,8 @@ struct Shell {
     frames_presented: u64,
     last_submit: Option<Instant>,
     metrics: Arc<metrics::MetricsCollector>,
+    last_input_ns: Option<u64>,
+    last_commit_ns: Option<u64>,
     published_this_frame: Vec<(String, u64)>,
     pending_events: Vec<shellkit_protocol::ShellEvent>,
     state_dirty: bool,
@@ -643,6 +689,9 @@ impl Shell {
     }
 
     fn handle_host_input(&mut self, input: HostInput) {
+        // Timestamp de entrada observada pelo loop; no DRM a amostra só é
+        // fechada no page flip físico que carrega esse input.
+        self.last_input_ns = Some(current_time_ns());
         match input {
             HostInput::Key { code, state } => {
                 let press = state == KeyState::Pressed;
@@ -666,19 +715,27 @@ impl Shell {
                 // WebView antes do pump, para cursor e janela compartilharem
                 // a apresentação.
                 self.pending_pointer = Some(output);
-                // Métricas M4: registra offset cursor-titlebar durante arraste interativo
-                if let Some(grab) = &self.interactive_grab {
-                    if let Some(window) = self.model.get(&grab.id) {
-                        let titlebar_x = window.rect.x;
-                        let titlebar_y = window.rect.y;
-                        self.metrics.record_drag_offset(0, metrics::DragOffsetSample {
-                            cursor_x: output.x,
-                            cursor_y: output.y,
-                            titlebar_x,
-                            titlebar_y,
-                            output_id: 0,
-                        });
+                // Erro entre a posição esperada pelo anchor do grab e a
+                // geometria autoritativa efetivamente aplicada pela web.
+                let drag_sample = self.interactive_grab.as_ref().and_then(|grab| {
+                    if grab.kind != InteractiveKind::Move {
+                        return None;
                     }
+                    self.model.get(&grab.id).map(|window| {
+                        let output_id = self.backend.output_id_at(output.x, output.y);
+                        (
+                            output_id,
+                            metrics::DragOffsetSample {
+                                expected_titlebar_x: output.x - grab.pointer_offset_x,
+                                expected_titlebar_y: output.y - grab.pointer_offset_y,
+                                actual_titlebar_x: window.rect.x,
+                                actual_titlebar_y: window.rect.y,
+                            },
+                        )
+                    })
+                });
+                if let Some((output_id, sample)) = drag_sample {
+                    self.metrics.record_drag_offset(output_id, sample);
                 }
                 let route = if self.interactive_grab.is_some() {
                     PointerRoute::WebView { output }
@@ -803,6 +860,10 @@ impl Shell {
     fn trigger_global_action(&mut self, action: GlobalAction) {
         log!("[p1] atalho-global action={action:?} (sem JS)");
         match action {
+            GlobalAction::QuitShell => {
+                log!("[m4] encerramento solicitado por Ctrl+Shift+Q");
+                self.quit = true;
+            }
             GlobalAction::RestartShell => self.restart_shell(),
             GlobalAction::ShowEmergencyUi => {
                 self.emergency_visible = !self.emergency_visible;
@@ -818,13 +879,8 @@ impl Shell {
             }
             GlobalAction::Workspace(n) => log!("[p1] workspace {n} (P1: workspace único)"),
             GlobalAction::VTSwitch(vt) => {
-                log!("[p1] VT switch solicitado para VT{vt}");
-                // Em modo aninhado (winit), não temos controle de VT real.
-                // Em sessão DRM real (M4), isto deve cooperar com libseat:
-                // - Pausar renderização
-                // - Liberar DRM master
-                // - Notificar seatd
-                // Por enquanto, apenas loga.
+                log!("[m4] VT switch solicitado para VT{vt}");
+                self.backend.change_vt(vt);
             }
         }
     }
@@ -931,11 +987,14 @@ impl Shell {
     }
 
     fn sync_cursor(&self) {
-        // Cursor em cena: no nested o cursor nativo é sempre oculto e a textura
-        // web é a única apresentação visível. O DRM pode adotar um plane sincronizado.
-        self.backend.window().set_cursor_visible(false);
+        // Cursor em cena: no DRM não existe janela host para receber um cursor
+        // nativo; a textura web é a única apresentação visível.
+        let OutputBackend::Nested(backend) = &self.backend else {
+            return;
+        };
+        backend.window().set_cursor_visible(false);
         let cursor = self.delegate.cursor.get();
-        let window = self.backend.window();
+        let window = backend.window();
         if let Cursor::None = cursor {
             window.set_cursor_visible(false);
             return;
@@ -1043,9 +1102,12 @@ impl Shell {
         );
         self.compositor.pointer.frame(&mut self.compositor.state);
         self.router.clear_pointer_grab();
+        let window_rect = self.model.get(&id).expect("janela validada").rect;
         self.interactive_grab = Some(InteractiveGrab {
             id: id.clone(),
             kind,
+            pointer_offset_x: point.x - window_rect.x,
+            pointer_offset_y: point.y - window_rect.y,
         });
         // O press físico começou no cliente. Reproduzimos esse mesmo press no
         // WebView para que o Servo tenha um ponteiro ativo e pointer capture
@@ -1241,60 +1303,76 @@ impl Shell {
         }
     }
 
-    fn frame_once(&mut self) {
-        // (1) eventos do winit → roteador S6 (keycode do host já é evdev+8;
-        // subtrai 8 — correção S6 run13).
-        {
-            let host_inputs = &mut self.host_inputs;
-            let window_size = self.backend.window_size();
-            let mut resized = None;
-            let mut close = false;
-            let status = self.winit_evt.dispatch_new_events(|event| match event {
-                WinitEvent::Input(event) => match event {
-                    InputEvent::Keyboard { event } => host_inputs.push(HostInput::Key {
-                        code: u32::from(event.key_code()).saturating_sub(8),
-                        state: event.state(),
-                    }),
-                    InputEvent::PointerMotionAbsolute { event } => {
-                        let logical_size = Size::<i32, smithay::utils::Logical>::from((
-                            window_size.w,
-                            window_size.h,
-                        ));
-                        let point = event.position_transformed(logical_size);
-                        host_inputs.push(HostInput::Motion {
-                            x: point.x,
-                            y: point.y,
-                        });
-                    }
-                    InputEvent::PointerButton { event } => host_inputs.push(HostInput::Button {
-                        code: event.button_code(),
-                        state: event.state(),
-                    }),
-                    _ => {}
-                },
-                WinitEvent::Resized { size, .. } => resized = Some(size),
-                WinitEvent::CloseRequested => close = true,
-                _ => {}
-            });
-            if matches!(
-                status,
-                ::winit::event_loop::pump_events::PumpStatus::Exit(_)
-            ) {
-                self.quit = true;
-            }
-            if close {
-                self.quit = true;
-            }
-            if let Some(size) = resized {
-                if size.w > 0 && size.h > 0 {
-                    self.ctx.resize(PhysicalSize {
-                        width: size.w as u32,
-                        height: size.h as u32,
+    fn collect_winit_inputs(&mut self) {
+        let Some(winit_evt) = &mut self.winit_evt else {
+            return;
+        };
+        let host_inputs = &mut self.host_inputs;
+        let window_size = self.backend.window_size();
+        let mut resized = None;
+        let mut close = false;
+        let status = winit_evt.dispatch_new_events(|event| match event {
+            WinitEvent::Input(event) => match event {
+                InputEvent::Keyboard { event } => host_inputs.push(HostInput::Key {
+                    code: u32::from(event.key_code()).saturating_sub(8),
+                    state: event.state(),
+                }),
+                InputEvent::PointerMotionAbsolute { event } => {
+                    let logical_size =
+                        Size::<i32, smithay::utils::Logical>::from((window_size.w, window_size.h));
+                    let point = event.position_transformed(logical_size);
+                    host_inputs.push(HostInput::Motion {
+                        x: point.x,
+                        y: point.y,
                     });
-                    self.smithay_tex = None;
-                    log!("[p1] resized {}x{}", size.w, size.h);
                 }
+                InputEvent::PointerButton { event } => host_inputs.push(HostInput::Button {
+                    code: event.button_code(),
+                    state: event.state(),
+                }),
+                _ => {}
+            },
+            WinitEvent::Resized { size, .. } => resized = Some(size),
+            WinitEvent::CloseRequested => close = true,
+            _ => {}
+        });
+        if matches!(
+            status,
+            ::winit::event_loop::pump_events::PumpStatus::Exit(_)
+        ) {
+            self.quit = true;
+        }
+        if close {
+            self.quit = true;
+        }
+        if let Some(size) = resized {
+            if size.w > 0 && size.h > 0 {
+                self.ctx.resize(PhysicalSize {
+                    width: size.w as u32,
+                    height: size.h as u32,
+                });
+                self.smithay_tex = None;
+                log!("[p1] resized {}x{}", size.w, size.h);
             }
+        }
+    }
+
+    fn debug_drm_frame(&self, stage: &str) {
+        if std::env::var_os("SHELLKIT_DEBUG_DRM").is_some() && self.frames_presented < 2 {
+            crate::log!(
+                "[DEBUG-m4tty] frame={} stage={stage}",
+                self.frames_presented + 1
+            );
+        }
+    }
+
+    fn frame_once(&mut self) {
+        self.debug_drm_frame("frame:in");
+        // (1) eventos do host → roteador S6 (keycode do host já é evdev+8;
+        // subtrai 8 — correção S6 run13).
+        match &mut self.backend {
+            OutputBackend::Drm(backend) => self.host_inputs.extend(backend.take_inputs()),
+            OutputBackend::Nested(_) => self.collect_winit_inputs(),
         }
         let inputs: Vec<HostInput> = std::mem::take(&mut self.host_inputs);
         for input in inputs {
@@ -1307,8 +1385,10 @@ impl Shell {
             }
             self.handle_host_input(input);
         }
+        self.debug_drm_frame("inputs:out");
         self.apply_web_commands();
         self.tick_webview_repeat();
+        self.debug_drm_frame("web-commands:out");
 
         // (2) clientes Wayland: aceita, dispatch, eventos → modelo
         self.compositor.accept_clients();
@@ -1317,17 +1397,25 @@ impl Shell {
             std::process::exit(1);
         }
         self.process_compositor_events();
+        self.debug_drm_frame("compositor:out");
 
         // (3) importa buffers commitados e publica no Servo
         self.published_this_frame.clear();
         let frames = self.compositor.import_dirty(self.backend.renderer());
+        if !frames.is_empty() {
+            // Instante em que o commit sujo foi observado/importado pelo loop.
+            self.last_commit_ns = Some(current_time_ns());
+        }
         self.publish_frames(frames);
+        self.debug_drm_frame("import:out");
 
         // (4) push ANTES do pump: o React aplica o snapshot e o handoff na
         // mesma iteração que produz a display list (não um frame depois).
         self.frame_clock.tick();
         self.push_web_events();
+        self.debug_drm_frame("pump:in");
         pump(&mut self.event_loop, &self.servo, Duration::from_millis(1));
+        self.debug_drm_frame("pump:out");
         self.provider
             .borrow_mut()
             .note_installed_epoch(self.delegate.installed_epoch.get());
@@ -1353,27 +1441,30 @@ impl Shell {
             }
         }
 
+        self.debug_drm_frame("paint-wait:out");
+
         // (6) apresentação: textura do Servo como quad na saída winit
         let tick_start = Instant::now();
-        {
-            let size = self.backend.window_size();
+        self.debug_drm_frame("present:in");
+        if self.smithay_tex.is_none() {
+            let tex = unsafe {
+                GlesTexture::from_raw(
+                    self.backend.renderer(),
+                    Some(gleam::gl::RGBA8),
+                    false,
+                    self.ctx.texture_id(),
+                    Size::<i32, smithay::utils::Buffer>::from((
+                        self.ctx.size().width as i32,
+                        self.ctx.size().height as i32,
+                    )),
+                )
+            };
+            self.smithay_tex = Some(tex);
+        }
+        if let OutputBackend::Nested(backend) = &mut self.backend {
+            let size = backend.window_size();
             let damage = [Rectangle::from_size(size)];
-            let (renderer, mut fb) = self.backend.bind().expect("bind do backend");
-            if self.smithay_tex.is_none() {
-                let tex = unsafe {
-                    GlesTexture::from_raw(
-                        renderer,
-                        Some(gleam::gl::RGBA8),
-                        false,
-                        self.ctx.texture_id(),
-                        Size::<i32, smithay::utils::Buffer>::from((
-                            self.ctx.size().width as i32,
-                            self.ctx.size().height as i32,
-                        )),
-                    )
-                };
-                self.smithay_tex = Some(tex);
-            }
+            let (renderer, mut fb) = backend.bind().expect("bind do backend");
             let mut frame = renderer
                 .render(&mut fb, size, Transform::Normal)
                 .expect("render do frame");
@@ -1405,33 +1496,63 @@ impl Shell {
             drop(frame);
             drop(fb);
         }
-        let damage_all = [Rectangle::from_size(self.backend.window_size())];
-        let present_ns = current_time_ns();
-        self.backend.submit(Some(&damage_all)).expect("submit");
+        match &mut self.backend {
+            OutputBackend::Nested(backend) => {
+                let damage_all = [Rectangle::from_size(backend.window_size())];
+                backend.submit(Some(&damage_all)).expect("submit");
+            }
+            OutputBackend::Drm(backend) => {
+                let texture = self.smithay_tex.as_ref().expect("textura do Servo");
+                let input_ns = self.last_input_ns.take();
+                let commit_ns = self.last_commit_ns.take();
+                // Antes do primeiro movimento, coloca o cursor dentro da
+                // primeira saída; o centro virtual cairia na borda entre as
+                // duas e ficaria invisível.
+                let pointer = self
+                    .last_pointer
+                    .map(|point| (point.x, point.y))
+                    .or(Some((100.0, 100.0)));
+                if let Err(err) =
+                    backend.present(texture, self.ctx.size(), input_ns, commit_ns, pointer)
+                {
+                    log!("[m4] apresentação DRM falhou: {err}");
+                    self.quit = true;
+                }
+            }
+        }
+        self.debug_drm_frame("present:out");
         self.last_submit = Some(Instant::now());
         self.frames_presented += 1;
-        // Métricas M4: registra present para jitter vs vblank
-        // No modo nested (winit), não temos vblank real; usamos o frame clock como referência.
-        let target_vblank_ns = present_ns; // Placeholder: no DRM real, viria do page flip event
-        self.metrics.record_present(0, target_vblank_ns, present_ns);
+        if matches!(self.backend, OutputBackend::Nested(_)) {
+            // Nested não possui timestamp de vblank físico: conta submits,
+            // mas não falsifica jitter/frames perdidos de DRM.
+            self.metrics.record_submit(0);
+        }
         self.sync_cursor();
+        self.debug_drm_frame("cursor:out");
         self.router.begin_frame(self.frames_presented);
 
         // (7) frame callbacks DEPOIS do present (invariante 5.3)
         self.compositor.send_frame_callbacks(ts() as u32);
         self.compositor.flush();
+        self.debug_drm_frame("callbacks:out");
 
         // (8) crash do script → restart real (S1: recriar + reidratar)
         if self.delegate.crashed.get() {
             self.restart_shell();
         }
 
-        // pacing ~60 Hz
-        const PERIOD: Duration = Duration::from_nanos(16_666_667);
+        // Nested mantém o pacing de 60 Hz; DRM usa o período real do modo KMS.
+        let period = match &self.backend {
+            OutputBackend::Nested(_) => Duration::from_nanos(16_666_667),
+            OutputBackend::Drm(backend) => Duration::from_nanos(backend.refresh_interval_ns()),
+        };
         let elapsed = tick_start.elapsed();
-        if elapsed < PERIOD {
-            std::thread::sleep(PERIOD - elapsed);
+        self.debug_drm_frame("sleep:in");
+        if elapsed < period {
+            std::thread::sleep(period - elapsed);
         }
+        self.debug_drm_frame("frame:out");
     }
 
     fn run_for(&mut self, duration: Duration) {
@@ -2603,12 +2724,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let args: Vec<String> = std::env::args().skip(1).collect();
     let cli = parse_args(&args)?;
-    if cli.mode == "session" {
-        return Err(
-            "modo session ainda não implementado (backend real previsto para M4); use nested"
-                .into(),
-        );
-    }
     let mode = cli.mode.as_str();
 
     let socket_name = std::env::var("SHELLKIT_SOCKET").unwrap_or_else(|_| "shellkit-0".to_string());
@@ -2632,9 +2747,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     register_rpc(&shell_state, &commands, &catalog, &socket_name);
 
-    let (mut backend, winit_evt) =
-        winit::init::<GlesRenderer>().map_err(|err| format!("winit init: {err}"))?;
-    backend.window().set_cursor_visible(false);
+    let event_loop: calloop::EventLoop<'static, ()> =
+        calloop::EventLoop::try_new().expect("calloop");
+    let metrics = Arc::new(metrics::MetricsCollector::new(16_666_667));
+    let (mut backend, winit_evt) = if mode == "session" {
+        let drm = session::DrmBackend::new(&event_loop.handle(), metrics.clone())?;
+        (OutputBackend::Drm(drm), None)
+    } else {
+        let (backend, winit_evt) =
+            winit::init::<GlesRenderer>().map_err(|err| format!("winit init: {err}"))?;
+        backend.window().set_cursor_visible(false);
+        (OutputBackend::Nested(backend), Some(winit_evt))
+    };
     let window_size = backend.window_size();
     let size = PhysicalSize {
         width: window_size.w as u32,
@@ -2650,8 +2774,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let provider = Rc::new(RefCell::new(ExternalImageProvider::new()));
     let provider_api: Rc<RefCell<dyn EmbedderExternalImageProvider>> = provider.clone();
-    let event_loop: calloop::EventLoop<'static, ()> =
-        calloop::EventLoop::try_new().expect("calloop");
     let signal = event_loop.get_signal();
     let mut registry = ProtocolRegistry::with_internal_protocols();
     registry
@@ -2672,7 +2794,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let compositor = Compositor::new(
         &socket_name,
         "shellkit-seat",
-        "shellkit-nested",
+        if mode == "session" {
+            "shellkit-drm"
+        } else {
+            "shellkit-nested"
+        },
         (window_size.w, window_size.h),
         backend.renderer().dmabuf_formats().into_iter().collect(),
         500,
@@ -2694,8 +2820,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build();
 
     let output_size = (window_size.w as f64, window_size.h as f64);
-    // Métricas DRM para M4 (60 Hz = 16.67ms = 16_666_667 ns)
-    let metrics = Arc::new(metrics::MetricsCollector::new(16_666_667));
     let mut shell = Shell {
         backend,
         winit_evt,
@@ -2735,6 +2859,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         quit: false,
         children: Vec::new(),
         metrics,
+        last_input_ns: None,
+        last_commit_ns: None,
     };
     shell.shell_state.set_snapshot(shell.root_snapshot());
 
@@ -2841,6 +2967,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
+    shell.metrics.begin_measurement();
     match std::env::var("SHELLKIT_SECONDS") {
         Ok(secs) => {
             let secs: u64 = secs.parse().map_err(|_| "SHELLKIT_SECONDS inválido")?;
@@ -2853,17 +2980,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
         }
         Err(_) => {
-            log!("[p1] modo interativo: feche a janela para encerrar");
+            log!(
+                "[p1] modo interativo: Ctrl+Shift+Q encerra (nested também aceita fechar a janela)"
+            );
             while !shell.quit {
                 shell.frame_once();
             }
-            // Métricas M4: loga resumo ao encerrar
-            shell.metrics.log_summary();
-            // Também salva JSON no log para análise posterior
-            log!("[p1] metrics_json={}", shell.metrics.to_json());
-            log!("[p1] encerrado frames={}", shell.frames_presented);
         }
     }
+    shell.metrics.log_summary();
+    log!("[p1] metrics_json={}", shell.metrics.to_json());
+    log!("[p1] encerrado frames={}", shell.frames_presented);
     Ok(())
 }
 

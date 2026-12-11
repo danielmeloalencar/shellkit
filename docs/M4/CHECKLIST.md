@@ -1,134 +1,120 @@
-# Checklist Manual M4 — O que você deve ver (detalhado)
+# Checklist manual M4 — TTY/DRM real
 
-> Use durante o teste. Marque ✓ (ok), ✗ (falha), ~ (parcial), N/A (não testou).
+Marque `✓` (OK), `✗` (falha), `~` (parcial) ou `N/A` (não testado/não
+implementado). Não marque itens pela compilação ou pelo modo nested.
 
----
+## Identificação
 
-## 1. Inicialização e Básico
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Troca de VT** | Tela preta 1–2s, depois desktop aparece | |
-| **Cursor aparece** | Ponteiro visível, move suave em toda a tela | |
-| **Cursor NÃO trava** | Movendo rápido em círculos, **não gruda** em nenhuma letra/ponto | |
-| **Fundo/Wallpaper** | Cor sólida ou imagem do exemplo (não preto puro) | |
-| **Painel/Barra visível** | Topo ou base: relógio, launcher, área de notificação | |
-| **Teclado digita** | Abre terminal (`Super+Enter` ou launcher), `ls` + Enter funciona | |
-| **IME (se testar)** | `Super+Espaço` troca layout, acentos funcionam (`áéíóú`) | |
-
----
-
-## 2. Janelas — Move (Arraste)
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Arraste titlebar** | Clique+segure titlebar, mova — janela **segue o cursor** 1:1 | |
-| **Velocidade alta** | "Shake" rápido (20×13 px, ~60 Hz) — **offset 0 px** cursor vs titlebar | |
-| **Sem lag visual** | Janela não "estica" nem deixa rastro; 60 fps percebido | |
-| **Borda da tela** | Arrastar até a borda **não trava** o cursor | |
-| **Solta fora da tela** | Janela para na borda, não some | |
-
----
-
-## 3. Janelas — Resize (Redimensione)
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Hover canto/aresta** | Cursor vira **seta de resize** (↔ ↕ ↖↘) ao passar na borda | |
-| **Handoff suave** | Clique+arraste borda — transição titlebar→resize **sem salto** | |
-| **Stretch tempo real** | Conteúdo da janela (terminal, texto) **estica junto** com o resize | |
-| **Commit só no release** | Durante o arraste: stretch visual. Ao soltar: cliente recebe novo tamanho | |
-| **Aspecto livre** | Resize horizontal, vertical, diagonal — todos funcionam | |
-| **Mínimo respeitado** | Janela não fica menor que tamanho mínimo do app | |
-
----
-
-## 4. Decoração — CSD/SSD Sem Duplicação
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Uma titlebar só** | Não vê **duas** barras (uma do app, uma do shell) | |
-| **Botões funcionam** | ◉ Minimiza → some do painel<br>□ Maximiza → tela cheia / volta<br>✕ Fecha → app encerra | |
-| **App sem CSD** (ex: `foot`) | Shell desenha titlebar + botões — **visual consistente** | |
-| **App com CSD** (ex: GTK4) | Shell **não desenha** titlebar extra — app cuida da dela | |
-| **Tema consistente** | Cores/bordas da titlebar combinam com painel/tema | |
-
----
-
-## 5. Multi-Saída (se tiver 2 monitores físicos)
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Single (1 monitor)** | Só monitor primário ativo; secundário desligado/preto | |
-| **Extend** | Área de trabalho **estendida**; janela passa de um pro outro arrastando | |
-| **Mirror** | **Mesma imagem** nos dois; resolução = menor comum | |
-| **Troca layout** | Quick settings ou atalho: Single → Extend → Mirror → Single | |
-| **Cursor transição** | Move cursor de um monitor pro outro **sem salto** | |
-| **Janela maximiza** | No Extend: maximiza **só no monitor onde está** | |
-| **Wallpaper** | Cada monitor pode ter wallpaper diferente (Extend) ou mesmo (Mirror) | |
-
----
-
-## 6. Emergência e Saída
-
-| Item | O que você deve ver | ✓/✗/~ |
-|------|---------------------|-------|
-| **Ctrl+Shift+E** | Shell encerra **limpo**; script mostra "Limpando..."; VT restaurado; log finalizado | |
-| **Ctrl+Shift+U** | Tela pisca **1x** (WebView recria); apps (foot) **continuam abertos** e responsivos | |
-| **Ctrl+Alt+F1** | **Imediato** volta pro GNOME; **sem tela preta presa**; mouse/teclado normais | |
-| **Ctrl+Alt+F2..F7** | Troca VT textual; consegue logar; `chvt 1` volta pro GNOME | |
-| **Após sair** | `docs/evidence/M4/tty-*.log` existe, > 1 KB, sem erros críticos | |
-
----
-
-## 7. Métricas (o log captura automaticamente)
-
-| Métrica | Alvo (produção) | Onde ver no log |
-|---------|-----------------|-----------------|
-| **Jitter vs vblank p50** | ≤ 1 ms | `jitter_p50_ms` |
-| **Jitter vs vblank p95** | ≤ 5 ms | `jitter_p95_ms` |
-| **Jitter vs vblank p99** | ≤ 10 ms | `jitter_p99_ms` |
-| **Frames perdidos / 60s** | 0 | `frames_lost_60s` |
-| **Cursor-titlebar offset (arraste rápido)** | 0 px | `drag_offset_px` |
-| **Input→present p95** | ≤ 50 ms | `latency_input_present_p95_ms` |
-| **Commit→present p95** | ≤ 16.67 ms | `latency_commit_present_p95_ms` |
-
-> **Você não precisa medir.** O script + `shellkitd` com `--features dev-screenshot` já gravam JSON no log.  
-> Só confira se o arquivo de log tem essas chaves no final.
-
----
-
-## 8. Observações Livres (anote aqui)
-
+```text
+Data/hora: ______________________
+Desktop: [ ] minimal  [ ] from-scratch
+Duração: [ ] interativa  [ ] 60 s
+GPU/driver: __________________________________________
+Monitores conectados no startup: [ ] 1  [ ] 2  [ ] outro: ____
+Log: docs/evidence/M4/tty-____________________.log
+JSON: docs/evidence/M4/tty-____________________.metrics.json
 ```
-Data/Hora: _______________
-Desktop testado: [ ] minimal  [ ] from-scratch
-Monitores: [ ] 1  [ ] 2 (modelos: _______________)
-GPU: _______________  Driver: _______________
 
+## 1. Inicialização e básico
+
+| Item | Resultado visível esperado | Marca |
+|---|---|---|
+| VT e DRM reais | Desktop aparece na VT escolhida, fora do GNOME/KDE | |
+| Fundo e painel | Não fica em tela preta; desktop escolhido é reconhecível | |
+| Cursor | Visível, suave e sem grudar em letras/bordas | |
+| Mouse e foco | Clique seleciona UI/cliente corretamente | |
+| Teclado | Texto e Enter chegam ao cliente real | |
+| Cliente real | `foot` ou outro cliente abre e responde | |
+
+## 2. Move
+
+| Item | Resultado visível esperado | Marca |
+|---|---|---|
+| Arraste pela titlebar | Janela segue o cursor sem salto inicial | |
+| Arraste rápido/shake | Não abre distância progressiva entre grab e titlebar | |
+| Movimento contínuo | Sem rastro, “elástico” ou congelamento perceptível | |
+| Bordas | Cursor e janela não prendem o shell nas bordas | |
+| Release | Solta o grab; input seguinte vai ao alvo correto | |
+
+## 3. Resize
+
+| Item | Resultado visível esperado | Marca |
+|---|---|---|
+| Hover | Cursor de resize aparece no canto/aresta | |
+| Handoff | Começa sem salto de posição ou foco | |
+| Stretch | A geometria visual acompanha o arraste | |
+| Commit/configure | Cliente acompanha o tamanho sem ficar preso no antigo | |
+| Horizontal/vertical/diagonal | Todos os eixos testáveis respondem | |
+| Release | Termina o resize e restaura cursor/input | |
+
+## 4. CSD/SSD e titlebar
+
+| Item | Resultado visível esperado | Marca |
+|---|---|---|
+| Sem duplicação | Não aparecem duas titlebars | |
+| App sem CSD | Decoração do shell permanece consistente | |
+| App com CSD | App não recebe decoração extra indevida | |
+| Minimizar | Some/permanece no estado indicado pela UI | |
+| Maximizar/restaurar | Geometria muda e retorna corretamente | |
+| Fechar | Cliente encerra sem derrubar o shell | |
+
+## 5. Saídas físicas
+
+| Item | Resultado esperado nesta implementação | Marca |
+|---|---|---|
+| Uma saída | Modo preferido KMS e imagem correta | |
+| Duas no startup | Extend horizontal; cada saída mostra seu recorte | |
+| Cursor entre saídas | Atravessa a fronteira sem salto indevido | |
+| Janela entre saídas | Recorte/composição continuam coerentes | |
+| Page flips por saída | JSON contém métricas dos dois `output_id` | |
+| Hotplug depois do startup | **Não implementado**; udev só registra pendência | N/A |
+| Mirror | **Não implementado** | N/A |
+| Single/layout pela UI | **Não implementado** | N/A |
+| Maximizar por monitor | Observar e relatar; não presumir implementação completa | |
+
+## 6. Emergência e restauração
+
+| Item | Resultado visível esperado | Marca |
+|---|---|---|
+| Ctrl+Shift+E | UI reinicia; cliente continua aberto/responsivo | |
+| Ctrl+Shift+U | Overlay de emergência alterna | |
+| Ctrl+Alt+F1…F7 | Troca de VT sem prender o usuário | |
+| Retorno à VT do shell | libinput/DRM retomam; apresentação continua | |
+| Ctrl+Shift+Q | Processo encerra e VT original é restaurada | |
+| Ctrl+C no launcher | Limpeza encerra filho e restaura VT original | |
+| Logs ao sair | Log e JSON legíveis, sem permissão root residual para o usuário | |
+
+## 7. Métricas no modo `session`
+
+Não preencha valores antes de rodar. Copie do JSON e anote a contagem de amostras.
+
+| Métrica | Referência | Resultado |
+|---|---|---|
+| Jitter p50/p95/p99 | `outputs[].jitter_ms` | |
+| Frames perdidos | `outputs[].frames_lost` | |
+| Submits/apresentados | `frames_submitted` / `frames_presented` | |
+| Input→page flip p50/p95/p99 | `input_to_present_ms`; alvo p95 ≤ 50 ms | |
+| Commit→page flip p50/p95/p99 | `commit_to_present_ms`; alvo p95 ≤ 16,67 ms a 60 Hz | |
+| Drag offset p50/p95/p99 | `drag_offset_px`; alvo visual 0 px | |
+| Duração/amostras | `duration_s`, `sample_counts` | |
+
+Se `sample_counts.jitter` for zero ou o JSON estiver ausente, a métrica está
+**não executada**, não aprovada. Nested não vale para jitter/vblank físico.
+
+## 8. Relato livre
+
+```text
 O que funcionou bem:
-________________________________________________________________________
-________________________________________________________________________
 
-O que falhou / sentiu estranho:
-________________________________________________________________________
-________________________________________________________________________
 
-Nota geral (1-10): _____
+O que falhou ou pareceu estranho (inclua horário aproximado):
+
+
+Sensação de lag / fluidez:
+
+
+Nota geral (0–10):
 ```
 
----
-
-## 9. Entrega ao Desenvolvedor
-
-Envie:
-1. Este checklist preenchido (foto ou texto)
-2. O log: `docs/evidence/M4/tty-YYYYMMDD-HHMMSS.log`
-3. Qualquer screenshot/captura de celular (opcional)
-
-**O desenvolvedor NÃO declara M4 GO sem seu relato.**  
-Feel é subjetivo — seu teste manual é o gate final.
-
----
-
-*Checklist versão 2026-12-10 — shellkit M4*
+Entregue este checklist, log e JSON. **O desenvolvedor não declara M4 GO sem o
+relato do teste manual em TTY real.**

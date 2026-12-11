@@ -1,0 +1,28 @@
+[18:11:38] === shellkit M4 — teste manual ===
+[18:11:38] Data: 2026-12-10T18:11:38-03:00
+[18:11:38] Usuário: daniel (uid=1000)
+[18:11:38] Terminal: não é um tty
+sem tty
+[18:11:38] Repositório: /home/daniel/shellkit
+[18:11:38] Git: 38973dc13f146f08ce16084e2976eef02ee335fc
+[18:11:38] Desktop: minimal; modo: nested
+[18:11:38] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261210-181138.log
+[18:11:38] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[18:11:39] SHA256 do binário: a855a79f4887af266460dcc4923046da676b9d112260248297bd47f1e9cc758b
+[18:11:39] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[18:11:39] === NESTED: janela na sessão gráfica atual; não é DRM/KMS ===
+[18:11:39] Atalhos: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a emergência.
+[p1] apps XDG descobertos=84
+[p1] EGL compartilhado OK; texture=1
+[2026-12-10T21:11:39Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-nested-0
+[p1] load_status@491 HeadParsed
+[p1] load_status@542 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] resized 1280x800
+[p1] fim scriptado frames=166 janelas=0 restarts=0
+[metrics] Output 0: frames=0 lost=0 jitter(p50/p95/p99)=NaN/NaN/NaNms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1796937099935178941,"end_ns":1796937102938966312,"duration_s":3.003787371,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":166,"frames_presented":0,"frames_lost":0,"jitter_ms":{"p50":null,"p95":null,"p99":null},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":0,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=166
+[18:11:43] Métricas JSON: /home/daniel/shellkit/docs/evidence/M4/tty-20261210-181138.metrics.json
+[18:11:43] === Fim do teste (exit code: 0) ===

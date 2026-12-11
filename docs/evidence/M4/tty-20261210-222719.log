@@ -1,0 +1,63 @@
+[22:27:19] === shellkit M4 — teste manual ===
+[22:27:19] Data: 2026-12-10T22:27:19-03:00
+[22:27:19] Usuário: root (uid=0)
+[22:27:19] Terminal: /dev/pts/1
+[22:27:19] Repositório: /home/daniel/shellkit
+[22:27:19] Git: 38973dc13f146f08ce16084e2976eef02ee335fc
+[22:27:19] Desktop: minimal; modo: session
+[22:27:19] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261210-222719.log
+[22:27:19] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[22:27:19] SHA256 do binário: 0891d5c59587ecfb392338467f4e24c92bdc0a2bd359675a194f511c85f4e7e4
+[22:27:19] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[22:27:19] === SESSION: TTY real + libseat/libinput + DRM/KMS ===
+[22:27:19] === GPU e driver ===
+total 0
+drwxr-xr-x  2 root root         80 dez 10 21:54 by-path
+crw-rw----+ 1 root video  226,   0 dez 10 22:23 card0
+crw-rw----+ 1 root render 226, 128 dez 10 21:54 renderD128
+07:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060 Lite Hash Rate] [10de:2504] (rev a1)
+[22:27:19] GPU card0: driver=nvidia
+[22:27:19] nvidia-drm.modeset=Y
+[22:27:19] VT de origem: 3; VT livre escolhida: 1
+[22:27:19] Retorno manual: Ctrl+Alt+F3. Saída normal: Ctrl+Shift+Q.
+[22:27:19] Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência.
+[22:27:19] Iniciando na VT1; toda a saída continuará em /home/daniel/shellkit/docs/evidence/M4/tty-20261210-222719.log
+[p1] apps XDG descobertos=78
+[m4] libseat seat=seat0 active=true
+[m4] DRM primário node=card0 path=/dev/dri/card0
+[22:27:19] shellkitd PID=9116 na VT1
+[m4] saída DP-3 id=0 pos=(0,0) modo=1920x1080@60mHz
+[m4] saída HDMI-A-1 id=1 pos=(1920,0) modo=1920x1080@60mHz
+[p1] EGL compartilhado OK; texture=1
+[2026-12-11T01:27:20Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-1
+[p1] load_status@1074 HeadParsed
+[p1] load_status@1137 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[DEBUG-m4tty] frame=1 stage=frame:in
+[DEBUG-m4tty] frame=1 stage=inputs:out
+[DEBUG-m4tty] frame=1 stage=web-commands:out
+[DEBUG-m4tty] frame=1 stage=compositor:out
+[DEBUG-m4tty] frame=1 stage=import:out
+[DEBUG-m4tty] frame=1 stage=pump:in
+[DEBUG-m4tty] frame=1 stage=pump:out
+[DEBUG-m4tty] frame=1 stage=paint-wait:out
+[DEBUG-m4tty] frame=1 stage=present:in
+[DEBUG-m4tty] present attempt=1 active=true outputs=2
+[DEBUG-m4tty] attempt=1 output=DP-3 next_buffer:in
+[DEBUG-m4tty] attempt=1 output=DP-3 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=1 output=DP-3 bind:out render:in
+[DEBUG-m4tty] attempt=1 output=DP-3 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=1 output=DP-3 queue_buffer:out
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 next_buffer:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 bind:out render:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=1 output=HDMI-A-1 queue_buffer:out
+[DEBUG-m4tty] frame=1 stage=present:out
+[DEBUG-m4tty] frame=2 stage=cursor:out
+[DEBUG-m4tty] frame=2 stage=callbacks:out
+[DEBUG-m4tty] frame=2 stage=sleep:in
+[22:28:16] Encerrando shellkitd (PID 9116)...
+[22:28:16] Restaurando VT3...
+[22:28:16] === Fim do teste (exit code: 130) ===

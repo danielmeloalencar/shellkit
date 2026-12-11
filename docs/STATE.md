@@ -1,20 +1,32 @@
 # STATE
 
-Atualizado: 2026-12-10 (UTC) · Sessão: 19 (M4 preparação: script test-tty.sh, manual, checklist, atalhos VT emergência, métricas DRM, build dev-screenshot; gates verdes; aguardando teste manual do dono)
+Atualizado: 2026-12-10 (UTC) · Sessão: 21 (M4: teste manual real em duas saídas EXECUTADO e REPROVADO; GNOME trava ao retornar da VT — OQ-7 aberta; novos testes TTY suspensos)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — PREPARAÇÃO CONCLUÍDA.**
-Entregue tudo pronto para o teste manual do dono (leigo):
-1. **Script único**: `tools/test-tty.sh` — detecta GPU/driver (NVIDIA checa nvidia-drm.modeset), abre sessão libseat/DRM em VT livre, carrega examples/minimal (ou from-scratch), loga em `docs/evidence/M4/tty-<data>.log`, restaura VT/DRM master ao sair.
-2. **Atalhos de emergência fixos no Rust**: Ctrl+Alt+F2..F7 (troca VT), Ctrl+Shift+E (encerra shell), Ctrl+Shift+U (reinicia shell) — documentados no roteiro; nunca prendem o dono.
-3. **Roteiro pt-BR leigo**: `docs/M4/MANUAL-TTY.md` — ir pra TTY (Ctrl+Alt+F3), logar, rodar UM comando, o que observar, como sair com segurança, como voltar ao GNOME, onde fica o log.
-4. **Checklist manual**: `docs/M4/CHECKLIST.md` — "o que você deve ver" por item: move rápido (cursor trava na letra F?), resize (handoff+stretch), botões titlebar, decoração CSD/SSD sem dupla, multi-saída single/extend/mirror, reinício de emergência.
-5. **Build de teste com feature dev-screenshot** para capturas reais (fora do caminho de apresentação); no-readback runtime segue zero no caminho normal.
-6. **Métricas DRM** em `crates/shellkitd/src/metrics.rs`: jitter vs vblank p50/p95/p99, frames perdidos 60s, offset cursor-titlebar em arraste rápido, com 1 e 2 saídas. Salva JSON+logs.
-7. **STATE+ROADMAP+commits+push**; entregar ao dono o comando único + roteiro; **PARAR e esperar o relato manual do dono antes de declarar M4 GO** (feel é subjetivo; não fechar sem ele).
+**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR TESTE MANUAL REAL.
+NÃO É GO.**
+O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
+GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
+em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
+single-output e layout dinâmico ficam fora desta entrega.
 
-Gates verdes: `doctor.sh`, `api-check.sh --verify-ledger` (268 ok/0 falhas), `no-readback.sh` (estático VERDE), `fmt-gate.sh`, `sdk-ci.sh` (core+React+examples), builds `shellkitd --features dev-screenshot`, `examples/minimal`, `examples/from-scratch`, `crates/shellkitd/shell-ui`.
+Entregue para o teste manual do dono:
+1. **Backend real**: `crates/shellkitd/src/session.rs`; `OutputBackend::{Nested,Drm}` compartilha Servo, compositor, janelas e input. `frame_submitted()` ocorre no `DrmEvent::VBlank` e devolve o `PendingPresent` associado ao page flip.
+2. **Launcher único**: `tools/test-tty.sh` — `sudo ./tools/test-tty.sh minimal session`; detecta GPU/driver/NVIDIA, abre VT livre com `openvt`, grava log+JSON e restaura a VT por trap. Nested continua disponível só como diagnóstico.
+3. **Atalhos fixos no Rust**: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna emergência; Ctrl+Alt+F1…F7 troca VT no session. Pausa/retomada usa libinput `suspend`/`resume` e DRM `pause()`/`activate(false)`.
+4. **Roteiro e checklist leigos**: `docs/M4/MANUAL-TTY.md` e `docs/M4/CHECKLIST.md`, com move, resize, titlebar, CSD/SSD, multi-saída e emergência.
+5. **Build com `dev-screenshot`**; readback só em captura/teste, nunca no caminho normal de apresentação.
+6. **Métricas por saída**: cadência entre page flips/vblanks reais e refresh KMS, lacunas de sequência DRM, input/commit→page flip e drag offset. Janela começa após load; nested não falsifica jitter físico. `SHELLKIT_SECONDS=60` encerra e emite JSON.
+7. **Teste manual executado e reprovado**: page flips reais nas duas saídas,
+   mas orientação incorreta, cursor ausente e, sobretudo, **GNOME trava ao
+   retornar da VT**, exigindo reinício (OQ-7). Novos testes TTY estão suspensos.
+
+Gates desta entrega: `doctor.sh` VERDE; check/build/clippy; 24 testes Rust;
+`fmt-gate.sh`; ledger 284 ok/0 falhas; `no-readback.sh` estático+runtime VERDE
+(controle 2, caminho normal 0); `sdk-ci.sh` VERDE. Smoke nested final: 166
+submits em 3,0038 s e JSON válido. Comandos e saídas brutas:
+`docs/evidence/M4/REPORT.md`.
 
 **TRILHA JS SDK-DX v2 CONCLUÍDA (2026-12-08, sessão 15, decisão humana):**
 o contrato é o **catálogo de capacidades** (`docs/SDK-DX.md` v2, ADR-0014
@@ -39,6 +51,23 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TESTE MANUAL REPROVADO (2026-12-10, sessão 21):** o dono executou o
+  backend em TTY/DRM real com duas saídas. Page flips e vblanks físicos foram
+  registrados; a causa do congelamento por intervalo de 16.666 s foi corrigida
+  e coberta por teste. Foram relatadas orientação incorreta, cursor ausente e
+  **travamento do GNOME ao retornar da VT** (`OQ-7`), que exige reinício.
+  Novos testes TTY suspensos; M4 segue **NÃO GO**. Correções de rotação/cursor
+  ainda não foram validadas pelo dono. Evidência: fotos e logs em
+  `docs/evidence/M4/`, decisão pendente em `docs/OPEN-QUESTIONS.md`.
+- **M4 ENTREGA PARA TTY REAL (2026-12-10, sessão 20):** backend `session` com
+  libseat/udev/libinput, DRM/KMS e GBM/EGL/GLES; extend horizontal no startup;
+  apresentação zero-copy da textura do WebView; `frame_submitted` somente no
+  vblank; launcher `openvt` com restauração; atalhos de saída/restart/emergência/
+  VT; roteiro+checklist; métricas JSON por saída. Build `dev-screenshot`, clippy,
+  fmt, 23 testes Rust, ledger 284 ok/0 falhas, no-readback estático+runtime e
+  sdk-ci VERDES. Smoke nested 166 submits/3,0038 s com JSON válido. **Nenhum
+  teste TTY/DRM físico executado e nenhuma medição de duas saídas: NÃO É GO.**
+  Evidência e comandos em `docs/evidence/M4/REPORT.md`.
 - **MOVE CORRIGIDO (2026-12-10, sessão 18):** offset zero mantido em arraste
   rápido (passo 20×13 px, 12 amostras: offset 0,00 px, p95 6,41 ms); 40
   amostras (passo 20×13 px): offset 0,00 px, p95 5,90 ms. Throttle RPC a ~60 Hz
@@ -117,17 +146,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Próxima tarefa: M4 — sessão real (DRM, udev, libinput, libseat) e
-   multi-saída.** Revalidar T2 (ADR-0003) com duas saídas físicas e medir jitter
-   com vsync físico; os números de 60 Hz do S6 e os p95≈5 ms do spike de move
-   são do proxy aninhado (winit). Revalidar move/resize também no compositor
-   real antes de tratar o gate como número de produção.
-1. Gate de produto SPEC 6.4: re-medir em RELEASE com push primário e carga
-   realista no `shellkitd` (ADR-0011), incluindo o trace `no-readback` no
-   binário de produção.
-2. Manter o **ADR-0013**: M4 sem novos patches no Servo e somente com APIs já
-   registradas. Se faltar API, PARAR, registrar em OPEN-QUESTIONS e pedir ADR
-   humano; não consumir/estourar as 10 linhas de folga por conta própria.
+0. **PARAR. Não executar mais testes TTY.** O dono decidirá OQ-7: o GNOME trava
+   ao retornar da sessão DRM e o computador precisa reiniciar. Qualquer nova
+   execução sem decisão pode deixar a máquina inutilizável novamente.
+1. Após decisão humana, corrigir a restauração do estado KMS/CRTC ou mudar o
+   fluxo de teste. Só então validar a rotação/cursor corrigidos e repetir o
+   roteiro manual.
+2. Não declarar M4 GO sem aceite manual e sem medição de 60 s válida em
+   hardware. T2 (ADR-0003) continua sem revalidação física.
+3. Manter o **ADR-0013**: nenhum patch novo no Servo nesta entrega. APIs Smithay
+   e crates do lock usados pelo backend estão na seção M4 do API-LEDGER.
 
 ## Decisões tomadas
 
@@ -204,10 +232,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   foram ligados às texturas e os invariantes 5.3 medidos na suíte run14. O
   gancho sozinho continua não sendo prova — a prova é o log/captura validada.
 - **S4b/unlock após remoção:** o `ExternalImageId` é mantido no gerenciador
-  após unregister para não panificar o `unlock` de um frame em voo; isso deixa
-  uma entrada por canvas removido no mapa do handler (vazamento pequeno e
-  limitado). Se a demo com milhares de janelas mostrar crescimento, revisar
-  com ADR/novo patch.
+  após unregistADR/novo patch.
 - **S4b/lockfile:** as deps de path do servo no `shellkit-web` (`servo` e
   `net_traits`) precisam vir da **mesma** árvore (`third_party/servo`); misturar
   `referecias/` e `third_party/` gera "package collision in the lockfile"

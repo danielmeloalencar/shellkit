@@ -1,0 +1,72 @@
+{
+    "start_ns": 1796952934385941169,
+    "end_ns": 1796952944393535168,
+    "duration_s": 10.007593999,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 561,
+            "frames_presented": 559,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000324,
+                "p95": 16.662024,
+                "p99": 16.682024
+            },
+            "input_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "commit_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 558,
+                "input_latency": 0,
+                "commit_latency": 0,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 561,
+            "frames_presented": 559,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000274,
+                "p95": 16.668164,
+                "p99": 16.843424
+            },
+            "input_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "commit_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 558,
+                "input_latency": 0,
+                "commit_latency": 0,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

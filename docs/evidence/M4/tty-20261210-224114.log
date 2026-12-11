@@ -1,0 +1,31 @@
+[22:41:14] === shellkit M4 — teste manual ===
+[22:41:14] Data: 2026-12-10T22:41:14-03:00
+[22:41:14] Usuário: root (uid=0)
+[22:41:14] Terminal: /dev/pts/1
+[22:41:14] Repositório: /home/daniel/shellkit
+[22:41:14] Git: 38973dc13f146f08ce16084e2976eef02ee335fc
+[22:41:14] Desktop: minimal; modo: session
+[22:41:14] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261210-224114.log
+[22:41:14] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[22:41:14] SHA256 do binário: 37a4dff3d3ac2406058ff1b81ede929713e5161c6c9238930a105ae76d524d66
+[22:41:14] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[22:41:14] === SESSION: TTY real + libseat/libinput + DRM/KMS ===
+[22:41:14] === GPU e driver ===
+total 0
+drwxr-xr-x  2 root root         80 dez 10 22:39 by-path
+crw-rw----+ 1 root video  226,   0 dez 10 22:39 card0
+crw-rw----+ 1 root render 226, 128 dez 10 22:39 renderD128
+07:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060 Lite Hash Rate] [10de:2504] (rev a1)
+[22:41:14] GPU card0: driver=nvidia
+[22:41:14] nvidia-drm.modeset=Y
+[22:41:14] VT de origem: 3; VT livre escolhida: 4
+[22:41:14] Retorno manual: Ctrl+Alt+F3. Saída normal: Ctrl+Shift+Q.
+[22:41:14] Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência.
+[22:41:14] Iniciando na VT4; toda a saída continuará em /home/daniel/shellkit/docs/evidence/M4/tty-20261210-224114.log
+shellkit-tty: linha 1: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd: impossível executar o arquivo binário: Erro no formato exec
+shellkit-tty: linha 1: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd: Sucesso
+[22:41:14] shellkitd PID=4707 na VT4
+[22:41:14] shellkitd/openvt finalizado com código 8
+[22:41:14] AVISO: Nenhum metrics_json foi emitido; o teste não produziu métricas válidas.
+[22:41:14] Restaurando VT3...
+[22:41:14] === Fim do teste (exit code: 8) ===
