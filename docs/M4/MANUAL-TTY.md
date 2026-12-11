@@ -4,10 +4,11 @@
 > Você não precisa compilar, instalar pacotes nem depurar. O launcher faz as
 > verificações e para com uma mensagem se a entrega estiver incompleta.
 >
-> **Estado da entrega:** as correções de orientação, cursor XCursor e ciclo de
-> VT estão compiladas e testadas automaticamente, mas **ainda não foram
-> validadas em hardware**. O teste anterior travou o GNOME ao retornar (OQ-7).
-> Faça primeiro somente o teste curto; não há GO antecipado.
+> **Estado da entrega:** orientação, mouse, teclado, clique, cursor, áudio e
+> retorno responsivo ao GNOME foram aprovados no TTY das 03:43. A medição anterior
+> reprovou o arraste e `commit→present`. Esta nova candidata aguarda a nova
+> display list antes de apresentar o movimento e **ainda não foi validada em
+> hardware**. Faça primeiro somente o teste curto; não há GO antecipado.
 
 ## 1. Comando principal
 
@@ -98,7 +99,10 @@ possui limpeza por sinal. Não desligue a máquina como primeiro recurso.
 
 Use o `docs/M4/CHECKLIST.md` durante o teste. Em particular:
 
-- arraste uma janela pela titlebar, inclusive em movimentos rápidos;
+- arraste uma janela pela titlebar, inclusive em movimentos rápidos e entre
+  monitores; esta é a prioridade desta candidata;
+- compare a titlebar com o cursor: não deve haver pequeno atraso, rastro,
+  “elástico” ou descolamento entre titlebar e conteúdo;
 - redimensione por cantos e arestas;
 - verifique que não há salto no handoff nem distância crescente entre o ponto
   de grab e a titlebar;
@@ -155,7 +159,10 @@ No modo `session`:
 
 A primeira apresentação estabelece a fase e não produz uma amostra artificial de
 jitter zero. Se não houver metadata DRM ou amostras suficientes, os campos ficam
-vazios/nulos: **isso não é evidência de desempenho bom**.
+vazios/nulos: **isso não é evidência de desempenho bom**. Se o log mostrar
+`seq=0`, informe isso: `frames_lost: 0` e o jitter dependente da sequência ficam
+**não confiáveis**, não aprovados. O drag offset mede o modelo Rust e deve ser
+interpretado junto com o lag visual relatado.
 
 ## 5. Modo nested — apenas diagnóstico separado
 

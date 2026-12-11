@@ -167,7 +167,7 @@ Limitações observadas:
   por `git am` no preflight (`preflight-run9.log`). Um `git diff` direto não
   serve para `git am`.
 
-## Move/resize (validados em 2026-12-10)
+## Move/resize (validados em 2026-12-10; gate de primeiro frame em 2026-12-11)
 
 - `npm --prefix crates/shellkitd/shell-ui run build` · gera o IIFE usado pela prova.
 - `SHELLKIT_DESKTOP=<dist> bash tools/evidence/move-proof.sh minimal` · prova
@@ -178,9 +178,14 @@ Limitações observadas:
   `shellkitd` com `SHELLKIT_PROOF=move`, cliente Wayland real, 40 amostras e
   grava log + exit code em `docs/evidence/MOVE/`; `SHELLKIT_MOVE_SAMPLES`
   altera a contagem; `SHELLKIT_MOVE_FRAMES=N` captura PNGs sob
-  `--features dev-screenshot`. A prova define
+  `--features dev-screenshot`. Desde 2026-12-11 o script resolve os binários por
+  `cargo metadata --no-deps --format-version 1` + `target_directory`, sem usar o
+  antigo `.target/debug`. Handoff/transform exigem nova display list no primeiro
+  frame, antes do `eval_json`; não há polling de cinco frames. A prova define
   `SHELLKIT_IGNORE_HOST_POINTER=1`, ignorando motion/button reais do host para
-  que o operador não contamine as amostras.
+  que o operador não contamine as amostras. Validada com os quatro modos e
+  `SHELLKIT_DESKTOP=/home/daniel/shellkit/examples/minimal/dist` para `minimal`;
+  logs `docs/evidence/M4/drag-first-frame-*-20261211.log`.
 - `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo
   buffer; usado pelo modo `resize` para provar stretch antes do commit.
 - `CARGO_TARGET_DIR=.target LIBCLANG_PATH=... PATH=... cargo build -p shellkitd --features dev-screenshot`

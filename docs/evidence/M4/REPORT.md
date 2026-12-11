@@ -2,11 +2,13 @@
 
 Atualizado em 2026-12-11. Este relatório registra a preparação, as correções
 pós-reprovação e as verificações automatizadas. **Não é um relatório de GO do
-M4; nenhuma das correções foi validada em DRM/KMS físico.**
+M4: a candidata mais recente de sincronização do arraste ainda não foi validada
+em DRM/KMS físico e os gates quantitativos anteriores reprovaram.**
 
 ## Veredito
 
-**TESTE MANUAL REPROVADO; M4 NÃO ESTÁ GO.**
+**ACEITE FÍSICO PARCIAL; GATES DE ARRASTE E COMMIT→PRESENT REPROVADOS; M4 NÃO
+ESTÁ GO.**
 
 O backend `shellkitd session`, o launcher, os atalhos, o roteiro e o coletor
 foram implementados e compilados. Page flips físicos reais foram observados nas
@@ -19,12 +21,174 @@ duas saídas. O teste manual de 2026-12-10 encontrou:
 
 Em 2026-12-11 foram implementadas correções de orientação/cursor e uma
 mitigação do ciclo de VT que pode estar relacionada ao travamento e à ordem dos
-monitores. Elas passaram nos gates automatizados, mas **nenhum novo teste
-TTY/DRM foi executado**. OQ-7 continua aberta: a restauração segura do GNOME e
-a preservação da ordem dos monitores são hipóteses, não resultados observados.
+monitores. O dono executou essa primeira candidata às 02:23 e reprovou a
+orientação vertical e o clique no menu Apps. Depois executou a segunda correção
+às 03:43 e aprovou orientação, mouse, teclado, clique, cursor, áudio e retorno
+responsivo ao GNOME. A ordem dos monitores não foi confirmada explicitamente.
 
-O comando automatizado de 60 s não foi executado com sucesso. Não há medição
-válida de jitter/perdas p50/p95/p99 em hardware, nem aceite manual.
+Essa execução de 60,014 s produziu JSON válido e page flips nas duas saídas, mas
+reprovou arraste e `commit→present`. Ela também terminou com launcher exit 8 e
+`Failed to drop drm master state ... os error 22`. Uma terceira candidata, que
+espera a display list do arraste antes do submit, passou nas regressões Nested;
+**nenhum TTY foi executado depois dela**. OQ-7 permanece aberta somente para os
+pontos ainda não confirmados, sem reabrir o retorno ao GNOME já aprovado.
+
+## Reteste TTY e correção da origem do FBO — 2026-12-11
+
+O reteste do dono usou o binário SHA-256
+`4a7f1eb95645f5d369525f86334dc6c483b18abd65eba69e08e56715385c99f9`.
+`tty-20261211-022339.log` e `.metrics.json` comprovam 559 frames submetidos e
+page flips/vblanks nas duas saídas. Portanto, animação e apresentação estavam
+ativas. Os sintomas relatados foram texto de cabeça para baixo, barra na base,
+menu Apps à esquerda e clique sem resposta.
+
+A inspeção encontrou o desencontro no contrato de coordenadas:
+
+- `EglRenderingContext::read_to_image` (`crates/shellkit-web/src/render.rs:264`)
+  já documenta e desfaz a inversão vertical do FBO GL para screenshots;
+- `GlesTexture::from_raw` fixa `y_inverted: false`
+  (`referecias/smithay/src/backend/renderer/gles/texture.rs:23-40`);
+- Nested e DRM chamavam `render_texture_from_to` com `Transform::Normal`,
+  apresentando esse FBO sem corrigir sua origem;
+- `dispatch_pointer` entrega `(x,y)` top-left diretamente ao Servo
+  (`crates/shellkitd/src/main.rs:970-992`). Inverter o input duplicaria a
+  correção e quebraria o contrato depois que a imagem ficasse upright.
+
+A correção introduz `SERVO_TEXTURE_TRANSFORM = Transform::Flipped180`, usado
+nos dois caminhos de apresentação. Ela inverte somente a amostragem Y da
+textura do Servo. A transformação configurada da saída permanece `Normal` por
+padrão, o cursor XCursor continua sem esse flip e as coordenadas de input não
+foram alteradas.
+
+O teste `presentation_tests::textura_servo_inverte_somente_y_na_amostragem`
+verifica o mesmo objeto `Transform` consumido pelos dois call sites. Antes da
+correção executou 1 teste e falhou com `left: Normal`, `right: Flipped180`
+(`servo-texture-transform-red.log`); depois passou
+(`servo-texture-transform-green.log`). Uma invocação anterior com filtro
+incompleto executou 0 testes e foi descartada como evidência.
+
+Gates desta candidata: 35 testes Rust (10 `shellkit-web` + 25 `shellkitd`),
+Clippy, fmt e build `dev-screenshot` verdes. Smoke nested terminou com 149
+submits em 3,0033 s e JSON válido (`tty-20261211-032442.log` e `.metrics.json`).
+Binário candidato SHA-256
+`0e74419423ec71fe65daee06074a71cf0858077d0fe23fc35f211031a17cf474`.
+Evidências `servo-texture-fix-*-20261211.log`.
+
+O Domicile foi comparado sem assumir equivalência indevida. Seu caminho
+`DrmCanvas::PresentCanvas` copia um `SkPixmap` top-left para dumb buffers e
+faz page flip (`drm_canvas.cc:79-114`); não importa um FBO raw do Servo como o
+Shellkit. O reaproveitamento é a separação entre coordenadas top-left de
+página/input e rotação física da saída, não um trecho de apresentação GL que
+possa ser copiado.
+
+Esta segunda correção foi validada depois pelo dono em TTY: orientação, clique,
+demais inputs, cursor e áudio foram aprovados. O áudio não foi atribuído ao
+Shellkit sem reprodução isolada e o retorno confirmado foi registrado como OK.
+**M4 continua NÃO GO pelos gates quantitativos e pela candidata de arraste ainda
+não retestada, detalhados na próxima seção.**
+
+## Aceite físico, reprovação do arraste e candidata de primeiro frame — 2026-12-11
+
+### Execução física que permanece reprovada
+
+O dono executou `tty-20261211-034323.log` com o binário SHA-256
+`0e74419423ec71fe65daee06074a71cf0858077d0fe23fc35f211031a17cf474` e aprovou
+orientação, mouse, teclado, clique, cursor e áudio. O GNOME voltou responsivo,
+sem o travamento anterior. A ordem dos monitores não foi explicitamente
+confirmada e não deve ser inferida desse aceite.
+
+`tty-20261211-034323.metrics.json` cobre 60,01422323 s, 2.352 submits e 2.350
+presents por saída. Os resultados quantitativos são:
+
+| Métrica | `output_id=0` | `output_id=1` | Gate |
+|---|---:|---:|---|
+| input→present p95 | 34,694690 ms | 35,132681 ms | ≤ 50 ms: **passa** |
+| commit→present p95 | 32,667745 ms | 34,114369 ms | ≤ 16,67 ms: **reprova** |
+| drag offset p50/p95/p99 | sem amostras | 38,168 / 146,777 / 164,990 px (n=346) | p95 ≤ 0,75 px: **reprova** |
+
+`drag-delay-red-20261211.log` contém a asserção bruta que reprova o offset.
+Esse valor compara o modelo Rust com o anchor do grab; ele confirma atraso do
+modelo, mas não isola sozinho o atraso da textura exibida. O teste usou GNOME
+Tour maximizado, buffer SHM 3840×1080 e handoff entre monitores; o log também
+contém `libinput ... lagging behind by 23ms`. Esses fatos delimitam a
+reprodução, sem serem tratados como desculpa para o resultado.
+
+Todos os page flips dessa execução registraram `seq=0`. Em
+`OutputMetrics::record_drm_present`, `0.wrapping_sub(0).max(1)` força delta 1;
+portanto `frames_lost: 0` **não prova ausência de perdas**, e o jitter baseado
+nessa sequência não pode ser usado como gate confiável. Os timestamps monotonic
+e as latências acima continuam registrados como dados brutos. O launcher terminou
+com exit 8 após `Failed to drop drm master state. Error: Invalid argument (os
+error 22)`; JSON válido não converte esse encerramento em sucesso.
+
+### Diagnóstico com Domicile e regressão no seam real
+
+`referecias/domicile/shells/manganese/window-management/src/floating/useFloatDrag.ts`
+aplica cada `pointermove` imediatamente à posição da janela, sem throttle. O
+Shellkit também aplica `translate3d` a cada `pointermove`, mas limita
+`windows.setGeometry` a uma RPC a cada 16 ms ou mais. Essa diferença explica
+atraso do modelo/métrica; ela não foi alterada e a autoridade da geometria
+permanece no Rust conforme ADR-0016.
+
+A inspeção do Servo patchado confirmou que `notify_display_list_installed`
+antecede `notify_new_frame_ready`, cujo delegate chama `webview.paint()`. Antes
+desta candidata, `frame_once` só esperava paint para imagens externas
+publicadas. Assim, o cursor DRM podia usar `last_pointer` atual enquanto a
+textura do Servo ainda continha a janela do frame anterior.
+
+A prova antiga (`drag-proof-before-20261211.log`) estava verde com p95 de
+5,361073 ms e offset zero, mas tentava até cinco frames e lia o DOM por
+`eval_json` depois do submit. Esse pump posterior podia pintar a posição e
+aceitar retroativamente uma amostra já apresentada atrasada. A regressão foi
+alterada para exigir uma nova display list no primeiro `frame_once`, antes de
+qualquer `eval_json`:
+
+- **VERMELHA sem a correção:** amostra 2 submetida sem nova display list
+  pintada, embora a leitura posterior já mostrasse `x=140,y=126`
+  (`drag-first-frame-red-20261211.log`);
+- **correção:** com movimento do ponteiro pendente, o mesmo wait das imagens
+  externas também aguarda `installed_epoch_count` avançar, com o teto já
+  existente de 13 ms e `frame_clock.tick()` dentro do pump. Não há readback,
+  novo patch no Servo ou mudança na autoridade da geometria;
+- **VERDE no binário final:** `handoff`, 40 amostras, p95 11,553756 ms e offset
+  p95/máximo 0 (`drag-first-frame-handoff-restored-console-20261211.log`);
+  `transform`, 40 amostras, p95 11,972987 ms e offset p95/máximo 0
+  (`drag-first-frame-transform-restored-console-20261211.log`). `minimal` e
+  `resize` também passaram (`drag-first-frame-minimal-valid-console-20261211.log`
+  e `drag-first-frame-resize-valid-console-20261211.log`).
+
+Uma tentativa de limitar a espera a `interactive_grab.is_some()` foi rejeitada:
+`handoff` passou, mas `transform` falhou na amostra 2 porque o arraste local por
+transform não cria `InteractiveGrab` no Rust
+(`drag-first-frame-transform-final-console-20261211.log`). Uma execução de
+`minimal` com o desktop padrão errado falhou com `rect=null`; foi classificada
+como falha do harness e repetida com `SHELLKIT_DESKTOP=examples/minimal/dist`,
+não como regressão do produto.
+
+`tools/evidence/move-proof.sh` agora resolve `target_directory` por
+`cargo metadata`, em vez de referenciar o diretório antigo `.target/debug`. Os
+quatro exit files finais em `docs/evidence/MOVE/` contêm `0`.
+
+### Gates e limites da candidata
+
+No binário final SHA-256
+`11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`:
+
+- `cargo test -p shellkitd`: 25 testes, 0 falhas;
+- Clippy no escopo M4 com `-D warnings`: exit 0;
+- `bash tools/fmt-gate.sh`: VERDE;
+- `bash tools/api-check.sh --verify-ledger`: 293 ok, 140 avisos, 0 falhas;
+- `no-readback.sh` estático+runtime: VERDE, controle negativo 2, caminho normal
+  0, 513 submits;
+- `git diff --check`: exit 0.
+
+Evidências: `drag-first-frame-final-*-20261211.log`. A regressão exige uma nova
+época instalada, mas não faz readback nem prova pixel a pixel que toda época
+contém especificamente aquela janela; o aceite visual físico continua necessário.
+Nested não reproduz por si só o atraso observado em DRM/KMS e não substitui o
+reteste. **M4 permanece NÃO GO até o dono aprovar o arraste desta candidata em
+TTY e os gates físicos de commit→present, perdas/jitter confiáveis e saída limpa
+serem fechados.**
 
 ## Entrega
 
@@ -74,16 +238,16 @@ válida de jitter/perdas p50/p95/p99 em hardware, nem aceite manual.
 
 ## Comando para o dono
 
-Somente quando o dono autorizar a validação da OQ-7:
+Para o reteste manual da candidata de arraste, sem execução autônoma do agente:
 
 ```bash
 ./tools/test-tty-quick.sh
 ```
 
-Esse primeiro teste dura 10 s. Ele deve seguir `docs/M4/MANUAL-TTY.md` e
-devolver o checklist, o log e o JSON correspondentes. Se o GNOME ficar lento,
-travar ou exigir reinício, a candidata está reprovada e novos testes devem
-parar.
+Esse teste dura 10 s. Ele deve seguir `docs/M4/MANUAL-TTY.md`, concentrar-se no
+arraste pela titlebar e devolver o checklist, o log e o JSON correspondentes.
+Se o GNOME ficar lento, travar ou exigir reinício, a candidata está reprovada e
+novos testes devem parar.
 
 **Não medir 60 s antes do aceite visual e do retorno seguro ao GNOME.** Depois
 desse aceite, a janela cronometrada usa:
@@ -147,27 +311,32 @@ monitores.** Não houve execução TTY nesta sessão.
   em outra rotação, barra na lateral. A aplicação da transformação estava
   duplicada (`render()` e `render_texture_from_to()`); foi corrigida para
   aplicar apenas em `render()`. Em 2026-12-11 o padrão também passou a `Normal`.
-  **Nenhuma das correções foi validada pelo dono.**
+  A primeira correção foi reprovada; a correção posterior da origem do FBO foi
+  aprovada pelo dono em `tty-20261211-034323.log`.
 - Cursor: a foto confirmou que o retângulo de teste aparecia como quadrado
   branco; depois houve uma seta escalonada provisória. Em 2026-12-11 ambos foram
-  substituídos por texturas XCursor reais com hotspot, escala e animação.
-  **Ainda não houve aceite visual.**
+  substituídos por texturas XCursor reais com hotspot, escala e animação. O
+  cursor foi aprovado pelo dono no reteste físico das 03:43.
 - Binário corrompido (`tty-20261210-224114.log`): `exec format error` e
   `openvt: não foi possível desalocar o console`. O artefato foi reconstruído,
   validado como ELF, e o launcher agora rejeita binário não-ELF.
-- Falhas restantes relatadas: GNOME trava ao voltar da VT (`OQ-7`) e ordem
-  dos monitores alterada na tela de login do GDM. A mitigação do ciclo de VT
-  está implementada e testada apenas em unidade; **novo teste físico depende de
-  autorização do dono e deve começar pelo roteiro curto de 10 s.**
+- Falhas relatadas na primeira rodada: GNOME trava ao voltar da VT (`OQ-7`) e
+  ordem dos monitores alterada na tela de login do GDM. O retorno responsivo ao
+  GNOME foi aprovado na rodada das 03:43; a ordem dos monitores continua sem
+  confirmação explícita. **O próximo teste físico da candidata de arraste deve
+  começar pelo roteiro curto de 10 s e ser executado pelo dono.**
 
 ## Pendências obrigatórias antes de GO
 
-1. Autorização humana para validar a candidata da OQ-7 com o teste curto de
-   10 s; nenhuma execução autônoma do agente.
-2. Validar orientação, XCursor/hotspot/animação e recorte nas bordas.
-3. Confirmar GNOME responsivo e ordem dos monitores preservada; se houver
-   lentidão/travamento, reprovar e parar antes de qualquer nova medição.
-4. Somente após esse aceite, medir 60 s com uma saída e, se houver hardware,
-   repetir com duas saídas no startup; não extrapolar resultados.
-5. Revisar move, resize, titlebar, CSD/SSD, reinício e encerramento no relato
-   manual.
+1. Reteste manual de 10 s da candidata SHA-256 `11c0ee31…a790`, com foco no
+   arraste; nenhuma execução autônoma do agente.
+2. Preservar os aceites de orientação, input, cursor, áudio e retorno ao GNOME;
+   confirmar explicitamente a ordem dos monitores. Se houver regressão,
+   reprovar e parar.
+3. Repetir a medição física de arraste e obter commit→present p95 ≤ 16,67 ms;
+   não reutilizar os números Nested como aceite de DRM/KMS.
+4. Tornar a sequência DRM válida/invalidada explicitamente antes de usar
+   `frames_lost` e o jitter dependente dela como gates; `seq=0` não pode gerar
+   zero perdas por implementação.
+5. Obter encerramento sem exit 8/`drm master ... os error 22` e revisar move,
+   resize, titlebar, CSD/SSD e reinício no relato manual.

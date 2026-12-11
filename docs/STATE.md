@@ -1,33 +1,54 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 22 (M4: candidata de correção para orientação, XCursor e ciclo de VT VERDE nos gates; validação física e restauração segura do GNOME continuam pendentes — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: aceite físico parcial; candidata de sincronização do arraste VERDE em Nested e gates, aguardando reteste TTY — NÃO GO)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR TESTE MANUAL REAL.
-NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR RETESTE MANUAL E GATES
+QUANTITATIVOS. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
 single-output e layout dinâmico ficam fora desta entrega.
 
-Entregue para o teste manual do dono:
-1. **Backend real**: `crates/shellkitd/src/session.rs`; `OutputBackend::{Nested,Drm}` compartilha Servo, compositor, janelas e input. `frame_submitted()` ocorre no `DrmEvent::VBlank` e devolve o `PendingPresent` associado ao page flip.
-2. **Launcher único**: `./tools/test-tty-quick.sh` — aplica `sudo`, `minimal session`, 10 s, `SHELLKIT_DRM_TRANSFORM=0` e diagnóstico; `tools/test-tty.sh` preserva o tema XCursor e restaura a VT por trap. Nested continua disponível só como diagnóstico.
-3. **Atalhos fixos no Rust**: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna emergência; Ctrl+Alt+F1…F7 troca VT no session. Pausa/retomada usa libinput `suspend`/`resume` e DRM `pause()`/`activate(true)`. Fora da VT, frames e `servo.spin_event_loop()` ficam bloqueados; calloop/libseat continuam ativos.
-4. **Orientação e cursor**: `Transform::Normal` por padrão; `crates/shellkitd/src/cursor.rs` carrega XCursor real com herança, aliases, tamanho/escala, hotspot, animação e fallback `default`/24 px. Texturas são cacheadas por ícone/frame/transformação; pixels e hotspot são pré-rotacionados sem readback.
-5. **Roteiro e checklist leigos**: `docs/M4/MANUAL-TTY.md` e `docs/M4/CHECKLIST.md`, com orientação, cursor, move, resize, multi-saída, emergência e retorno responsivo ao GNOME.
-6. **Build com `dev-screenshot`**; readback só em captura/teste, nunca no caminho normal de apresentação.
-7. **Métricas por saída**: cadência entre page flips/vblanks reais e refresh KMS, lacunas de sequência DRM, input/commit→page flip e drag offset. Janela começa após load; nested não falsifica jitter físico. `SHELLKIT_SECONDS=60` só depois do aceite curto e do retorno seguro ao GNOME.
-8. **Teste manual anterior executado e reprovado**: page flips reais nas duas saídas, mas orientação incorreta, cursor ausente e **GNOME travando ao retornar da VT** (OQ-7). A candidata de correção está pronta, porém **nenhum novo teste TTY foi executado** e não há aceite físico.
+Estado físico já observado pelo dono:
+1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
+   cursor, áudio e retorno responsivo ao GNOME. A ordem dos monitores não foi
+   confirmada explicitamente.
+2. **Reprovado no JSON da mesma execução**: commit→present p95 32,668/34,114 ms
+   nas duas saídas (gate 16,67 ms); drag offset p95 146,777 px (346 amostras).
+   Input→present p95 34,695/35,133 ms passou no gate de 50 ms.
+3. **Métricas de perda não confiáveis**: todos os page flips registraram
+   `seq=0`; `frames_lost: 0` é consequência do cálculo atual, não prova de zero
+   perdas. O launcher terminou com exit 8 e `Failed to drop drm master state ...
+   os error 22`, apesar do JSON válido.
 
-Gates desta correção: build normal e `dev-screenshot`; Clippy no escopo M4;
-34 testes Rust (10 `shellkit-web` + 24 `shellkitd`); `fmt-gate.sh`; ledger 290
-ok/0 falhas; `no-readback.sh` estático+runtime VERDE (controle 2, caminho
-normal 0; 509 submits). Smoke nested final: 167 submits em 3,0111 s e JSON
-válido. Binário final SHA-256
-`4a7f1eb95645f5d369525f86334dc6c483b18abd65eba69e08e56715385c99f9`.
-Comandos e saídas brutas: `docs/evidence/M4/REPORT.md`.
+Candidata entregue para novo teste manual do dono:
+1. **Regressão de primeiro frame**: `run_move_proof` não tenta mais cinco frames
+   nem deixa o `eval_json` posterior curar a amostra. Sem correção, a amostra 2
+   falha por submit sem nova display list pintada
+   (`drag-first-frame-red-20261211.log`).
+2. **Sincronização antes do present**: com ponteiro pendente, `frame_once`
+   aguarda `installed_epoch_count` avançar no wait existente de até 13 ms. O
+   cursor continua independente, não há readback nem patch novo no Servo, e o
+   ADR-0016 permanece: geometria autoritativa no Rust. O throttle da RPC não foi
+   alterado nesta investigação.
+3. **Nested verde**: handoff p95 11,554 ms e transform p95 11,973 ms, ambos com
+   40 amostras e offset p95/máximo 0; minimal e resize também passaram. Uma
+   tentativa de restringir a espera a `InteractiveGrab` foi rejeitada porque
+   reprovou transform.
+4. **Gates verdes**: build, 25 testes `shellkitd`, Clippy `-D warnings`,
+   `fmt-gate.sh`, ledger 293 ok/0 falhas, `no-readback.sh` estático+runtime
+   (controle 2, caminho normal 0, 513 submits) e `git diff --check`.
+5. **Binário candidato normal** SHA-256
+   `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`.
+   **Nenhum TTY foi executado com esta candidata. Nested não substitui DRM/KMS.**
+6. **Roteiro**: `./tools/test-tty-quick.sh` (10 s), com foco no arraste; o dono
+   executa. Depois preencher `docs/M4/CHECKLIST.md`. Não repetir 60 s se o
+   arraste ou o retorno ao GNOME regredir.
+
+Diagnóstico completo, Domicile, resultados brutos e pendências:
+`docs/evidence/M4/REPORT.md`.
 
 **TRILHA JS SDK-DX v2 CONCLUÍDA (2026-12-08, sessão 15, decisão humana):**
 o contrato é o **catálogo de capacidades** (`docs/SDK-DX.md` v2, ADR-0014
@@ -52,6 +73,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 ARRASTE: REGRESSÃO VERMELHA→VERDE, AGUARDANDO TTY (2026-12-11, sessão
+  23):** a execução física anterior foi aceita para orientação/input/cursor/
+  áudio/retorno ao GNOME, mas reprovou commit→present e offset de arraste. A
+  prova de cinco frames foi substituída por gate de primeira display list antes
+  do `eval_json`; ela reprova o binário sem correção na amostra 2. A candidata
+  aguarda paint do shell no wait de 13 ms antes do present e passa handoff/
+  transform/minimal/resize, testes, Clippy, fmt, ledger e no-readback. Binário
+  SHA-256 `11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790`.
+  **Não houve reteste TTY; M4 NÃO GO.** Evidência: `docs/evidence/M4/REPORT.md`
+  e `drag-first-frame-*-20261211.log`.
 - **M4 CANDIDATA DE CORREÇÃO VERDE NOS GATES (2026-12-11, sessão 22):**
   orientação padrão sem transformação; mapeamento Servo → `CursorIcon`
   compartilhado entre nested e DRM; XCursor real no DRM com
@@ -146,6 +177,10 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
+- **M4 arraste/commit→present/encerramento:** o aceite visual físico parcial não
+  fecha o marco. A candidata de primeiro frame ainda não rodou em TTY; a medição
+  física anterior reprovou commit→present p95 e drag offset, `seq=0` invalida o
+  gate de perdas e o launcher saiu com código 8 no drop do DRM master.
 - **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
@@ -157,19 +192,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** A candidata tem correção
-   verificável e análise do ciclo de VT registradas, mas a falha anterior do
-   GNOME ainda pode tornar a máquina inutilizável; OQ-7 segue aberta.
-1. Quando o dono autorizar, executar somente `./tools/test-tty-quick.sh` (10 s)
-   e preencher `docs/M4/CHECKLIST.md`: texto/painel upright, XCursor/hotspot,
-   atalhos, retorno responsivo ao GNOME e ordem dos monitores. Se o GNOME
-   travar ou ficar lento, reprovar a candidata e parar novamente.
-2. Somente após aceite visual e restauração segura, executar
-   `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh`. Não declarar M4 GO sem esse
-   aceite e uma medição válida em hardware. T2 (ADR-0003) continua sem
-   revalidação física.
-3. Manter o **ADR-0013**: nenhum patch novo no Servo nesta entrega. APIs Smithay
-   e crates do lock usados pelo backend estão na seção M4 do API-LEDGER.
+0. **Não executar teste TTY autonomamente.** Pedir ao dono somente
+   `./tools/test-tty-quick.sh` (10 s) com o binário SHA-256 `11c0ee31…a790`.
+1. No reteste, priorizar arraste lento/rápido pela titlebar, inclusive entre
+   monitores: a janela deve acompanhar o cursor sem pequeno atraso, rastro ou
+   elasticidade. Verificar também que orientação/input/cursor/áudio e retorno ao
+   GNOME não regrediram; preencher `docs/M4/CHECKLIST.md` e confirmar
+   explicitamente a ordem dos monitores. Se houver regressão, parar.
+2. Se o arraste for aprovado, repetir `SHELLKIT_SECONDS=60
+   ./tools/test-tty-quick.sh` com arrastes e commits. Exigir commit→present p95
+   ≤ 16,67 ms e offset dentro do gate; não declarar M4 GO com os números Nested.
+3. Antes de usar perdas/jitter como gate, tratar sequência DRM zero como
+   indisponível em vez de delta 1 e repetir a medição; investigar separadamente
+   o exit 8/`drm master ... os error 22` no encerramento.
+4. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
+   geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER.
 
 ## Decisões tomadas
 
@@ -203,6 +240,10 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Riscos novos
 
+- **M4 sincronização do arraste:** o gate de época evita o polling que mascarava
+  o frame, mas não lê pixels nem prova o conteúdo de cada época; a espera de até
+  13 ms e o efeito em DRM/KMS precisam de aceite e medição físicos. NVIDIA
+  entregou `seq=0`, portanto perdas/jitter baseados nela não são confiáveis.
 - **Move/resize:** ausência de reflow interno do Servo no caminho A é
   NÃO VERIFICADA (sem marcador runtime); o medido é zero escrita de geometria
   CSS. Bordas de resize por arraste e tiling/mode do manganese não foram

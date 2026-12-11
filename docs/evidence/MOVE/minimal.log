@@ -1,11 +1,11 @@
-[p1] apps XDG descobertos=84
+[p1] apps XDG descobertos=85
 [p1] EGL compartilhado OK; texture=1
-[2026-12-10T02:07:40Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[2026-12-11T07:40:21Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
 [p1] socket wayland=shellkit-move-minimal
-[p1] load_status@197 HeadParsed
-[p1] load_status@266 Complete
+[p1] load_status@187 HeadParsed
+[p1] load_status@253 Complete
 [p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
-[p1] spawn bin=/home/daniel/shellkit/.target/debug/examples/move-client args=["move"] wayland=shellkit-move-minimal
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["move"] wayland=shellkit-move-minimal
 [p1] resized 1280x800
 [comp] client-connected
 READY kind=Move
@@ -34,39 +34,40 @@ COMMIT ack serial=2
 [p1] windows.setGeometry id=w1 rect=(108,105,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=5
-[p1] windows.setGeometry id=w1 rect=(116,110,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=6
-[p1] windows.setGeometry id=w1 rect=(124,115,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(116,110,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=7
-[p1] windows.setGeometry id=w1 rect=(132,120,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(124,115,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=8
-[p1] windows.setGeometry id=w1 rect=(140,125,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(132,120,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=9
-[p1] windows.setGeometry id=w1 rect=(148,130,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(140,125,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=10
-[p1] windows.setGeometry id=w1 rect=(156,135,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(148,130,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=11
-[p1] windows.setGeometry id=w1 rect=(164,140,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(156,135,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=12
-[p1] windows.setGeometry id=w1 rect=(172,145,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(164,140,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=13
-[p1] windows.setGeometry id=w1 rect=(180,150,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(172,145,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=14
-[p1] windows.setGeometry id=w1 rect=(188,155,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(180,150,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=15
-[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(188,155,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=16
+[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
 [p1] windows.setGeometry id=w1 rect=(196,160,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=26
 [img] unlock label=w1 id=3 epoch=1 n_unlock=17

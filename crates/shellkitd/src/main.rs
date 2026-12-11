@@ -1397,6 +1397,8 @@ impl Shell {
 
         // (4) push ANTES do pump: o React aplica o snapshot e o handoff na
         // mesma iteração que produz a display list (não um frame depois).
+        let pointer_dirty = self.pending_pointer.is_some();
+        let epoch_before_pump = self.delegate.installed_epoch_count.get();
         self.frame_clock.tick();
         self.push_web_events();
         self.debug_drm_frame("pump:in");
@@ -1407,16 +1409,22 @@ impl Shell {
             .note_installed_epoch(self.delegate.installed_epoch.get());
 
         // (5) espera o WebRender pintar as imagens recém-publicadas (unlock
-        // dentro do paint) antes do present — lição S6: commit→present ≤ 1
-        // frame. O tick dirige a geração do display list DENTRO da espera.
-        if !self.published_this_frame.is_empty() {
+        // dentro do paint) e a moldura que acompanha o ponteiro antes do
+        // present. Sem a segunda condição, o cursor nativo pode usar o input
+        // atual com a textura da janela do frame anterior. O tick dirige a
+        // geração da display list DENTRO da espera, sem readback. O arraste
+        // local por transform não cria InteractiveGrab no Rust: restringir a
+        // espera a esse estado deixa esse caminho fora da correção.
+        let shell_paint_pending =
+            || pointer_dirty && self.delegate.installed_epoch_count.get() == epoch_before_pump;
+        if shell_paint_pending() || !self.published_this_frame.is_empty() {
             let deadline = Instant::now() + Duration::from_millis(13);
             loop {
-                let pending = self
+                let images_pending = self
                     .published_this_frame
                     .iter()
                     .any(|(label, seq)| !self.provider.borrow().was_unlocked(label, *seq));
-                if !pending || Instant::now() >= deadline {
+                if (!images_pending && !shell_paint_pending()) || Instant::now() >= deadline {
                     break;
                 }
                 self.frame_clock.tick();
@@ -1841,35 +1849,36 @@ impl Shell {
                 x: point.x,
                 y: point.y,
             });
-            let mut accepted = None;
-            let mut last_observation = serde_json::Value::Null;
-            for _ in 0..5 {
-                self.frame_once();
-                let submitted = self.last_submit.expect("frame apresentado");
-                let observed = self.eval_json(&format!(
-                    "JSON.stringify((()=>{{const e=document.querySelector('[data-shellkit-window={id}]');const r=e.getBoundingClientRect();return {{seq:window.__shellkitMoveStats.seq,x:r.x,y:r.y,width:r.width,height:r.height}}}})())"
-                ))?;
-                last_observation = observed.clone();
-                let offset_x = point.x - observed["x"].as_f64().unwrap_or(f64::NAN) - grab_offset.x;
-                let offset_y = point.y - observed["y"].as_f64().unwrap_or(f64::NAN) - grab_offset.y;
-                if observed["seq"]
-                    .as_u64()
-                    .is_some_and(|seq| seq >= index as u64)
-                    && offset_x.abs() <= 0.75
-                    && offset_y.abs() <= 0.75
-                {
-                    accepted = Some((
-                        submitted.duration_since(injected).as_secs_f64() * 1000.0,
-                        offset_x.hypot(offset_y),
-                    ));
-                    break;
-                }
+            let epoch_before_frame = self.delegate.installed_epoch_count.get();
+            self.frame_once();
+            let painted_before_submit =
+                self.delegate.installed_epoch_count.get() > epoch_before_frame;
+            let submitted = self.last_submit.expect("frame apresentado");
+            let observed = self.eval_json(&format!(
+                "JSON.stringify((()=>{{const e=document.querySelector('[data-shellkit-window={id}]');const r=e.getBoundingClientRect();return {{seq:window.__shellkitMoveStats.seq,x:r.x,y:r.y,width:r.width,height:r.height}}}})())"
+            ))?;
+            let offset_x = point.x - observed["x"].as_f64().unwrap_or(f64::NAN) - grab_offset.x;
+            let offset_y = point.y - observed["y"].as_f64().unwrap_or(f64::NAN) - grab_offset.y;
+            // A leitura do DOM acontece depois do submit e faz pump do Servo.
+            // Sem exigir a época no seam anterior, esse pump pode pintar a
+            // posição somente DEPOIS da apresentação e ainda assim aceitá-la.
+            if !painted_before_submit {
+                return Err(format!(
+                    "MOVE PROVA: amostra {index} submetida sem nova display list pintada: {observed}"
+                ));
             }
-            let Some((latency, offset)) = accepted else {
-                return Err(format!("MOVE PROVA: amostra {index} não apareceu no frame apresentado: {last_observation}"));
-            };
-            latencies.push(latency);
-            offsets.push(offset);
+            if !observed["seq"]
+                .as_u64()
+                .is_some_and(|seq| seq >= index as u64)
+                || offset_x.abs() > 0.75
+                || offset_y.abs() > 0.75
+            {
+                return Err(format!(
+                    "MOVE PROVA: amostra {index} não apareceu no primeiro frame apresentado: {observed}"
+                ));
+            }
+            latencies.push(submitted.duration_since(injected).as_secs_f64() * 1000.0);
+            offsets.push(offset_x.hypot(offset_y));
             let moved = (point.x - prior_point.x).hypot(point.y - prior_point.y);
             let elapsed = prior_injected
                 .map(|prior| injected.duration_since(prior).as_secs_f64())

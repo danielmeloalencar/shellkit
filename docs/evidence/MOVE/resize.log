@@ -1,11 +1,11 @@
-[p1] apps XDG descobertos=84
+[p1] apps XDG descobertos=85
 [p1] EGL compartilhado OK; texture=1
-[2026-12-10T01:38:35Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[2026-12-11T07:40:24Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
 [p1] socket wayland=shellkit-move-resize
-[p1] load_status@197 HeadParsed
-[p1] load_status@266 Complete
+[p1] load_status@174 HeadParsed
+[p1] load_status@240 Complete
 [p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
-[p1] spawn bin=/home/daniel/shellkit/.target/debug/examples/move-client args=["resize"] wayland=shellkit-move-resize
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["resize"] wayland=shellkit-move-resize
 [p1] resized 1280x800
 [comp] client-connected
 READY kind=Resize

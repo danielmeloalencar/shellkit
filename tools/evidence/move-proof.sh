@@ -9,6 +9,7 @@ case "$mode" in
 esac
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+target="$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')" || exit $?
 out="$root/docs/evidence/MOVE"
 mkdir -p "$out"
 kind=move
@@ -25,13 +26,13 @@ cmd=(env -u SHELLKIT_HOLD_COMMIT
   SHELLKIT_PROOF=move
   SHELLKIT_MOVE_MODE="$mode"
   SHELLKIT_MOVE_SAMPLES="${SHELLKIT_MOVE_SAMPLES:-40}"
-  SHELLKIT_SPAWN="$root/.target/debug/examples/move-client $kind"
+  SHELLKIT_SPAWN="$target/debug/examples/move-client $kind"
   SHELLKIT_SPAWN_LOG=1
   SHELLKIT_IGNORE_HOST_POINTER=1)
 if [[ -n "$hold_commit" ]]; then cmd+=(SHELLKIT_HOLD_COMMIT=1); fi
 
 timeout 180s "${cmd[@]}" \
-  "$root/.target/debug/shellkitd" nested \
+  "$target/debug/shellkitd" nested \
     --desktop "${SHELLKIT_DESKTOP:-$root/crates/shellkitd/shell-ui/dist}" \
     >"$out/$mode.log" 2>&1
 status=$?

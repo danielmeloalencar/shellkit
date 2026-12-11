@@ -13,6 +13,8 @@ GPU/driver: __________________________________________
 Monitores conectados no startup: [ ] 1  [ ] 2  [ ] outro: ____
 Log: docs/evidence/M4/tty-____________________.log
 JSON: docs/evidence/M4/tty-____________________.metrics.json
+SHA-256 do binário: __________________________________________
+Candidata de arraste esperada: 11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790
 ```
 
 ## 1. Inicialização e básico
@@ -102,7 +104,9 @@ Não preencha valores antes de rodar. Copie do JSON e anote a contagem de amostr
 | Duração/amostras | `duration_s`, `sample_counts` | |
 
 Se `sample_counts.jitter` for zero ou o JSON estiver ausente, a métrica está
-**não executada**, não aprovada. Nested não vale para jitter/vblank físico.
+**não executada**, não aprovada. Se o log mostrar `seq=0`, marque perdas e o
+jitter dependente da sequência como **não confiáveis**, mesmo com
+`frames_lost: 0`. Nested não vale para jitter/vblank físico.
 
 ## 8. Relato livre
 
