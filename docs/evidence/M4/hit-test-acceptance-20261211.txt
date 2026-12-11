@@ -1,0 +1,37 @@
+# Aceite físico — hit-test por superfície + cursor por rota (M4)
+
+Data: 2026-12-11 · Declarado pelo dono: "aprovado"
+
+## O que foi aceito
+
+Binário SHA-256 `ac2ec60c57dea7326b1b6d5ff53920cc897c50312fa3e03e84f9c50e09e07383`
+(commit `69b458c`), via `tools/test-tty-quick.sh` (60 s, TTY/DRM real,
+usuário Daniel):
+
+1. Interação com aplicações em **janela normal** (qualquer programa) —
+   hover/clique no lugar certo; correção do roteamento de ponteiro para a
+   WebView que invalida a interação quando o buffer do cliente difere do
+   rect do layout.
+2. Cursor correto por rota — sem mãozinha presa sobre o cliente.
+3. Sem fechamento acidental de aplicações (clique mal roteado no chrome da
+   web, prova em `tty-20261211-181535.log:10257`).
+4. Maximizado segue funcionando (regressão coberta).
+
+Evidência bruta: `tty-20261211-190303/190417/190521.log` + `.metrics.json`.
+
+## O que o aceite NÃO fecha (gates quantitativos abertos)
+
+- `commit_to_present_ms` p95 32,892/35,131 ms (gate 16,67 ms) — as duas
+  saídas da run `190521`.
+- `drag_offset_px`: 0 amostras nesta rodada (arraste não exercitado).
+- `seq=0` em todos os page flips (2978×2) — perdas/jitter de KMS não
+  confiáveis.
+- Launcher terminou com exit 8 e `Failed to drop drm master state
+  (os error 22)`.
+- Runtime do no-readback ainda não rodou para este binário (somente o gate
+  estático).
+
+## Observação positiva
+
+`frames_presented` 2978 em ~60 s por saída (~50 fps) — antes da GPU do
+cliente eram ~37 fps (`141500`).

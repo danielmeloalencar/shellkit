@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23d (M4: TTY com GPU confirmada pelo dono ("agora está com gpu"); novo diagnóstico: interação só em maximizado, cursor desalinhado (maozinha) e "fechamento sozinho" do jogo = roteamento de ponteiro caindo na WebView quando o buffer do cliente ≠ rect (espaço superfície vs layout no hit-test) — correção: hit-test por tamanho de superfície + mapeamento escalado + cursor por rota; reteste físico pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23d (M4: ACEITE FÍSICO do hit-test por superfície + cursor por rota ("aprovado", binário ac2ec60c…, run 190521): interação em janela normal OK, cursor OK, sem fechamento acidental, maximizado OK; GPU do cliente OK. Gates quantitativos abertos: commit→present p95 ~33 ms, drag offset (0 amostras na rodada), seq=0, exit 8 — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 ACEITE FÍSICO DO HIT-TEST POR SUPERFÍCIE (2026-12-11, sessão 23d):** o
+  dono aprovou o reteste ("aprovado") com o binário `ac2ec60c…07383` via
+  `tools/test-tty-quick.sh` — interação em janela normal, cursor correto,
+  sem fechamento acidental, maximizado em regressão OK. Run
+  `tty-20261211-190521`: GPU do cliente ativa (`dmabuf global v4
+  device=57984 formats=672`, ACL concedido), ~50 fps por saída (antes ~37),
+  jitter p50 0,0 ms. Registro: `hit-test-acceptance-20261211.txt`. O aceite
+  NÃO fecha: commit→present p95 32,892/35,131 ms (gate 16,67), drag offset
+  (0 amostras na rodada), `seq=0` (2978×2), exit 8 + drop-master, runtime do
+  no-readback. **M4 NÃO GO.**
 - **M4 HIT-TEST POR SUPERFÍCIE + CURSOR POR ROTA (2026-12-11, sessão 23d):**
   com a GPU do cliente confirmada ("agora está com gpu"), o dono relatou:
   interação impossível em janela normal (só maximizado), clique/hover caindo
@@ -299,19 +309,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** O dono executa o reteste físico
-   com o binário `ac2ec60c…07383` via `./tools/test-tty-quick.sh`: interagir
-   com um programa em **janela normal** (hover/clique no lugar certo, sem
-   mãozinha, sem fechar sem querer) e maximizado (regressão); no nested,
-   continuar perfeito.
-1. Se a interação em janela normal ainda falhar: coletar o log
-   (`ponteiro-cliente local=` vs rect/imported size) e o placement_stats;
-   só então investigar a matriz enviada pela web (surface_placements) ou o
-   configure com tamanho da área do cliente (rect − titlebar), registrando
-   em OPEN-QUESTIONS antes de decidir.
-2. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
-   `seq=0` e exit 8; o aceite visual não fecha esses gates. O runtime do
-   no-readback também precisa rodar para o binário novo.
+0. **Não executar teste TTY autonomamente.** Próximo alvo: os gates
+   quantitativos que o aceite não fechou. Começar por `commit→present`
+   p95 ~33 ms (gate 16,67 ms): traçar o caminho commit→present no
+   `frame_once`/`present` (session.rs) contra a referência domicile
+   (`frame_publishing.rs` — pacing por CRTC) e medir isolado em nested.
+1. Em paralelo, um teste de arraste de 60 s para amostras de drag offset
+   (a rodada do aceite não coletou nenhuma) e o runtime do no-readback para
+   o binário `ac2ec60c…07383`.
+2. Investigar `seq=0` (cadeia de vblank/page-flip do DRM) e o exit 8 +
+   `Failed to drop drm master state (os error 22)` no encerramento.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
    (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id,
