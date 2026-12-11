@@ -4,8 +4,10 @@
 > Você não precisa compilar, instalar pacotes nem depurar. O launcher faz as
 > verificações e para com uma mensagem se a entrega estiver incompleta.
 >
-> **Estado da entrega:** o modo `session` está implementado e compilado, mas o
-> teste em TTY real ainda depende deste relato manual. Não há GO antecipado.
+> **Estado da entrega:** as correções de orientação, cursor XCursor e ciclo de
+> VT estão compiladas e testadas automaticamente, mas **ainda não foram
+> validadas em hardware**. O teste anterior travou o GNOME ao retornar (OQ-7).
+> Faça primeiro somente o teste curto; não há GO antecipado.
 
 ## 1. Comando principal
 
@@ -22,7 +24,9 @@ logs de diagnóstico. Para o outro desktop:
 ./tools/test-tty-quick.sh from-scratch
 ```
 
-Para a medição de 60 segundos:
+**Não execute a medição de 60 s ainda.** Ela só é válida depois que o teste
+curto for aceito e o GNOME retornar responsivo, sem lentidão ou necessidade de
+reinício. Nesse caso, o comando posterior será:
 
 ```bash
 SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
@@ -34,15 +38,17 @@ O comando completo equivalente continua disponível:
 sudo ./tools/test-tty.sh minimal session
 ```
 
-Se a imagem ficar girada para o lado oposto, use uma rotação diferente sem
-recompilar:
+A orientação padrão é `0` (`Transform::Normal`), sem espelhamento nem rotação.
+Use outro valor somente em um painel fisicamente girado; não tente vários
+valores para contornar uma falha:
 
 ```bash
 SHELLKIT_DRM_TRANSFORM=270 ./tools/test-tty-quick.sh
 ```
 
-Valores aceitos: `0`, `90` (padrão), `180`, `270` e `flipped`. Isso controla a
-rotação da saída DRM, não a geometria lógica das janelas.
+Valores aceitos: `0` (padrão), `90`, `180`, `270` e `flipped`. Isso controla a
+rotação da saída DRM, não a geometria lógica das janelas. O cursor XCursor é
+pré-rotacionado com o hotspot para permanecer upright em saídas giradas.
 
 O `sudo` é usado pelo launcher para `openvt`/`chvt`. O `shellkitd` adquire a
 sessão por **libseat** (logind ou seatd); o script não inventa display, não usa
@@ -80,9 +86,13 @@ possui limpeza por sinal. Não desligue a máquina como primeiro recurso.
 ### Inicialização e input
 
 - O desktop escolhido aparece, sem janela do GNOME/KDE por cima.
-- Fundo, painel e cursor são visíveis.
-- O cursor percorre toda a área sem grudar em letras ou bordas.
+- Texto e painel ficam upright, sem espelhamento, com a barra na posição usual.
+- Fundo, painel e o cursor XCursor do tema do sistema são visíveis; se o tema
+  não existir, o fallback explícito é `default` com 24 px.
+- O cursor percorre toda a área sem grudar em letras ou bordas, muda de forma
+  sobre texto/botões e mantém o hotspot correto.
 - Clique, digitação e foco funcionam num cliente real (`foot`, quando aberto).
+- Ao sair, o GNOME volta responsivo e a ordem dos monitores permanece correta.
 
 ### Move, resize e decorações
 

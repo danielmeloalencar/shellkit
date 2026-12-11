@@ -21,7 +21,8 @@ JSON: docs/evidence/M4/tty-____________________.metrics.json
 |---|---|---|
 | VT e DRM reais | Desktop aparece na VT escolhida, fora do GNOME/KDE | |
 | Fundo e painel | Não fica em tela preta; desktop escolhido é reconhecível | |
-| Cursor | Visível, suave e sem grudar em letras/bordas | |
+| Orientação | Texto/painel upright e não espelhados; barra na posição usual | |
+| Cursor XCursor | Tema real visível, sem retângulo; hotspot e formas por contexto corretos | |
 | Mouse e foco | Clique seleciona UI/cliente corretamente | |
 | Teclado | Texto e Enter chegam ao cliente real | |
 | Cliente real | `foot` ou outro cliente abre e responde | |
@@ -81,6 +82,8 @@ JSON: docs/evidence/M4/tty-____________________.metrics.json
 | Ctrl+Alt+F1…F7 | Troca de VT sem prender o usuário | |
 | Retorno à VT do shell | libinput/DRM retomam; apresentação continua | |
 | Ctrl+Shift+Q | Processo encerra e VT original é restaurada | |
+| Retorno ao GNOME | Sessão continua responsiva, sem lentidão/travamento ou reinício | |
+| Ordem dos monitores | GNOME/GDM preservam a disposição anterior | |
 | Ctrl+C no launcher | Limpeza encerra filho e restaura VT original | |
 | Logs ao sair | Log e JSON legíveis, sem permissão root residual para o usuário | |
 

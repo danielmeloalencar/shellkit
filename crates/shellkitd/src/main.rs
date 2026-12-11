@@ -33,6 +33,7 @@ só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
 */
 
 mod apps;
+mod cursor;
 mod metrics;
 mod session;
 mod windows;
@@ -46,7 +47,6 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use apps::AppCatalog;
-use cursor_icon::CursorIcon;
 use dpi::PhysicalSize;
 use euclid::Point2D;
 use servo::protocol_handler::ProtocolRegistry;
@@ -234,6 +234,14 @@ fn pump(event_loop: &mut calloop::EventLoop<'_, ()>, servo: &Servo, timeout: Dur
             std::process::exit(1);
         }
         servo.spin_event_loop();
+    }
+}
+
+/// Mantém libseat/calloop vivos sem acordar o Servo em uma VT inativa.
+fn pump_session_events(event_loop: &mut calloop::EventLoop<'_, ()>, timeout: Duration) {
+    if let Err(err) = event_loop.dispatch(timeout, &mut ()) {
+        log!("[p1] FALHA: calloop dispatch na sessão pausada: {err}");
+        std::process::exit(1);
     }
 }
 
@@ -993,48 +1001,11 @@ impl Shell {
             return;
         };
         backend.window().set_cursor_visible(false);
-        let cursor = self.delegate.cursor.get();
         let window = backend.window();
-        if let Cursor::None = cursor {
-            window.set_cursor_visible(false);
+        let Some(icon) = cursor::icon_for_servo(self.delegate.cursor.get()) else {
             return;
-        }
-        window.set_cursor_visible(true);
-        let icon = match cursor {
-            Cursor::Pointer => CursorIcon::Pointer,
-            Cursor::ContextMenu => CursorIcon::ContextMenu,
-            Cursor::Help => CursorIcon::Help,
-            Cursor::Progress => CursorIcon::Progress,
-            Cursor::Wait => CursorIcon::Wait,
-            Cursor::Cell => CursorIcon::Cell,
-            Cursor::Crosshair => CursorIcon::Crosshair,
-            Cursor::Text | Cursor::VerticalText => CursorIcon::Text,
-            Cursor::Alias => CursorIcon::Alias,
-            Cursor::Copy => CursorIcon::Copy,
-            Cursor::Move => CursorIcon::Move,
-            Cursor::NoDrop => CursorIcon::NoDrop,
-            Cursor::NotAllowed => CursorIcon::NotAllowed,
-            Cursor::Grab => CursorIcon::Grab,
-            Cursor::Grabbing => CursorIcon::Grabbing,
-            Cursor::EResize => CursorIcon::EResize,
-            Cursor::NResize => CursorIcon::NResize,
-            Cursor::NeResize => CursorIcon::NeResize,
-            Cursor::NwResize => CursorIcon::NwResize,
-            Cursor::SResize => CursorIcon::SResize,
-            Cursor::SeResize => CursorIcon::SeResize,
-            Cursor::SwResize => CursorIcon::SwResize,
-            Cursor::WResize => CursorIcon::WResize,
-            Cursor::EwResize => CursorIcon::EwResize,
-            Cursor::NsResize => CursorIcon::NsResize,
-            Cursor::NeswResize => CursorIcon::NeswResize,
-            Cursor::NwseResize => CursorIcon::NwseResize,
-            Cursor::ColResize => CursorIcon::ColResize,
-            Cursor::RowResize => CursorIcon::RowResize,
-            Cursor::AllScroll => CursorIcon::AllScroll,
-            Cursor::ZoomIn => CursorIcon::ZoomIn,
-            Cursor::ZoomOut => CursorIcon::ZoomOut,
-            _ => CursorIcon::Default,
         };
+        window.set_cursor_visible(true);
         window.set_cursor(icon.into());
     }
 
@@ -1367,6 +1338,17 @@ impl Shell {
     }
 
     fn frame_once(&mut self) {
+        let session_active = match &self.backend {
+            OutputBackend::Nested(_) => None,
+            OutputBackend::Drm(backend) => Some(backend.is_active()),
+        };
+        if !session::should_produce_frames(session_active) {
+            // Continua ouvindo libseat para detectar o retorno à VT, mas não
+            // ticka animações, importa buffers nem deixa o WebRender disputar
+            // a GPU com o compositor da sessão que está em foreground.
+            pump_session_events(&mut self.event_loop, Duration::from_millis(50));
+            return;
+        }
         self.debug_drm_frame("frame:in");
         // (1) eventos do host → roteador S6 (keycode do host já é evdev+8;
         // subtrai 8 — correção S6 run13).
@@ -1511,7 +1493,11 @@ impl Shell {
                 let pointer = self
                     .last_pointer
                     .map(|point| (point.x, point.y))
-                    .or(Some((100.0, 100.0)));
+                    .or(Some((100.0, 100.0)))
+                    .and_then(|position| {
+                        cursor::icon_for_servo(self.delegate.cursor.get())
+                            .map(|icon| (position, icon))
+                    });
                 if let Err(err) =
                     backend.present(texture, self.ctx.size(), input_ns, commit_ns, pointer)
                 {

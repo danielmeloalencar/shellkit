@@ -12,6 +12,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use cursor_icon::CursorIcon;
 use dpi::PhysicalSize;
 use smithay::backend::allocator::gbm::{GbmAllocator, GbmBufferFlags, GbmDevice};
 use smithay::backend::allocator::Fourcc;
@@ -22,7 +23,7 @@ use smithay::backend::egl::{EGLContext, EGLDisplay};
 use smithay::backend::input::{AbsolutePositionEvent, InputEvent, PointerMotionEvent};
 use smithay::backend::libinput::{LibinputInputBackend, LibinputSessionInterface};
 use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
-use smithay::backend::renderer::{Bind, Frame, Renderer};
+use smithay::backend::renderer::{Bind, Frame, ImportMem, Renderer};
 use smithay::backend::session::libseat::LibSeatSession;
 use smithay::backend::session::{Event as SessionEvent, Session};
 use smithay::backend::udev::{all_gpus, primary_gpu, UdevBackend, UdevEvent};
@@ -36,6 +37,7 @@ use smithay::utils::{
 };
 use smithay_drm_extras::drm_scanner::{DrmScanEvent, DrmScanner, SimpleCrtcMapper};
 
+use crate::cursor::{CursorCacheKey, XCursor};
 use crate::metrics::MetricsCollector;
 use crate::HostInput;
 
@@ -59,7 +61,11 @@ struct DrmOutput {
 
 pub struct DrmBackend {
     session: LibSeatSession,
+    drm: Rc<RefCell<DrmDevice>>,
+    libinput: Libinput,
     renderer: GlesRenderer,
+    cursor: XCursor,
+    cursor_textures: HashMap<(CursorCacheKey, Transform), GlesTexture>,
     metrics: Arc<MetricsCollector>,
     outputs: Vec<DrmOutput>,
     active: Rc<RefCell<bool>>,
@@ -80,9 +86,9 @@ fn refresh_interval_ns(vrefresh_hz: u32) -> u64 {
     }
 }
 
-/// Transformação da saída física. O padrão cobre o monitor usado no teste M4,
-/// que precisa da rotação oposta a `_90` para deixar o painel no topo.
-/// `SHELLKIT_DRM_TRANSFORM` permite corrigir outra orientação sem recompilar.
+/// Transformação da saída física. Monitores comuns não recebem nenhuma
+/// rotação implícita. `SHELLKIT_DRM_TRANSFORM` configura painéis fisicamente
+/// girados sem recompilar.
 fn configured_transform() -> Transform {
     match std::env::var("SHELLKIT_DRM_TRANSFORM")
         .unwrap_or_default()
@@ -94,7 +100,71 @@ fn configured_transform() -> Transform {
         "180" | "_180" => Transform::_180,
         "270" | "_270" => Transform::_270,
         "flipped" => Transform::Flipped,
-        _ => Transform::_270,
+        _ => Transform::Normal,
+    }
+}
+
+/// `None` representa o backend nested, que não tem uma sessão DRM pausável.
+/// Com a VT inativa, até o frame clock e o WebRender precisam ficar parados;
+/// suprimir apenas o page flip ainda disputaria a GPU com o compositor da VT
+/// ativa.
+pub fn should_produce_frames(session_active: Option<bool>) -> bool {
+    session_active.unwrap_or(true)
+}
+
+/// Sequência de ciclo de vida isolada do KMS para testar pausa, retomada e
+/// encerramento sem abrir dispositivos reais.
+trait SessionDevices {
+    fn suspend_input(&mut self);
+    fn resume_input(&mut self) -> Result<(), String>;
+    fn pause_drm(&mut self);
+    fn activate_drm(&mut self, reset: bool) -> Result<(), String>;
+}
+
+struct DrmSessionDevices<'a> {
+    libinput: &'a mut Libinput,
+    drm: &'a mut DrmDevice,
+}
+
+impl SessionDevices for DrmSessionDevices<'_> {
+    fn suspend_input(&mut self) {
+        self.libinput.suspend();
+    }
+
+    fn resume_input(&mut self) -> Result<(), String> {
+        self.libinput
+            .resume()
+            .map_err(|_| "o backend não fornece detalhe do erro".to_string())
+    }
+
+    fn pause_drm(&mut self) {
+        self.drm.pause();
+    }
+
+    fn activate_drm(&mut self, reset: bool) -> Result<(), String> {
+        self.drm.activate(reset).map_err(|err| err.to_string())
+    }
+}
+
+fn pause_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
+    devices.suspend_input();
+    devices.pause_drm();
+    *active.borrow_mut() = false;
+}
+
+fn activate_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
+    *active.borrow_mut() = false;
+    if let Err(err) = devices.resume_input() {
+        crate::log!("[m4] libinput resume falhou: {err}");
+    }
+    // Recuperar master não restaura o modeset deixado pela outra VT. O reset
+    // faz o próximo queue_buffer religar as saídas, como o Relight do Domicile.
+    match devices.activate_drm(true) {
+        Ok(()) => {
+            *active.borrow_mut() = true;
+            crate::log!("[m4] sessão reativada; DRM master readquirido e modeset rearmado");
+        }
+        Err(err) => crate::log!("[m4] DRM activate falhou: {err}"),
     }
 }
 
@@ -293,26 +363,24 @@ impl DrmBackend {
         let mut sources = Vec::new();
 
         let active_session = active.clone();
-        let drm_session = Rc::new(RefCell::new(drm));
+        let drm = Rc::new(RefCell::new(drm));
+        let drm_session = drm.clone();
+        let mut session_libinput = libinput.clone();
         sources.push(
             event_loop
-                .insert_source(session_notifier, move |event, _, _| match event {
-                    SessionEvent::PauseSession => {
-                        libinput.suspend();
-                        drm_session.borrow_mut().pause();
-                        *active_session.borrow_mut() = false;
-                        crate::log!("[m4] sessão pausada; DRM master liberado");
-                    }
-                    SessionEvent::ActivateSession => {
-                        if libinput.resume().is_err() {
-                            crate::log!("[m4] libinput resume falhou");
+                .insert_source(session_notifier, move |event, _, _| {
+                    let mut drm = drm_session.borrow_mut();
+                    let mut devices = DrmSessionDevices {
+                        libinput: &mut session_libinput,
+                        drm: &mut drm,
+                    };
+                    match event {
+                        SessionEvent::PauseSession => {
+                            pause_session(&mut devices, &active_session);
+                            crate::log!("[m4] sessão pausada; DRM master liberado");
                         }
-                        match drm_session.borrow_mut().activate(false) {
-                            Ok(()) => {
-                                *active_session.borrow_mut() = true;
-                                crate::log!("[m4] sessão reativada; DRM master readquirido");
-                            }
-                            Err(err) => crate::log!("[m4] DRM activate falhou: {err}"),
+                        SessionEvent::ActivateSession => {
+                            activate_session(&mut devices, &active_session);
                         }
                     }
                 })
@@ -432,6 +500,10 @@ impl DrmBackend {
 
         Ok(Self {
             session,
+            drm,
+            cursor: XCursor::load(),
+            cursor_textures: HashMap::new(),
+            libinput,
             renderer,
             metrics,
             outputs,
@@ -467,6 +539,10 @@ impl DrmBackend {
             .unwrap_or(0) as u32
     }
 
+    pub fn is_active(&self) -> bool {
+        *self.active.borrow()
+    }
+
     pub fn renderer(&mut self) -> &mut GlesRenderer {
         &mut self.renderer
     }
@@ -487,12 +563,12 @@ impl DrmBackend {
         texture_size: PhysicalSize<u32>,
         input_ns: Option<u64>,
         commit_ns: Option<u64>,
-        pointer: Option<(f64, f64)>,
+        pointer: Option<((f64, f64), CursorIcon)>,
     ) -> Result<(), String> {
         self.present_attempts = self.present_attempts.saturating_add(1);
         let attempt = self.present_attempts;
         let debug = std::env::var_os("SHELLKIT_DEBUG_DRM").is_some();
-        if debug && (attempt <= 4 || attempt % 60 == 0) {
+        if debug && (attempt <= 4 || attempt.is_multiple_of(60)) {
             crate::log!(
                 "[DEBUG-m4tty] present attempt={attempt} active={} outputs={}",
                 *self.active.borrow(),
@@ -528,6 +604,62 @@ impl DrmBackend {
                     output.name
                 );
             }
+            let transform = configured_transform();
+            let target_size = transform.transform_size(output.size);
+            let damage = [Rectangle::from_size(target_size)];
+            // Prepara e cacheia a textura antes de abrir o frame, que mantém
+            // um empréstimo mutável do renderer até o fim do desenho.
+            let cursor_draw = if let Some(((x, y), icon)) = pointer {
+                let local_x = x - f64::from(output.x);
+                let local_y = y;
+                if (0.0..f64::from(output.size.w)).contains(&local_x)
+                    && (0.0..f64::from(output.size.h)).contains(&local_y)
+                {
+                    let cursor = self.cursor.get_image(icon, 1);
+                    let inverse = transform.invert();
+                    let geometry = cursor.geometry(inverse);
+                    let cache_key = (cursor.cache_key, inverse);
+                    if geometry.bitmap_size.w > 0 && geometry.bitmap_size.h > 0 {
+                        if !self.cursor_textures.contains_key(&cache_key) {
+                            let pixels = cursor.turned_pixels(inverse);
+                            let texture = self
+                                .renderer
+                                .import_memory(
+                                    &pixels,
+                                    Fourcc::Argb8888,
+                                    geometry.bitmap_size,
+                                    false,
+                                )
+                                .map_err(|err| {
+                                    format!("cursor import_memory {}: {err}", output.name)
+                                })?;
+                            self.cursor_textures.insert(cache_key, texture);
+                        }
+                        let pointer = Point::<i32, Physical>::from((
+                            local_x.round() as i32,
+                            local_y.round() as i32,
+                        ));
+                        let position =
+                            transform.transform_point_in(pointer, &output.size) - geometry.hotspot;
+                        let dest = Rectangle::new(position, geometry.rendered_size);
+                        let src = Rectangle::<f64, Buffer>::from_size(Size::from((
+                            f64::from(geometry.bitmap_size.w),
+                            f64::from(geometry.bitmap_size.h),
+                        )));
+                        let cursor_damage = [Rectangle::from_size(geometry.rendered_size)];
+                        self.cursor_textures
+                            .get(&cache_key)
+                            .cloned()
+                            .map(|texture| (texture, src, dest, cursor_damage))
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
             let mut framebuffer = self
                 .renderer
                 .bind(&mut dmabuf)
@@ -538,9 +670,6 @@ impl DrmBackend {
                     output.name
                 );
             }
-            let transform = configured_transform();
-            let target_size = transform.transform_size(output.size);
-            let damage = [Rectangle::from_size(target_size)];
             {
                 let mut frame = self
                     .renderer
@@ -569,50 +698,23 @@ impl DrmBackend {
                         &[],
                     )
                     .map_err(|err| format!("render_texture_from_to {}: {err}", output.name))?;
-                // No DRM não há janela host nem cursor de hardware nesta
-                // entrega. Desenha o cursor na própria cena, depois da
-                // transformação da saída, para ele acompanhar a rotação.
-                if let Some((x, y)) = pointer {
-                    let local_x = x - f64::from(output.x);
-                    let local_y = y;
-                    if (0.0..f64::from(output.size.w)).contains(&local_x)
-                        && (0.0..f64::from(output.size.h)).contains(&local_y)
-                    {
-                        let point = transform.transform_point_in(
-                            Point::<i32, Physical>::from((
-                                local_x.round() as i32,
-                                local_y.round() as i32,
-                            )),
-                            &output.size,
-                        );
-                        // Seta aproximada por retângulos: o GlesFrame só
-                        // desenha retângulos, então a ponta é escalonada.
-                        let shape = [
-                            (0_i32, 0_i32, 4_i32, 4_i32),
-                            (2, 4, 8, 4),
-                            (4, 8, 12, 4),
-                            (6, 12, 16, 4),
-                            (8, 16, 4, 10),
-                        ];
-                        let rects = shape
-                            .into_iter()
-                            .map(|(dx, dy, w, h)| {
-                                Rectangle::new(
-                                    Point::<i32, Physical>::from((point.x + dx, point.y + dy)),
-                                    Size::from((w, h)),
-                                )
-                            })
-                            .filter(|rect| {
-                                rect.loc.x >= 0
-                                    && rect.loc.y >= 0
-                                    && rect.loc.x + rect.size.w <= target_size.w
-                                    && rect.loc.y + rect.size.h <= target_size.h
-                            })
-                            .collect::<Vec<_>>();
-                        frame
-                            .clear([1.0, 1.0, 1.0, 1.0].into(), &rects)
-                            .map_err(|err| format!("cursor clear {}: {err}", output.name))?;
-                    }
+                // O cursor é uma textura XCursor real. Assim como no Domicile,
+                // ele fica upright no espaço físico final, mesmo com painel
+                // girado; o hotspot acompanha a escala do bitmap escolhido.
+                if let Some((texture, src, dest, cursor_damage)) = cursor_draw {
+                    frame
+                        .render_texture_from_to(
+                            &texture,
+                            src,
+                            dest,
+                            &cursor_damage,
+                            &[],
+                            Transform::Normal,
+                            1.0,
+                            None,
+                            &[],
+                        )
+                        .map_err(|err| format!("cursor render {}: {err}", output.name))?;
                 }
             }
             if debug && attempt <= 4 {
@@ -642,14 +744,111 @@ impl DrmBackend {
     }
 }
 
+impl Drop for DrmBackend {
+    fn drop(&mut self) {
+        // O DrmDevice também vive no callback do event loop e pode ser
+        // destruído depois deste backend. Pausar agora marca o estado interno
+        // compartilhado como inativo: o Drop tardio não tentará restaurar os
+        // CRTCs antigos nem fazer ioctls depois que a VT/master já mudou.
+        let mut drm = self.drm.borrow_mut();
+        let mut devices = DrmSessionDevices {
+            libinput: &mut self.libinput,
+            drm: &mut drm,
+        };
+        pause_session(&mut devices, &self.active);
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::refresh_interval_ns;
+    use super::{
+        activate_session, configured_transform, pause_session, refresh_interval_ns,
+        should_produce_frames, SessionDevices,
+    };
+    use smithay::utils::Transform;
+    use std::cell::RefCell;
+
+    #[derive(Default)]
+    struct FakeDevices {
+        calls: Vec<String>,
+        fail_activate: bool,
+    }
+
+    impl SessionDevices for FakeDevices {
+        fn suspend_input(&mut self) {
+            self.calls.push("input:suspend".into());
+        }
+
+        fn resume_input(&mut self) -> Result<(), String> {
+            self.calls.push("input:resume".into());
+            Ok(())
+        }
+
+        fn pause_drm(&mut self) {
+            self.calls.push("drm:pause".into());
+        }
+
+        fn activate_drm(&mut self, reset: bool) -> Result<(), String> {
+            self.calls.push(format!("drm:activate(reset={reset})"));
+            if self.fail_activate {
+                Err("falha proposital".into())
+            } else {
+                Ok(())
+            }
+        }
+    }
 
     #[test]
     fn refresh_hz_para_intervalo_ns() {
         assert_eq!(refresh_interval_ns(60), 16_666_666);
         assert_eq!(refresh_interval_ns(120), 8_333_333);
         assert_eq!(refresh_interval_ns(0), 16_666_667);
+    }
+
+    #[test]
+    fn transform_padrao_preserva_texto_e_canto_superior_esquerdo() {
+        let anterior = std::env::var_os("SHELLKIT_DRM_TRANSFORM");
+        unsafe { std::env::remove_var("SHELLKIT_DRM_TRANSFORM") };
+        assert_eq!(configured_transform(), Transform::Normal);
+        if let Some(valor) = anterior {
+            unsafe { std::env::set_var("SHELLKIT_DRM_TRANSFORM", valor) };
+        }
+    }
+
+    #[test]
+    fn sessao_drm_inativa_nao_produz_frames() {
+        assert!(!should_produce_frames(Some(false)));
+        assert!(should_produce_frames(Some(true)));
+        assert!(should_produce_frames(None));
+    }
+
+    #[test]
+    fn pausa_e_encerramento_liberam_input_antes_do_drm() {
+        let active = RefCell::new(true);
+        let mut devices = FakeDevices::default();
+        pause_session(&mut devices, &active);
+        assert_eq!(devices.calls, ["input:suspend", "drm:pause"]);
+        assert!(!*active.borrow());
+    }
+
+    #[test]
+    fn retomada_rearma_modeset_antes_de_liberar_frames() {
+        let active = RefCell::new(false);
+        let mut devices = FakeDevices::default();
+        activate_session(&mut devices, &active);
+        assert_eq!(devices.calls, ["input:resume", "drm:activate(reset=true)"]);
+        assert!(*active.borrow());
+    }
+
+    #[test]
+    fn falha_na_retomada_mantem_frames_bloqueados() {
+        let active = RefCell::new(true);
+        let mut devices = FakeDevices {
+            fail_activate: true,
+            ..FakeDevices::default()
+        };
+        activate_session(&mut devices, &active);
+        assert!(!*active.borrow());
+        assert!(!should_produce_frames(Some(*active.borrow())));
     }
 }

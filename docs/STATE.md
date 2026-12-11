@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-10 (UTC) · Sessão: 21 (M4: teste manual real em duas saídas EXECUTADO e REPROVADO; GNOME trava ao retornar da VT — OQ-7 aberta; novos testes TTY suspensos)
+Atualizado: 2026-12-11 (UTC) · Sessão: 22 (M4: candidata de correção para orientação, XCursor e ciclo de VT VERDE nos gates; validação física e restauração segura do GNOME continuam pendentes — NÃO GO)
 
 ## Tarefa atual
 
@@ -13,20 +13,21 @@ single-output e layout dinâmico ficam fora desta entrega.
 
 Entregue para o teste manual do dono:
 1. **Backend real**: `crates/shellkitd/src/session.rs`; `OutputBackend::{Nested,Drm}` compartilha Servo, compositor, janelas e input. `frame_submitted()` ocorre no `DrmEvent::VBlank` e devolve o `PendingPresent` associado ao page flip.
-2. **Launcher único**: `tools/test-tty.sh` — `sudo ./tools/test-tty.sh minimal session`; detecta GPU/driver/NVIDIA, abre VT livre com `openvt`, grava log+JSON e restaura a VT por trap. Nested continua disponível só como diagnóstico.
-3. **Atalhos fixos no Rust**: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna emergência; Ctrl+Alt+F1…F7 troca VT no session. Pausa/retomada usa libinput `suspend`/`resume` e DRM `pause()`/`activate(false)`.
-4. **Roteiro e checklist leigos**: `docs/M4/MANUAL-TTY.md` e `docs/M4/CHECKLIST.md`, com move, resize, titlebar, CSD/SSD, multi-saída e emergência.
-5. **Build com `dev-screenshot`**; readback só em captura/teste, nunca no caminho normal de apresentação.
-6. **Métricas por saída**: cadência entre page flips/vblanks reais e refresh KMS, lacunas de sequência DRM, input/commit→page flip e drag offset. Janela começa após load; nested não falsifica jitter físico. `SHELLKIT_SECONDS=60` encerra e emite JSON.
-7. **Teste manual executado e reprovado**: page flips reais nas duas saídas,
-   mas orientação incorreta, cursor ausente e, sobretudo, **GNOME trava ao
-   retornar da VT**, exigindo reinício (OQ-7). Novos testes TTY estão suspensos.
+2. **Launcher único**: `./tools/test-tty-quick.sh` — aplica `sudo`, `minimal session`, 10 s, `SHELLKIT_DRM_TRANSFORM=0` e diagnóstico; `tools/test-tty.sh` preserva o tema XCursor e restaura a VT por trap. Nested continua disponível só como diagnóstico.
+3. **Atalhos fixos no Rust**: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna emergência; Ctrl+Alt+F1…F7 troca VT no session. Pausa/retomada usa libinput `suspend`/`resume` e DRM `pause()`/`activate(true)`. Fora da VT, frames e `servo.spin_event_loop()` ficam bloqueados; calloop/libseat continuam ativos.
+4. **Orientação e cursor**: `Transform::Normal` por padrão; `crates/shellkitd/src/cursor.rs` carrega XCursor real com herança, aliases, tamanho/escala, hotspot, animação e fallback `default`/24 px. Texturas são cacheadas por ícone/frame/transformação; pixels e hotspot são pré-rotacionados sem readback.
+5. **Roteiro e checklist leigos**: `docs/M4/MANUAL-TTY.md` e `docs/M4/CHECKLIST.md`, com orientação, cursor, move, resize, multi-saída, emergência e retorno responsivo ao GNOME.
+6. **Build com `dev-screenshot`**; readback só em captura/teste, nunca no caminho normal de apresentação.
+7. **Métricas por saída**: cadência entre page flips/vblanks reais e refresh KMS, lacunas de sequência DRM, input/commit→page flip e drag offset. Janela começa após load; nested não falsifica jitter físico. `SHELLKIT_SECONDS=60` só depois do aceite curto e do retorno seguro ao GNOME.
+8. **Teste manual anterior executado e reprovado**: page flips reais nas duas saídas, mas orientação incorreta, cursor ausente e **GNOME travando ao retornar da VT** (OQ-7). A candidata de correção está pronta, porém **nenhum novo teste TTY foi executado** e não há aceite físico.
 
-Gates desta entrega: `doctor.sh` VERDE; check/build/clippy; 24 testes Rust;
-`fmt-gate.sh`; ledger 284 ok/0 falhas; `no-readback.sh` estático+runtime VERDE
-(controle 2, caminho normal 0); `sdk-ci.sh` VERDE. Smoke nested final: 166
-submits em 3,0038 s e JSON válido. Comandos e saídas brutas:
-`docs/evidence/M4/REPORT.md`.
+Gates desta correção: build normal e `dev-screenshot`; Clippy no escopo M4;
+34 testes Rust (10 `shellkit-web` + 24 `shellkitd`); `fmt-gate.sh`; ledger 290
+ok/0 falhas; `no-readback.sh` estático+runtime VERDE (controle 2, caminho
+normal 0; 509 submits). Smoke nested final: 167 submits em 3,0111 s e JSON
+válido. Binário final SHA-256
+`4a7f1eb95645f5d369525f86334dc6c483b18abd65eba69e08e56715385c99f9`.
+Comandos e saídas brutas: `docs/evidence/M4/REPORT.md`.
 
 **TRILHA JS SDK-DX v2 CONCLUÍDA (2026-12-08, sessão 15, decisão humana):**
 o contrato é o **catálogo de capacidades** (`docs/SDK-DX.md` v2, ADR-0014
@@ -51,6 +52,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 CANDIDATA DE CORREÇÃO VERDE NOS GATES (2026-12-11, sessão 22):**
+  orientação padrão sem transformação; mapeamento Servo → `CursorIcon`
+  compartilhado entre nested e DRM; XCursor real no DRM com
+  cache/animação/hotspot/rotação e fallback; pausa completa
+  de frames/Servo fora da VT; retomada com modeset rearmado e pausa explícita
+  no encerramento. Launchers preservam tema e `SHELLKIT_DRM_TRANSFORM=0`.
+  Build normal/final, 34 testes, Clippy, fmt, ledger 290/0, no-readback e smoke
+  nested passaram. **NÃO EXECUTADO em TTY/DRM; orientação, cursor e GNOME não
+  têm aceite físico; OQ-7 segue aberta e M4 NÃO GO.** Relatório e logs finais
+  `cursor-fix-*-20261211.*` em `docs/evidence/M4/`.
 - **M4 TESTE MANUAL REPROVADO (2026-12-10, sessão 21):** o dono executou o
   backend em TTY/DRM real com duas saídas. Page flips e vblanks físicos foram
   registrados; a causa do congelamento por intervalo de 16.666 s foi corrigida
@@ -146,14 +157,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **PARAR. Não executar mais testes TTY.** O dono decidirá OQ-7: o GNOME trava
-   ao retornar da sessão DRM e o computador precisa reiniciar. Qualquer nova
-   execução sem decisão pode deixar a máquina inutilizável novamente.
-1. Após decisão humana, corrigir a restauração do estado KMS/CRTC ou mudar o
-   fluxo de teste. Só então validar a rotação/cursor corrigidos e repetir o
-   roteiro manual.
-2. Não declarar M4 GO sem aceite manual e sem medição de 60 s válida em
-   hardware. T2 (ADR-0003) continua sem revalidação física.
+0. **Não executar teste TTY autonomamente.** A candidata tem correção
+   verificável e análise do ciclo de VT registradas, mas a falha anterior do
+   GNOME ainda pode tornar a máquina inutilizável; OQ-7 segue aberta.
+1. Quando o dono autorizar, executar somente `./tools/test-tty-quick.sh` (10 s)
+   e preencher `docs/M4/CHECKLIST.md`: texto/painel upright, XCursor/hotspot,
+   atalhos, retorno responsivo ao GNOME e ordem dos monitores. Se o GNOME
+   travar ou ficar lento, reprovar a candidata e parar novamente.
+2. Somente após aceite visual e restauração segura, executar
+   `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh`. Não declarar M4 GO sem esse
+   aceite e uma medição válida em hardware. T2 (ADR-0003) continua sem
+   revalidação física.
 3. Manter o **ADR-0013**: nenhum patch novo no Servo nesta entrega. APIs Smithay
    e crates do lock usados pelo backend estão na seção M4 do API-LEDGER.
 

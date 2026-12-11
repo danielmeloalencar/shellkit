@@ -1,7 +1,8 @@
 # M4 — evidência da entrega para teste TTY
 
-Atualizado em 2026-12-10. Este relatório registra a preparação e as verificações
-automatizadas. **Não é um relatório de GO do M4.**
+Atualizado em 2026-12-11. Este relatório registra a preparação, as correções
+pós-reprovação e as verificações automatizadas. **Não é um relatório de GO do
+M4; nenhuma das correções foi validada em DRM/KMS físico.**
 
 ## Veredito
 
@@ -9,16 +10,18 @@ automatizadas. **Não é um relatório de GO do M4.**
 
 O backend `shellkitd session`, o launcher, os atalhos, o roteiro e o coletor
 foram implementados e compilados. Page flips físicos reais foram observados nas
-duas saídas. Porém, o teste manual do dono encontrou falhas ainda não corrigidas:
+duas saídas. O teste manual de 2026-12-10 encontrou:
 
-1. a imagem DRM ficou girada/invertida em relação à orientação física do
-   monitor, inclusive após várias tentativas de `Transform`;
-2. o cursor não apareceu como cursor nativo; uma seta desenhada na cena foi
-   introduzida e confirmada como visível/mudança pelo dono, mas a sessão não
-   foi aceita;
-3. **ao retornar à sessão GNOME, o computador fica extremamente lento e trava,
-   exigindo reinício**. Isso é OQ-7 e bloqueia novos testes;
-4. o GDM passou a apresentar a ordem dos monitores invertida após a sessão.
+1. imagem DRM girada/invertida em relação à orientação física do monitor;
+2. ausência de cursor nativo e, depois, apenas uma seta desenhada na cena;
+3. **GNOME extremamente lento/travado ao retornar da VT, exigindo reinício**;
+4. ordem dos monitores invertida no GDM após a sessão.
+
+Em 2026-12-11 foram implementadas correções de orientação/cursor e uma
+mitigação do ciclo de VT que pode estar relacionada ao travamento e à ordem dos
+monitores. Elas passaram nos gates automatizados, mas **nenhum novo teste
+TTY/DRM foi executado**. OQ-7 continua aberta: a restauração segura do GNOME e
+a preservação da ordem dos monitores são hipóteses, não resultados observados.
 
 O comando automatizado de 60 s não foi executado com sucesso. Não há medição
 válida de jitter/perdas p50/p95/p99 em hardware, nem aceite manual.
@@ -41,63 +44,90 @@ válida de jitter/perdas p50/p95/p99 em hardware, nem aceite manual.
 - Hotplug após startup, mirror, seleção de single-output e layout dinâmico ficam
   explicitamente fora desta entrega.
 
+## Correções pós-reprovação — 2026-12-11
+
+- **Orientação:** `SHELLKIT_DRM_TRANSFORM=0` e `Transform::Normal` são o padrão.
+  A transformação continua apenas na projeção de `render()`, sem duplicá-la em
+  `render_texture_from_to()`. O launcher completo também propaga a variável pelo
+  `sudo`/`openvt`.
+- **XCursor real:** `crates/shellkitd/src/cursor.rs` usa `xcursor 0.3.12`, tema e
+  herança do sistema, aliases do `cursor-icon`, tamanho nominal mais próximo,
+  escala do bitmap/hotspot, frames animados e fallback explícito `default`/24 px.
+  `Cursor::None` oculta o cursor; nested e DRM compartilham o mapeamento Servo →
+  `CursorIcon`.
+- **DRM sem retângulos:** cada frame vira `GlesTexture` por
+  `ImportMem::import_memory(..., Fourcc::Argb8888, ...)`, com cache por
+  ícone/frame/transformação. Para saída girada, pixels já carregados e hotspot
+  recebem a transformação inversa na CPU, como o Domicile; não há readback.
+  O antigo filtro que descartava retângulos nas bordas foi removido; o recorte
+  visual do cursor parcialmente fora da saída aguarda validação física.
+- **Ciclo de VT/GNOME:** com a VT inativa, `frame_once()` só despacha
+  calloop/libseat; não produz frames nem executa `servo.spin_event_loop()`.
+  Isso evita manter Servo/WebRender competindo pela GPU com o compositor da VT
+  ativa. A retomada faz `libinput.resume()` e `drm.activate(true)` antes de
+  liberar frames; o encerramento faz `libinput.suspend()` e `drm.pause()` no
+  `Drop`. A sequência tem testes com dispositivos falsos. **O travamento real
+  do GNOME e a ordem dos monitores só podem ser avaliados no teste físico.**
+- **Launcher:** `tools/test-tty-quick.sh` continua sendo o comando curto, com
+  saída automática e atalhos de emergência. Ambos os launchers preservam `HOME`,
+  `XCURSOR_*` e caminhos XDG para root carregar o mesmo tema do usuário.
+
 ## Comando para o dono
 
-```bash
-sudo ./tools/test-tty.sh minimal session
-```
-
-Para a janela cronometrada de 60 s:
+Somente quando o dono autorizar a validação da OQ-7:
 
 ```bash
-sudo env SHELLKIT_SECONDS=60 ./tools/test-tty.sh minimal session
+./tools/test-tty-quick.sh
 ```
 
-O teste deve seguir `docs/M4/MANUAL-TTY.md` e devolver o checklist, o log e o
-JSON correspondentes.
+Esse primeiro teste dura 10 s. Ele deve seguir `docs/M4/MANUAL-TTY.md` e
+devolver o checklist, o log e o JSON correspondentes. Se o GNOME ficar lento,
+travar ou exigir reinício, a candidata está reprovada e novos testes devem
+parar.
 
-## Gates automatizados
+**Não medir 60 s antes do aceite visual e do retorno seguro ao GNOME.** Depois
+desse aceite, a janela cronometrada usa:
 
-Todos os comandos abaixo terminaram com exit 0. As saídas brutas estão neste
-diretório.
+```bash
+SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
+```
+
+## Gates automatizados da correção — 2026-12-11
+
+Todos os comandos abaixo terminaram com exit 0. Warnings exibidos vêm das
+dependências Servo já existentes; não foram tratados como prova de sucesso por
+si sós.
 
 | Verificação | Resultado | Evidência |
 |---|---|---|
-| `bash tools/doctor.sh` | VERDE, 0 avisos | `doctor.log` |
-| `cargo check -p shellkitd --message-format short` | compilou | `cargo-check.log` |
-| `cargo test -p shellkit-web -p shellkitd --message-format short` | 23 testes: 10 + 13, 0 falhas | `cargo-test-rust.log` |
-| `cargo clippy -p shellkit-web -p shellkitd --lib --bins --message-format short -- -D warnings` | exit 0; warnings apenas das dependências Servo | `clippy.log` |
-| `cargo build -p shellkitd --features dev-screenshot --message-format short` | binário de entrega compilado | `build-dev-screenshot.log`, `shellkitd-dev-screenshot.sha256` |
-| `bash tools/fmt-gate.sh` | VERDE | `fmt-gate.log` |
-| `bash tools/api-check.sh --verify-ledger` | 284 ok, 133 avisos de linha, 0 falhas | `api-check.log` |
-| `NO_READBACK_TRACE_BIN=…/shellkitd bash tools/evidence/no-readback.sh` | estático + runtime VERDE; controle negativo 2 detecções; caminho normal 0 | `no-readback.log`, `no-readback-runtime.log`, `no-readback-selftest.log` |
-| `bash tools/evidence/sdk-ci.sh` | VERDE | `sdk-ci.log` |
-| `bash -n tools/test-tty.sh` e `git diff --check` | exit 0 | comando registrado neste relatório; sem saída |
+| `cargo test -p shellkit-web -p shellkitd` | **34 testes: 10 + 24, 0 falhas**; inclui pixels/hotspot rotacionados, animação, fallback, orientação padrão e ciclo de VT | `cursor-fix-cargo-test-20261211.log` |
+| `cargo clippy -p shellkit-web -p shellkitd --lib --bins --message-format short -- -D warnings` | exit 0 no escopo M4 | `cursor-fix-clippy-20261211.log` |
+| `cargo build -p shellkitd --message-format short` | binário normal compilado para o trace | `cursor-fix-build-20261211.log` |
+| `cargo build -p shellkitd --features dev-screenshot --message-format short` | binário final compilado | `cursor-fix-build-dev-screenshot-20261211.log` |
+| `bash tools/fmt-gate.sh` | VERDE | `cursor-fix-fmt-gate-20261211.log` |
+| `bash tools/api-check.sh --verify-ledger` | **290 ok, 138 avisos informativos, 0 falhas** | `cursor-fix-api-check-20261211.log` |
+| `NO_READBACK_TRACE_BIN=…/shellkitd bash tools/evidence/no-readback.sh` | estático + runtime VERDE; controle negativo 2; caminho normal 0; 509 submits | `cursor-fix-no-readback-20261211.log` |
+| `bash -n tools/test-tty.sh tools/test-tty-quick.sh` e `git diff --check` | exit 0, sem saída | `cursor-fix-shell-syntax-20261211.log`, `cursor-fix-diff-check-20261211.log` |
+| `SHELLKIT_SECONDS=3 ./tools/test-tty.sh minimal nested` | exit 0; 167 submits em 3,01110388 s; JSON válido | `cursor-fix-smoke-nested-20261211.log`, `tty-20261211-020158.log`, `.metrics.json` |
 
 O gate runtime de `no-readback` usou o build normal, no qual a sonda existe.
 Depois dele, o binário de entrega foi reconstruído com `dev-screenshot`; as
 capturas continuam fora do caminho normal de apresentação.
 
-## Smoke nested do launcher
+SHA-256 do binário final com `dev-screenshot`:
 
-Comando:
-
-```bash
-SHELLKIT_SECONDS=3 ./tools/test-tty.sh minimal nested
+```text
+4a7f1eb95645f5d369525f86334dc6c483b18abd65eba69e08e56715385c99f9
 ```
 
-Resultado: exit 0, UI carregada, 166 submits em 3,003787371 s, JSON extraído e
-validado pelo launcher. SHA-256 do binário:
-`a855a79f4887af266460dcc4923046da676b9d112260248297bd47f1e9cc758b`.
+`file` confirmou ELF x86-64. Evidência:
+`cursor-fix-shellkitd-dev-screenshot-20261211.sha256` e `.file.txt`.
+O binário usado no smoke nested, antes do rebuild final, tinha SHA-256
+`af993744aaffa02b4d4d0b5faf3cd5f4a46ce851e0c837f3df0a49dc925ddb20`.
 
-Evidência:
-
-- `tty-20261210-181138.log`
-- `tty-20261210-181138.metrics.json`
-
-Os campos de jitter, apresentações físicas e perdas ficaram nulos/zero por
-ausência de amostras DRM. **Nested não prova vblank, DRM/KMS, libseat, troca de
-VT ou funcionamento com dois monitores.**
+**Nested não prova vblank, DRM/KMS, libseat, troca de VT, orientação física,
+cursor XCursor em DRM, restauração do GNOME ou funcionamento com dois
+monitores.** Não houve execução TTY nesta sessão.
 
 ## Teste manual do dono — resultados brutos relatados
 
@@ -116,24 +146,28 @@ VT ou funcionamento com dois monitores.**
 - Orientação: fotos do dono mostraram barra na base com texto invertido e,
   em outra rotação, barra na lateral. A aplicação da transformação estava
   duplicada (`render()` e `render_texture_from_to()`); foi corrigida para
-  aplicar apenas em `render()`. **A correção ainda não foi validada pelo dono.**
+  aplicar apenas em `render()`. Em 2026-12-11 o padrão também passou a `Normal`.
+  **Nenhuma das correções foi validada pelo dono.**
 - Cursor: a foto confirmou que o retângulo de teste aparecia como quadrado
-  branco; foi substituído por seta escalonada. **Ainda não houve aceite visual.**
+  branco; depois houve uma seta escalonada provisória. Em 2026-12-11 ambos foram
+  substituídos por texturas XCursor reais com hotspot, escala e animação.
+  **Ainda não houve aceite visual.**
 - Binário corrompido (`tty-20261210-224114.log`): `exec format error` e
   `openvt: não foi possível desalocar o console`. O artefato foi reconstruído,
   validado como ELF, e o launcher agora rejeita binário não-ELF.
 - Falhas restantes relatadas: GNOME trava ao voltar da VT (`OQ-7`) e ordem
-  dos monitores alterada na tela de login do GDM. **Nenhum novo teste TTY deve
-  ser executado até decisão humana.**
+  dos monitores alterada na tela de login do GDM. A mitigação do ciclo de VT
+  está implementada e testada apenas em unidade; **novo teste físico depende de
+  autorização do dono e deve começar pelo roteiro curto de 10 s.**
 
 ## Pendências obrigatórias antes de GO
 
-1. Decisão humana sobre OQ-7 (travamento do GNOME ao retornar da sessão DRM).
-2. Validar visualmente a correção da rotação e do cursor sem exigir novo
-   reinício da máquina.
-3. Confirmar que a ordem dos monitores e a estabilidade do GNOME foram
-   restauradas antes de qualquer nova medição.
-4. Medir 60 s com uma saída e, se houver hardware, repetir com duas saídas no
-   startup; não preencher a segunda medição por extrapolação.
+1. Autorização humana para validar a candidata da OQ-7 com o teste curto de
+   10 s; nenhuma execução autônoma do agente.
+2. Validar orientação, XCursor/hotspot/animação e recorte nas bordas.
+3. Confirmar GNOME responsivo e ordem dos monitores preservada; se houver
+   lentidão/travamento, reprovar e parar antes de qualquer nova medição.
+4. Somente após esse aceite, medir 60 s com uma saída e, se houver hardware,
+   repetir com duas saídas no startup; não extrapolar resultados.
 5. Revisar move, resize, titlebar, CSD/SSD, reinício e encerramento no relato
    manual.

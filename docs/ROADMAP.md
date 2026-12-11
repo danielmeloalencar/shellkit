@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — teste manual REPROVADO**: page flips reais em 2 saídas, mas GNOME trava ao voltar da VT (OQ-7), orientação/cursor falharam; novos testes suspensos (2026-12-10) | 2026-12-10 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — teste manual REPROVADO**: orientação, XCursor e ciclo de VT corrigidos e verificados só automaticamente; restauração do GNOME (OQ-7) e aceite físico continuam pendentes | 2026-12-11 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -125,9 +125,15 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 - [x] **Teste manual TTY real executado (sessão 21):** page flips físicos nas
   duas saídas confirmados; intervalo de 16.666 s entre frames corrigido e
   testado. **Resultado: REPROVADO.**
-- [ ] **Bloqueio OQ-7:** ao voltar ao GNOME, a máquina fica extremamente lenta
-  e trava, exigindo reinício. Novos testes TTY suspensos até decisão humana.
-- [ ] Validar correção de orientação/cursor na próxima execução autorizada.
+- [x] **Candidata de correção (2026-12-11):** `Transform::Normal` por padrão;
+  XCursor real com tema/herança, escala, hotspot, animação e fallback; fora da
+  VT não roda Servo/WebRender; retomada com `activate(true)` e pausa no `Drop`.
+  Build, 34 testes, Clippy, fmt, ledger, no-readback e smoke nested VERDES.
+- [ ] **Bloqueio OQ-7:** ao voltar ao GNOME, a máquina ficou extremamente lenta
+  e travou no teste anterior, exigindo reinício. A mitigação não foi validada
+  fisicamente; o agente não executou outro teste TTY.
+- [ ] Validar orientação, cursor e retorno seguro ao GNOME em teste curto
+  autorizado; medir 60 s somente depois desse aceite.
 - [ ] Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
   single-output e layout dinâmico fora do escopo desta entrega.
 - [ ] CI do compositor conforme o ADR-0005.

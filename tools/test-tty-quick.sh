@@ -15,14 +15,20 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
+    cursor_environment=()
+    for name in XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH XDG_DATA_HOME XDG_DATA_DIRS; do
+        [[ ! -v $name ]] || cursor_environment+=("$name=${!name}")
+    done
     exec sudo env \
+        "HOME=$HOME" \
         "SHELLKIT_DEBUG_DRM=${SHELLKIT_DEBUG_DRM:-1}" \
         "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-10}" \
-        "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-270}" \
+        "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \
+        "${cursor_environment[@]}" \
         bash "$0" "$@"
 fi
 
 export SHELLKIT_DEBUG_DRM="${SHELLKIT_DEBUG_DRM:-1}"
 export SHELLKIT_SECONDS="${SHELLKIT_SECONDS:-10}"
-export SHELLKIT_DRM_TRANSFORM="${SHELLKIT_DRM_TRANSFORM:-270}"
+export SHELLKIT_DRM_TRANSFORM="${SHELLKIT_DRM_TRANSFORM:-0}"
 exec bash "$SCRIPT_DIR/test-tty.sh" "${1:-minimal}" session

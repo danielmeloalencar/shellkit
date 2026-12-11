@@ -209,9 +209,14 @@ run_session() {
         "XDG_SESSION_TYPE=$XDG_SESSION_TYPE"
         "SHELLKIT_SOCKET=$SHELLKIT_SOCKET"
     )
+    [[ -z "${HOME:-}" ]] || environment+=("HOME=$HOME")
+    for name in XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH XDG_DATA_HOME XDG_DATA_DIRS; do
+        [[ ! -v $name ]] || environment+=("$name=${!name}")
+    done
     [[ -z "${XDG_RUNTIME_DIR:-}" ]] || environment+=("XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR")
     [[ -z "${SHELLKIT_SECONDS:-}" ]] || environment+=("SHELLKIT_SECONDS=$SHELLKIT_SECONDS")
     [[ -z "${SHELLKIT_DEBUG_DRM:-}" ]] || environment+=("SHELLKIT_DEBUG_DRM=$SHELLKIT_DEBUG_DRM")
+    [[ -z "${SHELLKIT_DRM_TRANSFORM:-}" ]] || environment+=("SHELLKIT_DRM_TRANSFORM=$SHELLKIT_DRM_TRANSFORM")
 
     cd "$REPO_ROOT" || return 1
     log "Iniciando na VT$FREE_VT; toda a saída continuará em $LOG_FILE"
