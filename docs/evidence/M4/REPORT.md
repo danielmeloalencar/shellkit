@@ -2,14 +2,14 @@
 
 Atualizado em 2026-12-11. Este relatório registra a preparação, as correções
 pós-reprovação e as verificações automatizadas. **Não é um relatório de GO do
-M4: a candidata de sincronização do arraste obteve aceite visual em DRM/KMS,
-mas os gates quantitativos anteriores reprovaram e a nova medição de 60 s ainda
-não foi executada.**
+M4: as duas execuções de 60 s obtiveram aceite visual do percurso, exceto pela
+falha de abertura de Electron, Chrome e SuperTuxKart. Os gates quantitativos
+reprovaram e o encerramento continua com exit 8.**
 
 ## Veredito
 
-**ACEITE VISUAL DO ARRASTE APROVADO; GATES QUANTITATIVOS E ENCERRAMENTO AINDA
-ABERTOS; M4 NÃO ESTÁ GO.**
+**ACEITE VISUAL DAS DUAS EXECUÇÕES DE 60 S; ELECTRON/CHROME/SUPERTUXKART NÃO
+ABREM; GATES QUANTITATIVOS E ENCERRAMENTO ABERTOS; M4 NÃO ESTÁ GO.**
 
 O backend `shellkitd session`, o launcher, os atalhos, o roteiro e o coletor
 foram implementados e compilados. Page flips físicos reais foram observados nas
@@ -31,9 +31,11 @@ Essa execução de 60,014 s produziu JSON válido e page flips nas duas saídas,
 reprovou arraste e `commit→present`. Ela também terminou com launcher exit 8 e
 `Failed to drop drm master state ... os error 22`. Uma terceira candidata, que
 espera a display list do arraste antes do submit, passou nas regressões Nested e
-foi aprovada visualmente pelo dono nos retestes das 12:34. A nova medição de
-60 s continua pendente. OQ-7 permanece aberta para ordem dos monitores e exit 8,
-sem reabrir o retorno ao GNOME já aprovado.
+foi aprovada visualmente pelo dono nos retestes das 12:34. Depois, duas
+medições de 60 s receberam aceite visual, mas reprovaram commit→present e
+expuseram a falha de abertura de Electron/Chrome/SuperTuxKart. OQ-7 permanece
+aberta somente para exit 8; ordem dos monitores e retorno ao GNOME foram
+aprovados.
 
 ## Reteste TTY e correção da origem do FBO — 2026-12-11
 
@@ -212,9 +214,36 @@ mas há somente três amostras de commit por saída. As três execuções têm
 Todos os page flips continuam com `seq=0`, portanto perdas/jitter baseados na
 sequência seguem não confiáveis. As três execuções também repetiram launcher
 exit 8 e `Failed to drop drm master state ... os error 22`. O aceite visual não
-apaga essas falhas. O próximo passo é uma execução de 60 s com arrastes e
-commits para obter amostras suficientes; perdas/jitter e encerramento continuam
-pendências separadas. **M4 permanece NÃO GO.**
+apaga essas falhas. As execuções de 60 s solicitadas em seguida estão registradas
+na próxima seção.
+
+## Medições de 60 s, aceite visual e falha de clientes — 2026-12-11 13:00
+
+O dono executou duas janelas de aproximadamente 60 s com o mesmo binário SHA-256
+`11c0ee312424e37cefe6754dfca3555e2f6f4b7b9cef510676f36b199f23a790` e depois
+relatou: **"ambas ocorreram tudo bem, unico problema que aconteceu foi que
+aplicacoes electron e chrome nao abrem ainda, nem o supertux cart."**
+
+Esse retorno aprova visualmente o percurso das duas execuções, inclusive ordem
+dos monitores e retorno responsivo ao GNOME. Não se infere aceite de resize,
+CSD/SSD ou atalhos não relatados individualmente. A falha de abertura de
+**Electron, Chrome e SuperTuxKart** fica explícita e é a próxima tarefa de
+correção; ainda não há causa diagnosticada.
+
+| Execução | Duração | input→present p95 | commit→present p95 | drag offset p95 |
+|---|---:|---:|---:|---:|
+| `tty-20261211-130003` | 60,026 s | 35,058/35,040 ms: **passa** | 33,769/33,761 ms (n=223): **reprova** | 42,678 px (n=234, output 0): **reprova** |
+| `tty-20261211-130128` | 60,007 s | 37,610/38,300 ms: **passa** | 32,894/32,925 ms (n=188): **reprova** | sem amostras: **não executado** |
+
+A primeira execução teve 3.127 submits/3.125 presents por saída; a segunda,
+3.076/3.074. Os arquivos `.log` e `.metrics.json` das duas estão preservados.
+Ambas continuam com `seq=0`, portanto `frames_lost: 0` e jitter dependente da
+sequência não são gates confiáveis. Ambas também terminaram com launcher exit 8
+e `Failed to drop drm master state ... os error 22`.
+
+O aceite visual não transforma esses resultados em GO. As falhas de clientes,
+commit→present, drag offset, sequência DRM e encerramento permanecem abertas.
+Evidência do relato humano: `physical-60s-acceptance-20261211.txt`.
 
 ## Entrega
 
@@ -263,19 +292,13 @@ pendências separadas. **M4 permanece NÃO GO.**
   saída automática e atalhos de emergência. Ambos os launchers preservam `HOME`,
   `XCURSOR_*` e caminhos XDG para root carregar o mesmo tema do usuário.
 
-## Comando para o dono
+## Próximo passo
 
-O aceite visual curto já foi obtido. Para a medição física de 60 s, executada
-pelo dono e nunca autonomamente pelo agente:
-
-```bash
-SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh
-```
-
-Durante a janela, fazer arrastes pela titlebar e gerar commits de cliente. Ao
-final, devolver o log e o JSON. Se o GNOME ficar lento, travar ou exigir
-reinício, reprovar e parar. O exit 8 no encerramento deve ser preservado no
-relato, mesmo quando o JSON for válido.
+O aceite das duas medições de 60 s já foi registrado. Não repetir TTY agora: o
+agente deve primeiro isolar e corrigir a abertura de Electron, Chrome e
+SuperTuxKart, com diagnóstico por logs/protocolo e testes reproduzíveis. Testes
+físicos continuam sendo executados somente pelo dono. Commit→present, drag
+offset, `seq=0` e exit 8 continuam pendências independentes.
 
 ## Gates automatizados da correção — 2026-12-11
 
@@ -344,20 +367,21 @@ físicos posteriores estão registrados nas seções acima.
   validado como ELF, e o launcher agora rejeita binário não-ELF.
 - Falhas relatadas na primeira rodada: GNOME trava ao voltar da VT (`OQ-7`) e
   ordem dos monitores alterada na tela de login do GDM. O retorno responsivo ao
-  GNOME foi aprovado na rodada das 03:43; a ordem dos monitores continua sem
-  confirmação explícita. **O roteiro curto da candidata de arraste já foi
-  aprovado; o próximo teste físico é a medição de 60 s executada pelo dono.**
+  GNOME foi aprovado na rodada das 03:43. As runs de 60 s posteriores também
+  receberam aceite da ordem dos monitores e do retorno. **O próximo trabalho é
+  corrigir Electron/Chrome/SuperTuxKart antes de pedir outro reteste físico.**
 
 ## Pendências obrigatórias antes de GO
 
-1. Executar a medição física de 60 s com arrastes e commits; obter amostras de
-   drag offset e commit→present p95 ≤ 16,67 ms. O aceite visual do arraste já
-   foi obtido e não precisa ser refeito antes dessa medição.
-2. Preservar os aceites de orientação, input, cursor, áudio, arraste e retorno
-   ao GNOME; confirmar explicitamente a ordem dos monitores. Se houver
-   regressão, reprovar e parar.
-3. Tornar a sequência DRM válida/invalidada explicitamente antes de usar
+1. Diagnosticar e corrigir a abertura de Electron, Chrome e SuperTuxKart, com
+   evidência real dos clientes; não apresentar nested ou mock como aceite DRM.
+2. Diagnosticar as medições `130003`/`130128`: commit→present p95 ficou em
+   ~33 ms nas duas; drag offset p95 foi 42,678 px na primeira e não foi medido
+   na segunda. Obter commit→present p95 ≤ 16,67 ms e offset dentro do gate.
+3. Preservar os aceites de orientação, input, cursor, áudio, arraste, ordem dos
+   monitores e retorno ao GNOME. Se houver regressão, reprovar e parar.
+4. Tornar a sequência DRM válida/invalidada explicitamente antes de usar
    `frames_lost` e o jitter dependente dela como gates; `seq=0` não pode gerar
    zero perdas por implementação.
-4. Obter encerramento sem exit 8/`drm master ... os error 22` e revisar resize,
+5. Obter encerramento sem exit 8/`drm master ... os error 22` e revisar resize,
    titlebar, CSD/SSD e reinício no relato manual.

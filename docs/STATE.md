@@ -1,11 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: arraste APROVADO visualmente em TTY; aguardando medição física de 60 s, sequência DRM confiável e encerramento limpo — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23 (M4: duas execuções de 60 s APROVADAS visualmente; Electron/Chrome/SuperTuxKart não abrem; gates quantitativos e encerramento pendentes — NÃO GO)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — BLOQUEADO POR GATES QUANTITATIVOS E
-ENCERRAMENTO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — CORRIGIR ABERTURA DE CLIENTES
+ELECTRON/CHROME/SUPERTUXKART; GATES QUANTITATIVOS E ENCERRAMENTO SEGUEM
+ABERTOS. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -46,9 +47,15 @@ Candidata de sincronização do arraste:
    `drag-visual-acceptance-20261211.txt`. As três execuções confirmam o hash e
    page flips nas duas saídas, mas têm `sample_counts.drag_offset=0` e repetem
    `seq=0` e launcher exit 8. A ordem dos monitores não foi confirmada.
-6. **Próximo roteiro**: o dono executa `SHELLKIT_SECONDS=60
-   ./tools/test-tty-quick.sh`, com arrastes e commits, para medir drag offset e
-   commit→present. O aceite visual não precisa ser refeito antes dessa medição.
+6. **Duas medições físicas de 60 s com aceite visual**: `130003` teve 234
+   amostras de drag, offset p95 42,678 px e commit→present p95 33,769/33,761 ms;
+   `130128` não coletou drag e teve commit→present p95 32,894/32,925 ms. Ambas
+   passaram input→present, mas reprovaram commit→present e repetiram `seq=0` e
+   exit 8. O dono aprovou ambas visualmente, inclusive ordem dos monitores e
+   retorno ao GNOME (`physical-60s-acceptance-20261211.txt`).
+7. **Falha funcional relatada pelo dono**: aplicativos Electron e Chrome não
+   abrem, nem SuperTuxKart. Esta é a próxima correção; ainda sem diagnóstico ou
+   veredito. Não atribuir causa antes de isolar logs e protocolo do cliente.
 
 Diagnóstico completo, Domicile, resultados brutos e pendências:
 `docs/evidence/M4/REPORT.md`.
@@ -76,6 +83,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 60 s: ACEITE VISUAL DAS DUAS RUNS; CLIENTES E MÉTRICAS PENDENTES
+  (2026-12-11, sessão 23):** o dono aprovou `tty-20261211-130003` e `130128`,
+  inclusive ordem dos monitores e retorno ao GNOME. O único problema funcional
+  relatado foi Electron/Chrome/SuperTuxKart não abrirem. Input→present passou;
+  commit→present reprovou nas duas. `130003` teve drag offset p95 42,678 px
+  (n=234); `130128` não coletou drag. `seq=0` e exit 8 persistem. Evidência:
+  logs/JSON das duas runs e `physical-60s-acceptance-20261211.txt`. **M4 NÃO GO.**
 - **M4 ARRASTE: REGRESSÃO VERMELHA→VERDE E ACEITE VISUAL TTY (2026-12-11, sessão
   23):** a execução física anterior foi aceita para orientação/input/cursor/
   áudio/retorno ao GNOME, mas reprovou commit→present e offset de arraste. A
@@ -185,11 +199,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 arraste/commit→present/encerramento:** o arraste da candidata foi
-  aprovado visualmente em TTY, mas isso não fecha o marco. A medição física
-  anterior reprovou commit→present p95 e drag offset; os retestes curtos não
-  coletaram drag offset e tiveram poucas amostras de commit. `seq=0` invalida o
-  gate de perdas e o launcher repetiu exit 8 no drop do DRM master.
+- **M4 Electron/Chrome/SuperTuxKart:** o dono relatou que esses clientes não
+  abrem nas duas execuções de 60 s aprovadas visualmente. Causa ainda NÃO
+  DIAGNOSTICADA; é a correção prioritária após o commit do aceite.
+- **M4 arraste/commit→present/encerramento:** o percurso visual foi aprovado,
+  mas `130003` reprovou drag offset p95 (42,678 px) e commit→present p95
+  (33,769/33,761 ms); `130128` reprovou commit→present (32,894/32,925 ms) e não
+  coletou drag. `seq=0` invalida o gate de perdas e ambas repetiram exit 8 no
+  drop do DRM master.
 - **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
@@ -201,18 +218,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** Pedir ao dono somente
-   `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` com o binário SHA-256
-   `11c0ee31…a790`.
-1. Durante a janela de 60 s, fazer arrastes lentos/rápidos pela titlebar,
-   inclusive entre monitores, e gerar commits de cliente. Preservar os aceites
-   visuais, confirmar explicitamente a ordem dos monitores e o retorno ao GNOME;
-   preencher `docs/M4/CHECKLIST.md`. Se houver regressão, parar.
-2. Exigir amostras de drag offset, commit→present p95 ≤ 16,67 ms e offset dentro
-   do gate; não declarar M4 GO com os números Nested nem com o aceite visual.
-3. Antes de usar perdas/jitter como gate, tratar sequência DRM zero como
-   indisponível em vez de delta 1 e repetir a medição; investigar separadamente
-   o exit 8/`drm master ... os error 22` no encerramento.
+0. **Não executar teste TTY autonomamente.** O aceite das runs `130003` e
+   `130128` já foi registrado e commitado antes de alterar código de clientes.
+1. Diagnosticar por que Electron, Chrome e SuperTuxKart não abrem: localizar os
+   launches e erros nos logs físicos, identificar a versão dos protocolos e a
+   rota de ativação no compositor e reproduzir isoladamente em nested quando
+   possível. Não chutar API nem atribuir causa sem evidência.
+2. Implementar a menor correção no mecanismo Rust, com teste/comando de
+   verificação e evidência bruta; manter política na web e restrições
+   zero-copy/no-readback. Depois pedir reteste físico ao dono.
+3. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
+   `seq=0` e exit 8; o aceite visual não fecha esses gates.
 4. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER.
 

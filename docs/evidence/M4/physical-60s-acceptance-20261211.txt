@@ -1,0 +1,46 @@
+M4 — retorno humano após as medições físicas de 60 s
+Data: 2026-12-11, após tty-20261211-130003 e tty-20261211-130128
+
+Relato literal do dono: "sim. Tudo ok"
+
+Contexto do pedido que recebeu esse retorno:
+- executar SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh;
+- arrastar janelas lenta e rapidamente, inclusive entre monitores;
+- interagir com cliente para gerar commits;
+- confirmar a ordem dos monitores e o retorno responsivo ao GNOME.
+
+Escopo registrado:
+- aceite visual geral do percurso executado;
+- ordem dos monitores APROVADA;
+- retorno responsivo ao GNOME APROVADO;
+- nenhuma inferência sobre resize, CSD/SSD ou atalhos não relatados
+  individualmente.
+
+Resultados dos arquivos, que não são substituídos pelo aceite visual:
+- tty-20261211-130003: duration_s=60.025833393, hash 11c0ee31...a790;
+  234 amostras de drag no output 0; drag offset p95=42.677994041894166 px;
+  commit->present p95=33.769034/33.760631 ms; input->present p95
+  35.058162/35.039787 ms; launcher exit 8.
+- tty-20261211-130128: duration_s=60.006886023, hash 11c0ee31...a790;
+  sample_counts.drag_offset=0; commit->present p95
+  32.893565/32.925363 ms; input->present p95 37.610379/38.299909 ms;
+  launcher exit 8.
+- ambos: page flips seq=0; perdas/jitter dependentes da sequência não
+  confiáveis; Failed to drop drm master state ... os error 22.
+
+Complemento literal do dono: "ambas ocorreram tudo bem, unico problema que
+aconteceu foi que aplicacoes electron e chrome nao abrem ainda, nem o
+supertux cart."
+
+Escopo do complemento:
+- as DUAS execuções de 60 s têm aceite visual do percurso realizado;
+- Electron e Chrome NÃO ABREM;
+- SuperTuxKart NÃO ABRE;
+- essas falhas passam a ser a próxima tarefa de correção, após o commit do
+  aceite e das evidências;
+- o retorno humano não altera os valores quantitativos nem converte exit 8 em
+  encerramento limpo.
+
+Veredito: aceites visuais das duas execuções APROVADOS, EXCETO abertura de
+Electron/Chrome/SuperTuxKart; gates quantitativos REPROVADOS ou sem amostras;
+M4 continua NÃO GO.

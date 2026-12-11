@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: orientação/input/cursor/áudio, retorno ao GNOME e arraste da candidata aprovados visualmente no TTY. Medição física anterior de arraste/commit→present reprovada; nova medição de 60 s, `seq=0`, perdas/jitter e exit 8 no encerramento pendentes | 2026-12-11 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: duas execuções de 60 s aprovadas visualmente, inclusive ordem dos monitores e retorno ao GNOME; Electron/Chrome/SuperTuxKart não abrem. Commit→present e drag offset reprovados; `seq=0`, perdas/jitter e exit 8 pendentes | 2026-12-11 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
