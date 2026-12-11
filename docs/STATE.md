@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23c (M4: nested PERFEITO com GPU — feedback dmabuf v4 funcionou (RTX 3060, dmabuf-imported); lag na TTY diagnosticado: o cliente (setpriv→Daniel) perde o ACL do render node quando a sessão do TTY (root) fica ativa — correção: compositor concede/revoga ACL (setfacl) e deriva o render node do DRM sem depender de consulta EGL; reteste físico pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23d (M4: TTY com GPU confirmada pelo dono ("agora está com gpu"); novo diagnóstico: interação só em maximizado, cursor desalinhado (maozinha) e "fechamento sozinho" do jogo = roteamento de ponteiro caindo na WebView quando o buffer do cliente ≠ rect (espaço superfície vs layout no hit-test) — correção: hit-test por tamanho de superfície + mapeamento escalado + cursor por rota; reteste físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,35 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 HIT-TEST POR SUPERFÍCIE + CURSOR POR ROTA (2026-12-11, sessão 23d):**
+  com a GPU do cliente confirmada ("agora está com gpu"), o dono relatou:
+  interação impossível em janela normal (só maximizado), clique/hover caindo
+  em outro lugar e cursor de mãozinha; o jogo "fechou sozinho" duas vezes.
+  **Causa raiz única** (`tty-20261211-181353/181535/181638.log`): o hit-test
+  comparava o local no **espaço da superfície** (matriz da web, buffer do
+  cliente) contra `window.rect` (**espaço do layout**) — o STK não
+  redimensiona em janela normal (buffer 1280×763 vs rect 480×320), o local
+  estoura o rect e o ponteiro cai na **WebView** (mãozinha, hover/cliques no
+  chrome); maximizado funciona porque o cliente redimensiona (1920×1043 ≈
+  rect). O "fechamento sozinho" era clique mal roteado no fechar da web
+  (`windows.close id=w1 send_close=true` → `toplevel-destroyed`).
+  Correção (princípio domicile ELEMENTS.md: hit-test no espaço da página,
+  transform cadeia página→elemento→superfície é do compositor):
+  (1) `InputRouter::set_surface_size` alimentado do import
+  (`publish_frames`); (2) `hit_test`/`client_local` verificam o local contra
+  o **tamanho da superfície** (fallback: área do cliente — semântica
+  anterior); (3) sem placement, mapeamento com escala superfície/área
+  (cliente que não redimensiona recebe o local no espaço que renderiza);
+  (4) `route_to_grabbed` unificado sem rejeição de bounds (grab pode sair da
+  superfície); (5) cursor por rota: cliente → seta padrão, web → cursor da
+  página (`pointer_over_client` em `sync_cursor` + present DRM). Sem
+  mudança no pacing de configure nem no caminho zero-copy. Matemática do
+  Smithay verificada (pointer.rs:85, ledger 2026-12-11): surface-local =
+  global − foco → `focus_offset` por evento vale com escala. Gates: 15+32
+  testes, Clippy (web --lib + shellkitd --all-targets; examples congelados
+  P1 fora do gate), fmt, api-check 304/0, no-readback estático. Binário:
+  `ac2ec60c57dea7326b1b6d5ff53920cc897c50312fa3e03e84f9c50e09e07383`.
+  **Reteste físico pendente; M4 NÃO GO.**
 - **M4 TTY: RENDER NODE ACL + FEEDBACK DMABUF ROBUSTO (2026-12-11, sessão 23c):**
   nested aceito pelo dono como "perfeito" com o binário `a72d7dcf…` (jogo na
   RTX 3060, `OpenGL renderer: NVIDIA…`, `dmabuf-imported` — logs
@@ -271,22 +300,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** O dono executa o reteste físico
-   com o binário `7468796b…4934` via `./tools/test-tty-quick.sh` (o caminho
-   aceito, como usuário Daniel): conferir no log `[m4] render node ACL
-   concedido`, `[p1] dmabuf global v4 device=… formats=…`, o renderer do jogo
-   (≠ llvmpipe) e `dmabuf-imported` na session; no nested, continuar "perfeito".
-1. Se a session ainda cair em llvmpipe: coletar o novo log de feedback/ACL e o
-   stdout.log do jogo; só então investigar `bind_wl_display`
-   (EGL_WL_bind_wayland_display, anvil winit.rs:187) ou o caminho de
-   produção com sessão logind do próprio usuário (compositor sem root),
-   registrando em OPEN-QUESTIONS antes de decidir.
+   com o binário `ac2ec60c…07383` via `./tools/test-tty-quick.sh`: interagir
+   com um programa em **janela normal** (hover/clique no lugar certo, sem
+   mãozinha, sem fechar sem querer) e maximizado (regressão); no nested,
+   continuar perfeito.
+1. Se a interação em janela normal ainda falhar: coletar o log
+   (`ponteiro-cliente local=` vs rect/imported size) e o placement_stats;
+   só então investigar a matriz enviada pela web (surface_placements) ou o
+   configure com tamanho da área do cliente (rect − titlebar), registrando
+   em OPEN-QUESTIONS antes de decidir.
 2. Retomar separadamente commit→present (~33 ms), drag offset (42,678 px),
    `seq=0` e exit 8; o aceite visual não fecha esses gates. O runtime do
    no-readback também precisa rodar para o binário novo.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
    (seções 2026-12-11: feedback dmabuf v4, EGLDevice, DrmNode::dev_id,
-   dev_path_with_type, setfacl, rdev).
+   dev_path_with_type, setfacl, rdev, PointerHandle::motion com foco-origem).
 
 ## Decisões tomadas
 

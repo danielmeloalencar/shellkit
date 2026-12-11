@@ -53,10 +53,6 @@ impl LogicalRect {
             && point.x < self.x + self.width
             && point.y < self.y + self.height
     }
-
-    fn local(self, point: OutputPoint) -> OutputPoint {
-        OutputPoint::new(point.x - self.x, point.y - self.y)
-    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -155,6 +151,11 @@ pub struct InputRouter {
     /// Altura do chrome da web, medida pela página; a área abaixo dela é do cliente.
     titlebar_heights: HashMap<String, f64>,
     placements: HashMap<String, SurfacePlacement>,
+    /// Tamanho da superfície (buffer) de cada cliente, em px, informado pelo
+    /// shellkitd do import. O hit-test compara o local (espaço da superfície)
+    /// contra este tamanho: o rect do layout e o buffer diferem quando o
+    /// cliente não redimensiona (ex.: jogos de resolução fixa).
+    surface_sizes: HashMap<String, (f64, f64)>,
     current_frame: u64,
     focused_client: Option<String>,
     webview_focused: bool,
@@ -170,6 +171,7 @@ impl Default for InputRouter {
             windows: Vec::new(),
             titlebar_heights: HashMap::new(),
             placements: HashMap::new(),
+            surface_sizes: HashMap::new(),
             current_frame: 0,
             focused_client: None,
             webview_focused: true,
@@ -268,6 +270,8 @@ impl InputRouter {
         windows.retain(|window| window.rect.is_valid());
         windows.sort_by_key(|a| std::cmp::Reverse(a.z_index));
         self.windows = windows;
+        self.surface_sizes
+            .retain(|id, _| self.windows.iter().any(|window| &window.id == id));
         if self
             .focused_client
             .as_ref()
@@ -290,6 +294,19 @@ impl InputRouter {
 
     pub fn clear_titlebar_height(&mut self, id: &str) {
         self.titlebar_heights.remove(id);
+    }
+
+    /// Tamanho da superfície (buffer) do cliente, do import do compositor.
+    /// Define o espaço que o hit-test considera "dentro do cliente".
+    pub fn set_surface_size(&mut self, id: &str, width: f64, height: f64) -> Result<(), String> {
+        if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
+            return Err("tamanho de superfície inválido".to_string());
+        }
+        if !self.windows.iter().any(|window| window.id == id) {
+            return Err("janela desconhecida".to_string());
+        }
+        self.surface_sizes.insert(id.to_string(), (width, height));
+        Ok(())
     }
 
     pub fn set_geometry(&mut self, id: &str, rect: LogicalRect) -> Result<(), String> {
@@ -368,43 +385,94 @@ impl InputRouter {
         self.placement_stats
     }
 
+    /// Local do ponteiro no espaço da superfície do cliente, sem rejeitar
+    /// pontos fora (o grab pode sair da superfície, semântica Wayland).
+    ///
+    /// Com placement, a matriz invertida da web manda (único caminho para o
+    /// hit-test transformado); sem placement, a geometria do modelo com a
+    /// escala superfície/área do cliente — o buffer é desenhado na área abaixo
+    /// do chrome e um cliente que não redimensiona (buffer ≠ área) recebe o
+    /// local no espaço que ele realmente renderiza.
+    fn client_local_unclamped(&self, window: &LogicalWindow, output: OutputPoint) -> OutputPoint {
+        let chrome = self
+            .titlebar_heights
+            .get(&window.id)
+            .copied()
+            .unwrap_or(0.0);
+        if let Some(placement) = self.placements.get(&window.id) {
+            debug_assert!(!placement.visual_only);
+            debug_assert!(placement.frame_id + 2 >= self.current_frame);
+            let m = placement.output_to_local;
+            return OutputPoint::new(
+                m[0] * output.x + m[2] * output.y + m[4],
+                m[1] * output.x + m[3] * output.y + m[5],
+            );
+        }
+        let area_w = window.rect.width;
+        let area_h = (window.rect.height - chrome).max(1.0);
+        let (surface_w, surface_h) = self
+            .surface_sizes
+            .get(&window.id)
+            .copied()
+            .unwrap_or((area_w, area_h));
+        OutputPoint::new(
+            (output.x - window.rect.x) * surface_w / area_w,
+            (output.y - window.rect.y - chrome) * surface_h / area_h,
+        )
+    }
+
+    /// `local` cai dentro da superfície — tamanho real do buffer; sem dado de
+    /// import, a área do cliente (semântica anterior, clientes redimensionados).
+    fn local_on_surface(
+        &self,
+        id: &str,
+        local: OutputPoint,
+        fallback_area: (f64, f64),
+    ) -> Option<OutputPoint> {
+        let (width, height) = self.surface_sizes.get(id).copied().unwrap_or(fallback_area);
+        (local.x >= 0.0 && local.y >= 0.0 && local.x < width && local.y < height).then_some(local)
+    }
+
+    /// Rota de um ponto para a área do cliente de `window`; `None` quando o
+    /// ponto está fora da superfície (titlebar, borda ou outra janela).
+    fn client_local(&self, window: &LogicalWindow, output: OutputPoint) -> Option<OutputPoint> {
+        let chrome = self
+            .titlebar_heights
+            .get(&window.id)
+            .copied()
+            .unwrap_or(0.0);
+        if !self.placements.contains_key(&window.id)
+            && (!window.rect.contains(output) || output.y < window.rect.y + chrome)
+        {
+            return None;
+        }
+        let local = self.client_local_unclamped(window, output);
+        let fallback_area = (window.rect.width, (window.rect.height - chrome).max(1.0));
+        self.local_on_surface(&window.id, local, fallback_area)
+    }
+
     fn hit_test(&self, output: OutputPoint) -> PointerRoute {
         for window in &self.windows {
-            if let Some(placement) = self.placements.get(&window.id) {
-                debug_assert!(!placement.visual_only);
-                debug_assert!(placement.frame_id + 2 >= self.current_frame);
-                let m = placement.output_to_local;
-                let local = OutputPoint::new(
-                    m[0] * output.x + m[2] * output.y + m[4],
-                    m[1] * output.x + m[3] * output.y + m[5],
-                );
-                if local.x >= 0.0
-                    && local.y >= 0.0
-                    && local.x < window.rect.width
-                    && local.y < window.rect.height
-                {
-                    return PointerRoute::Client {
-                        window_id: window.id.clone(),
-                        local,
-                        focus_offset: OutputPoint::new(output.x - local.x, output.y - local.y),
-                    };
-                }
-            } else if window.rect.contains(output) {
+            // Sem placement, a faixa do chrome é da web (decisão imediata;
+            // janelas abaixo não herdam o ponto).
+            if !self.placements.contains_key(&window.id) {
                 let chrome = self
                     .titlebar_heights
                     .get(&window.id)
                     .copied()
                     .unwrap_or(0.0);
-                if output.y < window.rect.y + chrome {
+                if window.rect.contains(output) && output.y < window.rect.y + chrome {
                     return PointerRoute::WebView { output };
                 }
-                let local = window.rect.local(output);
-                return PointerRoute::Client {
-                    window_id: window.id.clone(),
-                    local,
-                    focus_offset: OutputPoint::new(window.rect.x, window.rect.y),
-                };
             }
+            let Some(local) = self.client_local(window, output) else {
+                continue;
+            };
+            return PointerRoute::Client {
+                window_id: window.id.clone(),
+                local,
+                focus_offset: OutputPoint::new(output.x - local.x, output.y - local.y),
+            };
         }
         PointerRoute::WebView { output }
     }
@@ -454,7 +522,8 @@ impl InputRouter {
             PointerRoute::WebView { .. } => PointerRoute::WebView { output },
             PointerRoute::Client { window_id, .. } => {
                 // Durante o grab o alvo não muda, mas as coordenadas continuam
-                // acompanhando a geometria/placement atual daquela mesma janela.
+                // acompanhando a geometria/placement atual daquela mesma janela
+                // (sem rejeição de bounds: o grab pode sair da superfície).
                 match self.hit_test(output) {
                     PointerRoute::Client {
                         window_id: hit_id,
@@ -467,26 +536,14 @@ impl InputRouter {
                     },
                     _ => {
                         if let Some(window) = self.windows.iter().find(|w| w.id == window_id) {
-                            if let Some(placement) = self.placements.get(&window_id) {
-                                let m = placement.output_to_local;
-                                let local = OutputPoint::new(
-                                    m[0] * output.x + m[2] * output.y + m[4],
-                                    m[1] * output.x + m[3] * output.y + m[5],
-                                );
-                                PointerRoute::Client {
-                                    window_id,
-                                    local,
-                                    focus_offset: OutputPoint::new(
-                                        output.x - local.x,
-                                        output.y - local.y,
-                                    ),
-                                }
-                            } else {
-                                PointerRoute::Client {
-                                    window_id,
-                                    local: window.rect.local(output),
-                                    focus_offset: OutputPoint::new(window.rect.x, window.rect.y),
-                                }
+                            let local = self.client_local_unclamped(window, output);
+                            PointerRoute::Client {
+                                window_id,
+                                local,
+                                focus_offset: OutputPoint::new(
+                                    output.x - local.x,
+                                    output.y - local.y,
+                                ),
                             }
                         } else {
                             PointerRoute::WebView { output }
@@ -702,5 +759,105 @@ mod tests {
         assert!(router
             .compile_shortcuts(&[(Shortcut::new(18, emergency), GlobalAction::Workspace(1),)])
             .is_err());
+    }
+
+    #[test]
+    fn tamanho_de_superficie_invalido_ou_janela_desconhecida_e_rejeitado() {
+        let mut router = router();
+        assert!(router.set_surface_size("client", 0.0, 100.0).is_err());
+        assert!(router.set_surface_size("client", f64::NAN, 100.0).is_err());
+        assert!(router.set_surface_size("outra", 100.0, 100.0).is_err());
+        assert!(router.set_surface_size("client", 100.0, 100.0).is_ok());
+        router.set_windows(vec![]);
+        assert!(router.surface_sizes.is_empty());
+    }
+
+    #[test]
+    fn superficie_igual_a_area_mantem_o_comportamento_anterior() {
+        let mut router = router();
+        router.set_surface_size("client", 480.0, 320.0).unwrap();
+        let PointerRoute::Client {
+            local,
+            focus_offset,
+            ..
+        } = router.pointer_motion(OutputPoint::new(280.0, 220.0))
+        else {
+            panic!("o centro do cliente deve rotear ao cliente");
+        };
+        assert_eq!(local, OutputPoint::new(240.0, 160.0));
+        assert_eq!(focus_offset, OutputPoint::new(40.0, 60.0));
+    }
+
+    #[test]
+    fn cliente_que_nao_redimensiona_recebe_local_escalado() {
+        let mut router = router();
+        router.set_surface_size("client", 1280.0, 640.0).unwrap();
+        let PointerRoute::Client { local, .. } =
+            router.pointer_motion(OutputPoint::new(280.0, 220.0))
+        else {
+            panic!("o centro do cliente deve rotear ao cliente");
+        };
+        // Área 480x320 → superfície 1280x640: escala 2 na direção de cada eixo.
+        assert_eq!(local, OutputPoint::new(640.0, 320.0));
+        // Origem do buffer no topo-esquerdo da área do cliente.
+        let PointerRoute::Client { local, .. } =
+            router.pointer_motion(OutputPoint::new(40.0, 60.0))
+        else {
+            panic!("o topo-esquerdo da área deve rotear ao cliente");
+        };
+        assert_eq!(local, OutputPoint::new(0.0, 0.0));
+    }
+
+    #[test]
+    fn titlebar_da_web_e_fora_do_rect_nao_vao_ao_cliente_escalado() {
+        let mut router = router();
+        router.set_titlebar_height("client", 30.0).unwrap();
+        router.set_surface_size("client", 1280.0, 580.0).unwrap();
+        // y=70 < 60+30: faixa do chrome é da web.
+        assert!(matches!(
+            router.pointer_motion(OutputPoint::new(100.0, 70.0)),
+            PointerRoute::WebView { .. }
+        ));
+        // Fora do rect.
+        assert!(matches!(
+            router.pointer_motion(OutputPoint::new(30.0, 200.0)),
+            PointerRoute::WebView { .. }
+        ));
+        let PointerRoute::Client { local, .. } =
+            router.pointer_motion(OutputPoint::new(40.0, 90.0))
+        else {
+            panic!("o topo da área do cliente deve rotear ao cliente");
+        };
+        assert_eq!(local, OutputPoint::new(0.0, 0.0));
+    }
+
+    #[test]
+    fn placement_escalado_bate_pelo_tamanho_da_superficie() {
+        let mut router = router();
+        router.begin_frame(5);
+        router.set_surface_size("client", 1280.0, 640.0).unwrap();
+        // A web mapeia a superfície 1280x640 no rect (40,60,480,320).
+        let sx = 1280.0 / 480.0;
+        let sy = 640.0 / 320.0;
+        router
+            .surface_placements(SurfacePlacement {
+                window_id: "client".into(),
+                visual_only: false,
+                frame_id: 5,
+                output_to_local: [sx, 0.0, 0.0, sy, -40.0 * sx, -60.0 * sy],
+            })
+            .unwrap();
+        let PointerRoute::Client { local, .. } =
+            router.pointer_motion(OutputPoint::new(280.0, 220.0))
+        else {
+            panic!("o centro deve rotear ao cliente");
+        };
+        assert_eq!(local, OutputPoint::new(640.0, 320.0));
+        // Ponto que a matriz leva fora da superfície (acima do elemento) é
+        // da web, não do cliente.
+        assert!(matches!(
+            router.pointer_motion(OutputPoint::new(100.0, 20.0)),
+            PointerRoute::WebView { .. }
+        ));
     }
 }

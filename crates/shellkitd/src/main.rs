@@ -567,6 +567,8 @@ struct Shell {
     repeat_next: Instant,
     last_pointer: Option<OutputPoint>,
     pending_pointer: Option<OutputPoint>,
+    /// Último alvo do ponteiro: cliente (seta padrão) ou web (cursor da página).
+    pointer_over_client: bool,
     interactive_grab: Option<InteractiveGrab>,
     // Somente a prova A/B liga o comportamento legado de configurar x/y.
     legacy_move_configure: bool,
@@ -1015,6 +1017,11 @@ impl Shell {
     }
 
     fn dispatch_pointer(&mut self, route: PointerRoute, output: OutputPoint, button: Option<bool>) {
+        // O ícone do cursor segue o alvo: sobre o cliente, seta padrão (o
+        // cliente ainda não publica cursor — M5); sobre a web, o da página.
+        // Sem isso o último ícone da página (mãozinha do move handle) fica
+        // preso sobre o cliente depois que o roteamento passa a ele.
+        self.pointer_over_client = matches!(route, PointerRoute::Client { .. });
         match route {
             PointerRoute::Client {
                 window_id,
@@ -1100,8 +1107,13 @@ impl Shell {
         };
         backend.window().set_cursor_visible(false);
         let window = backend.window();
-        let Some(icon) = cursor::icon_for_servo(self.delegate.cursor.get()) else {
-            return;
+        let icon = if self.pointer_over_client {
+            cursor_icon::CursorIcon::Default
+        } else {
+            let Some(icon) = cursor::icon_for_servo(self.delegate.cursor.get()) else {
+                return;
+            };
+            icon
         };
         window.set_cursor_visible(true);
         window.set_cursor(icon.into());
@@ -1313,6 +1325,14 @@ impl Shell {
             );
             if let Some((key, image_id, epoch, descriptor)) = publish {
                 self.published_this_frame.push((id.clone(), frame.seq));
+                // O tamanho do buffer importado define o espaço do hit-test do
+                // cliente (buffer ≠ rect quando o cliente não redimensiona).
+                if let Err(err) =
+                    self.router
+                        .set_surface_size(&id, frame.size.0 as f64, frame.size.1 as f64)
+                {
+                    log!("[p1] surface-size-rejeitado id={id} err={err}");
+                }
                 self.servo
                     .paint_proxy()
                     .cross_process_paint_api
@@ -1601,8 +1621,12 @@ impl Shell {
                     .map(|point| (point.x, point.y))
                     .or(Some((100.0, 100.0)))
                     .and_then(|position| {
-                        cursor::icon_for_servo(self.delegate.cursor.get())
-                            .map(|icon| (position, icon))
+                        let icon = if self.pointer_over_client {
+                            cursor_icon::CursorIcon::Default
+                        } else {
+                            cursor::icon_for_servo(self.delegate.cursor.get())?
+                        };
+                        Some((position, icon))
                     });
                 if let Err(err) =
                     backend.present(texture, self.ctx.size(), input_ns, commit_ns, pointer)
@@ -2945,6 +2969,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         repeat_next: Instant::now(),
         last_pointer: None,
         pending_pointer: None,
+        pointer_over_client: false,
         interactive_grab: None,
         legacy_move_configure: false,
         input_serial: 1,
