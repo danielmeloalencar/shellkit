@@ -1,0 +1,51 @@
+    Updating crates.io index
+     Locking 423 packages to highest Rust 1.88 compatible versions
+      Adding criterion v0.5.1 (available: v0.8.2)
+      Adding downcast-rs v1.2.1 (available: v2.0.2)
+      Adding drm v0.14.1 (available: v0.15.0)
+      Adding generator v0.8.11 (available: v0.8.13, requires Rust 1.95)
+      Adding glam v0.33.12 (available: v0.34.3)
+      Adding glow v0.16.0 (available: v0.18.0)
+      Adding libloading v0.8.9 (available: v0.9.1)
+      Adding puffin v0.20.0 (requires Rust 1.92.0)
+      Adding puffin_http v0.13.0 (available: v0.17.0)
+      Adding rand v0.8.8 (available: v0.10.5)
+      Adding renderdoc v0.11.0 (available: v0.12.1)
+      Adding smithay-client-toolkit v0.19.2 (available: v0.21.1)
+      Adding smol_str v0.3.2 (available: v0.3.7, requires Rust 1.89)
+      Adding target-lexicon v0.13.5 (available: v0.13.6)
+      Adding thiserror v1.0.69 (available: v2.0.21)
+      Adding tracy-client v0.18.5 (available: v0.19.1)
+      Adding winit v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-android v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-appkit v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-common v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-core v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-orbital v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-uikit v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-wayland v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-web v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-win32 v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding winit-x11 v0.31.0-beta.4 (available: v0.31.0-beta.5)
+      Adding xkbcommon v0.8.0 (available: v0.9.0)
+   Compiling smithay v0.7.0 (/home/daniel/.cache/shellkit/verify/smithay-m4-cfa1bed0)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.70s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/referecias/smithay/debug/deps/smithay-3c6653b69e00a9a9)
+
+running 1 test
+
+thread 'backend::drm::device::atomic::tests::restore_skips_immutable_properties' (47177) panicked at src/backend/drm/device/atomic.rs:381:9:
+assertion `left == right` failed
+  left: "AtomicModeReq { objects: [61], count_props_per_object: [1], props: [property::Handle(8)], values: [1] }"
+ right: "AtomicModeReq { objects: [], count_props_per_object: [], props: [], values: [] }"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test backend::drm::device::atomic::tests::restore_skips_immutable_properties ... FAILED
+
+failures:
+
+failures:
+    backend::drm::device::atomic::tests::restore_skips_immutable_properties
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 81 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p smithay --lib`

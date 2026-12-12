@@ -214,10 +214,12 @@ Limitações observadas:
   `drm-ioctl-trace-analysis-20261212.md`.
 - `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
   · combina o trace do Smithay (`Previous state`, `Dropping device`, erros) com o
-  trace de ioctls da thread principal. O launcher agora registra o `RUST_LOG`
-  recebido no cabeçalho do log. `bash -n` passou; **coleta combinada após reboot
-  ainda NÃO EXECUTADA**. Contexto:
-  `docs/evidence/M4/drm-rust-log-run-20261212.md`.
+  trace de ioctls da thread principal. O launcher registra o `RUST_LOG` recebido.
+  Coletas validadas nas runs `150434`/`151607`; decodificação e a próxima run com
+  o patch estão em `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
+- `CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo test --manifest-path third_party/smithay/Cargo.toml -p smithay --lib restore_ -- --nocapture`
+  · regressão da restauração atomic sem propriedades imutáveis; 2 testes verdes.
+  Para reexportar a série: `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`.
 - `curl -fsSL https://raw.githubusercontent.com/legionus/kbd/v2.7.1/src/openvt.c | nl -ba | tail -n 65`
   · confirma na tag correspondente ao `openvt` 2.7.1 instalado que exit 8 ocorre no
   retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:

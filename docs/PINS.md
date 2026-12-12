@@ -17,8 +17,9 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 | Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
 |---|---|---|---|---|
 | servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `6dbc35c717385135a91c72ba4a5d889565484018` (G3 época enforced; `996b2481c24` = a–d; `f02d8868fb0` = c) |
+| smithay/smithay | `third_party/smithay` | `shellkit/patches` | `57e69728632a5bff49a1f278d5fc1559e847e57e` | `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` (restauração atômica sem propriedades imutáveis) |
 
-- Série versionada (em ordem):
+- Série versionada do Servo (em ordem):
   `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
   `patches/servo/0002-script-hook-canvas-image-key-to-embedder-external.patch`
   `patches/servo/0003-paint-defer-external-canvas-frames-to-image-epoch.patch`,
@@ -57,6 +58,25 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 - Atualização de pin: rebasear a série sobre o novo SHA, reaplicar, reconfirmar
   o ledger (`tools/api-check.sh --verify-ledger`) e refazer o `cargo check`
   (ADR-0004 item 4; ADR-0010: rebase 100% local, sem upstream).
+
+### Série Smithay — restauração KMS no M4
+
+- Série versionada: `patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch`
+  (SHA-256 `2af1f13550d95cec9aa8cba0a6a28fcf203e6fc8668658d3559897d418a0f651`).
+  O patch filtra propriedades imutáveis somente na restauração atômica; não
+  altera apresentação, scheduling, ordem de teardown ou liberação de master.
+  Medição: `1 file changed, 60 insertions(+), 9 deletions(-)` em Rust.
+- Clone recriável:
+  ```sh
+  git clone --no-hardlinks referecias/smithay third_party/smithay
+  git -C third_party/smithay checkout -b shellkit/patches 57e69728632a5bff49a1f278d5fc1559e847e57e
+  git -C third_party/smithay am /home/daniel/shellkit/patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch
+  ```
+- Exportar a série (diretório de saída absoluto):
+  `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`
+- Integridade: aplicação do patch em clone limpo do pin produziu diff binário
+  com o mesmo SHA-256 da árvore de trabalho (`3a15c711…cd7ab7`); evidência em
+  `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
 
 ## Toolchain
 

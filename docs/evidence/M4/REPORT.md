@@ -1,43 +1,45 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-12 (EINVAL na restauração atomic)
+## Estado atual — 2026-12-12 (restauração atomic corrigida localmente; reteste pendente)
 
-**ORDEM EXPLÍCITA REPROVADA FISICAMENTE; M4 NÃO GO.** Depois de reboot, o dono
-executou `110352` e `110503` consecutivamente com o commit `8e8f9cc` e o binário
-`0dd945b2…55bef`. Ambas contêm o marcador da ordem nova, mas terminam com EINVAL
-em `Failed to restore previous state`, EINVAL no drop-master e exit 8. A primeira
-abertura após boot limpo já falha. O sintoma visual das colunas não foi relatado
-nesta rodada e permanece não confirmado, não resolvido.
+**CAUSA DO ATOMIC `EINVAL` CONFIRMADA; PATCH LOCAL PRONTO; M4 NÃO GO.** As runs
+`150434` e `151607` capturaram o request e os ioctls juntos. Ambas têm 20 objetos,
+393 propriedades e 57 ocorrências imutáveis; a primeira é `plane=61`,
+`property=8`, `name=type`, `flags=0xc`, incluindo `DRM_MODE_PROP_IMMUTABLE`.
+A fonte Linux v6.12 rejeita propriedade imutável em
+`drm_property_change_valid_get`, e `drm_atomic_set_property` converte isso em
+`-EINVAL`. O Smithay pinado snapshots todas as propriedades e as reaplicava sem
+filtro no `AtomicDrmDevice::drop`.
 
-A falha mudou de EACCES para EINVAL: a sessão agora sobrevive até o `Drop`, mas o
-commit atomic que reaplica o estado capturado na abertura é rejeitado. Não está
-provado se a causa é uma propriedade/blob inválida ou perda de master. Nenhuma
-outra sequência KMS será adotada por suposição e `pause()` não será reintroduzido
-no shutdown. Evidência bruta e métricas:
-`drm-source-order-physical-retest-20261212.md`.
+A correção `cfa1bed02e7f00797aff27aa24d47f5caee59f3b`, exportada em
+`patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch`,
+adiciona à restauração somente propriedades com `property::Info::mutable()`.
+Não muda snapshot, valores, `ALLOW_MODESET`, apresentação, scheduling, teardown ou
+liberação de master. Regressão red/green cobre imutável excluída e mutável
+preservada. Reaplicação do patch em clone limpo produziu diff idêntico; gates:
+36 testes `shellkitd`, builds normal/dev-screenshot, Clippy escopado, fmt, ledger
+322 ok/0 falhas e no-readback estático+runtime (controle 2, normal 0, 531
+submits). Diagnóstico, comandos e saídas:
+`drm-immutable-restore-fix-20261212.md`.
 
-As duas medições passaram commit→present e input→present do ADR-0017; perdas
-continuam indisponíveis por `seq=0`. Isso preserva os gates de latência, mas não
-altera a reprovação do encerramento.
+O binário físico corrigido tem SHA-256
+`8ad7320b85fb4d1112b3b6058f0f60da78be059a68e5cd920490dd85cc66177c`.
+**Nenhuma TTY foi executada com ele.** O `DROP_MASTER EINVAL` permanece sem causa
+provada e não é tratado por este patch. A run `150434` mostra que exit 0 não é
+teardown limpo: ela retornou 0 com restore e drop-master falhando; `151607`
+repetiu as falhas com exit 8. O gatilho variável do exit 8 e as colunas
+duplicadas continuam sem aceite.
 
-A execução única `125543` com strace confirmou dois commits de limpeza aceitos,
-seguidos do `DRM_IOCTL_MODE_ATOMIC` de restauração (`ALLOW_MODESET`, 20 objetos)
-com EINVAL e `DRM_IOCTL_DROP_MASTER` com EINVAL. São os únicos EINVAL do trace.
-Os arrays de propriedades não foram decodificados e o `SET_MASTER` inicial não foi
-capturado; a causa ainda não pode ser escolhida por suposição. Evidência:
-`drm-ioctl-trace-analysis-20261212.md`.
-
-A run `144257` com o filtro estreito não produziu `Previous state`, mas também
-não tem strace nem registro do filtro recebido; é **inconclusiva**, não sucesso.
-O launcher agora grava `RUST_LOG` e `SHELLKIT_TRACE_IOCTL` no cabeçalho. Para a
-próxima coleta, o dono deve **reiniciar o computador** e executar uma única vez:
+Após reboot, o dono deve executar **uma** vez:
 
 ```bash
 SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
 ```
 
-Preservar o novo `.log`, `.metrics.json` e `.ioctl.strace`; é diagnóstico, não
-aceite nem gate de latência. Evidência: `drm-rust-log-run-20261212.md`.
+Preservar `.log`, `.metrics.json` e `.ioctl.strace`; conferir restore e drop-master
+separadamente e relatar o console/colunas. É diagnóstico, não gate de latência.
+Só depois testar execuções consecutivas ou capturar o `SET_MASTER` inicial se o
+drop ainda falhar. Não reintroduzir `pause()` no shutdown nem alterar scheduling.
 
 ## Histórico anterior
 

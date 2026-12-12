@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23q (M4: **RUN `144257` INCONCLUSIVA; COLETA COMBINADA TRACE+IOCTL PENDENTE**. Após reboot, o alvo `atomic=trace` não produziu `Previous state`, mas também não há erros KMS nem strace; não se pode declarar sucesso ou supressão. O launcher agora registra `RUST_LOG`/trace no cabeçalho. **M4 NÃO GO:** próxima run após reboot com alvo `smithay::backend::drm=trace` + `SHELLKIT_TRACE_IOCTL=1`)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23r (M4: **ATOMIC `EINVAL` DIAGNOSTICADO E CORRIGIDO LOCALMENTE; RETESTE FÍSICO PENDENTE**. As runs `150434`/`151607` provam 57 propriedades imutáveis no request de restauração; o patch Smithay `cfa1bed0` as exclui, com red/green e gates locais verdes. **M4 NÃO GO:** `DROP_MASTER EINVAL`, exit 8 variável e colunas seguem abertos; próxima run única após reboot com o binário `8ad7320b…177c`)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN REPROVADA FISICAMENTE;
-COLETA COMBINADA DE TRACE E IOCTL APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — RESTAURAÇÃO ATOMIC CORRIGIDA LOCALMENTE;
+RETESTE FÍSICO APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 RESTAURAÇÃO ATOMIC: CAUSA CONFIRMADA E PATCH LOCAL PRONTO (2026-12-12,
+  sessão 23r):** as runs combinadas `150434`/`151607` contêm 20 objetos/393
+  propriedades, com 57 ocorrências imutáveis; a primeira é plane 61/property 8
+  (`type`, flags `0xc`). Linux v6.12 rejeita essas escritas com `-EINVAL`. O patch
+  Smithay `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` consulta
+  `property::Info::mutable()` e só adiciona propriedades mutáveis à restauração;
+  snapshot, `ALLOW_MODESET`, ordem de teardown, apresentação e scheduling não
+  mudam. Série exportada e reaplicação íntegra; 60 inserções/9 deleções. Red/green
+  cobre imutável ausente/mutável preservada. Gates: 36 testes `shellkitd`, builds
+  normal/dev-screenshot, Clippy escopado, fmt, ledger 322 ok/0 falhas e no-readback
+  estático+runtime (controle 2, normal 0, 531 submits). Binário:
+  `8ad7320b85fb4d1112b3b6058f0f60da78be059a68e5cd920490dd85cc66177c`.
+  Evidência: `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
+  **Nenhuma TTY com a correção; DROP_MASTER/exit 8/colunas não declarados
+  corrigidos; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: RUN COM `RUST_LOG` INCONCLUSIVA (2026-12-12, sessão
   23q):** após reboot, `144257` não contém `Previous state`, erros KMS ou evento
   de pausa, mas também não tem strace e não registrou o filtro recebido; o exit 8
@@ -535,16 +550,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: capturar request e ioctls juntos.** O dono deve
+1. **Próxima tarefa: validar a restauração corrigida em TTY.** O dono deve
    **reiniciar o computador** e, depois do boot, executar **uma** vez
-   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
-   Preservar o novo `.log`, `.metrics.json` e `.ioctl.strace`; o log deve mostrar
-   `RUST_LOG: smithay::backend::drm=trace`. Essa run é diagnóstico, não aceite
-   nem gate de latência, e pode repetir exit 8. Depois o agente deve localizar a
-   propriedade/estado rejeitado antes de editar o teardown. Não reintroduzir
-   pausa no shutdown nem alterar scheduling.
+   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
+   com o binário `8ad7320b…177c`. Preservar `.log`, `.metrics.json` e
+   `.ioctl.strace`; conferir separadamente restore atomic e DROP_MASTER e relatar
+   retorno ao console/colunas. A run é diagnóstico, não aceite nem gate de
+   latência. Só depois testar execuções consecutivas ou capturar o `SET_MASTER`
+   inicial se o drop ainda falhar. Não reintroduzir pausa no shutdown, suprimir
+   erros nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
-   normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
+   normal 0 e 531 submits em `drm-immutable-restore-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
 4. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
    geometria autoritativa no Rust e gate de commit→present reescopado por
@@ -641,8 +657,9 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 - **S4b/lockfile:** as deps de path do servo no `shellkit-web` (`servo` e
   `net_traits`) precisam vir da **mesma** árvore (`third_party/servo`); misturar
   `referecias/` e `third_party/` gera "package collision in the lockfile"
-  (mesmo nome+versão, paths diferentes). Smithay segue em `referecias/`
-  (workspace distinto, sem colisão).
+  (mesmo nome+versão, paths diferentes). Desde a correção M4, Smithay também usa
+  uma única árvore `third_party/smithay` nos três crates; `referecias/smithay`
+  permanece somente como base limpa do pin e da série.
 - **ADR-0012/orçamento 600:** série final do Servo mede 590/600 linhas
   (`integrity-final-run14.txt`); folga de 10. Estouro em S6/P1/M4 é porta de
   decisão humana, não margem para fork profundo: PARAR com relatório PARCIAL e
