@@ -25,6 +25,8 @@ ORIGINAL_VT=""
 FREE_VT=""
 VT_LAUNCH_PID=""
 CHILD_PID=""
+TRACE_PID=""
+TRACE_IOCTL_FILE=""
 PID_FILE=""
 
 # Descobre o target sem invocar Cargo em runtime. O caminho vem do config
@@ -52,12 +54,21 @@ die() {
 restore_ownership() {
     if [[ ${EUID:-$(id -u)} -eq 0 && -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
         chown "$SUDO_UID:$SUDO_GID" "$LOG_FILE" "$METRICS_FILE" "$PID_FILE" 2>/dev/null || true
+        if [[ -n "$TRACE_IOCTL_FILE" ]]; then
+            chown "$SUDO_UID:$SUDO_GID" "$TRACE_IOCTL_FILE" 2>/dev/null || true
+        fi
     fi
 }
 
 cleanup() {
     local exit_code=$?
     trap - EXIT INT TERM
+
+    if [[ -n "$TRACE_PID" ]] && kill -0 "$TRACE_PID" 2>/dev/null; then
+        kill -INT "$TRACE_PID" 2>/dev/null || true
+        wait "$TRACE_PID" 2>/dev/null || true
+    fi
+    TRACE_PID=""
 
     if [[ -n "$CHILD_PID" ]] && kill -0 "$CHILD_PID" 2>/dev/null; then
         log "Encerrando shellkitd (PID $CHILD_PID)..."
@@ -207,6 +218,11 @@ run_session() {
 
     PID_FILE="/tmp/opencode/shellkitd-tty-$DATE_STAMP-$$.pid"
     mkdir -p "$(dirname "$PID_FILE")"
+    if [[ "${SHELLKIT_TRACE_IOCTL:-0}" == "1" ]]; then
+        command -v strace >/dev/null 2>&1 || die "SHELLKIT_TRACE_IOCTL=1 exige strace instalado."
+        TRACE_IOCTL_FILE="$LOG_DIR/tty-$DATE_STAMP.ioctl.strace"
+        log "Diagnóstico de ioctl da thread principal: $TRACE_IOCTL_FILE"
+    fi
     local -a environment=(
         "XDG_SESSION_TYPE=$XDG_SESSION_TYPE"
         "SHELLKIT_SOCKET=$SHELLKIT_SOCKET"
@@ -235,6 +251,11 @@ run_session() {
     if [[ -s "$PID_FILE" ]]; then
         CHILD_PID="$(cat "$PID_FILE")"
         log "shellkitd PID=$CHILD_PID na VT$FREE_VT"
+        if [[ -n "$TRACE_IOCTL_FILE" ]]; then
+            strace -tt -yy -v -s 256 -e trace=ioctl -o "$TRACE_IOCTL_FILE" -p "$CHILD_PID" >>"$LOG_FILE" 2>&1 &
+            TRACE_PID=$!
+            log "strace PID=$TRACE_PID acoplado somente à thread principal do shellkitd"
+        fi
     else
         warn "PID do shellkitd não foi publicado; openvt ainda será aguardado e a VT será restaurada."
     fi
@@ -243,6 +264,14 @@ run_session() {
     local exit_code=$?
     VT_LAUNCH_PID=""
     CHILD_PID=""
+    if [[ -n "$TRACE_PID" ]]; then
+        wait "$TRACE_PID"
+        local trace_exit_code=$?
+        TRACE_PID=""
+        if [[ $trace_exit_code -ne 0 ]]; then
+            warn "strace finalizou com código $trace_exit_code; o trace pode estar incompleto."
+        fi
+    fi
     log "shellkitd/openvt finalizado com código $exit_code"
     extract_metrics || true
     return "$exit_code"

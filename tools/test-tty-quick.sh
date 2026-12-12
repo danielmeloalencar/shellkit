@@ -5,6 +5,10 @@
 #   ./tools/test-tty-quick.sh
 #   ./tools/test-tty-quick.sh from-scratch
 #   SHELLKIT_SECONDS=10 ./tools/test-tty-quick.sh
+#   SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
+#
+# O modo opcional SHELLKIT_TRACE_IOCTL=1 grava os ioctls da thread principal
+# em docs/evidence/M4/tty-*.ioctl.strace, sem alterar o binário do compositor.
 #
 # Equivale a:
 #   sudo env SHELLKIT_DEBUG_DRM=1 SHELLKIT_SECONDS=60 \
@@ -25,6 +29,7 @@ if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
         "SHELLKIT_DEBUG_DRM=${SHELLKIT_DEBUG_DRM:-1}" \
         "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-60}" \
         "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \
+        "SHELLKIT_TRACE_IOCTL=${SHELLKIT_TRACE_IOCTL:-0}" \
         "${cursor_environment[@]}" \
         bash "$0" "$@"
 fi
@@ -32,4 +37,5 @@ fi
 export SHELLKIT_DEBUG_DRM="${SHELLKIT_DEBUG_DRM:-1}"
 export SHELLKIT_SECONDS="${SHELLKIT_SECONDS:-60}"
 export SHELLKIT_DRM_TRANSFORM="${SHELLKIT_DRM_TRANSFORM:-0}"
+export SHELLKIT_TRACE_IOCTL="${SHELLKIT_TRACE_IOCTL:-0}"
 exec bash "$SCRIPT_DIR/test-tty.sh" "${1:-minimal}" session

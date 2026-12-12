@@ -18,8 +18,19 @@ no shutdown. Evidência bruta e métricas:
 
 As duas medições passaram commit→present e input→present do ADR-0017; perdas
 continuam indisponíveis por `seq=0`. Isso preserva os gates de latência, mas não
-altera a reprovação do encerramento. O próximo passo é diagnosticar o commit/ioctl
-que retorna EINVAL.
+altera a reprovação do encerramento.
+
+O launcher agora oferece `SHELLKIT_TRACE_IOCTL=1`, que acopla strace somente à
+thread principal sem mudar o binário ou o processo supervisionado pelo `openvt`.
+A sintaxe e as opções foram verificadas localmente; a coleta TTY ainda é **NÃO
+EXECUTADA**. Próxima run diagnóstica (não é aceite nem gate de latência):
+
+```bash
+SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
+```
+
+Preservar o `.log`, `.metrics.json` e `.ioctl.strace` do mesmo timestamp.
+Detalhes: `drm-ioctl-trace-instrumentation-20261212.md`.
 
 ## Histórico anterior
 

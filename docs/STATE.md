@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23n (M4: **ORDEM EXPLÍCITA REPROVADA FISICAMENTE; DIAGNÓSTICO DO EINVAL ATOMIC PENDENTE**. Após reboot, o dono fez duas TTYs consecutivas (`110352`/`110503`) com o binário e marcador corretos; ambas repetiram EINVAL na restauração KMS e no drop-master, além de exit 8. Latência ADR-0017 passou, mas **M4 NÃO GO**. Não reintroduzir `pause()` nem inventar sequência KMS antes de diagnosticar o commit/ioctl que falha)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23o (M4: **TRACE OPCIONAL DE IOCTL PRONTO; COLETA TTY PENDENTE**. Após reboot, `110352`/`110503` reprovaram a ordem explícita com EINVAL na restauração KMS/drop-master e exit 8. O launcher agora pode acoplar `strace` somente à thread principal sem mudar o binário ou o scheduling; `bash -n` e as opções do strace 6.13 passaram. **M4 NÃO GO:** falta a coleta física curta antes de qualquer nova correção)
 
 ## Tarefa atual
 
 **M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN REPROVADA FISICAMENTE;
-DIAGNOSTICAR O EINVAL DO COMMIT ATOMIC É O PRÓXIMO PASSO. NÃO É GO.**
+UMA RUN CURTA COM TRACE DE IOCTL É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: DIAGNÓSTICO DE IOCTL INSTRUMENTADO (2026-12-12, sessão
+  23o):** `SHELLKIT_TRACE_IOCTL=1` no launcher acopla `strace` somente à thread
+  principal após o PID ser publicado, sem trocar o processo supervisionado pelo
+  `openvt`, seguir clientes, mudar o binário ou alterar scheduling. O cleanup
+  desacopla o tracer e devolve a propriedade do arquivo ao usuário. `bash -n` e
+  `git diff --check` passaram; as opções foram executadas com strace 6.13 e
+  `/bin/true` (exit 0). **A coleta TTY é NÃO EXECUTADA e não haverá gate de
+  latência sob tracing.** Evidência e comando:
+  `docs/evidence/M4/drm-ioctl-trace-instrumentation-20261212.md`.
 - **M4 TEARDOWN DRM/KMS: ORDEM DOS NOTIFIERS REPROVADA FISICAMENTE (2026-12-12,
   sessão 23n):** o dono reiniciou o computador antes do par e executou `110352`
   e `110503` consecutivamente com `8e8f9cc`/binário `0dd945b2…55bef`. Ambas têm
@@ -509,12 +518,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: diagnosticar o EINVAL da restauração atomic.** As runs
-   `110352`/`110503` após reboot já reprovaram a ordem `8e8f9cc`; não pedir o
-   mesmo reteste. Identificar o commit/ioctl rejeitado e distinguir estado
-   anterior inválido de perda de master antes de editar o teardown. O sintoma
-   visual das colunas não foi confirmado nessa rodada. Não reintroduzir pausa no
-   shutdown nem alterar scheduling.
+1. **Próxima tarefa: coletar o ioctl que retorna EINVAL.** O dono deve executar
+   **uma** vez `SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
+   e preservar o `.log`, `.metrics.json` e `.ioctl.strace` do mesmo timestamp.
+   Essa run é diagnóstico, não aceite nem gate de latência; pode repetir exit 8.
+   Depois o agente deve identificar o commit rejeitado e distinguir estado
+   anterior inválido de perda de master antes de editar o teardown. Não
+   reintroduzir pausa no shutdown nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
