@@ -687,6 +687,15 @@ impl Shell {
                     self.focus_target(id.as_deref());
                 }
                 WebCommand::Geometry(id, rect) => {
+                    // O Rust já moveu a janela em cada motion do grab; aceitar
+                    // um RPC atrasado da web regrediria a geometria.
+                    if self
+                        .interactive_grab
+                        .as_ref()
+                        .is_some_and(|grab| grab.id == id && grab.kind == InteractiveKind::Move)
+                    {
+                        continue;
+                    }
                     let previous = self.model.get(&id).map(|w| (w.rect, w.maximized));
                     if self.model.set_geometry(&id, rect) {
                         let _ = self.router.set_geometry(&id, rect);
@@ -831,8 +840,44 @@ impl Shell {
                 // WebView antes do pump, para cursor e janela compartilharem
                 // a apresentação.
                 self.pending_pointer = Some(output);
+                // Durante um move interativo o Rust é autoritativo (ADR-0016):
+                // cada motion do host já move a geometria, sem esperar o RPC
+                // `windows.setGeometry` da web (que chega ~12/s e deixa a
+                // janela parada quando o ponteiro sai da titlebar).
+                let move_grab = self
+                    .interactive_grab
+                    .as_ref()
+                    .filter(|grab| grab.kind == InteractiveKind::Move)
+                    .map(|grab| {
+                        (
+                            grab.id.clone(),
+                            grab.pointer_offset_x,
+                            grab.pointer_offset_y,
+                        )
+                    });
+                if let Some((id, offset_x, offset_y)) = move_grab {
+                    let next = self.model.get(&id).map(|window| {
+                        LogicalRect::new(
+                            output.x - offset_x,
+                            output.y - offset_y,
+                            window.rect.width,
+                            window.rect.height,
+                        )
+                    });
+                    if let Some(rect) = next {
+                        if self
+                            .model
+                            .get(&id)
+                            .is_some_and(|w| w.rect.x != rect.x || w.rect.y != rect.y)
+                            && self.model.set_geometry(&id, rect)
+                        {
+                            let _ = self.router.set_geometry(&id, rect);
+                            self.mark_dirty();
+                        }
+                    }
+                }
                 // Erro entre a posição esperada pelo anchor do grab e a
-                // geometria autoritativa efetivamente aplicada pela web.
+                // geometria autoritativa efetivamente aplicada pelo Rust.
                 let drag_sample = self.interactive_grab.as_ref().and_then(|grab| {
                     if grab.kind != InteractiveKind::Move {
                         return None;
@@ -890,8 +935,18 @@ impl Shell {
                     self.compositor.pointer.frame(&mut self.compositor.state);
                     self.compositor.flush();
                     if !pressed {
+                        let ended = self.interactive_grab.take();
                         log!("[p1] grab-interativo-release route={route:?}");
-                        self.interactive_grab = None;
+                        if let Some(grab) = ended {
+                            // A web pode ter perdido o pointermove/capture:
+                            // libera o drag dela mesmo assim (o Rust já
+                            // aplicou a geometria final em cada motion).
+                            let event = self.shell_state.push_event(
+                                "windows.moveEnded",
+                                serde_json::json!({"id": grab.id}),
+                            );
+                            self.pending_events.push(event);
+                        }
                     }
                     return;
                 }

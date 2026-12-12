@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** (gate commit→present ≤ 2 intervalos). Diagnóstico do handoff FECHADO e patch aplicado: pointerId do Servo é 0 (nosso enviamos 1 → `setPointerCapture` silenciosamente não capturava); âncora agora em `GrabStartData::location`, validação do press como no domicile e listener global de pointermove. Gates locais verdes; binário `542cba85…6288`. Reteste físico com titlebar de cliente (gnome-disks) pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** (gate commit→present ≤ 2 intervalos). Handoff: rodada 2 (`222601`) confirmou pointerId 0/captura OK, mas `drag_offset` p95 1198/2646 px — a geometria só mudava no RPC da web (~12/s vs 313 motions/s) e a web perdia o drag em 2 de 4 releases. Correção 2: Rust move a geometria em cada motion do grab (ADR-0016), ignora RPC atrasado e publica `windows.moveEnded`; web segue snapshot. Gates verdes; binário `42a7c898…4293`. Reteste físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -113,6 +113,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   Patch aplicado na decisão humana "patch completo" (mesma sessão): detalhes e
   gates em `docs/M4/HANDOFF-DIAGNOSIS.md`. Binário
   `542cba85805789a5b62263ace2f0daf5f819a91e023880dffb079d1a92fd6288`.
+  Rodada 2 (`tty-20261211-222601`) com o patch: captura restaurada
+  (4 handoffs, 0 rejeições, `pointerId=0`), mas offset p95 1198/2646 px e
+  janela parando em 2 releases — a geometria esperava o RPC da web (~12/s).
+  Correção 2 aplicada (Rust move em cada motion, RPC atrasado ignorado,
+  `windows.moveEnded`); detalhes no mesmo relatório. Binário
+  `42a7c8980727a75bba961142495883724e689b61b041aba976a21bc5d7094293`.
   **Reteste físico pendente.**
 
 - **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
@@ -417,7 +423,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   com o binário `542cba85…6288` via `./tools/test-tty-quick.sh`: abrir
+   com o binário `42a7c898…4293` via `./tools/test-tty-quick.sh`: abrir
    gnome-disks (ou outro GTK CSD) e **arrastar pela titlebar do cliente**,
    inclusive com movimentos rápidos e cruzando a borda da janela. Verificar no
    metrics.json: `drag_offset_px` p95 (alvo ≈ 0 px; antes 765/2487 px),

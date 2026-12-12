@@ -25,7 +25,7 @@ type Drag = {
   start: WindowGeometry;
   latest: WindowGeometry;
   ending: boolean;
-  mode: "transform" | "control";
+  mode: "transform" | "control" | "handoff";
 };
 
 type HandedPress = { id: string; x: number; y: number; pointerId?: number };
@@ -90,7 +90,9 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
 
   useEffect(() => {
     // 0 é o ID do mouse no Servo pinado; o handoff Rust publica esse valor.
-    controllers.set(w.id, (press) => begin(press.x, press.y, press.pointerId ?? 0));
+    // No handoff o Rust move a geometria em cada motion (ADR-0016): a web só
+    // acompanha o snapshot, sem transform próprio nem RPC de posição.
+    controllers.set(w.id, (press) => begin(press.x, press.y, press.pointerId ?? 0, "handoff"));
     return () => {
       if (controllers.get(w.id) !== undefined) controllers.delete(w.id);
     };
@@ -101,6 +103,14 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       const press = payload as HandedPress;
       if (press?.id) controllers.get(press.id)?.(press);
     });
+    const offEnded = shell.onDomain("windows.moveEnded", (payload) => {
+      const ended = payload as { id?: string };
+      if (ended?.id !== w.id) return;
+      stopWindowListeners.current?.();
+      stopWindowListeners.current = null;
+      dragRef.current = null;
+      setDrag(null);
+    });
     const offResize = shell.onDomain("windows.resizeRequest", (payload) => {
       const press = payload as HandedPress;
       const key = `${press?.id}:${press?.x}:${press?.y}:${press?.pointerId}`;
@@ -110,6 +120,7 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     });
     return () => {
       offMove();
+      offEnded();
       offResize();
     };
   }, [shell]);
@@ -130,7 +141,12 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     }
   }, [g.x, g.y, g.width, g.height, drag]);
 
-  function begin(x: number, y: number, pointerId: number) {
+  function begin(
+    x: number,
+    y: number,
+    pointerId: number,
+    explicitMode?: Drag["mode"],
+  ) {
     if (dragRef.current) return;
     const start = { ...geometryRef.current };
     const next: Drag = {
@@ -140,10 +156,12 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       start,
       latest: start,
       ending: false,
-      mode: globalThis.window && "shellkitMoveControl" in globalThis.window &&
+      mode:
+        explicitMode ??
+        (globalThis.window && "shellkitMoveControl" in globalThis.window &&
         (globalThis.window as unknown as { shellkitMoveControl: boolean }).shellkitMoveControl
-        ? "control"
-        : "transform",
+          ? "control"
+          : "transform"),
     };
     dragRef.current = next;
     setDrag(next);
@@ -178,10 +196,14 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       if (frameRef.current) {
         frameRef.current.style.transform = `translate3d(${x - current.startX}px, ${y - current.startY}px, 0)`;
       }
-    } else if (frameRef.current) {
+    } else if (current.mode === "control" && frameRef.current) {
       frameRef.current.style.left = `${latest.x}px`;
       frameRef.current.style.top = `${latest.y}px`;
     }
+
+    // Handoff: o Rust já moveu a geometria neste motion; a web apenas lê o
+    // snapshot. Nem transform local, nem RPC — não há atraso a compensar.
+    if (current.mode === "handoff") return;
 
     // Modelo Rust/HIT: polling leve, uma RPC por frame ao invés de uma por evento.
     // O release sempre commita a posição final imediatamente.
@@ -200,6 +222,12 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     stopWindowListeners.current = null;
     moveTo(x, y);
     const final = nextMoveRect(current.start, x, y, current.startX, current.startY);
+    if (current.mode === "handoff") {
+      // Geometria final já está no modelo Rust; apenas libera o estado web.
+      dragRef.current = null;
+      setDrag(null);
+      return;
+    }
     void setGeometry(w.id, final).catch(() => {});
     current.ending = true;
     if (current.mode === "control") {

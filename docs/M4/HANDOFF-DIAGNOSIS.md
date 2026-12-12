@@ -104,6 +104,38 @@ do lugar".
   `542cba85805789a5b62263ace2f0daf5f819a91e023880dffb079d1a92fd6288`.
   Logs em `docs/evidence/M4/handoff-*.log`. **Reteste físico pendente.**
 
+## Rodada 2 — o pointerId estava certo, o atraso era do RPC
+
+Run `tty-20261211-222601` (binário `542cba85…`, 60 s): 4 `handoff-aceito`,
+0 `handoff-rejeitado`, `pointerId=0` confirmado no log — a captura foi
+restaurada. Mesmo assim `drag_offset_px` p95 **1198/2646 px**
+(p50 216/294; 18.787+4.209 amostras). O log mostra a causa:
+
+- ~313 amostras de motion/s, mas só **753 `windows.setGeometry` em 60 s**
+  (~12/s) — a geometria autoritativa do Rust só mudava quando chegava o RPC
+  da web. Entre RPCs o ponteiro andava centenas de px e o sampling media esse
+  atraso (p50 ≈ 216 px).
+- Em 2 dos 4 releases não houve `setGeometry` final: a web tinha perdido o
+  drag (capture/move) enquanto o Rust ainda achava que o grab estava ativo.
+  Resultado: a janela parava de seguir quando o cursor saía da titlebar —
+  exatamente o sintoma relatado.
+
+### Correção 2 (autoridade do Rust no move interativo, ADR-0016)
+
+- `main.rs`: em cada `HostInput::Motion` com grab `Move`, o Rust aplica
+  `windows.setGeometry` no modelo (`x = output.x - pointer_offset_x`,
+  `y = output.y - pointer_offset_y`), atualiza o roteador e marca dirty para o
+  snapshot — sem esperar a web. RPC `windows.setGeometry` da web para a janela
+  em grab é ignorado (evita regressão com valor atrasado). No release, o Rust
+  publica `windows.moveEnded {id}` e libera o grab.
+- `window-drag.ts`: handoff vira modo `handoff` — sem transform local e sem
+  RPC; a moldura segue o snapshot (`g.x/g.y`). Evento `windows.moveEnded`
+  limpa o estado do drag na web mesmo se ela perdeu o pointermove.
+- Gates: fmt, clippy `-D warnings`, 32 testes, tsc, api-check 308/0,
+  no-readback estático. Binário
+  `42a7c8980727a75bba961142495883724e689b61b041aba976a21bc5d7094293`.
+  **Reteste físico pendente.**
+
 ## Fontes consultadas (R9)
 
 | arquivo | linhas | uso |
