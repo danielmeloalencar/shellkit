@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23f (M4: **ADR-0017 ACEITO**. Handoff rodada 3: runs `223337/223731` provaram o Rust `42a7c898…4293` e offset do MODELO 0 px, mas o sintoma persistiu. A prova nested revelou que a UI real executava outra implementação (`ClientWindow`: transform+RPC) e que os bundles JS ainda eram de 10/dez; as correções do pacote não estavam no artefato físico. Correção 3: UI de integração snapshot-only, gate handoff sem transform/RPC, todos os bundles reconstruídos e SHA do desktop no launcher. Nested: 40/40 posições DOM corretas, 0 transforms/RPCs, p95 12,794 ms. Binário `79c41f92…261a`; minimal JS `4175fca2…39c8`. Aceite físico pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23g (M4: **HANDOFF GTK/CSD RESOLVIDO E ACEITO EM DRM/KMS**. O dono executou `./tools/test-tty-quick.sh` na run `231814` com o binário `79c41f92…261a` e minimal JS `4175fca2…39c8`: "Agora sim, está resolvido". 4 handoffs/releases, 0 rejeições, 0 RPCs de geometria durante os grabs; offset do modelo 0 px e input→present p95 22,264/27,727 ms. **M4 NÃO GO:** commit→present p95 33,798/36,026 ms falha o gate ADR-0017 de 33,4 ms; `seq=0`, exit 8/drop-master e no-readback runtime seguem pendentes)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — CORRIGIR ABERTURA DE CLIENTES
-ELECTRON/CHROME/SUPERTUXKART; GATES QUANTITATIVOS E ENCERRAMENTO SEGUEM
+**M4 — Sessão real (DRM, multi-saída) — HANDOFF GTK/CSD RESOLVIDO E ACEITO;
+PRÓXIMA TAREFA: COMMIT→PRESENT. ENCERRAMENTO E NO-READBACK RUNTIME SEGUEM
 ABERTOS. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
@@ -126,7 +126,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   gate red/green no DOM, bundles reconstruídos e hash do desktop no launcher.
   Binário `79c41f926637284656195fd5ba94d6b6f871e478d690f0a2ba82628ba84b261a`;
   minimal JS `4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8`.
-  **Aceite físico pendente.**
+  **Aceite físico APROVADO na run `231814`** ("Agora sim, está resolvido. Ja
+  testei o ./tools/test-tty-quick.sh"): 4 handoffs/releases, 0 rejeições e 0
+  RPCs de geometria durante os grabs. Evidência:
+  `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. O defeito do
+  handoff está fechado; os demais gates do M4 continuam abertos.
 
 - **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
   23e):** run `tty-20261211-213914` (binário `b2ee07e1…33d8`, foot +
@@ -429,18 +433,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   via `./tools/test-tty-quick.sh`: abrir gnome-disks (ou outro GTK CSD) e
-   **arrastar pela titlebar do cliente**, inclusive rapidamente e cruzando a
-   borda. Confirmar no log os hashes do binário `79c41f92…261a` **e** do
-   desktop `4175fca2…39c8` antes de atribuir o resultado à correção 3.
-   Verificar aceite visual, ausência de `windows.setGeometry` tardio durante
-   handoff, `commit_to_present_ms` p95 vs 33,4 ms (ADR-0017) e input→present
-   ≤ 50 ms. `drag_offset_px` mede só o modelo e não basta para aceite visual.
-1. Se ainda travar com os dois hashes corretos: instrumentar snapshot→DOM→
-   display list na run física; não alterar novamente pointerId/geometria sem
-   evidência. O repro nested `bash tools/evidence/move-proof.sh handoff` deve
-   permanecer verde e reprova transform/RPC no handoff.
+0. **Handoff GTK/CSD concluído; não repetir a investigação.** Aceite físico na
+   run `231814`, com os hashes corretos e declaração do dono em
+   `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
+   `bash tools/evidence/move-proof.sh handoff` como regressão.
+1. **Próxima tarefa: commit→present.** A run `231814` falha o ADR-0017: p95
+   33,798/36,026 ms > 33,4 ms, com 362/365 amostras; input→present p95
+   22,264/27,727 ms passa. Diagnosticar uma variável por vez, sem readback,
+   `glFinish` ou redução de carga para maquiar a métrica. Não executar TTY
+   autonomamente: após gates locais, o dono repete `./tools/test-tty-quick.sh`.
 2. Depois: `seq=0`, exit 8 + drop-master e runtime do no-readback para o
    binário vigente (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
 3. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,

@@ -200,6 +200,27 @@ de entrega/implementação:
   minimal `shell.js` `4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8`.
   **Aceite físico em DRM/KMS pendente; M4 NÃO GO.**
 
+## Aceite físico — handoff GTK/CSD RESOLVIDO
+
+O dono executou `./tools/test-tty-quick.sh` na run
+`tty-20261211-231814` e declarou: **"Agora sim, está resolvido. Ja testei o
+./tools/test-tty-quick.sh"**. O log confirma o commit `64fa1e1`, o binário
+`79c41f92…261a` e o desktop `4175fca2…39c8` entregues na correção 3.
+
+Foram 4 handoffs `Move` aceitos, 0 rejeitados e 4 releases; uma verificação dos
+intervalos entre cada handoff e seu release encontrou **0 RPCs
+`windows.setGeometry` durante os grabs**. `drag_offset_px` ficou p50/p95/p99 =
+0 px nas duas saídas (8.597 + 4.444 amostras) e input→present p95 foi
+22,264/27,727 ms, dentro do gate de 50 ms.
+
+O aceite visual do dono fecha o defeito da janela parar de acompanhar o cursor;
+a métrica de offset sozinha não seria suficiente. Registro:
+`docs/evidence/M4/handoff-physical-acceptance-20261211.txt`.
+
+**M4 NÃO GO:** a mesma run teve commit→present p95 33,798/36,026 ms, acima do
+gate ADR-0017 de 33,4 ms, além de `seq=0`, exit 8/drop-master e no-readback
+runtime não executado.
+
 ## Fontes consultadas (R9)
 
 | arquivo | linhas | uso |

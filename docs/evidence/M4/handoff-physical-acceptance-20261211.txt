@@ -1,0 +1,32 @@
+M4 — ACEITE FÍSICO DO HANDOFF GTK/CSD
+Data: 2026-12-11 (horário local; encerramento em 2026-12-12 UTC)
+Comando executado pelo dono: ./tools/test-tty-quick.sh
+Run: docs/evidence/M4/tty-20261211-231814.log
+Métricas: docs/evidence/M4/tty-20261211-231814.metrics.json
+Commit: 64fa1e172e154f18a9ba4a351c12d76a8fc2d27f
+
+Declaração literal do dono após executar o teste:
+"Agora sim, está resolvido. Ja testei o ./tools/test-tty-quick.sh"
+
+Artefatos confirmados no log:
+SHA256 do binário: 79c41f926637284656195fd5ba94d6b6f871e478d690f0a2ba82628ba84b261a
+SHA256 do desktop shell.js: 4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8
+
+Verificação do log (comando Python executado pelo agente):
+handoffs/releases: 4/4
+handoff 1: linhas 2083..3791; windows.setGeometry durante o grab=0
+handoff 2: linhas 11759..13792; windows.setGeometry durante o grab=0
+handoff 3: linhas 14268..15573; windows.setGeometry durante o grab=0
+handoff 4: linhas 16840..18174; windows.setGeometry durante o grab=0
+PASS: 4 handoffs aceitos, 0 rejeitados, 4 releases, 0 RPCs de geometria durante os grabs
+
+Métricas físicas (60,010 s, duas saídas):
+- drag_offset_px p50/p95/p99: 0/0/0 px nas saídas 0 e 1
+  (8.597 + 4.444 amostras; mede o modelo, não substitui o aceite visual acima).
+- input_to_present_ms p95: 22,264 / 27,727 ms — PASSA no gate de 50 ms.
+- commit_to_present_ms p95: 33,798 / 36,026 ms — FALHA no gate ADR-0017 de 33,4 ms.
+
+VEREDITO DO HANDOFF GTK/CSD: RESOLVIDO E ACEITO EM DRM/KMS PELO DONO.
+M4: NÃO GO. Esta run ainda reprova commit→present, entrega seq=0 e termina
+com exit 8 + "Failed to drop drm master state ... os error 22". O runtime do
+no-readback para o binário vigente também continua NÃO EXECUTADO.
