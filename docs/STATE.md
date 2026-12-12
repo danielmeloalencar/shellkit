@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); alinhamento ao vblank medido (59,8 fps, jitter 0,05 ms); candidata de composição reativa a commit IMPLEMENTADA (decisão humana "a"): fonte calloop do fd Wayland + contador de commits + guarda de flip pendente; reteste físico pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); composição reativa MEDIDA (run 212447, foot+arraste): input→present p95 16,7 ms = 1 intervalo ✓ (gate ≤ 50), 59,9 fps, jitter 0,05 ms; commit→present inconclusivo (7 amostras — foot quase estático) p95 32,8; drag_offset 0 — arraste foi pelo caminho da web (586 setGeometry), o sampling mede só o interactive_grab (titlebar do próprio cliente) — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 COMPOSIÇÃO REATIVA MEDIDA (2026-12-11, sessão 23e):** run
+  `tty-20261211-212447` (binário `b2ee07e1…33d8`, foot + arraste):
+  **input→present p50 16,4 / p95 16,7 ms = 1 intervalo — gate ≤ 50 ms PASSA**
+  (era 33 ms — 2 intervalos); 3.593/3.588 frames = 59,9 fps; jitter p95
+  0,05/0,02 ms (travado no vblank). commit→present: só **7 amostras** (foot
+  quase estático — arrastar move a janela no compositor, o conteúdo não
+  muda); p50 23,8 / p95 32,8 — amostra insuficiente para o gate; análise
+  física: o foot commita φ~10-15 ms após o frame callback, e a cadeia
+  reativa (~7-10 ms com Servo na rota A) não cabe em T−φ para commits
+  tardios — para commits cedos (φ ≤ ~8 ms) o gate é batível. drag_offset:
+  **0 amostras — gap de amostragem**: o arraste foi pelo caminho da web
+  (586 `windows.setGeometry`), e o sampling só mede o caminho
+  `interactive_grab` (handoff do xdg move do próprio cliente — run 130003
+  teve 4 handoffs/234 amostras). Sem mudança de código. **M4 NÃO GO.**
 - **M4 COMPOSIÇÃO REATIVA A COMMIT (2026-12-11, sessão 23e, decisão humana
   "a"):** para o gate commit→present ≤ 1 intervalo (SPEC 6.3), o commit do
   cliente agora é processado no meio do intervalo: (1) `Compositor` expõe
@@ -366,15 +380,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh`,
-   **arrastando uma janela** durante a rodada. Verificar no metrics.json:
-   `commit_to_present_ms` p95 (alvo ≤ 16,67 — a amostra só existe quando o
-   jogo commita; game quase estático dá poucas amostras),
-   `drag_offset_px`, frames_presented e jitter.
-1. Se o p95 seguir em 2 intervalos: medir a cadeia reativa
-   (import→paint→present) com os marcadores `debug_drm_frame` e atacar o
-   maior custo; considerar p95 condicionado a commits observados cedo no
-   intervalo vs tardios (o gate é sobre o que o compositor controla).
+   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh` e desta vez:
+   **(i) arrasta pela titlebar do PRÓPRIO foot** (o terminal desenha a
+   própria barra — isso dispara o xdg move → handoff → amostras de
+   drag_offset; arrastar pela barra da web não amostra) e **(ii) mantém o
+   SuperTuxKart aberto e renderizando** (commits contínuos dão amostras de
+   commit→present — o foot estático deu 7).
+1. Com ≥ 100 amostras de commit→present: avaliar o gate p95 ≤ 16,67
+   condicionado à fase do commit (cedo vs tardio no intervalo); se commits
+   tardios dominarem o p95, a limitação é da rota A (Servo na cadeia) —
+   ADR/no-go de produto para o humano decidir.
 2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master,
    runtime do no-readback.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
