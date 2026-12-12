@@ -1,12 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23k (M4: **CONTRATO `seq=0` VALIDADO NA RUN FÍSICA `002823`**. Todos os 7.085 flips continuaram com sequência zero; as duas saídas emitiram `frames_lost: null`, `drm_sequence_valid: false` e jitter por timestamps. Com SuperTuxKart em GPU, movimento, maximize e jogo, commit→present p95 passou em 25,628/26,035 ms e input→present em 27,217/28,367 ms. **M4 NÃO GO:** exit 8/drop-master e no-readback runtime seguem abertos)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23l (M4: **CORREÇÃO LOCAL DO TEARDOWN DRM/KMS; ACEITE FÍSICO PENDENTE**. A pausa indevida no `Drop` foi removida sem alterar a pausa na troca de VT; teste red/green, 35 testes, build, Clippy, fmt, ledger 314/0 e no-readback estático+runtime passaram. **M4 NÃO GO:** exit 8/drop-master e restauração das colunas da TTY ainda exigem duas execuções físicas consecutivas pelo dono)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — CONTRATO `seq=0` VALIDADO FISICAMENTE NA
-RUN `002823` (perdas = null/unavailable, jitter por timestamps). ENCERRAMENTO
-(exit 8/drop-master) E NO-READBACK RUNTIME SEGUEM ABERTOS. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — TEARDOWN CORRIGIDO E GATES LOCAIS VERDES;
+DUAS EXECUÇÕES TTY CONSECUTIVAS PELO DONO SÃO O PRÓXIMO GATE. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -96,6 +95,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: CORREÇÃO LOCAL, FÍSICA PENDENTE (2026-12-12, sessão
+  23l):** o antigo `DrmBackend::drop` chamava `pause_session`; isso liberava
+  master antes do `InternalDrmDeviceFd::drop` tentar liberá-lo novamente e marcava
+  o dispositivo inativo, suprimindo a restauração dos CRTCs pelos `Drop` atomic e
+  legacy. A origem do exit 8 foi confirmada no `openvt` 2.7.1 (`change_vt` ao
+  retornar ou `VT_DISALLOCATE`). `shutdown_session` agora suspende input e bloqueia
+  frames sem pausar DRM; `PauseSession` continua pausando normalmente. Teste
+  red/green cobre estados ativo/inativo. Gates: 35 testes, build, Clippy, fmt,
+  ledger 314/0 e no-readback estático+runtime (controle 2, normal 0, 517 submits).
+  Binário final com dev-screenshot: `742658b47ccc322a7dd5fe77ee7c0e43d50fec72f09cefcca7ba9906ad131359`.
+  Diagnóstico e fontes: `docs/evidence/M4/drm-shutdown-analysis-20261212.md`.
+  **Nenhuma TTY foi executada pelo agente; exit 8, drop-master e colunas ainda não
+  têm aceite físico com este binário.**
 - **M4 SEQUÊNCIA DRM ZERO: CONTRATO VALIDADO FISICAMENTE (2026-12-12, sessão
   23k):** run `tty-20261212-002823` (60,013 s, commit `8c3110f`, binário
   `c5692890…c968`; carga do dono: SuperTuxKart aberto, janela movida,
@@ -471,19 +483,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: encerramento — launcher exit 8 + `Failed to drop drm
-   master state ... os error 22`.** Diagnosticar a cadeia de Drop do DRM no
-   Smithay pinado (`backend/drm/device/fd.rs`, caminho de
-   `DrmDevice::drop`/`drop_master`) e no nosso teardown de sessão
-   (`crates/shellkitd/src/session.rs`, pausa/Drop da VT). O erro aparece no fim
-   da run `002823` e de todas as anteriores; o JSON e as métricas já foram
-   gravados normalmente, então o alvo é o encerramento limpo, não os dados.
-   Consultar R9 antes de mudar qualquer chamada; nenhum patch em `referecias/`.
-2. Depois: runtime do no-readback para o binário vigente
-   (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
-3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono via
-   `./tools/test-tty-quick.sh`.
-3. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
+1. **Próxima tarefa: aceite físico do encerramento.** O dono deve executar
+   `./tools/test-tty-quick.sh` **duas vezes consecutivas**, sem reboot, usando o
+   binário SHA-256 `742658b4…1359`. Esperado nas duas: exit 0, retorno à VT
+   original, nenhum `Failed to drop drm master state`, console sem colunas
+   duplicadas/multiplicadas e segunda abertura normal. Preservar os novos pares
+   `docs/evidence/M4/tty-*.log` e `.metrics.json`; qualquer sintoma restante
+   reprova a correção e deve ser diagnosticado sem reintroduzir a pausa no Drop.
+2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
+   normal 0 e 517 submits em `drm-shutdown-runtime-no-readback-20261212.log`.
+3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
+4. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
    geometria autoritativa no Rust e gate de commit→present reescopado por
    decisão humana.
 

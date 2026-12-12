@@ -1,0 +1,532 @@
+warning: unused import: `js::typedarray`
+  --> third_party/servo/components/script_bindings/import.rs:29:20
+   |
+29 |     pub(crate) use js::typedarray;
+   |                    ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `CustomTrace`
+  --> third_party/servo/components/script_bindings/import.rs:26:9
+   |
+26 |         CustomTrace, HandleObject, HandleValue, MutableHandle, MutableHandleObject,
+   |         ^^^^^^^^^^^
+
+warning: `servo-script-bindings` (lib) generated 2 warnings (run `cargo fix --lib -p servo-script-bindings` to apply 1 suggestion)
+warning: unused import: `ObjectValue`
+  --> third_party/servo/components/script/dom/console.rs:23:36
+   |
+23 | use js::jsval::{Int32Value, JSVal, ObjectValue, UndefinedValue};
+   |                                    ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `JS_GetPrototype`
+  --> third_party/servo/components/script/dom/console.rs:42:75
+   |
+42 |     GetPropertyKeys, JS_GetOwnPropertyDescriptorById, JS_GetPropertyById, JS_GetPrototype,
+   |                                                                           ^^^^^^^^^^^^^^^
+
+warning: unused import: `GlobalScope`
+  --> third_party/servo/components/script/dom/document/document_event_handler.rs:80:34
+   |
+80 |     Element, Event, EventTarget, GlobalScope, HTMLAnchorElement, HTMLAreaElement, HTMLImageElement,
+   |                                  ^^^^^^^^^^^
+
+warning: unused import: `crate::dom::globalscope::GlobalScope`
+   --> third_party/servo/components/script/dom/element/element.rs:140:5
+    |
+140 | use crate::dom::globalscope::GlobalScope;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `script_bindings::error::Fallible`
+  --> third_party/servo/components/script/dom/html/embedded_content/htmlvideoelement.rs:28:5
+   |
+28 | use script_bindings::error::Fallible;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `ShadowRootMode`
+  --> third_party/servo/components/script/dom/node/node.rs:72:5
+   |
+72 |     ShadowRootMode, SlotAssignmentMode,
+   |     ^^^^^^^^^^^^^^
+
+warning: unused import: `std::borrow::ToOwned`
+ --> third_party/servo/components/script/dom/window/window.rs:7:5
+  |
+7 | use std::borrow::ToOwned;
+  |     ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `FxHashSet`
+  --> third_party/servo/components/script/dom/window/window.rs:69:44
+   |
+69 | use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
+   |                                            ^^^^^^^^^
+
+warning: unused import: `GenericCallback`
+  --> third_party/servo/components/script/dom/window/window.rs:85:41
+   |
+85 | use servo_base::generic_channel::{self, GenericCallback, GenericSender};
+   |                                         ^^^^^^^^^^^^^^^
+
+warning: unused import: `GenericReceiver`
+  --> third_party/servo/components/script/dom/workers/dedicatedworkerglobalscope.rs:31:41
+   |
+31 | use servo_base::generic_channel::{self, GenericReceiver, GenericSender, RoutedReceiver};
+   |                                         ^^^^^^^^^^^^^^^
+
+warning: unused import: `GenericSender`
+  --> third_party/servo/components/script/dom/workers/workerglobalscope.rs:47:48
+   |
+47 | use servo_base::generic_channel::{GenericSend, GenericSender, RoutedReceiver};
+   |                                                ^^^^^^^^^^^^^
+
+warning: unused import: `WorkerId`
+  --> third_party/servo/components/script/event_loop/script_thread.rs:93:33
+   |
+93 |     ServiceWorkerId, WebViewId, WorkerId,
+   |                                 ^^^^^^^^
+
+warning: unused import: `Dom`
+   --> third_party/servo/components/script/event_loop/script_thread.rs:135:34
+    |
+135 | use crate::dom::bindings::root::{Dom, DomRoot};
+    |                                  ^^^
+
+warning: unused import: `Node`
+   --> third_party/servo/components/script/event_loop/script_thread.rs:147:24
+    |
+147 | use crate::dom::node::{Node, NodeTraits};
+    |                        ^^^^
+
+warning: unused import: `GenericCallback`
+  --> third_party/servo/components/script/messaging.rs:22:35
+   |
+22 | use servo_base::generic_channel::{GenericCallback, GenericSender, RoutedReceiver};
+   |                                   ^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::dom::bindings::codegen::Bindings::NodeListBinding::NodeListMethods`
+  --> third_party/servo/components/script/dom/node/node.rs:69:5
+   |
+69 | use crate::dom::bindings::codegen::Bindings::NodeListBinding::NodeListMethods;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable pattern
+   --> third_party/servo/components/script/dom/canvas/2d/canvas_state.rs:962:17
+    |
+962 |                 _ => return Err(Error::InvalidState(None)),
+    |                 ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> third_party/servo/components/script/dom/canvas/2d/canvas_state.rs:962:17
+    |
+865 |                 RenderingContext::Context2d(ref context) => {
+    |                 ---------------------------------------- matches some of the same values
+...
+877 |                 RenderingContext::BitmapRenderer(ref context) => {
+    |                 --------------------------------------------- matches some of the same values
+...
+892 |                 RenderingContext::Placeholder(ref context) => {
+    |                 ------------------------------------------ matches some of the same values
+...
+962 |                 _ => return Err(Error::InvalidState(None)),
+    |                 ^ collectively making this unreachable
+    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `cx`
+  --> third_party/servo/components/script/dom/console.rs:90:9
+   |
+90 |         cx: &mut JSContext,
+   |         ^^ help: if this is intentional, prefix it with an underscore: `_cx`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `global`
+  --> third_party/servo/components/script/dom/console.rs:91:9
+   |
+91 |         global: &GlobalScope,
+   |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_global`
+
+warning: unused variable: `level`
+  --> third_party/servo/components/script/dom/console.rs:92:9
+   |
+92 |         level: ConsoleLogLevel,
+   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_level`
+
+warning: unused variable: `messages`
+  --> third_party/servo/components/script/dom/console.rs:93:9
+   |
+93 |         messages: Vec<HandleValue>,
+   |         ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_messages`
+
+warning: unused variable: `include_stacktrace`
+  --> third_party/servo/components/script/dom/console.rs:94:9
+   |
+94 |         include_stacktrace: IncludeStackTrace,
+   |         ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_include_stacktrace`
+
+warning: unused variable: `cx`
+    --> third_party/servo/components/script/dom/document/document.rs:2585:41
+     |
+2585 |     fn queue_document_completion(&self, cx: &mut JSContext) {
+     |                                         ^^ help: if this is intentional, prefix it with an underscore: `_cx`
+
+warning: unused variable: `document`
+    --> third_party/servo/components/script/dom/document/document.rs:7697:40
+     |
+7697 |     fn call(&self, cx: &mut JSContext, document: &Document, now: f64) {
+     |                                        ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_document`
+
+warning: variable does not need to be mutable
+   --> third_party/servo/components/script/dom/serviceworker/serviceworker_manager.rs:915:5
+    |
+915 |     mut scope_things: ScopeThings,
+    |     ----^^^^^^^^^^^^
+    |     |
+    |     help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `debugger_global`
+   --> third_party/servo/components/script/dom/serviceworker/serviceworkerglobalscope.rs:288:9
+    |
+288 |         debugger_global: Option<&WorkerDebuggerGlobalScope>,
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_debugger_global`
+
+warning: unused variable: `devtools_receiver`
+   --> third_party/servo/components/script/dom/serviceworker/serviceworkerglobalscope.rs:327:9
+    |
+327 |         devtools_receiver: Option<GenericReceiver<WorkerDevtoolsControlMsg>>,
+    |         ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_devtools_receiver`
+
+warning: unused variable: `no_gc`
+   --> third_party/servo/components/script/dom/servoparser/mod.rs:602:40
+    |
+602 |     fn push_tendril_input_chunk(&self, no_gc: &NoGC, chunk: StrTendril) {
+    |                                        ^^^^^ help: if this is intentional, prefix it with an underscore: `_no_gc`
+
+warning: unused variable: `pipeline_id`
+   --> third_party/servo/components/script/dom/workers/dedicatedworkerglobalscope.rs:466:21
+    |
+466 |                     pipeline_id,
+    |                     ^^^^^^^^^^^ help: try ignoring the field: `pipeline_id: _`
+
+warning: unused variable: `debugger_global`
+   --> third_party/servo/components/script/dom/workers/sharedworkerglobalscope.rs:223:9
+    |
+223 |         debugger_global: Option<&WorkerDebuggerGlobalScope>,
+    |         ^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_debugger_global`
+
+warning: unused variable: `pipeline_id`
+   --> third_party/servo/components/script/dom/workers/sharedworkerglobalscope.rs:279:13
+    |
+279 |         let pipeline_id = init.pipeline_id;
+    |             ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pipeline_id`
+
+warning: unused variable: `devtools_receiver`
+   --> third_party/servo/components/script/dom/workers/workerglobalscope.rs:428:9
+    |
+428 |         devtools_receiver: Option<RoutedReceiver<WorkerDevtoolsControlMsg>>,
+    |         ^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_devtools_receiver`
+
+warning: variable does not need to be mutable
+   --> third_party/servo/components/script/event_loop/script_thread.rs:885:13
+    |
+885 |         let mut cx = unsafe { runtime.cx() };
+    |             ----^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `cx`
+    --> third_party/servo/components/script/event_loop/script_thread.rs:4904:9
+     |
+4904 |         cx: &mut JSContext,
+     |         ^^ help: if this is intentional, prefix it with an underscore: `_cx`
+
+warning: unused variable: `pipeline_id`
+    --> third_party/servo/components/script/event_loop/script_thread.rs:4905:9
+     |
+4905 |         pipeline_id: PipelineId,
+     |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_pipeline_id`
+
+warning: unused variable: `window`
+    --> third_party/servo/components/script/event_loop/script_thread.rs:4906:9
+     |
+4906 |         window: &Window,
+     |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_window`
+
+warning: method `gamepad_task_source` is never used
+   --> third_party/servo/components/script/tasks/task_manager.rs:145:34
+    |
+ 85 | impl TaskManager {
+    | ---------------- method in this implementation
+...
+145 |     task_source_functions!(self, gamepad_task_source, Gamepad);
+    |                                  ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `task_source_functions` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `advance_specific` is never used
+  --> third_party/servo/components/script/dom/animations/animationtimeline.rs:42:19
+   |
+26 | impl AnimationTimeline {
+   | ---------------------- method in this implementation
+...
+42 |     pub(crate) fn advance_specific(&self, by: Duration) {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `advance_specific` is never used
+  --> third_party/servo/components/script/dom/animations/documenttimeline.rs:80:19
+   |
+34 | impl DocumentTimeline {
+   | --------------------- method in this implementation
+...
+80 |     pub(crate) fn advance_specific(&self, by: Duration) {
+   |                   ^^^^^^^^^^^^^^^^
+
+warning: method `set` is never used
+  --> third_party/servo/components/script/dom/bindings/weakref.rs:33:19
+   |
+24 | impl<T: WeakReferenceable> MutableWeakRef<T> {
+   | -------------------------------------------- method in this implementation
+...
+33 |     pub(crate) fn set(&self, value: Option<&T>) {
+   |                   ^^^
+
+warning: method `context_id` is never used
+  --> third_party/servo/components/script/dom/canvas/canvas_context.rs:75:8
+   |
+72 | pub(crate) trait CanvasContext {
+   |                  ------------- method in this trait
+...
+75 |     fn context_id(&self) -> Self::ID;
+   |        ^^^^^^^^^^
+
+warning: method `get_snapshot` is never used
+   --> third_party/servo/components/script/dom/canvas/imagedata.rs:192:19
+    |
+ 48 | impl ImageData {
+    | -------------- method in this implementation
+...
+192 |     pub(crate) fn get_snapshot(&self, no_gc: &NoGC) -> Snapshot {
+    |                   ^^^^^^^^^^^^
+
+warning: methods `href`, `title`, and `origin` are never used
+   --> third_party/servo/components/script/dom/css/cssstylesheet.rs:175:19
+    |
+ 87 | impl CSSStyleSheet {
+    | ------------------ methods in this implementation
+...
+175 |     pub(crate) fn href(&self) -> Option<DOMString> {
+    |                   ^^^^
+...
+179 |     pub(crate) fn title(&self) -> DOMString {
+    |                   ^^^^^
+...
+190 |     pub(crate) fn origin(&self) -> Origin {
+    |                   ^^^^^^
+
+warning: method `advance_animation_timeline_for_testing` is never used
+    --> third_party/servo/components/script/dom/document/document.rs:5300:19
+     |
+4347 | impl Document {
+     | ------------- method in this implementation
+...
+5300 |     pub(crate) fn advance_animation_timeline_for_testing(&self, delta: TimeDuration) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `is_valid` is never used
+   --> third_party/servo/components/script/dom/html/embedded_content/htmlcanvaselement.rs:448:19
+    |
+240 | impl HTMLCanvasElement {
+    | ---------------------- method in this implementation
+...
+448 |     pub(crate) fn is_valid(&self) -> bool {
+    |                   ^^^^^^^^
+
+warning: method `gc` is never used
+    --> third_party/servo/components/script/dom/window/window.rs:1118:19
+     |
+ 531 | impl Window {
+     | ----------- method in this implementation
+...
+1118 |     pub(crate) fn gc(&self, cx: &mut JSContext) {
+     |                   ^^
+
+warning: method `advance_animation_clock` is never used
+    --> third_party/servo/components/script/dom/window/window.rs:2781:19
+     |
+2559 | impl Window {
+     | ----------- method in this implementation
+...
+2781 |     pub(crate) fn advance_animation_clock(&self, no_gc: &NoGC, delta: TimeDuration) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `perform_a_worklet_task` is never used
+   --> third_party/servo/components/script/dom/worklet/worklet.rs:281:8
+    |
+251 | pub trait WorkletThreadPool: JSTraceable {
+    |           ----------------- method in this trait
+...
+281 |     fn perform_a_worklet_task(&self, worklet_id: WorkletId, worklet_task: WorkletTask);
+    |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `handle_tick_all_animations_for_testing` is never used
+    --> third_party/servo/components/script/event_loop/script_thread.rs:3430:19
+     |
+ 562 | impl ScriptThread {
+     | ----------------- associated function in this implementation
+...
+3430 |     pub(crate) fn handle_tick_all_animations_for_testing(no_gc: &NoGC, id: PipelineId) {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: this lint expectation is unfulfilled
+   --> third_party/servo/components/script/dom/mod.rs:208:10
+    |
+208 | #[expect(unused)]
+    |          ^^^^^^
+    |
+    = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+warning: this lint expectation is unfulfilled
+   --> third_party/servo/components/script/dom/bindings/mod.rs:179:14
+    |
+179 |     #[expect(non_camel_case_types)]
+    |              ^^^^^^^^^^^^^^^^^^^^
+
+warning: `servo-script` (lib) generated 51 warnings (run `cargo fix --lib -p servo-script` to apply 34 suggestions)
+warning: unused variable: `request_id`
+   --> third_party/servo/components/net/http_loader.rs:548:5
+    |
+548 |     request_id: Option<&Uuid>,
+    |     ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_request_id`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `devtools_bytes`
+   --> third_party/servo/components/net/http_loader.rs:764:5
+    |
+764 |     devtools_bytes: Option<StdArc<Mutex<Vec<u8>>>>,
+    |     ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_devtools_bytes`
+
+warning: unused variable: `context`
+   --> third_party/servo/components/net/fetch/methods.rs:927:5
+    |
+927 |     context: &FetchContext,
+    |     ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_context`
+
+warning: unused variable: `msg`
+    --> third_party/servo/components/net/http_loader.rs:2241:27
+     |
+2241 |     let (response_stream, msg) = match &request.mode {
+     |                           ^^^ help: if this is intentional, prefix it with an underscore: `_msg`
+
+warning: field `devtools_sender` is never read
+   --> third_party/servo/components/net/resource_thread.rs:761:5
+    |
+760 | pub struct CoreResourceManager {
+    |            ------------------- field in this struct
+761 |     devtools_sender: Option<crossbeam_channel::Sender<DevtoolsMessage>>,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `servo-net` (lib) generated 5 warnings (run `cargo fix --lib -p servo-net` to apply 4 suggestions)
+warning: fields `stack_ptrs` and `count` are never read
+  --> third_party/servo/components/background_hang_monitor/sampler.rs:27:5
+   |
+25 | pub struct NativeStack {
+   |            ----------- fields in this struct
+26 |     instruction_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+27 |     stack_ptrs: [*mut std::ffi::c_void; MAX_NATIVE_FRAMES],
+   |     ^^^^^^^^^^
+28 |     count: usize,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `process_register` is never used
+  --> third_party/servo/components/background_hang_monitor/sampler.rs:50:12
+   |
+41 | impl NativeStack {
+   | ---------------- method in this implementation
+...
+50 |     pub fn process_register(
+   |            ^^^^^^^^^^^^^^^^
+
+warning: `servo-background-hang-monitor` (lib) generated 2 warnings
+warning: unused import: `HangAlert`
+  --> third_party/servo/components/constellation/event_loop.rs:12:68
+   |
+12 | use background_hang_monitor_api::{BackgroundHangMonitorControlMsg, HangAlert};
+   |                                                                    ^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `Deserialize` and `Serialize`
+  --> third_party/servo/components/constellation/event_loop.rs:20:13
+   |
+20 | use serde::{Deserialize, Serialize};
+   |             ^^^^^^^^^^^  ^^^^^^^^^
+
+warning: unused import: `GenericReceiver`
+  --> third_party/servo/components/constellation/event_loop.rs:21:35
+   |
+21 | use servo_base::generic_channel::{GenericReceiver, GenericSender, SendError};
+   |                                   ^^^^^^^^^^^^^^^
+
+warning: `servo-constellation` (lib) generated 3 warnings (run `cargo fix --lib -p servo-constellation` to apply 3 suggestions)
+warning: variable does not need to be mutable
+    --> third_party/servo/components/servo/servo.rs:1166:13
+     |
+1166 |         let mut devtools_sender: Option<Sender<DevtoolsMessage>> = None;
+     |             ----^^^^^^^^^^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `servo` (lib) generated 1 warning (run `cargo fix --lib -p servo` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running unittests src/main.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkitd-9bf72067ec4bfed8)
+
+running 35 tests
+test apps::tests::cliente_sem_sudo_conserva_programa_do_desktop_entry ... ok
+test apps::tests::cliente_sudo_baixa_identidade_sem_desativar_sandbox ... ok
+test cli_tests::desktop_compilado_vale_para_nested_e_session_em_qualquer_ordem ... ok
+test cli_tests::sem_argumentos_seleciona_welcome_em_nested ... ok
+test cli_tests::recusa_opcao_incompleta_modo_invalido_e_dist_sem_index ... ok
+test cursor::tests::anima_somente_os_frames_do_tamanho_escolhido ... ok
+test cursor::tests::escala_bitmap_e_hotspot_pelo_tamanho_pedido ... ok
+test cli_tests::stat_de_caminho_ausente_nao_da_device_de_feedback ... ok
+test cursor::tests::fallback_e_valido_e_o_cursor_none_fica_oculto ... ok
+test cursor::tests::rotaciona_pixels_e_hotspot_sem_readback ... ok
+test apps::tests::launch_parseia_exec_sem_shell_e_erros_sao_tipados ... ok
+test metrics::tests::drm_jitter_uses_real_vblank_cadence ... ok
+test apps::tests::snapshot_tem_apps_reais_categorias_e_filtra_ocultos ... ok
+test cursor::tests::seleciona_o_tamanho_nominal_mais_proximo_e_o_maior_no_empate ... ok
+test metrics::tests::drm_sequence_gap_counts_loss_once ... ok
+test metrics::tests::jitter_sample_calculation ... ok
+test metrics::tests::drm_zero_sequence_invalidates_previously_counted_losses ... ok
+test metrics::tests::drm_zero_sequence_makes_losses_unavailable_and_uses_timestamps ... ok
+test metrics::tests::percentiles_basic ... ok
+test presentation_tests::textura_servo_inverte_somente_y_na_amostragem ... ok
+test presentation_tests::textura_servo_nested_nao_herda_inversao_do_drm ... ok
+test session::tests::acl_do_render_node_usa_o_uid_dos_clientes ... ok
+test session::tests::encerramento_nao_pausa_drm_antes_do_drop_restaurar_kms ... ok
+test session::tests::falha_na_retomada_mantem_frames_bloqueados ... ok
+test session::tests::pausa_e_encerramento_liberam_input_antes_do_drm ... ok
+test session::tests::refresh_hz_para_intervalo_ns ... ok
+test session::tests::retomada_rearma_modeset_antes_de_liberar_frames ... ok
+test session::tests::sessao_drm_inativa_nao_produz_frames ... ok
+test session::tests::setfacl_concede_e_revoga_somente_o_uid_do_cliente ... ok
+test session::tests::transform_padrao_preserva_texto_e_canto_superior_esquerdo ... ok
+test windows::tests::foco_e_exclusivo_e_none_foca_a_web ... ok
+test windows::tests::maximizar_ocupa_a_saida_e_restaurar_volta_a_geometria ... ok
+test windows::tests::maximizar_ocupa_apenas_a_saida_da_janela ... ok
+test windows::tests::minimizar_tira_do_hit_test_e_derruba_o_foco ... ok
+test windows::tests::raise_aumenta_z_e_snapshot_tem_forma_do_store ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

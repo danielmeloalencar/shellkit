@@ -1,5 +1,19 @@
 # M4 — evidência da entrega para teste TTY
 
+## Estado atual — 2026-12-12 (teardown)
+
+**CORREÇÃO LOCAL CONCLUÍDA; M4 NÃO GO ATÉ ACEITE FÍSICO.** O `Drop` normal não
+pausa mais o DRM: isso permite ao Smithay restaurar os CRTCs e liberar master uma
+vez. A pausa de `PauseSession` permanece. O exit 8 foi atribuído pela fonte ao
+retorno/desalocação de VT do próprio `openvt` 2.7.1. Teste red/green, 35 testes,
+build, Clippy, fmt, ledger 314/0 e no-readback estático+runtime passaram. O dono
+precisa rodar `./tools/test-tty-quick.sh` duas vezes consecutivas e confirmar exit
+0, ausência do erro de master e console sem colunas multiplicadas. Binário:
+`742658b47ccc322a7dd5fe77ee7c0e43d50fec72f09cefcca7ba9906ad131359`. Evidência
+completa: `drm-shutdown-analysis-20261212.md`.
+
+## Histórico anterior
+
 Atualizado em 2026-12-11. Este relatório registra a preparação, as correções
 pós-reprovação e as verificações automatizadas. **Não é um relatório de GO do
 M4: as duas execuções de 60 s obtiveram aceite visual do percurso, exceto pela

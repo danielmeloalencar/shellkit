@@ -204,6 +204,13 @@ Limitações observadas:
   · escopo verde; `--all-targets` inclui harnesses congelados com warnings
   pré-existentes e não é o gate desta tarefa.
 
+## Diagnóstico do launcher TTY (validado em 2026-12-12)
+
+- `curl -fsSL https://raw.githubusercontent.com/legionus/kbd/v2.7.1/src/openvt.c | nl -ba | tail -n 65`
+  · confirma na tag correspondente ao `openvt` 2.7.1 instalado que exit 8 ocorre no
+  retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:
+  `docs/evidence/M4/openvt-exit-8-v2.7.1.txt`.
+
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é
 `cargo build --locked` com `CARGO_TARGET_DIR` externo (ver `docs/PINS.md`,

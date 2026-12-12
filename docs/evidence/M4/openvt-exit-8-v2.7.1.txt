@@ -1,0 +1,65 @@
+   415		got_vtno:
+   416			if (verbose)
+   417				kbd_warning(0, _("Using VT %s"), vtname);
+   418	
+   419			/* Maybe we are suid root, and the -c option was given.
+   420			   Check that the real user can access this VT.
+   421			   We assume getty has made any in use VT non accessable */
+   422			if (access(vtname, R_OK | W_OK) < 0)
+   423				kbd_error(5, errno, _("Cannot open %s read/write"), vtname);
+   424	
+   425			if (!as_user && !geteuid()) {
+   426				uid_t uid = getuid();
+   427				if (chown(vtname, uid, getgid()) == -1)
+   428					kbd_error(5, errno, "chown");
+   429				if (setuid(uid) < 0)
+   430					kbd_error(5, errno, "setuid");
+   431			}
+   432	
+   433			if (show && change_vt(fd, vtno) < 0)
+   434				exit(1);
+   435	
+   436			close(0);
+   437			close(1);
+   438			close(2);
+   439			close(consfd);
+   440	
+   441			if ((dup2(fd, 0) == -1) || (dup2(fd, 1) == -1) || (dup2(fd, 2) == -1))
+   442				kbd_error(1, errno, "dup");
+   443	
+   444			/* slight problem: after "openvt -su" has finished, the
+   445			   utmp entry is not removed */
+   446			if (as_user)
+   447				execlp("login", "login", "-f", username, NULL);
+   448			else if (def_cmd)
+   449				execlp(cmd, def_cmd, NULL);
+   450			else
+   451				execvp(cmd, &argv[optind]);
+   452	
+   453			kbd_error(127, errno, "exec");
+   454		}
+   455	
+   456		if (pid < 0)
+   457			kbd_error(6, errno, "fork");
+   458	
+   459		if (do_wait) {
+   460			int retval = 0; /* actual value returned form process */
+   461	
+   462			wait(NULL);
+   463			waitpid(pid, &retval, 0);
+   464	
+   465			if (show) { /* Switch back... */
+   466				if (change_vt(consfd, vtstat.v_active) < 0)
+   467					exit(8);
+   468	
+   469				if (ioctl(consfd, VT_DISALLOCATE, vtno))
+   470					kbd_error(8, 0, _("Couldn't deallocate console %d"), vtno);
+   471			}
+   472	
+   473			/* if all our stuff went right, we want to return the exit code of the command we ran
+   474			   super vital for scripting loops etc */
+   475			return (retval);
+   476		}
+   477	
+   478		return EXIT_SUCCESS;
+   479	}

@@ -247,6 +247,14 @@ fn pause_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
     *active.borrow_mut() = false;
 }
 
+/// Encerramento não é uma troca de VT: se a sessão ainda está ativa, o Drop do
+/// DrmDevice precisa restaurar o KMS e liberar master uma única vez. Se já houve
+/// PauseSession, a pausa correspondente já foi feita; repetir também seria erro.
+fn shutdown_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
+    devices.suspend_input();
+    *active.borrow_mut() = false;
+}
+
 fn activate_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
     *active.borrow_mut() = false;
     if let Err(err) = devices.resume_input() {
@@ -912,17 +920,17 @@ impl DrmBackend {
 
 impl Drop for DrmBackend {
     fn drop(&mut self) {
-        // O DrmDevice também vive no callback do event loop e pode ser
-        // destruído depois deste backend. Pausar agora marca o estado interno
-        // compartilhado como inativo: o Drop tardio não tentará restaurar os
-        // CRTCs antigos nem fazer ioctls depois que a VT/master já mudou.
+        // O DrmDevice também vive no callback do event loop e é destruído
+        // depois deste backend. Não o pausamos no encerramento: com a sessão
+        // ativa, seu Drop restaura os CRTCs e o último DrmDeviceFd libera
+        // master; com a VT inativa, PauseSession já fez a pausa necessária.
         revoke_render_node_access(&self.render_node_path);
         let mut drm = self.drm.borrow_mut();
         let mut devices = DrmSessionDevices {
             libinput: &mut self.libinput,
             drm: &mut drm,
         };
-        pause_session(&mut devices, &self.active);
+        shutdown_session(&mut devices, &self.active);
     }
 }
 
@@ -930,7 +938,8 @@ impl Drop for DrmBackend {
 mod tests {
     use super::{
         acl_client_uid, activate_session, configured_transform, pause_session, refresh_interval_ns,
-        setfacl_grant_args, setfacl_revoke_args, should_produce_frames, SessionDevices,
+        setfacl_grant_args, setfacl_revoke_args, should_produce_frames, shutdown_session,
+        SessionDevices,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
@@ -998,6 +1007,17 @@ mod tests {
         pause_session(&mut devices, &active);
         assert_eq!(devices.calls, ["input:suspend", "drm:pause"]);
         assert!(!*active.borrow());
+    }
+
+    #[test]
+    fn encerramento_nao_pausa_drm_antes_do_drop_restaurar_kms() {
+        for initially_active in [true, false] {
+            let active = RefCell::new(initially_active);
+            let mut devices = FakeDevices::default();
+            shutdown_session(&mut devices, &active);
+            assert_eq!(devices.calls, ["input:suspend"]);
+            assert!(!*active.borrow());
+        }
     }
 
     #[test]
