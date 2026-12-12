@@ -212,10 +212,12 @@ Limitações observadas:
   fisicamente na run `125543`; é diagnóstico, não gate de latência. Evidências:
   `docs/evidence/M4/drm-ioctl-trace-instrumentation-20261212.md` e
   `drm-ioctl-trace-analysis-20261212.md`.
-- `SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh`
-  · encaminha `RUST_LOG` pelo sudo/openvt e ativa o `Previous state` já presente
-  no Smithay, sem rebuild. `bash -n` passou; **coleta após reboot ainda NÃO
-  EXECUTADA**. Comando e escopo: `docs/evidence/M4/drm-ioctl-trace-analysis-20261212.md`.
+- `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
+  · combina o trace do Smithay (`Previous state`, `Dropping device`, erros) com o
+  trace de ioctls da thread principal. O launcher agora registra o `RUST_LOG`
+  recebido no cabeçalho do log. `bash -n` passou; **coleta combinada após reboot
+  ainda NÃO EXECUTADA**. Contexto:
+  `docs/evidence/M4/drm-rust-log-run-20261212.md`.
 - `curl -fsSL https://raw.githubusercontent.com/legionus/kbd/v2.7.1/src/openvt.c | nl -ba | tail -n 65`
   · confirma na tag correspondente ao `openvt` 2.7.1 instalado que exit 8 ocorre no
   retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:

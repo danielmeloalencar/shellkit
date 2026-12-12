@@ -27,16 +27,17 @@ Os arrays de propriedades não foram decodificados e o `SET_MASTER` inicial não
 capturado; a causa ainda não pode ser escolhida por suposição. Evidência:
 `drm-ioctl-trace-analysis-20261212.md`.
 
-O launcher agora também encaminha `RUST_LOG`, ativando o `Previous state: {:?}`
-já existente no Smithay sem rebuild ou mudança KMS. Para a próxima coleta, o dono
-deve **reiniciar o computador** e executar uma única vez:
+A run `144257` com o filtro estreito não produziu `Previous state`, mas também
+não tem strace nem registro do filtro recebido; é **inconclusiva**, não sucesso.
+O launcher agora grava `RUST_LOG` e `SHELLKIT_TRACE_IOCTL` no cabeçalho. Para a
+próxima coleta, o dono deve **reiniciar o computador** e executar uma única vez:
 
 ```bash
-SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh
+SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
 ```
 
-Não habilitar `SHELLKIT_TRACE_IOCTL` nesta rodada. Preservar o novo `.log` e
-`.metrics.json`; é diagnóstico, não aceite nem gate de latência.
+Preservar o novo `.log`, `.metrics.json` e `.ioctl.strace`; é diagnóstico, não
+aceite nem gate de latência. Evidência: `drm-rust-log-run-20261212.md`.
 
 ## Histórico anterior
 

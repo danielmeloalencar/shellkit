@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23p (M4: **IOCTLS FALHOS IDENTIFICADOS; REQUEST ATOMIC COMPLETO PENDENTE**. A run `125543` confirma dois clears aceitos, restauração `ALLOW_MODESET` de 20 objetos com EINVAL e `DROP_MASTER` com EINVAL. O launcher agora encaminha `RUST_LOG`, ativando o `Previous state` já presente no Smithay sem rebuild nem mudança KMS. **M4 NÃO GO:** o dono deve reiniciar e fazer uma coleta curta antes de qualquer correção)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23q (M4: **RUN `144257` INCONCLUSIVA; COLETA COMBINADA TRACE+IOCTL PENDENTE**. Após reboot, o alvo `atomic=trace` não produziu `Previous state`, mas também não há erros KMS nem strace; não se pode declarar sucesso ou supressão. O launcher agora registra `RUST_LOG`/trace no cabeçalho. **M4 NÃO GO:** próxima run após reboot com alvo `smithay::backend::drm=trace` + `SHELLKIT_TRACE_IOCTL=1`)
 
 ## Tarefa atual
 
 **M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN REPROVADA FISICAMENTE;
-UMA RUN APÓS REBOOT COM O REQUEST ATOMIC EM TRACE É O PRÓXIMO PASSO. NÃO É GO.**
+COLETA COMBINADA DE TRACE E IOCTL APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: RUN COM `RUST_LOG` INCONCLUSIVA (2026-12-12, sessão
+  23q):** após reboot, `144257` não contém `Previous state`, erros KMS ou evento
+  de pausa, mas também não tem strace e não registrou o filtro recebido; o exit 8
+  persiste. O binário contém as strings do trace. O launcher agora grava
+  `RUST_LOG` e `SHELLKIT_TRACE_IOCTL`. `bash -n` e diff-check passam. Evidência:
+  `docs/evidence/M4/drm-rust-log-run-20261212.md`. **Nenhuma conclusão de
+  sucesso ou supressão; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: IOCTLS FALHOS IDENTIFICADOS (2026-12-12, sessão 23p):**
   a execução única `125543` com strace mostra os dois commits de limpeza com
   retorno 0, o commit de restauração `ALLOW_MODESET` com 20 objetos retornando
@@ -528,14 +535,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: capturar o request atomic completo.** O dono deve
+1. **Próxima tarefa: capturar request e ioctls juntos.** O dono deve
    **reiniciar o computador** e, depois do boot, executar **uma** vez
-   `SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh`.
-   Não habilitar `SHELLKIT_TRACE_IOCTL` nesta rodada. Preservar o novo `.log` e
-   `.metrics.json`; o marcador necessário é `Previous state:`. Essa run é
-   diagnóstico, não aceite nem gate de latência, e pode repetir exit 8. Depois o
-   agente deve localizar a propriedade/estado rejeitado antes de editar o
-   teardown. Não reintroduzir pausa no shutdown nem alterar scheduling.
+   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
+   Preservar o novo `.log`, `.metrics.json` e `.ioctl.strace`; o log deve mostrar
+   `RUST_LOG: smithay::backend::drm=trace`. Essa run é diagnóstico, não aceite
+   nem gate de latência, e pode repetir exit 8. Depois o agente deve localizar a
+   propriedade/estado rejeitado antes de editar o teardown. Não reintroduzir
+   pausa no shutdown nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.

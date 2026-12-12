@@ -126,6 +126,8 @@ fi
 [[ -f "$DESKTOP_DIST/shell.js" ]] || die "Bundle do desktop não encontrado: $DESKTOP_DIST/shell.js. Peça uma nova entrega ao desenvolvedor."
 log "Binário: $SHELLKITD_BIN"
 log "SHA256 do binário: $(sha256sum "$SHELLKITD_BIN" | cut -d' ' -f1)"
+log "RUST_LOG: ${RUST_LOG:-desdefinido}"
+log "SHELLKIT_TRACE_IOCTL: ${SHELLKIT_TRACE_IOCTL:-desdefinido}"
 log "Desktop dist: $DESKTOP_DIST"
 log "SHA256 do desktop shell.js: $(sha256sum "$DESKTOP_DIST/shell.js" | cut -d' ' -f1)"
 
