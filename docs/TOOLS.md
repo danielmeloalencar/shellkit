@@ -63,6 +63,8 @@ Limitações observadas:
   (`docs/evidence/S4b/s4b-harness.log`)
 - `cargo --version` (1.100.1), `rustup toolchain list`, `rustup run 1.99.1 rustc --version`,
   `cargo +1.99.1 build` · validados
+- `cargo metadata --format-version 1 --locked` · resolve versões e manifestos dos
+  crates no lock; usado em 2026-12-12 para localizar `drm 0.14.1` no registry.
 - `python3 --version` (3.13.5) · validado
 - `pkg-config --exists <modulo>` · validado (gl, egl, fontconfig, freetype2,
   x11, xkbcommon, dbus-1 OK; gstreamer-1.0, udev, libdisplay-info ausentes)

@@ -115,6 +115,7 @@ pub struct OutputMetrics {
     pub frames_lost: u64,
     pub last_vblank_ns: Option<u64>,
     pub last_sequence: Option<u32>,
+    pub drm_sequence_valid: Option<bool>,
     pub vblank_interval_ns: u64,
 }
 
@@ -131,6 +132,7 @@ impl OutputMetrics {
             frames_lost: 0,
             last_vblank_ns: None,
             last_sequence: None,
+            drm_sequence_valid: None,
             vblank_interval_ns,
         }
     }
@@ -150,23 +152,44 @@ impl OutputMetrics {
     }
 
     pub fn record_drm_present(&mut self, actual_vblank_ns: u64, sequence: u32) {
-        let sequence_delta = self
-            .last_sequence
-            .map(|last| sequence.wrapping_sub(last).max(1))
-            .unwrap_or(1);
-        if self.last_sequence.is_some() {
-            self.frames_lost += u64::from(sequence_delta.saturating_sub(1));
+        let mut sequence_delta = None;
+        if sequence == 0 {
+            // O driver entregou sequência indisponível. Não transformar zero em
+            // delta 1 nem reportar perdas zero: invalida toda a série da saída.
+            self.drm_sequence_valid = Some(false);
+            self.last_sequence = None;
+        } else if self.drm_sequence_valid != Some(false) {
+            let delta = self
+                .last_sequence
+                .map(|last| sequence.wrapping_sub(last).max(1))
+                .unwrap_or(1);
+            if self.last_sequence.is_some() {
+                self.frames_lost += u64::from(delta.saturating_sub(1));
+            }
+            self.drm_sequence_valid = Some(true);
+            self.last_sequence = Some(sequence);
+            sequence_delta = Some(u64::from(delta));
         }
-        self.last_sequence = Some(sequence);
 
         if let Some(last_vblank_ns) = self.last_vblank_ns {
             // Jitter de scanout: distância entre este page flip e a grade de
             // vblanks derivada do flip anterior e do refresh real do modo KMS.
-            // A sequência DRM evita contar a mesma perda também pelo tempo.
-            let target_vblank_ns = last_vblank_ns.saturating_add(
-                self.vblank_interval_ns
-                    .saturating_mul(u64::from(sequence_delta)),
-            );
+            // Sem sequência do driver, estima a cadência somente pelos timestamps
+            // e declara essa origem no JSON; frames_lost permanece indisponível.
+            let cadence_delta = sequence_delta.unwrap_or_else(|| {
+                if self.vblank_interval_ns == 0 {
+                    1
+                } else {
+                    actual_vblank_ns
+                        .saturating_sub(last_vblank_ns)
+                        .saturating_add(self.vblank_interval_ns / 2)
+                        .checked_div(self.vblank_interval_ns)
+                        .unwrap_or(1)
+                        .max(1)
+                }
+            });
+            let target_vblank_ns = last_vblank_ns
+                .saturating_add(self.vblank_interval_ns.saturating_mul(cadence_delta));
             self.record_present(target_vblank_ns, actual_vblank_ns);
         } else {
             // O primeiro flip só estabelece a fase; não inventa jitter zero.
@@ -234,12 +257,23 @@ impl OutputMetrics {
         let input_lat = self.input_latency_percentiles();
         let commit_lat = self.commit_latency_percentiles();
         let drag_off = self.drag_offset_percentiles();
+        let frames_lost = match self.drm_sequence_valid {
+            Some(true) => serde_json::Value::from(self.frames_lost),
+            Some(false) | None => serde_json::Value::Null,
+        };
+        let jitter_source = match self.drm_sequence_valid {
+            Some(true) => "drm_sequence",
+            Some(false) => "vblank_timestamps",
+            None => "none",
+        };
 
         serde_json::json!({
             "output_id": self.output_id,
             "frames_submitted": self.frames_submitted,
             "frames_presented": self.frames_presented,
-            "frames_lost": self.frames_lost,
+            "frames_lost": frames_lost,
+            "drm_sequence_valid": self.drm_sequence_valid,
+            "jitter_source": jitter_source,
             "jitter_ms": { "p50": jitter.p50, "p95": jitter.p95, "p99": jitter.p99 },
             "input_to_present_ms": { "p50": input_lat.p50, "p95": input_lat.p95, "p99": input_lat.p99 },
             "commit_to_present_ms": { "p50": commit_lat.p50, "p95": commit_lat.p95, "p99": commit_lat.p99 },
@@ -370,11 +404,17 @@ impl MetricsCollector {
             let input_lat = metrics.input_latency_percentiles();
             let commit_lat = metrics.commit_latency_percentiles();
             let drag_off = metrics.drag_offset_percentiles();
+            let (lost, jitter_source) = match metrics.drm_sequence_valid {
+                Some(true) => (metrics.frames_lost.to_string(), "drm_sequence"),
+                Some(false) => ("unavailable".to_owned(), "vblank_timestamps"),
+                None => ("no-data".to_owned(), "none"),
+            };
 
-            println!("[metrics] Output {}: frames={} lost={} jitter(p50/p95/p99)={:.2}/{:.2}/{:.2}ms input(p95)={:.2}ms commit(p95)={:.2}ms drag(p95)={:.2}px",
+            println!("[metrics] Output {}: frames={} lost={} jitter_source={} jitter(p50/p95/p99)={:.2}/{:.2}/{:.2}ms input(p95)={:.2}ms commit(p95)={:.2}ms drag(p95)={:.2}px",
                 id,
                 metrics.frames_presented,
-                metrics.frames_lost,
+                lost,
+                jitter_source,
                 jitter.p50, jitter.p95, jitter.p99,
                 input_lat.p95,
                 commit_lat.p95,
@@ -436,7 +476,44 @@ mod tests {
         metrics.record_drm_present(1_030_000_000, 43);
         assert_eq!(metrics.frames_presented, 2);
         assert_eq!(metrics.frames_lost, 2);
+        assert_eq!(metrics.drm_sequence_valid, Some(true));
         assert_eq!(metrics.jitter_samples.len(), 1);
         assert!(metrics.jitter_samples[0].jitter_ms().abs() < 0.001);
+        let json = metrics.to_json();
+        assert_eq!(json["frames_lost"], 2);
+        assert_eq!(json["drm_sequence_valid"], true);
+        assert_eq!(json["jitter_source"], "drm_sequence");
+    }
+
+    #[test]
+    fn drm_zero_sequence_makes_losses_unavailable_and_uses_timestamps() {
+        let mut metrics = OutputMetrics::new(0, 10_000_000);
+        metrics.record_drm_present(1_000_000_000, 0);
+        metrics.record_drm_present(1_030_000_000, 0);
+        assert_eq!(metrics.frames_presented, 2);
+        assert_eq!(metrics.drm_sequence_valid, Some(false));
+        assert_eq!(metrics.last_sequence, None);
+        assert_eq!(metrics.jitter_samples.len(), 1);
+        assert!(metrics.jitter_samples[0].jitter_ms().abs() < 0.001);
+        let json = metrics.to_json();
+        assert!(json["frames_lost"].is_null());
+        assert_eq!(json["drm_sequence_valid"], false);
+        assert_eq!(json["jitter_source"], "vblank_timestamps");
+    }
+
+    #[test]
+    fn drm_zero_sequence_invalidates_previously_counted_losses() {
+        let mut metrics = OutputMetrics::new(0, 10_000_000);
+        metrics.record_drm_present(1_000_000_000, 40);
+        metrics.record_drm_present(1_030_000_000, 43);
+        assert_eq!(metrics.frames_lost, 2);
+
+        metrics.record_drm_present(1_040_000_000, 0);
+        metrics.record_drm_present(1_050_000_000, 44);
+        let json = metrics.to_json();
+        assert!(json["frames_lost"].is_null());
+        assert_eq!(json["drm_sequence_valid"], false);
+        assert_eq!(json["jitter_source"], "vblank_timestamps");
+        assert_eq!(metrics.last_sequence, None);
     }
 }

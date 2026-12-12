@@ -96,7 +96,7 @@ Não preencha valores antes de rodar. Copie do JSON e anote a contagem de amostr
 | Métrica | Referência | Resultado |
 |---|---|---|
 | Jitter p50/p95/p99 | `outputs[].jitter_ms` | |
-| Frames perdidos | `outputs[].frames_lost` | |
+| Frames perdidos | `outputs[].frames_lost`: número com sequência válida; `null` se indisponível | |
 | Submits/apresentados | `frames_submitted` / `frames_presented` | |
 | Input→page flip p50/p95/p99 | `input_to_present_ms`; alvo p95 ≤ 50 ms | |
 | Commit→page flip p50/p95/p99 | `commit_to_present_ms`; alvo p95 ≤ 2 intervalos (33,4 ms a 60 Hz) — ADR-0017 | |
@@ -104,9 +104,11 @@ Não preencha valores antes de rodar. Copie do JSON e anote a contagem de amostr
 | Duração/amostras | `duration_s`, `sample_counts` | |
 
 Se `sample_counts.jitter` for zero ou o JSON estiver ausente, a métrica está
-**não executada**, não aprovada. Se o log mostrar `seq=0`, marque perdas e o
-jitter dependente da sequência como **não confiáveis**, mesmo com
-`frames_lost: 0`. Nested não vale para jitter/vblank físico.
+**não executada**, não aprovada. Se o log mostrar `seq=0`, exija
+`drm_sequence_valid: false`, `frames_lost: null` e
+`jitter_source: "vblank_timestamps"`: perdas ficam indisponíveis e o jitter é
+derivado somente dos timestamps. `frames_lost: 0` nessa situação é inválido.
+Nested não vale para jitter/vblank físico.
 
 ## 8. Relato livre
 

@@ -159,10 +159,12 @@ No modo `session`:
 
 A primeira apresentação estabelece a fase e não produz uma amostra artificial de
 jitter zero. Se não houver metadata DRM ou amostras suficientes, os campos ficam
-vazios/nulos: **isso não é evidência de desempenho bom**. Se o log mostrar
-`seq=0`, informe isso: `frames_lost: 0` e o jitter dependente da sequência ficam
-**não confiáveis**, não aprovados. O drag offset mede o modelo Rust e deve ser
-interpretado junto com o lag visual relatado.
+vazios/nulos: **isso não é evidência de desempenho bom**. Se o driver mostrar
+`seq=0`, o JSON deve marcar `drm_sequence_valid: false` e `frames_lost: null`;
+perdas ficam **indisponíveis**, nunca zero por implementação. Nesse caso o jitter
+usa somente os timestamps e traz `jitter_source: "vblank_timestamps"`; com
+sequência válida, a origem é `"drm_sequence"`. O drag offset mede o modelo Rust
+e deve ser interpretado junto com o lag visual relatado.
 
 ## 5. Modo nested — apenas diagnóstico separado
 

@@ -37,6 +37,34 @@ expuseram a falha de abertura de Electron/Chrome/SuperTuxKart. OQ-7 permanece
 aberta somente para exit 8; ordem dos monitores e retorno ao GNOME foram
 aprovados.
 
+## Sequência DRM zero: perdas agora ficam explicitamente indisponíveis — 2026-12-12
+
+A cadeia foi conferida nas fontes: `record_vblank` encaminha `metadata.sequence`;
+o Smithay faz `EventMetadata { sequence: event.frame, ... }`
+(`device/mod.rs:531-554`); e o `drm 0.14.1` do lock copia
+`drm_event_vblank.sequence` para `PageFlipEvent.frame`
+(`control/mod.rs:1127-1177`). Nenhuma dessas camadas zera o valor: na run
+`001355`, o zero veio no evento do kernel/driver NVIDIA. Não foi criada sequência
+sintética.
+
+`OutputMetrics` agora distingue sequência desconhecida, válida e inválida. Qualquer
+`seq=0` invalida a série de perdas da saída. O JSON passa a trazer
+`drm_sequence_valid`, `jitter_source` e `frames_lost: null` quando o driver não
+fornece sequência; com sequência válida, perdas e jitter mantêm o cálculo anterior.
+Sem sequência, o jitter usa somente timestamps/intervalo KMS e é identificado como
+`vblank_timestamps`. O resumo mostra `lost=unavailable`.
+
+Dois testes novos cobrem zero desde o primeiro flip e zero após sequência válida,
+incluindo invalidação de perdas já contadas. Build, 34 testes, Clippy, fmt,
+ledger 310 ok/0 falhas, no-readback estático e diff-check verdes. Binário
+`c569289022a27e551bec5be70cfa7be53dbf8107bae1ff8da044f8bacfc7c968`.
+Fontes, comandos e evidência: `drm-sequence-analysis-20261212.txt`,
+`drm-sequence-*-20261212.log`, ledger e manual/checklist do M4.
+
+**Reteste físico NÃO EXECUTADO pelo agente.** O driver continuará podendo emitir
+`seq=0`; o que se exige no próximo teste é a invalidação explícita, não um número
+inventado. M4 continua NÃO GO por encerramento e no-readback runtime.
+
 ## Commit→present: run `001355` passa; agendamento não é o gargalo — 2026-12-12
 
 O dono repetiu `./tools/test-tty-quick.sh` com o binário de diagnóstico

@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23i (M4: **COMMIT→PRESENT PASSA NA RUN `001355`** com p95 30,286/33,106 ms ≤ 33,4 ms e 2.045/2.039 amostras; input→present também passa. Commit→submit é a parcela dominante (p95 19,179/20,521 ms); os 689/695 skips não explicam os picos, portanto nenhuma mudança de agendamento foi aplicada. **M4 NÃO GO:** `seq=0`, exit 8/drop-master e no-readback runtime seguem abertos)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23j (M4: **COMMIT→PRESENT PASSA NA RUN `001355`; `seq=0` INVALIDADO EXPLICITAMENTE NO CÓDIGO**. A origem foi rastreada até `drm_event_vblank.sequence` do kernel/NVIDIA. O binário `c5692890…c968` agora emite `frames_lost: null`, `drm_sequence_valid: false` e jitter por timestamps quando seq=0, sem inventar sequência. Build, 34 testes, Clippy, fmt, ledger 310/0 e no-readback estático verdes. **Reteste físico pendente; M4 NÃO GO:** exit 8/drop-master e no-readback runtime seguem abertos)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — HANDOFF GTK/CSD RESOLVIDO E ACEITO;
-COMMIT→PRESENT PASSA NA RUN `001355`. PRÓXIMA TAREFA: `seq=0`. ENCERRAMENTO E
+**M4 — Sessão real (DRM, multi-saída) — COMMIT→PRESENT PASSA NA RUN `001355`;
+`seq=0` COM INVALIDAÇÃO EXPLÍCITA PRONTA PARA RETESTE. ENCERRAMENTO E
 NO-READBACK RUNTIME SEGUEM ABERTOS. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
@@ -96,6 +96,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 SEQUÊNCIA DRM ZERO: PARCIAL / INVALIDAÇÃO PRONTA (2026-12-12, sessão 23j):**
+  Shellkit, Smithay e `drm 0.14.1` apenas encaminham a sequência; o zero vem em
+  `drm_event_vblank.sequence` do kernel/NVIDIA. `OutputMetrics` agora marca
+  `drm_sequence_valid: false`, emite `frames_lost: null` e identifica jitter por
+  `vblank_timestamps` após qualquer seq=0; sequência válida mantém o cálculo
+  anterior. Dois testes novos cobrem zero inicial e após perdas válidas. Build,
+  34 testes, Clippy, fmt, ledger 310/0, no-readback estático e diff-check verdes.
+  Binário `c569289022a27e551bec5be70cfa7be53dbf8107bae1ff8da044f8bacfc7c968`.
+  Evidência: `drm-sequence-analysis-20261212.txt` e `drm-sequence-*-20261212.log`.
+  **Reteste físico pendente; M4 NÃO GO.**
 - **M4 COMMIT→PRESENT: PASSA NA RUN `001355` (2026-12-12, sessão 23i):** o dono
   executou 60,010 s com o binário `fb578fbf…52b0`. ADR-0017 verde nas duas
   saídas: p95 30,286/33,106 ms ≤ 33,4 ms, com 2.045/2.039 amostras;
@@ -448,13 +458,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: `seq=0`.** A run `001355` passa commit→present p95
-   30,286/33,106 ms e input→present p95 28,526/32,266 ms. Não alterar o
-   agendamento: commit→submit é dominante e os skips não explicam os picos.
-   Rastrear a sequência desde `DrmEventMetadata` no Smithay até
-   `record_drm_present`, distinguindo limitação do driver/NVIDIA de erro no
-   nosso caminho. Não executar TTY autonomamente; qualquer reteste físico fica
-   com o dono via `./tools/test-tty-quick.sh`.
+1. **Próxima tarefa: retestar a invalidação de `seq=0`.** O dono executa
+   `./tools/test-tty-quick.sh` com o binário `c5692890…c968`. Confirmar no JSON
+   `drm_sequence_valid: false`, `frames_lost: null` e
+   `jitter_source: "vblank_timestamps"` nas duas saídas se o driver continuar
+   entregando seq=0; o resumo deve mostrar `lost=unavailable`. Não exigir nem
+   inventar sequência não zero. Conferir também que commit→present permanece
+   dentro do ADR-0017. Não executar TTY autonomamente.
 2. Depois: exit 8 + drop-master e runtime do no-readback para o binário
    vigente (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
 3. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,

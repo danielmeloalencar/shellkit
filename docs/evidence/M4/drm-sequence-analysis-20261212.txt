@@ -1,0 +1,40 @@
+M4 seq=0 — diagnóstico e invalidação explícita, 2026-12-12
+
+Origem observada: tty-20261212-001355.log, GPU NVIDIA GA106/RTX 3060, driver=nvidia, nvidia-drm.modeset=Y; todos os page flips entregaram seq=0.
+
+Cadeia verificada nas fontes pinadas:
+1. crates/shellkitd/src/session.rs:266-320 — record_vblank encaminha metadata.sequence sem transformação a MetricsCollector::record_drm_present.
+2. referecias/smithay/src/backend/drm/device/mod.rs:531-554 — DrmDeviceNotifier::process_events constrói EventMetadata { sequence: event.frame, ... }.
+3. Cargo.lock:1308-1329 — drm 0.14.1 e drm-ffi 0.9.1.
+4. cargo metadata --format-version 1 --locked confirmou o registry:
+   /home/daniel/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/Cargo.toml
+5. drm-0.14.1/src/control/mod.rs:994-1003 lê os bytes do fd; :1127-1177 faz PageFlipEvent { frame: vblank_event.sequence, ... } para DRM_EVENT_FLIP_COMPLETE.
+
+Conclusão limitada: não há conversão no Shellkit, Smithay ou drm-rs que zere a sequência. O valor zero vem no drm_event_vblank entregue pelo kernel/driver NVIDIA. Não se inventa uma sequência sintética.
+
+Correção em crates/shellkitd/src/metrics.rs:
+- drm_sequence_valid: null antes de amostras, true com sequência válida e false após qualquer seq=0;
+- seq=0 invalida toda a série de perdas da saída, inclusive contagens anteriores;
+- frames_lost é null no JSON quando a sequência não é válida, nunca zero por implementação;
+- com sequência válida, o cálculo anterior de perdas e jitter é preservado;
+- sem sequência, jitter_source=vblank_timestamps e a grade usa apenas timestamps/intervalo KMS;
+- o resumo textual mostra lost=unavailable e a origem do jitter.
+
+Testes novos:
+- drm_zero_sequence_makes_losses_unavailable_and_uses_timestamps;
+- drm_zero_sequence_invalidates_previously_counted_losses.
+O teste drm_sequence_gap_counts_loss_once também passa a verificar o JSON válido.
+
+Gates locais (saídas brutas nos arquivos drm-sequence-*-20261212.log):
+- cargo build -p shellkitd: exit 0;
+- cargo test -p shellkitd: 34 passed, 0 failed;
+- Clippy -D warnings: exit 0;
+- fmt-gate: VERDE;
+- api-check: 310 ok, 0 falhas;
+- no-readback estático: VERDE; runtime NÃO EXECUTADO;
+- git diff --check: exit 0.
+
+Binário normal:
+c569289022a27e551bec5be70cfa7be53dbf8107bae1ff8da044f8bacfc7c968
+
+Veredito: PARCIAL / pronto para reteste físico. A representação inválida foi corrigida e testada localmente; a emissão real de seq=0 pelo driver não foi alterada. Reteste TTY NÃO EXECUTADO pelo agente. M4 continua NÃO GO por exit 8/drop-master e no-readback runtime, além da confirmação física deste contrato.

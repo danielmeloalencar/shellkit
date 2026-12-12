@@ -304,8 +304,7 @@ fn record_vblank(
     if let Some(commit_ns) = present.commit_ns {
         let commit_to_submit_ms =
             present.submitted_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
-        let commit_to_present_ms =
-            actual_vblank_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
+        let commit_to_present_ms = actual_vblank_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
         crate::log!(
             "[m4] commit-present output={output_name} commit_to_submit_ms={commit_to_submit_ms:.3} submit_to_flip_ms={submit_to_flip_ms:.3} commit_to_present_ms={commit_to_present_ms:.3}"
         );
