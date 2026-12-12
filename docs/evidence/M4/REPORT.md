@@ -37,6 +37,38 @@ expuseram a falha de abertura de Electron/Chrome/SuperTuxKart. OQ-7 permanece
 aberta somente para exit 8; ordem dos monitores e retorno ao GNOME foram
 aprovados.
 
+## Commit→present: decomposição commit→submit / submit→flip — 2026-12-11
+
+A run `231814`, já aceita para o handoff GTK/CSD, continua reprovando o ADR-0017:
+commit→present p95 33,798/36,026 ms contra 33,4 ms. Antes de mudar o
+agendador, os campos `commit_to_flip_ms` dessa run foram reclassificados pelo
+código que os produz: eles medem `actual_vblank_ns - submitted_ns`, portanto
+são **submit→flip**. A distribuição bruta é:
+
+| saída | n | p50 | p95 | p99 | > 16,67 ms |
+|---|---:|---:|---:|---:|---:|
+| DP-3 | 3551 | 11,391 ms | 14,740 ms | 15,395 ms | 10 |
+| HDMI-A-1 | 3468 | 9,551 ms | 14,601 ms | 16,285 ms | 13 |
+
+Logo, vblank perdido no submit não explica sozinho o p95 de commit→present.
+Foi adicionada somente instrumentação em `session.rs`: o log `page-flip` agora
+usa o nome correto `submit_to_flip_ms`; um log `commit-present` registra
+`commit_to_submit_ms`, `submit_to_flip_ms` e `commit_to_present_ms` no mesmo
+evento; e presents pulados por CRTC pendente informam `commit_age_ms` sob
+`SHELLKIT_DEBUG_DRM`. Não houve alteração de scheduling, paint, timestamps ou
+das amostras JSON.
+
+Gates locais: build normal, 32 testes `shellkitd`, Clippy `-D warnings`,
+fmt-gate, ledger 308 ok/0 falhas, no-readback estático e `git diff --check`
+verdes. Binário de diagnóstico SHA-256
+`fb578fbf955a181a5337777915ba0d03b84169d11109cfaea757d749c1fb52b0`.
+Comandos e saída bruta: `commit-present-diagnostics-*-20261211.log` e
+`commit-present-diagnostics-baseline-20261211.txt`.
+
+**Reteste TTY NÃO EXECUTADO pelo agente; nenhuma melhoria de latência é
+reivindicada. M4 continua NÃO GO.** O dono deve repetir
+`./tools/test-tty-quick.sh`; a próxima decisão usa as duas parcelas separadas.
+
 ## Reteste TTY e correção da origem do FBO — 2026-12-11
 
 O reteste do dono usou o binário SHA-256

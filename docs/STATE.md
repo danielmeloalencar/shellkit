@@ -1,12 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23g (M4: **HANDOFF GTK/CSD RESOLVIDO E ACEITO EM DRM/KMS**. O dono executou `./tools/test-tty-quick.sh` na run `231814` com o binário `79c41f92…261a` e minimal JS `4175fca2…39c8`: "Agora sim, está resolvido". 4 handoffs/releases, 0 rejeições, 0 RPCs de geometria durante os grabs; offset do modelo 0 px e input→present p95 22,264/27,727 ms. **M4 NÃO GO:** commit→present p95 33,798/36,026 ms falha o gate ADR-0017 de 33,4 ms; `seq=0`, exit 8/drop-master e no-readback runtime seguem pendentes)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23h (M4: **HANDOFF GTK/CSD RESOLVIDO E ACEITO EM DRM/KMS**. Commit→present segue acima do ADR-0017 na run `231814` (p95 33,798/36,026 ms > 33,4 ms). A parcela submit→flip foi isolada: p95 14,740/14,601 ms e apenas 10/3551 e 13/3468 submits acima de 16,67 ms; vblank perdido não explica sozinho o gate. Binário de diagnóstico `fb578fbf…52b0` separa commit→submit, submit→flip e commit→present por evento, sem mudar a apresentação. Gates locais verdes. **Reteste TTY pendente; M4 NÃO GO:** `seq=0`, exit 8/drop-master e no-readback runtime também seguem abertos)
 
 ## Tarefa atual
 
 **M4 — Sessão real (DRM, multi-saída) — HANDOFF GTK/CSD RESOLVIDO E ACEITO;
-PRÓXIMA TAREFA: COMMIT→PRESENT. ENCERRAMENTO E NO-READBACK RUNTIME SEGUEM
-ABERTOS. NÃO É GO.**
+COMMIT→PRESENT COM DIAGNÓSTICO DIVIDIDO PRONTO PARA RETESTE. ENCERRAMENTO E
+NO-READBACK RUNTIME SEGUEM ABERTOS. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -96,6 +96,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 COMMIT→PRESENT: PARCIAL / DECOMPOSIÇÃO PRONTA (2026-12-11, sessão 23h):**
+  a run `231814` tem submit→flip p95 14,740/14,601 ms; somente 10/3551 e
+  13/3468 submits excedem 16,67 ms. Portanto, vblank perdido não explica
+  sozinho o commit→present p95 33,798/36,026 ms. O campo histórico
+  `commit_to_flip_ms` foi corrigido para `submit_to_flip_ms`; novos logs por
+  evento separam `commit_to_submit_ms`, `submit_to_flip_ms` e
+  `commit_to_present_ms`, e presents reativos pulados por CRTC pendente
+  registram `commit_age_ms`. Nenhuma mudança de scheduling, paint, timestamp ou
+  amostra JSON. Build normal, 32 testes, Clippy, fmt, ledger 308/0, no-readback
+  estático e diff-check verdes. Binário
+  `fb578fbf955a181a5337777915ba0d03b84169d11109cfaea757d749c1fb52b0`.
+  Evidência: `docs/evidence/M4/commit-present-diagnostics-*-20261211.*` e seção
+  nova do `REPORT.md`. **Reteste físico NÃO EXECUTADO; nenhuma melhoria de
+  latência reivindicada; M4 NÃO GO.**
 - **M4 DIAGNÓSTICO DO HANDOFF (2026-12-11, sessão 23e):** run
   `tty-20261211-220103` (gnome-disks arrastado pela titlebar do cliente):
   `drag_offset_px` p50 206/1685 · p95 765/2487 (19.997+3.361 amostras) —
@@ -437,11 +451,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: commit→present.** A run `231814` falha o ADR-0017: p95
-   33,798/36,026 ms > 33,4 ms, com 362/365 amostras; input→present p95
-   22,264/27,727 ms passa. Diagnosticar uma variável por vez, sem readback,
-   `glFinish` ou redução de carga para maquiar a métrica. Não executar TTY
-   autonomamente: após gates locais, o dono repete `./tools/test-tty-quick.sh`.
+1. **Próxima tarefa: retestar a decomposição de commit→present.** O dono executa
+   `./tools/test-tty-quick.sh` com o binário `fb578fbf…52b0`, usando a mesma
+   carga da run `231814`. Depois o agente calcula p50/p95/p99 de
+   `commit_to_submit_ms`, `submit_to_flip_ms` e `commit_to_present_ms` nos logs
+   `commit-present`, além dos skips com `commit_age_ms`. Se commit→submit for a
+   parcela dominante, atacar import/paint/composição; se submit→flip ou os skips
+   dominarem, atacar o agendamento por CRTC. Uma variável por vez, sem readback,
+   `glFinish` ou redução de carga para maquiar a métrica. A run `231814` falha o
+   ADR-0017: p95 33,798/36,026 ms > 33,4 ms, com 362/365 amostras;
+   input→present p95 22,264/27,727 ms passa. Não executar TTY autonomamente.
 2. Depois: `seq=0`, exit 8 + drop-master e runtime do no-readback para o
    binário vigente (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
 3. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,

@@ -295,11 +295,21 @@ fn record_vblank(
             (actual_ns, "monotonic")
         }
     };
+    let submit_to_flip_ms =
+        actual_vblank_ns.saturating_sub(present.submitted_ns) as f64 / 1_000_000.0;
     crate::log!(
-        "[m4] page-flip output={output_name} seq={} clock={clock} commit_to_flip_ms={:.3}",
+        "[m4] page-flip output={output_name} seq={} clock={clock} submit_to_flip_ms={submit_to_flip_ms:.3}",
         metadata.sequence,
-        actual_vblank_ns.saturating_sub(present.submitted_ns) as f64 / 1_000_000.0
     );
+    if let Some(commit_ns) = present.commit_ns {
+        let commit_to_submit_ms =
+            present.submitted_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
+        let commit_to_present_ms =
+            actual_vblank_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
+        crate::log!(
+            "[m4] commit-present output={output_name} commit_to_submit_ms={commit_to_submit_ms:.3} submit_to_flip_ms={submit_to_flip_ms:.3} commit_to_present_ms={commit_to_present_ms:.3}"
+        );
+    }
     metrics.record_drm_present(output_id, actual_vblank_ns, metadata.sequence);
     if let Some(input_ns) = present.input_ns {
         metrics.record_input_latency(output_id, input_ns, actual_vblank_ns);
@@ -724,9 +734,12 @@ impl DrmBackend {
                 // O flip anterior deste CRTC ainda está pendente: um segundo
                 // queue_buffer daria EBUSY. O quadro recém-importado vai no
                 // próximo present, quando este flip completar.
-                if debug && attempt <= 4 {
+                if debug && (attempt <= 4 || commit_ns.is_some()) {
+                    let commit_age_ms = commit_ns.map(|commit_ns| {
+                        crate::current_time_ns().saturating_sub(commit_ns) as f64 / 1_000_000.0
+                    });
                     crate::log!(
-                        "[DEBUG-m4tty] attempt={attempt} output={} pendente: present pulado",
+                        "[DEBUG-m4tty] attempt={attempt} output={} pendente: present pulado commit_age_ms={commit_age_ms:?}",
                         output.name
                     );
                 }

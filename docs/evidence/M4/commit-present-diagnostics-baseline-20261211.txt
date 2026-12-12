@@ -1,0 +1,46 @@
+M4 commit→present — decomposição preparada em 2026-12-11
+
+Fonte: tty-20261211-231814.log (binário aceito para handoff, 79c41f92…261a).
+Nenhuma TTY foi executada pelo agente nesta etapa.
+
+Comando executado:
+
+python3 - <<'PY'
+import re
+from pathlib import Path
+p=Path('docs/evidence/M4/tty-20261211-231814.log')
+values={}
+for line in p.read_text().splitlines():
+    m=re.search(r'page-flip output=(\S+) seq=\d+ clock=\S+ commit_to_flip_ms=([0-9.]+)',line)
+    if m: values.setdefault(m.group(1),[]).append(float(m.group(2)))
+def pct(xs,q):
+    xs=sorted(xs); return xs[min(len(xs)-1,round((len(xs)-1)*q))]
+for name,xs in values.items():
+    print(name,'n=',len(xs),'p50=',round(pct(xs,.5),3),'p95=',round(pct(xs,.95),3),'p99=',round(pct(xs,.99),3),'max=',round(max(xs),3),'>16.67=',sum(x>16.67 for x in xs),'>33.34=',sum(x>33.34 for x in xs))
+PY
+
+Saída bruta:
+
+HDMI-A-1 n= 3468 p50= 9.551 p95= 14.601 p99= 16.285 max= 31.628 >16.67= 13 >33.34= 0
+DP-3 n= 3551 p50= 11.391 p95= 14.74 p99= 15.395 max= 32.025 >16.67= 10 >33.34= 0
+
+Leitura limitada: o campo histórico commit_to_flip_ms era, na implementação,
+actual_vblank_ns - submitted_ns; portanto ele é submit→flip, não commit→flip.
+Somente 10/3551 e 13/3468 submits ultrapassaram um intervalo até o flip. Isso
+não sustenta vblank perdido como explicação principal do p95 commit→present de
+33,798/36,026 ms. A parcela commit→submit ainda não estava separada nos logs.
+
+Instrumentação adicionada em crates/shellkitd/src/session.rs, sem mudar o
+agendamento, os timestamps ou as amostras JSON:
+
+- page-flip agora nomeia corretamente submit_to_flip_ms;
+- commit-present registra commit_to_submit_ms, submit_to_flip_ms e
+  commit_to_present_ms no mesmo evento;
+- com SHELLKIT_DEBUG_DRM, present pulado por CRTC pendente registra a idade do
+  commit, inclusive depois das quatro primeiras tentativas.
+
+Binário normal para reteste físico:
+fb578fbf955a181a5337777915ba0d03b84169d11109cfaea757d749c1fb52b0
+
+Veredito desta etapa: PARCIAL / diagnóstico pronto. Nenhuma melhoria de
+latência é reivindicada. Reteste TTY NÃO EXECUTADO; M4 continua NÃO GO.
