@@ -1,9 +1,9 @@
-[p1] apps XDG descobertos=85
+[p1] apps XDG descobertos=86
 [p1] EGL compartilhado OK; texture=1
-[2026-12-11T07:38:30Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
 [p1] socket wayland=shellkit-move-handoff
-[p1] load_status@194 HeadParsed
-[p1] load_status@260 Complete
+[p1] load_status@206 HeadParsed
+[p1] load_status@277 Complete
 [p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
 [p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["move"] wayland=shellkit-move-handoff
 [p1] resized 1280x800
@@ -28,143 +28,99 @@ COMMIT ack serial=2
 [p1] publish id=w1 seq=3 epoch=1 kind=shm
 [img] unlock label=w1 id=2 epoch=1 n_unlock=2
 [img] unlock label=w1 id=2 epoch=1 n_unlock=3
-[img] unlock label=w1 id=2 epoch=1 n_unlock=4
 [img] lock label=w1 id=3 epoch=1 tex=32
-[img] unlock label=w1 id=3 epoch=1 n_unlock=5
-[p1] ponteiro-cliente id=w1 local=(200.00,160.00) botao=None
-ENTER x=200.00 y=160.00
-[p1] ponteiro-cliente id=w1 local=(200.00,160.00) botao=Some(true)
+[img] unlock label=w1 id=3 epoch=1 n_unlock=4
+[p1] ponteiro-cliente id=w1 local=(200.00,119.81) botao=None
+ENTER x=200.00 y=119.80
+[p1] ponteiro-cliente id=w1 local=(200.00,119.81) botao=Some(true)
 BUTTON serial=4 button=272 state=Value(Pressed)
 MOVE_REQUEST serial=4
 LEAVE
-[p1] handoff-aceito kind=Move id=w1 serial=4 point=(300.00,260.00)
-[p1] windows.setGeometry id=w1 rect=(100,100,400,280) configure=move-only:none
+[p1] handoff-aceito kind=Move id=w1 serial=4 press=(300.00,260.00) current=(300.00,260.00) pointerId=0
 [p1] windows.focus id=Some("w1")
 [img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=5
+[img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=6
-[p1] windows.setGeometry id=w1 rect=(120,113,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=7
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=8
-[p1] windows.setGeometry id=w1 rect=(140,126,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=9
-[p1] windows.setGeometry id=w1 rect=(160,139,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=10
-[p1] windows.setGeometry id=w1 rect=(180,152,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=11
-[p1] windows.setGeometry id=w1 rect=(200,165,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=12
-[p1] windows.setGeometry id=w1 rect=(220,178,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=13
-[p1] windows.setGeometry id=w1 rect=(240,191,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=14
-[p1] windows.setGeometry id=w1 rect=(260,204,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=15
-[p1] windows.setGeometry id=w1 rect=(280,217,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=16
-[p1] windows.setGeometry id=w1 rect=(300,230,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=17
-[p1] windows.setGeometry id=w1 rect=(320,243,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=18
-[p1] windows.setGeometry id=w1 rect=(340,256,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=19
-[p1] windows.setGeometry id=w1 rect=(360,269,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=20
-[p1] windows.setGeometry id=w1 rect=(380,282,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=21
-[p1] windows.setGeometry id=w1 rect=(400,295,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=22
-[p1] windows.setGeometry id=w1 rect=(420,308,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=23
-[p1] windows.setGeometry id=w1 rect=(440,321,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=24
-[p1] windows.setGeometry id=w1 rect=(460,334,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=25
-[p1] windows.setGeometry id=w1 rect=(480,347,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=26
-[p1] windows.setGeometry id=w1 rect=(500,360,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=27
-[p1] windows.setGeometry id=w1 rect=(520,373,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=28
-[p1] windows.setGeometry id=w1 rect=(540,386,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=29
-[p1] windows.setGeometry id=w1 rect=(560,399,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=30
-[p1] windows.setGeometry id=w1 rect=(580,412,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=31
-[p1] windows.setGeometry id=w1 rect=(600,425,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=32
-[p1] windows.setGeometry id=w1 rect=(620,438,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=33
-[p1] windows.setGeometry id=w1 rect=(640,451,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=34
-[p1] windows.setGeometry id=w1 rect=(660,464,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=35
-[p1] windows.setGeometry id=w1 rect=(680,477,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=36
-[p1] windows.setGeometry id=w1 rect=(700,490,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=37
-[p1] windows.setGeometry id=w1 rect=(720,503,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=38
-[p1] windows.setGeometry id=w1 rect=(740,516,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=39
-[p1] windows.setGeometry id=w1 rect=(760,529,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=40
-[p1] windows.setGeometry id=w1 rect=(780,542,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=41
-[p1] windows.setGeometry id=w1 rect=(800,555,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=42
-[p1] windows.setGeometry id=w1 rect=(820,568,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=43
-[p1] windows.setGeometry id=w1 rect=(840,581,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=44
-[p1] windows.setGeometry id=w1 rect=(860,594,400,280) configure=move-only:none
 [img] lock label=w1 id=3 epoch=1 tex=32
 [img] unlock label=w1 id=3 epoch=1 n_unlock=45
-[p1] windows.setGeometry id=w1 rect=(880,607,400,280) configure=move-only:none
-[img] lock label=w1 id=3 epoch=1 tex=32
-[img] unlock label=w1 id=3 epoch=1 n_unlock=46
-[p1] grab-interativo-release route=Client { window_id: "w1", local: OutputPoint { x: 220.0, y: 173.0 }, focus_offset: OutputPoint { x: 880.0, y: 607.0 } }
-[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=move-only:none
-[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=move-only:none
-[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=move-only:none
-[move-proof] {"mode":"handoff","samples":40,"realWaylandClient":true,"latencyMs":[1.6435410000000001,10.179884999999999,10.546636,11.553756,10.563286,10.609566000000001,10.540195,11.009506,11.479757,10.488075,12.676297,9.509386,9.519316,11.262486,10.973536000000001,10.660226,10.838916000000001,10.686836,10.567356,10.711536,11.830485999999999,10.622916,10.580046,9.437945,9.657855,11.014846,10.920876,10.913266,9.878966,9.854155,9.930295000000001,11.387416,10.019105,9.943626,9.867704999999999,10.861595999999999,9.874065,11.221306,10.920826,10.783476],"p50Ms":10.609566000000001,"p95Ms":11.553756,"offsetPx":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"offsetP95Px":0.0,"offsetMaxPx":0.0,"velocityPxPerSec":[0.0,626.1458258496025,511.91949811285957,508.51383470035336,497.7934159393991,507.6171745356363,507.25663377022886,508.0261658420738,504.1264904336394,497.94013079218615,508.5442007609731,485.9713181431149,519.4438415547769,519.218602421326,507.83764810026764,503.20180256431144,506.35214424520734,505.17865824031185,506.3778345412214,507.71733167162466,506.2074028988475,493.9036307197724,506.71000065199536,507.6721642302941,520.1111726928873,519.1783827330821,508.16771639131525,507.2804740870116,506.7420893648055,519.1400673822078,519.0745568290499,519.2318370670247,502.7524381218431,516.7796862034118,517.7248697838158,518.372591858585,507.20712642544174,518.2033354652708,514.6690904573362,507.9982416792566],"velocityMaxPxPerSec":626.1458258496025,"speedBins":[{"fromPxPerSec":0.0,"toPxPerSec":1000.0,"samples":40,"offsetP95Px":0.0},{"fromPxPerSec":1000.0,"toPxPerSec":5000.0,"samples":0,"offsetP95Px":0.0},{"fromPxPerSec":5000.0,"toPxPerSec":null,"samples":0,"offsetP95Px":0.0}],"grabOffsetPx":[200.0,160.0],"finalRect":[900.0,620.0,400.0,280.0],"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"domStats":{"seq":42,"transformWrites":42,"layoutWrites":0,"rpcSent":42,"handoffs":1,"captureErrors":0,"titlebarErrors":0,"rpcErrors":0,"resizeUnsupported":0,"last":{"x":1100,"y":780,"dx":800,"dy":520,"mode":"transform"}},"latencyEndpoint":"backend.submit","rectRead":"after submit; not included in latency","servoDisplayLists":{"before":96,"after":199,"delta":103},"gate":{"p95Ms":16.67,"offsetP95Px":0.75,"offsetMaxPx":1.0}}
-[move-proof] CONCLUÍDA mode=handoff p95=11.554ms offset_p95=0.000px
+[p1] grab-interativo-release route=Client { window_id: "w1", local: OutputPoint { x: 200.0, y: 119.8080267093274 }, focus_offset: OutputPoint { x: 900.0, y: 660.1919732906726 } }
+[move-proof] {"mode":"handoff","samples":40,"realWaylandClient":true,"latencyMs":[4.4349300000000005,10.813949,10.479889,10.6957,10.72603,10.594028999999999,11.090278999999999,12.793509,11.714069,12.719049,11.584729,10.411810000000001,9.542499,9.901009,9.721699000000001,9.64503,9.673079,9.724389,11.680988999999999,10.5937,10.59932,9.770949,9.728869,10.957599,11.823770000000001,10.74313,9.979069,9.609849,9.66172,9.9673,14.110109,9.806459,9.681439,9.60198,10.23926,9.656329,9.689949,10.670089,10.12366,13.934109],"p50Ms":10.23926,"p95Ms":12.793509,"offsetPx":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"offsetP95Px":0.0,"offsetMaxPx":0.0,"velocityPxPerSec":[0.0,582.6183116570389,504.90255628067,508.46602174000384,505.91869408740587,505.59944871662475,507.02330040476943,505.33703897869304,484.7886953561079,495.56167295536665,485.39232381645013,496.57618607983545,518.8848288376375,519.0170467948521,514.6307604871295,516.8826856023762,517.5963304554069,517.2500908679251,517.5425498169417,506.25595240792694,506.6019450810036,507.13367059059135,515.8663608864382,516.5423101966443,503.578169830466,494.6188756425621,505.6810152048474,516.5239666168635,517.4862993010366,517.3022513700923,515.1779249302886,473.0989013729792,517.9453056418575,517.6604798003849,517.7246338115197,511.14128946580473,518.096388205455,516.8946701510362,505.9388675518698,513.3211757330035],"velocityMaxPxPerSec":582.6183116570389,"speedBins":[{"fromPxPerSec":0.0,"toPxPerSec":1000.0,"samples":40,"offsetP95Px":0.0},{"fromPxPerSec":1000.0,"toPxPerSec":5000.0,"samples":0,"offsetP95Px":0.0},{"fromPxPerSec":5000.0,"toPxPerSec":null,"samples":0,"offsetP95Px":0.0}],"grabOffsetPx":[200.0,160.0],"finalRect":[900.0,620.0,400.0,280.0],"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"domStats":{"seq":82,"transformWrites":0,"layoutWrites":0,"rpcSent":0,"handoffs":1,"captureErrors":0,"titlebarErrors":0,"rpcErrors":0,"resizeUnsupported":0,"last":{"x":1100,"y":780,"dx":800,"dy":520,"mode":"handoff"}},"latencyEndpoint":"backend.submit","rectRead":"after submit; not included in latency","servoDisplayLists":{"before":91,"after":191,"delta":100},"gate":{"p95Ms":16.67,"offsetP95Px":0.75,"offsetMaxPx":1.0}}
+[move-proof] CONCLUÍDA mode=handoff p95=12.794ms offset_p95=0.000px
 Io error: Broken pipe (os error 32)

@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** (gate commit→present ≤ 2 intervalos). Handoff: rodada 2 (`222601`) confirmou pointerId 0/captura OK, mas `drag_offset` p95 1198/2646 px — a geometria só mudava no RPC da web (~12/s vs 313 motions/s) e a web perdia o drag em 2 de 4 releases. Correção 2: Rust move a geometria em cada motion do grab (ADR-0016), ignora RPC atrasado e publica `windows.moveEnded`; web segue snapshot. Gates verdes; binário `42a7c898…4293`. Reteste físico pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23f (M4: **ADR-0017 ACEITO**. Handoff rodada 3: runs `223337/223731` provaram o Rust `42a7c898…4293` e offset do MODELO 0 px, mas o sintoma persistiu. A prova nested revelou que a UI real executava outra implementação (`ClientWindow`: transform+RPC) e que os bundles JS ainda eram de 10/dez; as correções do pacote não estavam no artefato físico. Correção 3: UI de integração snapshot-only, gate handoff sem transform/RPC, todos os bundles reconstruídos e SHA do desktop no launcher. Nested: 40/40 posições DOM corretas, 0 transforms/RPCs, p95 12,794 ms. Binário `79c41f92…261a`; minimal JS `4175fca2…39c8`. Aceite físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -119,7 +119,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   Correção 2 aplicada (Rust move em cada motion, RPC atrasado ignorado,
   `windows.moveEnded`); detalhes no mesmo relatório. Binário
   `42a7c8980727a75bba961142495883724e689b61b041aba976a21bc5d7094293`.
-  **Reteste físico pendente.**
+  Rodada 3 (`223337/223731`): sintoma persistiu com offset do modelo 0 px.
+  Causa: a UI de integração tinha uma implementação paralela antiga e os
+  bundles usados no nested/TTY não tinham sido rebuildados. Correção 3 e
+  comparação completa com o domicile no mesmo relatório: UI real snapshot-only,
+  gate red/green no DOM, bundles reconstruídos e hash do desktop no launcher.
+  Binário `79c41f926637284656195fd5ba94d6b6f871e478d690f0a2ba82628ba84b261a`;
+  minimal JS `4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8`.
+  **Aceite físico pendente.**
 
 - **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
   23e):** run `tty-20261211-213914` (binário `b2ee07e1…33d8`, foot +
@@ -423,22 +430,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 ## Próxima ação exata
 
 0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   com o binário `42a7c898…4293` via `./tools/test-tty-quick.sh`: abrir
-   gnome-disks (ou outro GTK CSD) e **arrastar pela titlebar do cliente**,
-   inclusive com movimentos rápidos e cruzando a borda da janela. Verificar no
-   metrics.json: `drag_offset_px` p95 (alvo ≈ 0 px; antes 765/2487 px),
-   `commit_to_present_ms` p95 vs 33,4 ms (ADR-0017) e input→present ≤ 50 ms.
-1. Se o offset cair mas o arraste ainda travar: medir `handoff-aceito` /
-   `handoff-rejeitado` e `setGeometry` no log (o novo log de rejeição imprime
-   `has_grab/pressed/owned/start`) — isso distingue validação estrita demais
-   de perda de capture.
+   via `./tools/test-tty-quick.sh`: abrir gnome-disks (ou outro GTK CSD) e
+   **arrastar pela titlebar do cliente**, inclusive rapidamente e cruzando a
+   borda. Confirmar no log os hashes do binário `79c41f92…261a` **e** do
+   desktop `4175fca2…39c8` antes de atribuir o resultado à correção 3.
+   Verificar aceite visual, ausência de `windows.setGeometry` tardio durante
+   handoff, `commit_to_present_ms` p95 vs 33,4 ms (ADR-0017) e input→present
+   ≤ 50 ms. `drag_offset_px` mede só o modelo e não basta para aceite visual.
+1. Se ainda travar com os dois hashes corretos: instrumentar snapshot→DOM→
+   display list na run física; não alterar novamente pointerId/geometria sem
+   evidência. O repro nested `bash tools/evidence/move-proof.sh handoff` deve
+   permanecer verde e reprova transform/RPC no handoff.
 2. Depois: `seq=0`, exit 8 + drop-master e runtime do no-readback para o
    binário vigente (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
-3. Manter ADR-0013, ADR-0016 e agora ADR-0017: nenhum patch novo no Servo
-   nesta entrega, geometria autoritativa no Rust e gate de commit→present
-   reescopado por decisão humana. APIs externas usadas estão no API-LEDGER
-   (seções 2026-12-11, incluindo Display::as_fd, calloop Generic,
-   try_clone_to_owned).
+3. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
+   geometria autoritativa no Rust e gate de commit→present reescopado por
+   decisão humana.
 
 ## Decisões tomadas
 

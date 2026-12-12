@@ -67,6 +67,7 @@ function ClientWindow({ window: w }) {
   const articleRef = useRef(null);
   const headerRef = useRef(null);
   const dragRef = useRef(null);
+  const stopWindowListeners = useRef(null);
   const geometryRef = useRef(g);
   geometryRef.current = g;
   const [drag, setDrag] = useState(null);
@@ -86,24 +87,30 @@ function ClientWindow({ window: w }) {
     const start = { ...geometryRef.current };
     const next = {
       pointerId, startX: x, startY: y, start, latest: start,
-      ending: false, mode: window.__shellkitMoveControl ? "control" : "transform",
+      ending: false,
+      // No handoff o Rust move a geometria em cada motion (ADR-0016); a web
+      // segue o snapshot, sem transform próprio nem RPC de posição.
+      mode: capture ? (window.__shellkitMoveControl ? "control" : "transform") : "handoff",
     };
     dragRef.current = next;
     setDrag(next);
-    if (capture) {
-      try {
-        articleRef.current.setPointerCapture(pointerId);
-      } catch {
-        moveStats().captureErrors += 1;
-      }
-    } else {
-      moveStats().handoffs += 1;
-      try {
-        articleRef.current.setPointerCapture(pointerId);
-      } catch {
-        moveStats().captureErrors += 1;
-      }
+    if (!capture) moveStats().handoffs += 1;
+    try {
+      articleRef.current.setPointerCapture(pointerId);
+    } catch {
+      moveStats().captureErrors += 1;
     }
+    // Mesma rede dupla do domicile: captura no elemento e listeners globais.
+    const onMove = (event) => moveTo(event.clientX, event.clientY);
+    const onUp = (event) => endMove(event.clientX, event.clientY);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    stopWindowListeners.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
   }
 
   function moveTo(x, y) {
@@ -119,12 +126,15 @@ function ClientWindow({ window: w }) {
     if (current.mode === "transform") {
       articleRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
       stats.transformWrites += 1;
-    } else {
+    } else if (current.mode === "control") {
       // Controle A/B do caminho legado: geometria CSS + configure a cada RPC.
       articleRef.current.style.left = `${latest.x}px`;
       articleRef.current.style.top = `${latest.y}px`;
       stats.layoutWrites += 2;
     }
+    // Handoff: o modelo Rust já foi movido neste motion. A moldura usa g.x/g.y
+    // do snapshot; transform ou RPC aqui recriaria a divergência.
+    if (current.mode === "handoff") return;
     stats.rpcSent += 1;
     const now = performance.now();
     current.rpcAt ??= 0;
@@ -137,7 +147,16 @@ function ClientWindow({ window: w }) {
   function endMove(x, y) {
     const current = dragRef.current;
     if (!current || current.ending) return;
+    stopWindowListeners.current?.();
+    stopWindowListeners.current = null;
     moveTo(x, y);
+    if (current.mode === "handoff") {
+      // A posição final já está no modelo Rust, inclusive se a web perdeu o
+      // pointerup; windows.moveEnded cobre esse segundo caminho.
+      dragRef.current = null;
+      setDrag(null);
+      return;
+    }
     const final = { ...current.start, x: current.start.x + x - current.startX, y: current.start.y + y - current.startY };
     void setGeometry(w.id, final).catch(() => { moveStats().rpcErrors += 1; });
     current.ending = true;
@@ -151,8 +170,19 @@ function ClientWindow({ window: w }) {
 
   useEffect(() => {
     moveControllers.set(w.id, ({ x, y, pointerId }) => beginMove(x, y, pointerId, false));
-    return () => { if (moveControllers.has(w.id)) moveControllers.delete(w.id); };
-  });
+    const offEnded = shell.onDomain("windows.moveEnded", (payload) => {
+      if (payload?.id !== w.id) return;
+      stopWindowListeners.current?.();
+      stopWindowListeners.current = null;
+      dragRef.current = null;
+      setDrag(null);
+    });
+    return () => {
+      offEnded();
+      stopWindowListeners.current?.();
+      if (moveControllers.has(w.id)) moveControllers.delete(w.id);
+    };
+  }, [shell, w.id]);
 
   useEffect(() => {
     if (!drag?.ending || drag.mode !== "transform") return;

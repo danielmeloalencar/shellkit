@@ -136,6 +136,70 @@ restaurada. Mesmo assim `drag_offset_px` p95 **1198/2646 px**
   `42a7c8980727a75bba961142495883724e689b61b041aba976a21bc5d7094293`.
   **Reteste físico pendente.**
 
+## Rodada 3 — a métrica zerou, mas a UI real ainda executava outro código
+
+Runs físicas `tty-20261211-223337` e `tty-20261211-223731`, ambas com o
+binário `42a7c898…4293`: o usuário manteve o sintoma, mas `drag_offset_px`
+ficou p50/p95/p99 = **0 px** nas duas saídas. Isso não provou apresentação
+correta: após a correção 2, essa métrica compara o ponteiro ao **modelo Rust**,
+que o próprio motion acabou de atualizar. Ela não observa a posição no DOM nem
+a display list apresentada. Na run `223731`: 2 handoffs, 0 rejeições, 2
+releases e 2 `windows.setGeometry` tardios — incompatíveis com o novo contrato
+snapshot-only.
+
+A prova nested `bash tools/evidence/move-proof.sh handoff` expôs a causa no
+artefato real. Apesar de `packages/react/src/window-drag.ts` já ter o modo
+`handoff`, a execução produziu `domStats.last.mode="transform"`,
+`transformWrites=42`, `rpcSent=42` e RPCs depois do release. Havia duas falhas
+de entrega/implementação:
+
+1. `crates/shellkitd/shell-ui/src/App.jsx` (`ClientWindow`) tem uma segunda
+   implementação de drag, paralela ao hook compartilhado, e continuava sempre
+   em `transform`/`control`. A prova nested usa esse desktop por padrão.
+2. `tools/test-tty.sh minimal session` usa `examples/minimal/dist`; esse
+   bundle e os demais ainda tinham timestamp de 10 de dezembro. Typecheck do
+   pacote e build do Rust não rebuildam os bundles JavaScript. Assim, o teste
+   físico tinha o Rust novo, mas o JS compartilhado antigo. O Rust ignorava o
+   RPC durante o grab e o JS antigo continuava dependendo de transform/RPC,
+   inclusive escrevendo uma posição atrasada no release.
+
+### Comparação completa com o domicile
+
+- `xdg_shell.rs:482-513` valida o press, limpa o foco do cliente, remove o grab
+  do Smithay sem sintetizar release e emite leave; o press continua na página.
+- `handed-drag.ts:33-56` guarda o press real em capture; `Stage` o entrega uma
+  vez ao `FloatGrab`; `useHandedPress.ts:18-23` o aplica em layout effect.
+- `useFloatDrag.ts:120-150` usa o pointerId real e capture no elemento;
+  `follow-press.ts:24-54` escuta `window`, termina também em
+  `lostpointercapture` ou no primeiro move sem botão.
+- Cada move chama `onMove`; `Desktop.tsx:1358-1362` despacha `WindowMoved`;
+  `window-state.ts:2797-2828` atualiza o float e `float.ts:234-238` aplica a
+  nova posição. `FloatGrab.tsx:83` e `window-styles.ts:37-44` desenham essa
+  mesma posição com `placedAt`. Titlebar e handoff usam o mesmo hook: não há
+  uma implementação paralela na aplicação.
+
+### Correção 3 — corrigir a UI que executa e o artefato entregue
+
+- `shell-ui/src/App.jsx`: handoff agora é snapshot-only, com a mesma rede dupla
+  de listeners/capture, sem transform nem RPC; `windows.moveEnded` limpa o
+  estado mesmo com pointerup perdido. Os modos A/B da titlebar continuam.
+- `main.rs` (`run_move_proof`): o modo handoff agora **reprova** qualquer
+  transform/RPC e exige `last.mode="handoff"`. A prova já lia
+  `getBoundingClientRect()` a cada amostra e exigia nova display list antes do
+  submit; portanto o gate verde cobre modelo→DOM→paint, não só o modelo.
+- Bundles reconstruídos: shell-ui, minimal e from-scratch.
+- `test-tty.sh`: exige e loga o SHA-256 de `desktop/shell.js`, além do binário;
+  o hash Rust sozinho não identifica a UI carregada.
+- Gate red/green bruto: `handoff3-regression-gate-20261211.log` — ANTES
+  `transform`, 42 transforms/RPCs; DEPOIS `handoff`, 0 transforms/layouts/RPCs,
+  40 amostras, offset p95/máx 0 px, p95 12,794 ms. Sem `setGeometry` pós-release.
+- Regressões: control, transform, minimal (com `SHELLKIT_DESKTOP` correto) e
+  resize passaram; SDK CI, Clippy `-D warnings`, 32 testes, api-check 308/0 e
+  no-readback estático passaram. Runtime no-readback: **NÃO EXECUTADO**.
+- Binário `79c41f926637284656195fd5ba94d6b6f871e478d690f0a2ba82628ba84b261a`;
+  minimal `shell.js` `4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8`.
+  **Aceite físico em DRM/KMS pendente; M4 NÃO GO.**
+
 ## Fontes consultadas (R9)
 
 | arquivo | linhas | uso |

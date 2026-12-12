@@ -1,0 +1,374 @@
+[p1] apps XDG descobertos=86
+[p1] EGL compartilhado OK; texture=1
+[2026-12-12T02:04:08Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
+[p1] socket wayland=shellkit-move-control
+[p1] load_status@220 HeadParsed
+[p1] load_status@290 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["move"] wayland=shellkit-move-control
+[p1] resized 1280x800
+[comp] client-connected
+READY kind=Move
+[comp] toplevel-new surface=ObjectId(wl_surface@7)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@7)
+[p1] título id=w1 title=Some("shellkit-move-client")
+[p1] appId id=w1 app_id=Some("shellkit-move-client")
+CONFIGURE serial=1 n=1
+COMMIT initial
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=2 tex=32 size=400x240
+[img] registered id=ExternalImageId(2) key=#1:91 480x320 label=w1 generation=1
+[p1] windows.setTitlebarHeight id=w1 height=40.38333333333333
+[img] unlock label=w1 id=2 epoch=0 n_unlock=1
+[p1] windows.setGeometry id=w1 rect=(100,100,400,280) configure=paced
+CONFIGURE serial=2 n=2
+COMMIT ack serial=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x280 label=w1 generation=3
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=3 tex=32 size=400x240
+[p1] publish id=w1 seq=3 epoch=1 kind=shm
+[img] unlock label=w1 id=2 epoch=1 n_unlock=2
+[img] unlock label=w1 id=2 epoch=1 n_unlock=3
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=4
+[p1] windows.focus id=Some("w1")
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=5
+[p1] windows.setGeometry id=w1 rect=(120,113,400,280) configure=paced
+CONFIGURE serial=3 n=3
+COMMIT ack serial=3
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=6
+[img] lock label=w1 id=3 epoch=1 tex=32
+[img] unlock label=w1 id=3 epoch=1 n_unlock=7
+[p1] windows.setGeometry id=w1 rect=(140,126,400,280) configure=paced
+CONFIGURE serial=4 n=4
+COMMIT ack serial=4
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=4 tex=32 size=400x240
+[p1] publish id=w1 seq=4 epoch=2 kind=shm
+[img] lock label=w1 id=4 epoch=2 tex=32
+[img] unlock label=w1 id=4 epoch=2 n_unlock=8
+[img] release label=w1 seq=3 n_release=1
+[p1] windows.setGeometry id=w1 rect=(160,139,400,280) configure=paced
+CONFIGURE serial=5 n=5
+COMMIT ack serial=5
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=5 tex=32 size=400x240
+[p1] publish id=w1 seq=5 epoch=3 kind=shm
+[img] lock label=w1 id=5 epoch=3 tex=32
+[img] unlock label=w1 id=5 epoch=3 n_unlock=9
+[img] release label=w1 seq=4 n_release=2
+[p1] windows.setGeometry id=w1 rect=(180,152,400,280) configure=paced
+CONFIGURE serial=6 n=6
+COMMIT ack serial=6
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=6 tex=32 size=400x240
+[p1] publish id=w1 seq=6 epoch=4 kind=shm
+[img] lock label=w1 id=6 epoch=4 tex=32
+[img] unlock label=w1 id=6 epoch=4 n_unlock=10
+[img] release label=w1 seq=5 n_release=3
+[p1] windows.setGeometry id=w1 rect=(200,165,400,280) configure=paced
+CONFIGURE serial=7 n=7
+COMMIT ack serial=7
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=7 tex=32 size=400x240
+[p1] publish id=w1 seq=7 epoch=5 kind=shm
+[img] lock label=w1 id=7 epoch=5 tex=32
+[img] unlock label=w1 id=7 epoch=5 n_unlock=11
+[img] release label=w1 seq=6 n_release=4
+[p1] windows.setGeometry id=w1 rect=(220,178,400,280) configure=paced
+CONFIGURE serial=8 n=8
+COMMIT ack serial=8
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=8 tex=32 size=400x240
+[p1] publish id=w1 seq=8 epoch=6 kind=shm
+[img] lock label=w1 id=8 epoch=6 tex=32
+[img] unlock label=w1 id=8 epoch=6 n_unlock=12
+[img] release label=w1 seq=7 n_release=5
+[p1] windows.setGeometry id=w1 rect=(240,191,400,280) configure=paced
+CONFIGURE serial=9 n=9
+COMMIT ack serial=9
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=9 tex=32 size=400x240
+[p1] publish id=w1 seq=9 epoch=7 kind=shm
+[img] lock label=w1 id=9 epoch=7 tex=32
+[img] unlock label=w1 id=9 epoch=7 n_unlock=13
+[img] release label=w1 seq=8 n_release=6
+[p1] windows.setGeometry id=w1 rect=(260,204,400,280) configure=paced
+CONFIGURE serial=10 n=10
+COMMIT ack serial=10
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=10 tex=32 size=400x240
+[p1] publish id=w1 seq=10 epoch=8 kind=shm
+[img] lock label=w1 id=10 epoch=8 tex=32
+[img] unlock label=w1 id=10 epoch=8 n_unlock=14
+[img] release label=w1 seq=9 n_release=7
+[p1] windows.setGeometry id=w1 rect=(280,217,400,280) configure=paced
+CONFIGURE serial=11 n=11
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=11 tex=32 size=400x240
+COMMIT ack serial=11
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] lock label=w1 id=11 epoch=9 tex=32
+[img] unlock label=w1 id=11 epoch=9 n_unlock=15
+[img] release label=w1 seq=10 n_release=8
+[p1] windows.setGeometry id=w1 rect=(300,230,400,280) configure=paced
+CONFIGURE serial=12 n=12
+COMMIT ack serial=12
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=12 tex=32 size=400x240
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[img] lock label=w1 id=12 epoch=10 tex=32
+[img] unlock label=w1 id=12 epoch=10 n_unlock=16
+[img] release label=w1 seq=11 n_release=9
+[p1] windows.setGeometry id=w1 rect=(320,243,400,280) configure=paced
+CONFIGURE serial=13 n=13
+COMMIT ack serial=13
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=13 tex=32 size=400x240
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=13 epoch=11 tex=32
+[img] unlock label=w1 id=13 epoch=11 n_unlock=17
+[img] release label=w1 seq=12 n_release=10
+[p1] windows.setGeometry id=w1 rect=(340,256,400,280) configure=paced
+CONFIGURE serial=14 n=14
+COMMIT ack serial=14
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=14 tex=32 size=400x240
+[p1] publish id=w1 seq=14 epoch=12 kind=shm
+[img] lock label=w1 id=14 epoch=12 tex=32
+[img] unlock label=w1 id=14 epoch=12 n_unlock=18
+[img] release label=w1 seq=13 n_release=11
+[p1] windows.setGeometry id=w1 rect=(360,269,400,280) configure=paced
+CONFIGURE serial=15 n=15
+COMMIT ack serial=15
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=15 tex=32 size=400x240
+[p1] publish id=w1 seq=15 epoch=13 kind=shm
+[img] lock label=w1 id=15 epoch=13 tex=32
+[img] unlock label=w1 id=15 epoch=13 n_unlock=19
+[img] release label=w1 seq=14 n_release=12
+[p1] windows.setGeometry id=w1 rect=(380,282,400,280) configure=paced
+CONFIGURE serial=16 n=16
+COMMIT ack serial=16
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=16 tex=32 size=400x240
+[p1] publish id=w1 seq=16 epoch=14 kind=shm
+[img] lock label=w1 id=16 epoch=14 tex=32
+[img] unlock label=w1 id=16 epoch=14 n_unlock=20
+[img] release label=w1 seq=15 n_release=13
+[p1] windows.setGeometry id=w1 rect=(400,295,400,280) configure=paced
+CONFIGURE serial=17 n=17
+COMMIT ack serial=17
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=17 tex=32 size=400x240
+[p1] publish id=w1 seq=17 epoch=15 kind=shm
+[img] lock label=w1 id=17 epoch=15 tex=32
+[img] unlock label=w1 id=17 epoch=15 n_unlock=21
+[img] release label=w1 seq=16 n_release=14
+[p1] windows.setGeometry id=w1 rect=(420,308,400,280) configure=paced
+CONFIGURE serial=18 n=18
+COMMIT ack serial=18
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=18 tex=32 size=400x240
+[p1] publish id=w1 seq=18 epoch=16 kind=shm
+[img] lock label=w1 id=18 epoch=16 tex=32
+[img] unlock label=w1 id=18 epoch=16 n_unlock=22
+[img] release label=w1 seq=17 n_release=15
+[p1] windows.setGeometry id=w1 rect=(440,321,400,280) configure=paced
+CONFIGURE serial=19 n=19
+COMMIT ack serial=19
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=19 tex=32 size=400x240
+[p1] publish id=w1 seq=19 epoch=17 kind=shm
+[img] lock label=w1 id=19 epoch=17 tex=32
+[img] unlock label=w1 id=19 epoch=17 n_unlock=23
+[img] release label=w1 seq=18 n_release=16
+[p1] windows.setGeometry id=w1 rect=(460,334,400,280) configure=paced
+CONFIGURE serial=20 n=20
+COMMIT ack serial=20
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=20 tex=32 size=400x240
+[p1] publish id=w1 seq=20 epoch=18 kind=shm
+[img] lock label=w1 id=20 epoch=18 tex=32
+[img] unlock label=w1 id=20 epoch=18 n_unlock=24
+[img] release label=w1 seq=19 n_release=17
+[p1] windows.setGeometry id=w1 rect=(480,347,400,280) configure=paced
+CONFIGURE serial=21 n=21
+COMMIT ack serial=21
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=21 tex=32 size=400x240
+[p1] publish id=w1 seq=21 epoch=19 kind=shm
+[img] lock label=w1 id=21 epoch=19 tex=32
+[img] unlock label=w1 id=21 epoch=19 n_unlock=25
+[img] release label=w1 seq=20 n_release=18
+[p1] windows.setGeometry id=w1 rect=(500,360,400,280) configure=paced
+CONFIGURE serial=22 n=22
+COMMIT ack serial=22
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=22 tex=32 size=400x240
+[p1] publish id=w1 seq=22 epoch=20 kind=shm
+[img] lock label=w1 id=22 epoch=20 tex=32
+[img] unlock label=w1 id=22 epoch=20 n_unlock=26
+[img] release label=w1 seq=21 n_release=19
+[p1] windows.setGeometry id=w1 rect=(520,373,400,280) configure=paced
+CONFIGURE serial=23 n=23
+COMMIT ack serial=23
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=23 tex=32 size=400x240
+[p1] publish id=w1 seq=23 epoch=21 kind=shm
+[img] lock label=w1 id=23 epoch=21 tex=32
+[img] unlock label=w1 id=23 epoch=21 n_unlock=27
+[img] release label=w1 seq=22 n_release=20
+[p1] windows.setGeometry id=w1 rect=(540,386,400,280) configure=paced
+CONFIGURE serial=24 n=24
+COMMIT ack serial=24
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=24 tex=32 size=400x240
+[p1] publish id=w1 seq=24 epoch=22 kind=shm
+[img] lock label=w1 id=24 epoch=22 tex=32
+[img] unlock label=w1 id=24 epoch=22 n_unlock=28
+[img] release label=w1 seq=23 n_release=21
+[p1] windows.setGeometry id=w1 rect=(560,399,400,280) configure=paced
+CONFIGURE serial=25 n=25
+COMMIT ack serial=25
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=25 tex=32 size=400x240
+[p1] publish id=w1 seq=25 epoch=23 kind=shm
+[img] lock label=w1 id=25 epoch=23 tex=32
+[img] unlock label=w1 id=25 epoch=23 n_unlock=29
+[img] release label=w1 seq=24 n_release=22
+[p1] windows.setGeometry id=w1 rect=(580,412,400,280) configure=paced
+CONFIGURE serial=26 n=26
+COMMIT ack serial=26
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=26 tex=32 size=400x240
+[p1] publish id=w1 seq=26 epoch=24 kind=shm
+[img] lock label=w1 id=26 epoch=24 tex=32
+[img] unlock label=w1 id=26 epoch=24 n_unlock=30
+[img] release label=w1 seq=25 n_release=23
+[p1] windows.setGeometry id=w1 rect=(600,425,400,280) configure=paced
+CONFIGURE serial=27 n=27
+COMMIT ack serial=27
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=27 tex=32 size=400x240
+[p1] publish id=w1 seq=27 epoch=25 kind=shm
+[img] lock label=w1 id=27 epoch=25 tex=32
+[img] unlock label=w1 id=27 epoch=25 n_unlock=31
+[img] release label=w1 seq=26 n_release=24
+[p1] windows.setGeometry id=w1 rect=(620,438,400,280) configure=paced
+CONFIGURE serial=28 n=28
+COMMIT ack serial=28
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=28 tex=32 size=400x240
+[p1] publish id=w1 seq=28 epoch=26 kind=shm
+[img] lock label=w1 id=28 epoch=26 tex=32
+[img] unlock label=w1 id=28 epoch=26 n_unlock=32
+[img] release label=w1 seq=27 n_release=25
+[p1] windows.setGeometry id=w1 rect=(640,451,400,280) configure=paced
+CONFIGURE serial=29 n=29
+COMMIT ack serial=29
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=29 tex=32 size=400x240
+[p1] publish id=w1 seq=29 epoch=27 kind=shm
+[img] lock label=w1 id=29 epoch=27 tex=32
+[img] unlock label=w1 id=29 epoch=27 n_unlock=33
+[img] release label=w1 seq=28 n_release=26
+[p1] windows.setGeometry id=w1 rect=(660,464,400,280) configure=paced
+CONFIGURE serial=30 n=30
+COMMIT ack serial=30
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=30 tex=32 size=400x240
+[p1] publish id=w1 seq=30 epoch=28 kind=shm
+[img] lock label=w1 id=30 epoch=28 tex=32
+[img] unlock label=w1 id=30 epoch=28 n_unlock=34
+[img] release label=w1 seq=29 n_release=27
+[p1] windows.setGeometry id=w1 rect=(680,477,400,280) configure=paced
+CONFIGURE serial=31 n=31
+COMMIT ack serial=31
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=31 tex=32 size=400x240
+[p1] publish id=w1 seq=31 epoch=29 kind=shm
+[img] lock label=w1 id=31 epoch=29 tex=32
+[img] unlock label=w1 id=31 epoch=29 n_unlock=35
+[img] release label=w1 seq=30 n_release=28
+[p1] windows.setGeometry id=w1 rect=(700,490,400,280) configure=paced
+CONFIGURE serial=32 n=32
+COMMIT ack serial=32
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=32 tex=32 size=400x240
+[p1] publish id=w1 seq=32 epoch=30 kind=shm
+[img] lock label=w1 id=32 epoch=30 tex=32
+[img] unlock label=w1 id=32 epoch=30 n_unlock=36
+[img] release label=w1 seq=31 n_release=29
+[p1] windows.setGeometry id=w1 rect=(720,503,400,280) configure=paced
+CONFIGURE serial=33 n=33
+COMMIT ack serial=33
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=33 tex=32 size=400x240
+[p1] publish id=w1 seq=33 epoch=31 kind=shm
+[img] lock label=w1 id=33 epoch=31 tex=32
+[img] unlock label=w1 id=33 epoch=31 n_unlock=37
+[img] release label=w1 seq=32 n_release=30
+[p1] windows.setGeometry id=w1 rect=(740,516,400,280) configure=paced
+CONFIGURE serial=34 n=34
+COMMIT ack serial=34
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=34 tex=32 size=400x240
+[p1] publish id=w1 seq=34 epoch=32 kind=shm
+[img] lock label=w1 id=34 epoch=32 tex=32
+[img] unlock label=w1 id=34 epoch=32 n_unlock=38
+[img] release label=w1 seq=33 n_release=31
+[p1] windows.setGeometry id=w1 rect=(760,529,400,280) configure=paced
+CONFIGURE serial=35 n=35
+COMMIT ack serial=35
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=35 tex=32 size=400x240
+[p1] publish id=w1 seq=35 epoch=33 kind=shm
+[img] lock label=w1 id=35 epoch=33 tex=32
+[img] unlock label=w1 id=35 epoch=33 n_unlock=39
+[img] release label=w1 seq=34 n_release=32
+[p1] windows.setGeometry id=w1 rect=(780,542,400,280) configure=paced
+CONFIGURE serial=36 n=36
+COMMIT ack serial=36
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=36 tex=32 size=400x240
+[p1] publish id=w1 seq=36 epoch=34 kind=shm
+[img] lock label=w1 id=36 epoch=34 tex=32
+[img] unlock label=w1 id=36 epoch=34 n_unlock=40
+[img] release label=w1 seq=35 n_release=33
+[p1] windows.setGeometry id=w1 rect=(800,555,400,280) configure=paced
+CONFIGURE serial=37 n=37
+COMMIT ack serial=37
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=37 tex=32 size=400x240
+[p1] publish id=w1 seq=37 epoch=35 kind=shm
+[img] lock label=w1 id=37 epoch=35 tex=32
+[img] unlock label=w1 id=37 epoch=35 n_unlock=41
+[img] release label=w1 seq=36 n_release=34
+[p1] windows.setGeometry id=w1 rect=(820,568,400,280) configure=paced
+CONFIGURE serial=38 n=38
+COMMIT ack serial=38
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=38 tex=32 size=400x240
+[p1] publish id=w1 seq=38 epoch=36 kind=shm
+[img] lock label=w1 id=38 epoch=36 tex=32
+[img] unlock label=w1 id=38 epoch=36 n_unlock=42
+[img] release label=w1 seq=37 n_release=35
+[p1] windows.setGeometry id=w1 rect=(840,581,400,280) configure=paced
+CONFIGURE serial=39 n=39
+COMMIT ack serial=39
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=39 tex=32 size=400x240
+[p1] publish id=w1 seq=39 epoch=37 kind=shm
+[img] lock label=w1 id=39 epoch=37 tex=32
+[img] unlock label=w1 id=39 epoch=37 n_unlock=43
+[img] release label=w1 seq=38 n_release=36
+[p1] windows.setGeometry id=w1 rect=(860,594,400,280) configure=paced
+CONFIGURE serial=40 n=40
+COMMIT ack serial=40
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=40 tex=32 size=400x240
+[p1] publish id=w1 seq=40 epoch=38 kind=shm
+[img] lock label=w1 id=40 epoch=38 tex=32
+[img] unlock label=w1 id=40 epoch=38 n_unlock=44
+[img] release label=w1 seq=39 n_release=37
+[p1] windows.setGeometry id=w1 rect=(880,607,400,280) configure=paced
+CONFIGURE serial=41 n=41
+COMMIT ack serial=41
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=41 tex=32 size=400x240
+[p1] publish id=w1 seq=41 epoch=39 kind=shm
+[img] lock label=w1 id=41 epoch=39 tex=32
+[img] unlock label=w1 id=41 epoch=39 n_unlock=45
+[img] release label=w1 seq=40 n_release=38
+[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=paced
+CONFIGURE serial=42 n=42
+COMMIT ack serial=42
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=42 tex=32 size=400x240
+[p1] publish id=w1 seq=42 epoch=40 kind=shm
+[img] lock label=w1 id=42 epoch=40 tex=32
+[img] unlock label=w1 id=42 epoch=40 n_unlock=46
+[img] release label=w1 seq=41 n_release=39
+[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=paced
+[p1] windows.setGeometry id=w1 rect=(900,620,400,280) configure=paced
+CONFIGURE serial=43 n=43
+COMMIT ack serial=43
+CONFIGURE serial=44 n=44
+COMMIT ack serial=44
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=43 tex=32 size=400x240
+[p1] publish id=w1 seq=43 epoch=41 kind=shm
+[img] lock label=w1 id=43 epoch=41 tex=32
+[img] unlock label=w1 id=43 epoch=41 n_unlock=47
+[img] release label=w1 seq=42 n_release=40
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=45 tex=32 size=400x240
+[p1] publish id=w1 seq=45 epoch=42 kind=shm
+[img] lock label=w1 id=44 epoch=42 tex=32
+[img] unlock label=w1 id=44 epoch=42 n_unlock=48
+[img] release label=w1 seq=43 n_release=41
+[move-proof] {"mode":"control","samples":40,"realWaylandClient":true,"latencyMs":[4.39065,11.666008999999999,17.010219,16.293039,14.764179,16.428888999999998,17.167779,15.970139000000001,14.8567,16.371459,16.761379,18.092319,16.282259,14.929869,15.903758999999999,16.447959,17.371069,17.130809,17.944879,14.533759,15.978809,16.845479,15.19947,15.377829,17.824019,14.841899,16.180619,14.768799000000001,17.533249,16.648249,17.599558000000002,17.156319,19.315799000000002,15.819269,17.325028999999997,18.535138999999997,16.326929,18.213079,14.470299,15.986779],"p50Ms":16.326929,"p95Ms":18.213079,"offsetPx":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"offsetP95Px":0.0,"offsetMaxPx":0.0,"velocityPxPerSec":[0.0,625.510121187727,496.57122412803,446.088762150411,452.3535066208463,465.88700773416105,452.6041309300962,445.0285607566732,454.9523939170381,465.87163052805226,451.64040565699435,447.8148492356829,437.8659156743262,453.39757035728877,468.55581985004596,455.78343349329623,451.1197311525124,443.341230708639,445.30695846753935,438.9512634138844,467.89848849117146,455.75992080439846,447.66929579435407,461.8840936915976,460.18314677382983,450.7613415594769,465.7531054345871,452.93130403442876,466.2683046756587,441.94290043055065,453.94279130646805,444.2848951044597,449.2340620986657,433.63670776688946,461.05348230311347,447.5318805234831,436.66415443178346,455.17766808483356,441.8321449733379,471.83537471846114],"velocityMaxPxPerSec":625.510121187727,"speedBins":[{"fromPxPerSec":0.0,"toPxPerSec":1000.0,"samples":40,"offsetP95Px":0.0},{"fromPxPerSec":1000.0,"toPxPerSec":5000.0,"samples":0,"offsetP95Px":0.0},{"fromPxPerSec":5000.0,"toPxPerSec":null,"samples":0,"offsetP95Px":0.0}],"grabOffsetPx":[40.0,12.0],"finalRect":[900.0,620.0,400.0,280.0],"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":44,"acked":44,"coalesced":0,"timeouts":0,"maxInFlight":3,"inFlight":0},"domStats":{"seq":81,"transformWrites":0,"layoutWrites":162,"rpcSent":81,"handoffs":0,"captureErrors":0,"titlebarErrors":0,"rpcErrors":0,"resizeUnsupported":0,"last":{"x":940,"y":632,"dx":800,"dy":520,"mode":"control"}},"latencyEndpoint":"backend.submit","rectRead":"after submit; not included in latency","servoDisplayLists":{"before":93,"after":235,"delta":142},"gate":{"p95Ms":16.67,"offsetP95Px":0.75,"offsetMaxPx":1.0}}
+[move-proof] CONCLUÍDA mode=control p95=18.213ms offset_p95=0.000px
+Io error: Broken pipe (os error 32)

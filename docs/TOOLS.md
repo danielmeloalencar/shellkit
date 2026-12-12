@@ -185,7 +185,14 @@ Limitações observadas:
   `SHELLKIT_IGNORE_HOST_POINTER=1`, ignorando motion/button reais do host para
   que o operador não contamine as amostras. Validada com os quatro modos e
   `SHELLKIT_DESKTOP=/home/daniel/shellkit/examples/minimal/dist` para `minimal`;
-  logs `docs/evidence/M4/drag-first-frame-*-20261211.log`.
+  logs `docs/evidence/M4/drag-first-frame-*-20261211.log`. Desde a correção 3
+  do handoff, o modo `handoff` também exige `last.mode=handoff` e zero
+  transforms/RPCs, além de conferir o DOM no primeiro frame apresentado.
+  Rebuildar os bundles antes da prova quando o JS mudar:
+  `npm --prefix crates/shellkitd/shell-ui run build`,
+  `npm --prefix examples/minimal run build` e
+  `npm --prefix examples/from-scratch run build`. `test-tty.sh` registra o
+  SHA-256 do `shell.js` escolhido para impedir aceite com bundle antigo.
 - `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo
   buffer; usado pelo modo `resize` para provar stretch antes do commit.
 - `source tools/env.sh && cargo build -p shellkitd --features dev-screenshot`

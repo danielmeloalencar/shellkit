@@ -112,9 +112,11 @@ if command -v file >/dev/null 2>&1 && ! file -b "$SHELLKITD_BIN" | grep -q '^ELF
     die "Binário corrompido (não é ELF): $SHELLKITD_BIN. Peça uma nova entrega; não tente contornar."
 fi
 [[ -f "$DESKTOP_DIST/index.html" ]] || die "Desktop não buildado: $DESKTOP_DIST/index.html. Peça uma nova entrega ao desenvolvedor."
+[[ -f "$DESKTOP_DIST/shell.js" ]] || die "Bundle do desktop não encontrado: $DESKTOP_DIST/shell.js. Peça uma nova entrega ao desenvolvedor."
 log "Binário: $SHELLKITD_BIN"
 log "SHA256 do binário: $(sha256sum "$SHELLKITD_BIN" | cut -d' ' -f1)"
 log "Desktop dist: $DESKTOP_DIST"
+log "SHA256 do desktop shell.js: $(sha256sum "$DESKTOP_DIST/shell.js" | cut -d' ' -f1)"
 
 extract_metrics() {
     sed -n 's/^.*metrics_json=//p' "$LOG_FILE" | tail -n 1 > "$METRICS_FILE"

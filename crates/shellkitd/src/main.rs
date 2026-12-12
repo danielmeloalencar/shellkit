@@ -2184,9 +2184,14 @@ impl Shell {
         {
             return Err(format!("MOVE PROVA: controle não exerceu caminho legado: {configure_before:?} -> {configure_after:?} stats={stats}"));
         }
-        if handoff && stats["handoffs"].as_u64() != Some(1) {
+        if handoff
+            && (stats["handoffs"].as_u64() != Some(1)
+                || stats["last"]["mode"].as_str() != Some("handoff")
+                || stats["transformWrites"].as_u64() != Some(0)
+                || stats["rpcSent"].as_u64() != Some(0))
+        {
             return Err(format!(
-                "MOVE PROVA: controlador não recebeu handoff: {stats}"
+                "MOVE PROVA: handoff saiu do caminho snapshot-only (sem transform/RPC): {stats}"
             ));
         }
         let p95 = percentile(latencies.clone(), 0.95);
