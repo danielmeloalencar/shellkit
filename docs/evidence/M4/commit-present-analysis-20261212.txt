@@ -1,0 +1,68 @@
+M4 commit→present — análise da run tty-20261212-001355
+
+O dono executou ./tools/test-tty-quick.sh. O agente não executou TTY.
+Duração: 60,010398593 s. Binário confirmado no log e no disco:
+fb578fbf955a181a5337777915ba0d03b84169d11109cfaea757d749c1fb52b0
+Desktop shell.js:
+4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8
+
+Fontes:
+- docs/evidence/M4/tty-20261212-001355.log
+- docs/evidence/M4/tty-20261212-001355.metrics.json
+
+Comando executado:
+
+python3 - <<'PY'
+import re
+from pathlib import Path
+p = Path('docs/evidence/M4/tty-20261212-001355.log')
+events = {}
+skips = {}
+flips = {}
+for line in p.read_text().splitlines():
+    m = re.search(r'\[m4\] commit-present output=(\S+) commit_to_submit_ms=([0-9.]+) submit_to_flip_ms=([0-9.]+) commit_to_present_ms=([0-9.]+)', line)
+    if m:
+        events.setdefault(m.group(1), []).append(tuple(map(float, m.groups()[1:])))
+    m = re.search(r'present pulado commit_age_ms=Some\(([0-9.]+)\)', line)
+    if m:
+        name = re.search(r'output=(\S+)', line).group(1)
+        skips.setdefault(name, []).append(float(m.group(1)))
+    m = re.search(r'\[m4\] page-flip output=(\S+) seq=\d+ clock=\S+ submit_to_flip_ms=([0-9.]+)', line)
+    if m:
+        flips.setdefault(m.group(1), []).append(float(m.group(2)))
+def pct(xs, q):
+    xs = sorted(xs)
+    return xs[min(len(xs)-1, round((len(xs)-1)*q))]
+def stats(xs):
+    return f'n={len(xs)} p50={pct(xs,.5):.3f} p95={pct(xs,.95):.3f} p99={pct(xs,.99):.3f} max={max(xs):.3f} >16.67={sum(x>16.67 for x in xs)} >33.34={sum(x>33.34 for x in xs)}'
+for name in sorted(events):
+    print(f'OUTPUT {name}')
+    for i, label in enumerate(('commit_to_submit', 'submit_to_flip', 'commit_to_present')):
+        print(f'  {label}: {stats([e[i] for e in events[name]])}')
+    print(f'  all_submit_to_flip: {stats(flips[name])}')
+    xs = skips.get(name, [])
+    print(f'  skipped_with_commit: {stats(xs) if xs else "n=0"}')
+PY
+
+Saída bruta:
+
+OUTPUT DP-3
+  commit_to_submit: n=2045 p50=12.006 p95=19.179 p99=20.401 max=22.768 >16.67=356 >33.34=0
+  submit_to_flip: n=2045 p50=8.889 p95=14.514 p99=15.936 max=16.826 >16.67=2 >33.34=0
+  commit_to_present: n=2045 p50=21.171 p95=30.286 p99=34.461 max=37.254 >16.67=1867 >33.34=43
+  all_submit_to_flip: n=3499 p50=10.937 p95=15.004 p99=15.448 max=16.850 >16.67=3 >33.34=0
+  skipped_with_commit: n=689 p50=9.001 p95=11.412 p99=12.456 max=15.683 >16.67=0 >33.34=0
+OUTPUT HDMI-A-1
+  commit_to_submit: n=2039 p50=12.836 p95=20.521 p99=22.237 max=24.378 >16.67=443 >33.34=0
+  submit_to_flip: n=2039 p50=8.336 p95=14.387 p99=16.440 max=16.903 >16.67=9 >33.34=0
+  commit_to_present: n=2039 p50=21.398 p95=33.106 p99=36.482 max=40.661 >16.67=1877 >33.34=97
+  all_submit_to_flip: n=3447 p50=9.591 p95=14.658 p99=16.379 max=16.903 >16.67=13 >33.34=0
+  skipped_with_commit: n=695 p50=9.093 p95=11.623 p99=13.156 max=16.516 >16.67=0 >33.34=0
+
+JSON oficial:
+- DP-3/output_id=0: commit→present p50/p95/p99 = 21,171493/30,285767/34,461143 ms; input→present p95 = 28,525508 ms; 2045 amostras de commit.
+- HDMI-A-1/output_id=1: commit→present p50/p95/p99 = 21,398189/33,106301/36,481588 ms; input→present p95 = 32,266007 ms; 2039 amostras de commit.
+- Frames perdidos reportados: 0/0, mas seq=0 persiste e torna perdas/jitter dependentes de sequência não confiáveis.
+- Launcher exit 8 e Failed to drop drm master state ... os error 22 persistem.
+
+Veredito: PASSA o ADR-0017 nesta run nas duas saídas (30,286 e 33,106 ms <= 33,4 ms), com margem de somente 0,294 ms na HDMI-A-1. Nenhuma otimização foi aplicada entre 231814 e 001355; não se reivindica melhoria nem estabilidade do resultado. A parcela dominante é commit→submit; os skips por CRTC pendente não explicam os picos. Não há evidência para mudar o agendamento. M4 continua NÃO GO por seq=0, encerramento e no-readback runtime.

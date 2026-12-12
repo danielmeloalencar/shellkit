@@ -37,6 +37,35 @@ expuseram a falha de abertura de Electron/Chrome/SuperTuxKart. OQ-7 permanece
 aberta somente para exit 8; ordem dos monitores e retorno ao GNOME foram
 aprovados.
 
+## Commit→present: run `001355` passa; agendamento não é o gargalo — 2026-12-12
+
+O dono repetiu `./tools/test-tty-quick.sh` com o binário de diagnóstico
+`fb578fbf…52b0`. A run `tty-20261212-001355`, de 60,010 s, **passa o ADR-0017
+nas duas saídas**: DP-3 p95 30,286 ms (2.045 amostras) e HDMI-A-1 p95
+33,106 ms (2.039 amostras), contra 33,4 ms. Input→present também passa:
+28,526/32,266 ms. A margem da HDMI-A-1 é somente 0,294 ms; não houve mudança
+de scheduling ou otimização desde a run `231814`, portanto não se reivindica
+uma melhoria implementada nem reprodutibilidade permanente.
+
+A decomposição por evento mostra:
+
+| saída | parcela | p50 | p95 | p99 |
+|---|---|---:|---:|---:|
+| DP-3 | commit→submit | 12,006 ms | 19,179 ms | 20,401 ms |
+| DP-3 | submit→flip | 8,889 ms | 14,514 ms | 15,936 ms |
+| HDMI-A-1 | commit→submit | 12,836 ms | 20,521 ms | 22,237 ms |
+| HDMI-A-1 | submit→flip | 8,336 ms | 14,387 ms | 16,440 ms |
+
+Houve 689/695 presents pulados com commit associado, mas suas idades p95 foram
+11,412/11,623 ms e os máximos 15,683/16,516 ms. Eles não explicam os picos de
+commit→present. A parcela dominante é o trabalho commit→submit, coerente com a
+análise física do ADR-0017; não há evidência para alterar o agendamento por CRTC.
+Comando e saída bruta: `commit-present-analysis-20261212.txt`.
+
+Persistem `seq=0`, launcher exit 8/drop-master e no-readback runtime pendente.
+Frames perdidos continuam **não confiáveis**, apesar de `frames_lost: 0`.
+**M4 continua NÃO GO; próxima tarefa: `seq=0`.**
+
 ## Commit→present: decomposição commit→submit / submit→flip — 2026-12-11
 
 A run `231814`, já aceita para o handoff GTK/CSD, continua reprovando o ADR-0017:
