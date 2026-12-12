@@ -1,16 +1,27 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-12 (teardown)
+## Estado atual — 2026-12-12 (ordem explícita do teardown)
 
-**CORREÇÃO LOCAL CONCLUÍDA; M4 NÃO GO ATÉ ACEITE FÍSICO.** O `Drop` normal não
-pausa mais o DRM: isso permite ao Smithay restaurar os CRTCs e liberar master uma
-vez. A pausa de `PauseSession` permanece. O exit 8 foi atribuído pela fonte ao
-retorno/desalocação de VT do próprio `openvt` 2.7.1. Teste red/green, 35 testes,
-build, Clippy, fmt, ledger 314/0 e no-readback estático+runtime passaram. O dono
-precisa rodar `./tools/test-tty-quick.sh` duas vezes consecutivas e confirmar exit
-0, ausência do erro de master e console sem colunas multiplicadas. Binário:
-`742658b47ccc322a7dd5fe77ee7c0e43d50fec72f09cefcca7ba9906ad131359`. Evidência
-completa: `drm-shutdown-analysis-20261212.md`.
+**SEGUNDA CORREÇÃO LOCAL CONCLUÍDA; M4 NÃO GO ATÉ ACEITE FÍSICO.** A primeira
+candidata (`f1b7c2e`, binário `742658b4…1359`) foi reprovada nas runs consecutivas
+`093508` e `093614`: ambas repetiram exit 8, EACCES ao restaurar o KMS e EINVAL ao
+liberar master; antes da segunda abertura apareceram rapidamente três colunas de
+texto. Portanto nenhum desses sintomas foi declarado resolvido por aquela versão.
+
+A causa observada foi a sessão/libseat ser destruída antes do dispositivo DRM. O
+callback da libseat agora tem apenas `Weak<RefCell<DrmDevice>>`; o `Drop` remove
+explicitamente o notifier DRM, limpa as superfícies, destrói o `DrmDevice` e só
+então remove o notifier que mantém a sessão forte. `PauseSession` continua pausando
+o DRM; o encerramento normal não chama `pause`.
+
+Gates locais: 36 testes, build, Clippy `-D warnings`, fmt-gate, ledger 317/0 e
+no-readback estático+runtime (controle 2, normal 0, 539 submits) verdes. Binário
+com `dev-screenshot`:
+`0dd945b20e89a06d25d7be0a0610ce7283ea422bdb2d2c6f79d6d66067755bef`.
+Evidência completa: `drm-source-order-analysis-20261212.md`. O dono precisa rodar
+`./tools/test-tty-quick.sh` duas vezes consecutivas e confirmar exit 0, retorno à
+VT original, ausência de EACCES/EINVAL, console sem colunas e segunda abertura
+normal. **A validação física desta ordem ainda é NÃO EXECUTADA.**
 
 ## Histórico anterior
 

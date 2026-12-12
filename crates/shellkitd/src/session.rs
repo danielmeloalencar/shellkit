@@ -67,7 +67,10 @@ struct DrmOutput {
 
 pub struct DrmBackend {
     session: LibSeatSession,
-    drm: Rc<RefCell<DrmDevice>>,
+    event_loop: LoopHandle<'static, ()>,
+    session_source: RegistrationToken,
+    drm_source: RegistrationToken,
+    drm: Option<Rc<RefCell<DrmDevice>>>,
     libinput: Libinput,
     renderer: GlesRenderer,
     cursor: XCursor,
@@ -253,6 +256,24 @@ fn pause_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
 fn shutdown_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
     devices.suspend_input();
     *active.borrow_mut() = false;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TeardownStep {
+    RemoveDrmSource,
+    ClearOutputs,
+    DropDrmDevice,
+    RemoveSessionSource,
+}
+
+/// O notifier da libseat é o dono forte da sessão. Ele precisa sobreviver até o
+/// último Arc do dispositivo DRM ser destruído, ou a restauração KMS perde o
+/// master e falha com EACCES.
+fn ordered_teardown(mut apply: impl FnMut(TeardownStep)) {
+    apply(TeardownStep::RemoveDrmSource);
+    apply(TeardownStep::ClearOutputs);
+    apply(TeardownStep::DropDrmDevice);
+    apply(TeardownStep::RemoveSessionSource);
 }
 
 fn activate_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
@@ -482,28 +503,31 @@ impl DrmBackend {
 
         let active_session = active.clone();
         let drm = Rc::new(RefCell::new(drm));
-        let drm_session = drm.clone();
+        // O callback não pode possuir o último Rc: no encerramento, o backend
+        // precisa destruir o DrmDevice antes de remover o notifier da libseat.
+        let drm_session = Rc::downgrade(&drm);
         let mut session_libinput = libinput.clone();
-        sources.push(
-            event_loop
-                .insert_source(session_notifier, move |event, _, _| {
-                    let mut drm = drm_session.borrow_mut();
-                    let mut devices = DrmSessionDevices {
-                        libinput: &mut session_libinput,
-                        drm: &mut drm,
-                    };
-                    match event {
-                        SessionEvent::PauseSession => {
-                            pause_session(&mut devices, &active_session);
-                            crate::log!("[m4] sessão pausada; DRM master liberado");
-                        }
-                        SessionEvent::ActivateSession => {
-                            activate_session(&mut devices, &active_session);
-                        }
+        let session_source = event_loop
+            .insert_source(session_notifier, move |event, _, _| {
+                let Some(drm_session) = drm_session.upgrade() else {
+                    return;
+                };
+                let mut drm = drm_session.borrow_mut();
+                let mut devices = DrmSessionDevices {
+                    libinput: &mut session_libinput,
+                    drm: &mut drm,
+                };
+                match event {
+                    SessionEvent::PauseSession => {
+                        pause_session(&mut devices, &active_session);
+                        crate::log!("[m4] sessão pausada; DRM master liberado");
                     }
-                })
-                .map_err(|err| format!("registrar libseat notifier: {err}"))?,
-        );
+                    SessionEvent::ActivateSession => {
+                        activate_session(&mut devices, &active_session);
+                    }
+                }
+            })
+            .map_err(|err| format!("registrar libseat notifier: {err}"))?;
 
         let input_queue = inputs.clone();
         let logical_size = Size::<i32, smithay::utils::Logical>::from((size.w, size.h));
@@ -578,44 +602,42 @@ impl DrmBackend {
                 )
             })
             .collect::<HashMap<_, _>>();
-        sources.push(
-            event_loop
-                .insert_source(drm_notifier, move |event, metadata, _| match event {
-                    DrmEvent::VBlank(crtc) => {
-                        vblank_flips.fetch_add(1, Ordering::Relaxed);
-                        vblank_ping.ping();
-                        let Some((output_id, output_name, surface, pending_flag)) =
-                            vblank_outputs.get(&crtc)
-                        else {
-                            return;
-                        };
-                        if std::env::var_os("SHELLKIT_DEBUG_DRM").is_some() {
-                            crate::log!("[DEBUG-m4tty] DRM VBlank recebido output={output_name}");
-                        }
-                        // O Anvil chama frame_submitted somente ao receber o
-                        // evento DRM. É aqui que o buffer pendente vira atual e
-                        // o user_data do page flip é devolvido; antecipar isso
-                        // no loop de render libera buffers cedo demais.
-                        let present = match surface.borrow_mut().frame_submitted() {
-                            Ok(Some(present)) => present,
-                            Ok(None) => {
-                                crate::log!(
-                                    "[m4] vblank sem apresentação pendente output={output_name}"
-                                );
-                                return;
-                            }
-                            Err(err) => {
-                                crate::log!("[m4] frame_submitted {output_name} falhou: {err}");
-                                return;
-                            }
-                        };
-                        pending_flag.store(false, Ordering::Relaxed);
-                        record_vblank(&vblank_metrics, *output_id, output_name, metadata, present);
+        let drm_source = event_loop
+            .insert_source(drm_notifier, move |event, metadata, _| match event {
+                DrmEvent::VBlank(crtc) => {
+                    vblank_flips.fetch_add(1, Ordering::Relaxed);
+                    vblank_ping.ping();
+                    let Some((output_id, output_name, surface, pending_flag)) =
+                        vblank_outputs.get(&crtc)
+                    else {
+                        return;
+                    };
+                    if std::env::var_os("SHELLKIT_DEBUG_DRM").is_some() {
+                        crate::log!("[DEBUG-m4tty] DRM VBlank recebido output={output_name}");
                     }
-                    DrmEvent::Error(err) => crate::log!("[m4] DRM erro: {err}"),
-                })
-                .map_err(|err| format!("registrar DRM notifier: {err}"))?,
-        );
+                    // O Anvil chama frame_submitted somente ao receber o
+                    // evento DRM. É aqui que o buffer pendente vira atual e
+                    // o user_data do page flip é devolvido; antecipar isso
+                    // no loop de render libera buffers cedo demais.
+                    let present = match surface.borrow_mut().frame_submitted() {
+                        Ok(Some(present)) => present,
+                        Ok(None) => {
+                            crate::log!(
+                                "[m4] vblank sem apresentação pendente output={output_name}"
+                            );
+                            return;
+                        }
+                        Err(err) => {
+                            crate::log!("[m4] frame_submitted {output_name} falhou: {err}");
+                            return;
+                        }
+                    };
+                    pending_flag.store(false, Ordering::Relaxed);
+                    record_vblank(&vblank_metrics, *output_id, output_name, metadata, present);
+                }
+                DrmEvent::Error(err) => crate::log!("[m4] DRM erro: {err}"),
+            })
+            .map_err(|err| format!("registrar DRM notifier: {err}"))?;
 
         let udev = UdevBackend::new(&seat_name).map_err(|err| format!("UdevBackend: {err}"))?;
         sources.push(
@@ -636,7 +658,10 @@ impl DrmBackend {
 
         Ok(Self {
             session,
-            drm,
+            event_loop: event_loop.clone(),
+            session_source,
+            drm_source,
+            drm: Some(drm),
             cursor: XCursor::load(),
             cursor_textures: HashMap::new(),
             libinput,
@@ -920,26 +945,33 @@ impl DrmBackend {
 
 impl Drop for DrmBackend {
     fn drop(&mut self) {
-        // O DrmDevice também vive no callback do event loop e é destruído
-        // depois deste backend. Não o pausamos no encerramento: com a sessão
-        // ativa, seu Drop restaura os CRTCs e o último DrmDeviceFd libera
-        // master; com a VT inativa, PauseSession já fez a pausa necessária.
         revoke_render_node_access(&self.render_node_path);
-        let mut drm = self.drm.borrow_mut();
-        let mut devices = DrmSessionDevices {
-            libinput: &mut self.libinput,
-            drm: &mut drm,
-        };
-        shutdown_session(&mut devices, &self.active);
+        if let Some(drm) = self.drm.as_ref() {
+            let mut drm = drm.borrow_mut();
+            let mut devices = DrmSessionDevices {
+                libinput: &mut self.libinput,
+                drm: &mut drm,
+            };
+            shutdown_session(&mut devices, &self.active);
+        }
+        ordered_teardown(|step| match step {
+            TeardownStep::RemoveDrmSource => self.event_loop.remove(self.drm_source),
+            TeardownStep::ClearOutputs => self.outputs.clear(),
+            TeardownStep::DropDrmDevice => {
+                drop(self.drm.take());
+                crate::log!("[m4] DRM destruído com notifier da libseat presente");
+            }
+            TeardownStep::RemoveSessionSource => self.event_loop.remove(self.session_source),
+        });
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        acl_client_uid, activate_session, configured_transform, pause_session, refresh_interval_ns,
-        setfacl_grant_args, setfacl_revoke_args, should_produce_frames, shutdown_session,
-        SessionDevices,
+        acl_client_uid, activate_session, configured_transform, ordered_teardown, pause_session,
+        refresh_interval_ns, setfacl_grant_args, setfacl_revoke_args, should_produce_frames,
+        shutdown_session, SessionDevices, TeardownStep,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
@@ -1018,6 +1050,21 @@ mod tests {
             assert_eq!(devices.calls, ["input:suspend"]);
             assert!(!*active.borrow());
         }
+    }
+
+    #[test]
+    fn teardown_destroi_drm_antes_de_liberar_a_sessao() {
+        let mut steps = Vec::new();
+        ordered_teardown(|step| steps.push(step));
+        assert_eq!(
+            steps,
+            [
+                TeardownStep::RemoveDrmSource,
+                TeardownStep::ClearOutputs,
+                TeardownStep::DropDrmDevice,
+                TeardownStep::RemoveSessionSource,
+            ]
+        );
     }
 
     #[test]

@@ -1,10 +1,10 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23l (M4: **CORREÇÃO LOCAL DO TEARDOWN DRM/KMS; ACEITE FÍSICO PENDENTE**. A pausa indevida no `Drop` foi removida sem alterar a pausa na troca de VT; teste red/green, 35 testes, build, Clippy, fmt, ledger 314/0 e no-readback estático+runtime passaram. **M4 NÃO GO:** exit 8/drop-master e restauração das colunas da TTY ainda exigem duas execuções físicas consecutivas pelo dono)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23m (M4: **ORDEM EXPLÍCITA DO TEARDOWN DRM/KMS; ACEITE FÍSICO PENDENTE**. A candidata anterior foi reprovada em duas TTYs com EACCES/EINVAL, exit 8 e três colunas antes da segunda abertura. A nova versão remove o notifier DRM, superfícies e dispositivo antes do notifier libseat; 36 testes, builds, Clippy, fmt, ledger 317/0 e no-readback estático+runtime passaram. **M4 NÃO GO:** a nova ordem exige duas execuções físicas consecutivas pelo dono)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — TEARDOWN CORRIGIDO E GATES LOCAIS VERDES;
+**M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN CORRIGIDA LOCALMENTE;
 DUAS EXECUÇÕES TTY CONSECUTIVAS PELO DONO SÃO O PRÓXIMO GATE. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
@@ -95,8 +95,23 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
-- **M4 TEARDOWN DRM/KMS: CORREÇÃO LOCAL, FÍSICA PENDENTE (2026-12-12, sessão
-  23l):** o antigo `DrmBackend::drop` chamava `pause_session`; isso liberava
+- **M4 TEARDOWN DRM/KMS: ORDEM DOS NOTIFIERS CORRIGIDA LOCALMENTE (2026-12-12,
+  sessão 23m):** as runs físicas `093508`/`093614` reprovaram a candidata
+  `f1b7c2e` (`742658b4…1359`): ambas terminaram com EACCES na restauração KMS,
+  EINVAL no drop-master e exit 8; antes da segunda abertura apareceram três
+  colunas de texto. O `LibSeatSessionNotifier` mantém a sessão forte e estava
+  sobrevivendo ao backend junto das demais fontes do event loop; o callback da
+  libseat também mantinha um `Rc` do DRM. Agora o callback usa `Weak`, e o `Drop`
+  executa `RemoveDrmSource → ClearOutputs → DropDrmDevice →
+  RemoveSessionSource` explicitamente via `LoopHandle::remove`. A pausa de VT
+  permanece; o shutdown normal não pausa DRM. Gates: 36 testes, builds normal e
+  dev-screenshot, Clippy, fmt-gate, ledger 317/0 e no-readback
+  estático+runtime (controle 2, normal 0, 539 submits). Binário:
+  `0dd945b20e89a06d25d7be0a0610ce7283ea422bdb2d2c6f79d6d66067755bef`.
+  Evidência: `docs/evidence/M4/drm-source-order-analysis-20261212.md`.
+  **Nenhuma TTY foi executada pelo agente com esta nova ordem; M4 NÃO GO.**
+- **M4 TEARDOWN DRM/KMS: PRIMEIRA CANDIDATA REPROVADA FISICAMENTE (2026-12-12,
+  sessão 23l):** o antigo `DrmBackend::drop` chamava `pause_session`; isso liberava
   master antes do `InternalDrmDeviceFd::drop` tentar liberá-lo novamente e marcava
   o dispositivo inativo, suprimindo a restauração dos CRTCs pelos `Drop` atomic e
   legacy. A origem do exit 8 foi confirmada no `openvt` 2.7.1 (`change_vt` ao
@@ -106,8 +121,8 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   ledger 314/0 e no-readback estático+runtime (controle 2, normal 0, 517 submits).
   Binário final com dev-screenshot: `742658b47ccc322a7dd5fe77ee7c0e43d50fec72f09cefcca7ba9906ad131359`.
   Diagnóstico e fontes: `docs/evidence/M4/drm-shutdown-analysis-20261212.md`.
-  **Nenhuma TTY foi executada pelo agente; exit 8, drop-master e colunas ainda não
-  têm aceite físico com este binário.**
+  **O dono executou `093508`/`093614` e reprovou esta candidata: EACCES, EINVAL,
+  exit 8 e três colunas antes da segunda abertura. Detalhes na sessão 23m acima.**
 - **M4 SEQUÊNCIA DRM ZERO: CONTRATO VALIDADO FISICAMENTE (2026-12-12, sessão
   23k):** run `tty-20261212-002823` (60,013 s, commit `8c3110f`, binário
   `c5692890…c968`; carga do dono: SuperTuxKart aberto, janela movida,
@@ -483,15 +498,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: aceite físico do encerramento.** O dono deve executar
-   `./tools/test-tty-quick.sh` **duas vezes consecutivas**, sem reboot, usando o
-   binário SHA-256 `742658b4…1359`. Esperado nas duas: exit 0, retorno à VT
-   original, nenhum `Failed to drop drm master state`, console sem colunas
-   duplicadas/multiplicadas e segunda abertura normal. Preservar os novos pares
-   `docs/evidence/M4/tty-*.log` e `.metrics.json`; qualquer sintoma restante
-   reprova a correção e deve ser diagnosticado sem reintroduzir a pausa no Drop.
+1. **Próxima tarefa: aceite físico da ordem explícita de teardown.** O dono deve
+   executar `./tools/test-tty-quick.sh` **duas vezes consecutivas**, sem reboot,
+   usando o binário SHA-256 `0dd945b2…55bef`. Esperado nas duas: exit 0, retorno
+   à VT original, nenhum `Failed to restore previous state` ou `Failed to drop
+   drm master state`, console sem colunas duplicadas/multiplicadas e segunda
+   abertura normal. Cada log deve conter `DRM destruído com notifier da libseat
+   presente`. Preservar os novos pares `docs/evidence/M4/tty-*.log` e
+   `.metrics.json`; qualquer sintoma restante reprova a correção e deve ser
+   diagnosticado sem reintroduzir a pausa no Drop.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
-   normal 0 e 517 submits em `drm-shutdown-runtime-no-readback-20261212.log`.
+   normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
 4. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
    geometria autoritativa no Rust e gate de commit→present reescopado por
