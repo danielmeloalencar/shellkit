@@ -1,27 +1,25 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-12 (ordem explícita do teardown)
+## Estado atual — 2026-12-12 (EINVAL na restauração atomic)
 
-**SEGUNDA CORREÇÃO LOCAL CONCLUÍDA; M4 NÃO GO ATÉ ACEITE FÍSICO.** A primeira
-candidata (`f1b7c2e`, binário `742658b4…1359`) foi reprovada nas runs consecutivas
-`093508` e `093614`: ambas repetiram exit 8, EACCES ao restaurar o KMS e EINVAL ao
-liberar master; antes da segunda abertura apareceram rapidamente três colunas de
-texto. Portanto nenhum desses sintomas foi declarado resolvido por aquela versão.
+**ORDEM EXPLÍCITA REPROVADA FISICAMENTE; M4 NÃO GO.** Depois de reboot, o dono
+executou `110352` e `110503` consecutivamente com o commit `8e8f9cc` e o binário
+`0dd945b2…55bef`. Ambas contêm o marcador da ordem nova, mas terminam com EINVAL
+em `Failed to restore previous state`, EINVAL no drop-master e exit 8. A primeira
+abertura após boot limpo já falha. O sintoma visual das colunas não foi relatado
+nesta rodada e permanece não confirmado, não resolvido.
 
-A causa observada foi a sessão/libseat ser destruída antes do dispositivo DRM. O
-callback da libseat agora tem apenas `Weak<RefCell<DrmDevice>>`; o `Drop` remove
-explicitamente o notifier DRM, limpa as superfícies, destrói o `DrmDevice` e só
-então remove o notifier que mantém a sessão forte. `PauseSession` continua pausando
-o DRM; o encerramento normal não chama `pause`.
+A falha mudou de EACCES para EINVAL: a sessão agora sobrevive até o `Drop`, mas o
+commit atomic que reaplica o estado capturado na abertura é rejeitado. Não está
+provado se a causa é uma propriedade/blob inválida ou perda de master. Nenhuma
+outra sequência KMS será adotada por suposição e `pause()` não será reintroduzido
+no shutdown. Evidência bruta e métricas:
+`drm-source-order-physical-retest-20261212.md`.
 
-Gates locais: 36 testes, build, Clippy `-D warnings`, fmt-gate, ledger 317/0 e
-no-readback estático+runtime (controle 2, normal 0, 539 submits) verdes. Binário
-com `dev-screenshot`:
-`0dd945b20e89a06d25d7be0a0610ce7283ea422bdb2d2c6f79d6d66067755bef`.
-Evidência completa: `drm-source-order-analysis-20261212.md`. O dono precisa rodar
-`./tools/test-tty-quick.sh` duas vezes consecutivas e confirmar exit 0, retorno à
-VT original, ausência de EACCES/EINVAL, console sem colunas e segunda abertura
-normal. **A validação física desta ordem ainda é NÃO EXECUTADA.**
+As duas medições passaram commit→present e input→present do ADR-0017; perdas
+continuam indisponíveis por `seq=0`. Isso preserva os gates de latência, mas não
+altera a reprovação do encerramento. O próximo passo é diagnosticar o commit/ioctl
+que retorna EINVAL.
 
 ## Histórico anterior
 

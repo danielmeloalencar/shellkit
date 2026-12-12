@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23m (M4: **ORDEM EXPLÍCITA DO TEARDOWN DRM/KMS; ACEITE FÍSICO PENDENTE**. A candidata anterior foi reprovada em duas TTYs com EACCES/EINVAL, exit 8 e três colunas antes da segunda abertura. A nova versão remove o notifier DRM, superfícies e dispositivo antes do notifier libseat; 36 testes, builds, Clippy, fmt, ledger 317/0 e no-readback estático+runtime passaram. **M4 NÃO GO:** a nova ordem exige duas execuções físicas consecutivas pelo dono)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23n (M4: **ORDEM EXPLÍCITA REPROVADA FISICAMENTE; DIAGNÓSTICO DO EINVAL ATOMIC PENDENTE**. Após reboot, o dono fez duas TTYs consecutivas (`110352`/`110503`) com o binário e marcador corretos; ambas repetiram EINVAL na restauração KMS e no drop-master, além de exit 8. Latência ADR-0017 passou, mas **M4 NÃO GO**. Não reintroduzir `pause()` nem inventar sequência KMS antes de diagnosticar o commit/ioctl que falha)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN CORRIGIDA LOCALMENTE;
-DUAS EXECUÇÕES TTY CONSECUTIVAS PELO DONO SÃO O PRÓXIMO GATE. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN REPROVADA FISICAMENTE;
+DIAGNOSTICAR O EINVAL DO COMMIT ATOMIC É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: ORDEM DOS NOTIFIERS REPROVADA FISICAMENTE (2026-12-12,
+  sessão 23n):** o dono reiniciou o computador antes do par e executou `110352`
+  e `110503` consecutivamente com `8e8f9cc`/binário `0dd945b2…55bef`. Ambas têm
+  o marcador da ordem nova, mas repetem EINVAL na restauração KMS e no
+  drop-master, além de exit 8; a primeira abertura após boot limpo já falha.
+  O sintoma das colunas não foi relatado nessa rodada e permanece não
+  confirmado. Commit→present p95 27,147/27,304 e 26,778/26,825 ms e
+  input→present p95 27,038/27,546 e 25,050/25,305 ms passam ADR-0017; perdas
+  seguem indisponíveis. Não houve mudança de scheduling. Evidência:
+  `docs/evidence/M4/drm-source-order-physical-retest-20261212.md`. **M4 NÃO GO;
+  próximo passo é diagnosticar o commit/ioctl EINVAL, sem pausa especulativa.**
 - **M4 TEARDOWN DRM/KMS: ORDEM DOS NOTIFIERS CORRIGIDA LOCALMENTE (2026-12-12,
   sessão 23m):** as runs físicas `093508`/`093614` reprovaram a candidata
   `f1b7c2e` (`742658b4…1359`): ambas terminaram com EACCES na restauração KMS,
@@ -498,15 +509,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: aceite físico da ordem explícita de teardown.** O dono deve
-   executar `./tools/test-tty-quick.sh` **duas vezes consecutivas**, sem reboot,
-   usando o binário SHA-256 `0dd945b2…55bef`. Esperado nas duas: exit 0, retorno
-   à VT original, nenhum `Failed to restore previous state` ou `Failed to drop
-   drm master state`, console sem colunas duplicadas/multiplicadas e segunda
-   abertura normal. Cada log deve conter `DRM destruído com notifier da libseat
-   presente`. Preservar os novos pares `docs/evidence/M4/tty-*.log` e
-   `.metrics.json`; qualquer sintoma restante reprova a correção e deve ser
-   diagnosticado sem reintroduzir a pausa no Drop.
+1. **Próxima tarefa: diagnosticar o EINVAL da restauração atomic.** As runs
+   `110352`/`110503` após reboot já reprovaram a ordem `8e8f9cc`; não pedir o
+   mesmo reteste. Identificar o commit/ioctl rejeitado e distinguir estado
+   anterior inválido de perda de master antes de editar o teardown. O sintoma
+   visual das colunas não foi confirmado nessa rodada. Não reintroduzir pausa no
+   shutdown nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
