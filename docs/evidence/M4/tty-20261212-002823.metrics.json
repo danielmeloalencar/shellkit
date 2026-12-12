@@ -1,0 +1,76 @@
+{
+    "start_ns": 1797046105116875040,
+    "end_ns": 1797046165130261237,
+    "duration_s": 60.013386197,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 3551,
+            "frames_presented": 3550,
+            "frames_lost": null,
+            "drm_sequence_valid": false,
+            "jitter_source": "vblank_timestamps",
+            "jitter_ms": {
+                "p50": 0.000284,
+                "p95": 0.043404,
+                "p99": 0.075264
+            },
+            "input_to_present_ms": {
+                "p50": 18.605284,
+                "p95": 27.217369,
+                "p99": 33.255564
+            },
+            "commit_to_present_ms": {
+                "p50": 20.482311,
+                "p95": 25.628439,
+                "p99": 31.622983
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 3549,
+                "input_latency": 1052,
+                "commit_latency": 2916,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 3536,
+            "frames_presented": 3535,
+            "frames_lost": null,
+            "drm_sequence_valid": false,
+            "jitter_source": "vblank_timestamps",
+            "jitter_ms": {
+                "p50": -0.000262,
+                "p95": 0.047254,
+                "p99": 0.093294
+            },
+            "input_to_present_ms": {
+                "p50": 18.841411,
+                "p95": 28.36716,
+                "p99": 34.057496
+            },
+            "commit_to_present_ms": {
+                "p50": 20.542314,
+                "p95": 26.035058,
+                "p99": 33.307936
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 3534,
+                "input_latency": 1044,
+                "commit_latency": 2901,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

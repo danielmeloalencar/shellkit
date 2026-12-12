@@ -37,6 +37,27 @@ expuseram a falha de abertura de Electron/Chrome/SuperTuxKart. OQ-7 permanece
 aberta somente para exit 8; ordem dos monitores e retorno ao GNOME foram
 aprovados.
 
+## Sequência DRM zero: contrato validado fisicamente na run `002823` — 2026-12-12
+
+O dono executou `./tools/test-tty-quick.sh` no commit `8c3110f`, com o binário
+`c5692890…c968`, abriu o SuperTuxKart, moveu e maximizou a janela e jogou durante
+os 60,013 s. Os 7.085 page flips continuaram com `seq=0` e nenhum teve sequência
+não zero. O contrato passou nas duas saídas: `frames_lost: null`,
+`drm_sequence_valid: false`, `jitter_source: "vblank_timestamps"` e resumo
+`lost=unavailable`. Perdas seguem **indisponíveis**, não zero.
+
+Também não houve regressão de latência nesta carga: commit→present p95 foi
+25,628 ms em DP-3 (2.916 amostras) e 26,035 ms em HDMI-A-1 (2.901), ambos dentro
+do ADR-0017; input→present p95 foi 27,217/28,367 ms, dentro de 50 ms. Jitter por
+timestamps teve p95 0,043/0,047 ms. Esta é uma nova medição, não uma otimização
+atribuída à alteração do coletor. Comando e saída bruta:
+`drm-sequence-physical-validation-20261212.txt`; artefatos originais: log e JSON
+`tty-20261212-002823`.
+
+O encerramento continua reprovado com `Failed to drop drm master state ... os
+error 22` e launcher exit 8. **M4 NÃO GO; próxima tarefa: encerramento, depois
+no-readback runtime.**
+
 ## Sequência DRM zero: perdas agora ficam explicitamente indisponíveis — 2026-12-12
 
 A cadeia foi conferida nas fontes: `record_vblank` encaminha `metadata.sequence`;

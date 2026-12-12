@@ -1,0 +1,77 @@
+M4 seq=0 — validação física da run tty-20261212-002823
+
+Procedimento executado pelo dono, não pelo agente:
+  ./tools/test-tty-quick.sh
+Carga informada pelo dono: abriu SuperTuxKart, moveu a janela, maximizou e jogou
+até o fim dos 60 segundos.
+
+Identidade registrada no próprio log:
+  Git: 8c3110f5be8e3aa1251bbdc39e8d63e8b81c6533
+  SHA256 do binário: c569289022a27e551bec5be70cfa7be53dbf8107bae1ff8da044f8bacfc7c968
+  SHA256 do desktop shell.js: 4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8
+  saída DP-3 id=0; saída HDMI-A-1 id=1
+
+Comando de análise executado pelo agente (somente leitura dos artefatos):
+  python3 - <<'PY'
+  import json, re
+  from pathlib import Path
+  log = Path('docs/evidence/M4/tty-20261212-002823.log').read_text()
+  data = json.loads(Path('docs/evidence/M4/tty-20261212-002823.metrics.json').read_text())
+  names = dict(re.findall(r'\[m4\] saída (\S+) id=(\d+)', log))
+  names = {int(v): k for k, v in names.items()}
+  print('run=tty-20261212-002823')
+  print('git=' + re.search(r'Git: ([0-9a-f]+)', log).group(1))
+  print('binary_sha256=' + re.search(r'SHA256 do binário: ([0-9a-f]+)', log).group(1))
+  print(f'duration_s={data["duration_s"]:.6f}')
+  print(f'page_flips_seq_zero={len(re.findall(r"page-flip .* seq=0", log))}')
+  print(f'page_flips_seq_nonzero={len(re.findall(r"page-flip .* seq=[1-9]", log))}')
+  for out in data['outputs']:
+      name = names[out['output_id']]
+      c = out['commit_to_present_ms']
+      i = out['input_to_present_ms']
+      j = out['jitter_ms']
+      print(f'{name}: frames_lost={out["frames_lost"]} drm_sequence_valid={out["drm_sequence_valid"]} jitter_source={out["jitter_source"]}')
+      print(f'  commit_to_present_p95_ms={c["p95"]:.6f} gate_33_4={"PASS" if c["p95"] <= 33.4 else "FAIL"} samples={out["sample_counts"]["commit_latency"]}')
+      print(f'  input_to_present_p95_ms={i["p95"]:.6f} gate_50={"PASS" if i["p95"] <= 50 else "FAIL"} samples={out["sample_counts"]["input_latency"]}')
+      print(f'  jitter_p95_ms={j["p95"]:.6f} samples={out["sample_counts"]["jitter"]}')
+  print('drop_master_einval=' + str('Failed to drop drm master state. Error: Invalid argument (os error 22)' in log))
+  print('launcher_exit_8=' + str('shellkitd/openvt finalizado com código 8' in log))
+  PY
+
+Saída bruta:
+  run=tty-20261212-002823
+  git=8c3110f5be8e3aa1251bbdc39e8d63e8b81c6533
+  binary_sha256=c569289022a27e551bec5be70cfa7be53dbf8107bae1ff8da044f8bacfc7c968
+  duration_s=60.013386
+  page_flips_seq_zero=7085
+  page_flips_seq_nonzero=0
+  DP-3: frames_lost=None drm_sequence_valid=False jitter_source=vblank_timestamps
+    commit_to_present_p95_ms=25.628439 gate_33_4=PASS samples=2916
+    input_to_present_p95_ms=27.217369 gate_50=PASS samples=1052
+    jitter_p95_ms=0.043404 samples=3549
+  HDMI-A-1: frames_lost=None drm_sequence_valid=False jitter_source=vblank_timestamps
+    commit_to_present_p95_ms=26.035058 gate_33_4=PASS samples=2901
+    input_to_present_p95_ms=28.367160 gate_50=PASS samples=1044
+    jitter_p95_ms=0.047254 samples=3534
+  drop_master_einval=True
+  launcher_exit_8=True
+
+Confirmação direta no log:
+  [metrics] Output 1: frames=3535 lost=unavailable jitter_source=vblank_timestamps jitter(p50/p95/p99)=-0.00/0.05/0.09ms input(p95)=28.37ms commit(p95)=26.04ms drag(p95)=NaNpx
+  [metrics] Output 0: frames=3550 lost=unavailable jitter_source=vblank_timestamps jitter(p50/p95/p99)=0.00/0.04/0.08ms input(p95)=27.22ms commit(p95)=25.63ms drag(p95)=NaNpx
+  [p1] encerrado frames=5655
+  [2026-12-12T03:29:25Z ERROR smithay::backend::drm::device::fd] Failed to drop drm master state. Error: Invalid argument (os error 22)
+  [00:29:25] shellkitd/openvt finalizado com código 8
+  [00:29:25] === Fim do teste (exit code: 8) ===
+
+Veredito do contrato seq=0: GO. Todos os 7.085 page flips continuaram com
+sequência zero; as duas saídas marcaram a série como inválida, perdas como null
+(no JSON) e unavailable (no resumo), e jitter como derivado de timestamps. Não
+houve sequência sintética nem perda ausente convertida em zero.
+
+Não regressão nesta carga: commit→present e input→present passam nas duas saídas.
+O resultado de commit→present é uma nova medição, não uma otimização atribuída à
+mudança de métricas. frames_lost permanece INDISPONÍVEL; isso não fecha um gate
+de zero perdas.
+
+M4 continua NÃO GO: exit 8/drop-master e no-readback runtime seguem pendentes.
