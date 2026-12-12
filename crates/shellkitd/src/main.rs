@@ -1679,16 +1679,26 @@ impl Shell {
         self.debug_drm_frame("frame:out");
     }
 
-    /// Espera o próximo vblank (flip completar) com timeout de segurança.
-    /// O timeout é o próprio período: se o flip não chegar (stall do DRM),
-    /// o loop segue sem bloquear além de um intervalo.
+    /// Espera o próximo vblank (flip completar) **ou** um commit de cliente —
+    /// composição reativa no meio do intervalo (SPEC 6.3; referência domicile
+    /// `surface_commit.rs`: commit → viz imediato, o scheduler decide o
+    /// present). Timeout de segurança = o próprio período.
     fn wait_flip(&mut self, timeout: Duration) {
         let OutputBackend::Drm(backend) = &mut self.backend else {
             return;
         };
-        let before = backend.flip_count();
+        let flips_before = backend.flip_count();
+        let commits_before = self.compositor.commit_count();
         let deadline = Instant::now() + timeout;
-        while backend.flip_count() == before {
+        while backend.flip_count() == flips_before {
+            // Drena o socket Wayland: é o que faz o contador de commits andar
+            // (a fonte calloop do fd apenas desperta o poll).
+            if let Err(err) = self.compositor.dispatch() {
+                log!("[p1] FALHA: {err}");
+            }
+            if self.compositor.commit_count() != commits_before {
+                return;
+            }
             let now = Instant::now();
             if now >= deadline {
                 return;
@@ -2944,6 +2954,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         30,
     )?;
     log!("[p1] socket wayland={socket_name}");
+
+    // Commits de cliente chegam ao calloop na hora: o fd do event loop
+    // Wayland (`wl_event_loop_get_fd`, via `Display::as_fd`; padrão anvil
+    // `Generic(display, READ)`) desperta o poll, e o wait_flip do frame
+    // seguinte drena e compõe no meio do intervalo (SPEC 6.3). O callback é
+    // no-op de propósito: a drenagem pertence ao dono do compositor.
+    let commit_fd = compositor.commit_poll_fd()?;
+    event_loop
+        .handle()
+        .insert_source(
+            calloop::generic::Generic::new(
+                commit_fd,
+                calloop::Interest::READ,
+                calloop::Mode::Level,
+            ),
+            |_, _, _| Ok(calloop::PostAction::Continue),
+        )
+        .map_err(|err| format!("registrar fonte de commit wayland: {err}"))?;
 
     let delegate = Rc::new(ShellDelegate {
         load_status: Cell::new(None),

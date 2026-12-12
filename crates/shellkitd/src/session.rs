@@ -10,7 +10,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -60,6 +60,9 @@ struct DrmOutput {
     size: Size<i32, Physical>,
     refresh_interval_ns: u64,
     surface: Rc<RefCell<Surface>>,
+    /// Flip agendado e ainda não completado: um segundo queue_buffer neste
+    /// CRTC daria EBUSY. Zerado pelo evento de vblank.
+    pending_flag: Arc<AtomicBool>,
 }
 
 pub struct DrmBackend {
@@ -435,6 +438,7 @@ impl DrmBackend {
                 size,
                 refresh_interval_ns,
                 surface: Rc::new(RefCell::new(surface)),
+                pending_flag: Arc::new(AtomicBool::new(false)),
             });
             next_x = next_x.saturating_add(size.w);
         }
@@ -552,6 +556,7 @@ impl DrmBackend {
                         output_by_crtc[&output.crtc] as u32,
                         output.name.clone(),
                         output.surface.clone(),
+                        output.pending_flag.clone(),
                     ),
                 )
             })
@@ -562,7 +567,8 @@ impl DrmBackend {
                     DrmEvent::VBlank(crtc) => {
                         vblank_flips.fetch_add(1, Ordering::Relaxed);
                         vblank_ping.ping();
-                        let Some((output_id, output_name, surface)) = vblank_outputs.get(&crtc)
+                        let Some((output_id, output_name, surface, pending_flag)) =
+                            vblank_outputs.get(&crtc)
                         else {
                             return;
                         };
@@ -586,6 +592,7 @@ impl DrmBackend {
                                 return;
                             }
                         };
+                        pending_flag.store(false, Ordering::Relaxed);
                         record_vblank(&vblank_metrics, *output_id, output_name, metadata, present);
                     }
                     DrmEvent::Error(err) => crate::log!("[m4] DRM erro: {err}"),
@@ -713,6 +720,18 @@ impl DrmBackend {
             return Ok(());
         }
         for (output_id, output) in self.outputs.iter_mut().enumerate() {
+            if output.pending_flag.load(Ordering::Relaxed) {
+                // O flip anterior deste CRTC ainda está pendente: um segundo
+                // queue_buffer daria EBUSY. O quadro recém-importado vai no
+                // próximo present, quando este flip completar.
+                if debug && attempt <= 4 {
+                    crate::log!(
+                        "[DEBUG-m4tty] attempt={attempt} output={} pendente: present pulado",
+                        output.name
+                    );
+                }
+                continue;
+            }
             if debug && attempt <= 4 {
                 crate::log!(
                     "[DEBUG-m4tty] attempt={attempt} output={} next_buffer:in",
@@ -866,6 +885,7 @@ impl DrmBackend {
             surface
                 .queue_buffer(None, Some(damage.to_vec()), present)
                 .map_err(|err| format!("queue_buffer {}: {err}", output.name))?;
+            output.pending_flag.store(true, Ordering::Relaxed);
             if debug && attempt <= 4 {
                 crate::log!(
                     "[DEBUG-m4tty] attempt={attempt} output={} queue_buffer:out",

@@ -16,6 +16,8 @@
 //! APIs verificadas na fonte pinada (`docs/API-LEDGER.md`, seções S3/S6/G3 e P1).
 
 use std::io::Write;
+use std::os::fd::{AsFd, OwnedFd};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -188,6 +190,10 @@ pub struct State {
     dirty: Vec<(WlSurface, u64)>,
     events: Vec<Event>,
     commit_seq: u64,
+    /// Despertador do shellkitd para composição reativa a commit (SPEC 6.3):
+    /// um commit de janela no meio do intervalo é composto na hora, não no
+    /// próximo frame alinhado.
+    commit_wake: Option<Arc<AtomicU64>>,
 }
 
 impl BufferHandler for State {
@@ -322,9 +328,12 @@ impl CompositorHandler for State {
             .find(|rec| &rec.surface == surface)
         {
             rec.commit_count += 1;
-        }
-        if !self.dirty.iter().any(|(s, _)| s == surface) {
-            self.dirty.push((surface.clone(), seq));
+            if !self.dirty.iter().any(|(s, _)| s == surface) {
+                self.dirty.push((surface.clone(), seq));
+                if let Some(wake) = &self.commit_wake {
+                    wake.fetch_add(1, Ordering::Relaxed);
+                }
+            }
         }
     }
 }
@@ -385,6 +394,7 @@ pub struct Compositor {
     pub pointer: PointerHandle<State>,
     listener: ListeningSocket,
     socket_name: String,
+    commit_count: Arc<AtomicU64>,
 }
 
 impl Compositor {
@@ -441,6 +451,7 @@ impl Compositor {
         let listener = ListeningSocket::bind(socket_name)
             .map_err(|err| format!("bind {socket_name}: {err}"))?;
 
+        let commit_count = Arc::new(AtomicU64::new(0));
         let mut state = State {
             compositor_state,
             xdg_shell_state,
@@ -456,6 +467,7 @@ impl Compositor {
             dirty: Vec::new(),
             events: Vec::new(),
             commit_seq: 0,
+            commit_wake: Some(commit_count.clone()),
         };
         // Repetição nativa do cliente enquanto a tecla está pressionada
         // (modelo Wayland; valores usuais 500 ms / 30 cps — correção S6 run13).
@@ -472,7 +484,24 @@ impl Compositor {
             pointer,
             listener,
             socket_name: socket_name.to_string(),
+            commit_count,
         })
+    }
+
+    /// Commits de janela desde o início — o despertar da composição reativa.
+    pub fn commit_count(&self) -> u64 {
+        self.commit_count.load(Ordering::Relaxed)
+    }
+
+    /// fd do event loop Wayland (`wl_event_loop_get_fd`, via
+    /// `Display::as_fd`/`Backend::poll_fd`), legível quando há tráfego de
+    /// clientes. O shellkitd o registra como fonte calloop para reagir a
+    /// commits no meio do intervalo (padrão anvil `Generic(display, READ)`).
+    pub fn commit_poll_fd(&self) -> Result<OwnedFd, String> {
+        self.display
+            .as_fd()
+            .try_clone_to_owned()
+            .map_err(|err| format!("dup do fd wayland: {err}"))
     }
 
     pub fn socket_name(&self) -> &str {

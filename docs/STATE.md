@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); alinhamento ao vblank ENTREGUE e medido (run 200852): 59,8 fps/saída, jitter p95 0,05 ms — mas commit→present p95 32,8 ms persiste por saturação do intervalo (δ ≈ 2T − φ); próximo candidato exige composição reativa a commit — DECISÃO HUMANA pendente — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); alinhamento ao vblank medido (59,8 fps, jitter 0,05 ms); candidata de composição reativa a commit IMPLEMENTADA (decisão humana "a"): fonte calloop do fd Wayland + contador de commits + guarda de flip pendente; reteste físico pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,26 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 COMPOSIÇÃO REATIVA A COMMIT (2026-12-11, sessão 23e, decisão humana
+  "a"):** para o gate commit→present ≤ 1 intervalo (SPEC 6.3), o commit do
+  cliente agora é processado no meio do intervalo: (1) `Compositor` expõe
+  `commit_count` (contador por commit de toplevel com buffer novo,
+  `State::commit`) e `commit_poll_fd` (dup do fd do event loop Wayland —
+  `Display::as_fd` → `wl_event_loop_get_fd`, wayland-server-0.31.14:73 /
+  wayland-backend-0.3.17:385; padrão anvil `Generic(display, READ)`,
+  state.rs:699-709); (2) o shellkitd registra o fd como fonte calloop
+  (`Generic::new` Level, callback no-op — a drenagem é do dono do
+  compositor); (3) `Shell::wait_flip` drena o socket a cada iteração e sai
+  cedo no commit **ou** no flip — o frame reativo importa, publica, espera o
+  paint do Servo e apresenta no meio do intervalo; (4) `DrmOutput`
+  `pending_flag` (por CRTC): `present` pula saídas com flip pendente
+  (segundo queue_buffer daria EBUSY) e o handler de vblank libera. O jogo
+  commita ~8 ms após nossos frame callbacks (pós-present) — a cadeia
+  reativa (import+paint+render+fila) tem ~8,7 ms para caber; borderline
+  porém viável. Gates: 2+32 testes, Clippy, fmt, api-check 304/0, no-readback
+  estático. Binário:
+  `b2ee07e1052d95d0641af1049d7130c4c9002630cecb1bd312ee9029e82a33d8`.
+  **Reteste físico (60 s, com arraste) pendente; M4 NÃO GO.**
 - **M4 PACING: ALINHAMENTO MEDIDO + ANÁLISE DO GATE (2026-12-11, sessão 23e):**
   run `tty-20261211-200852` (binário `e0e3f563…7207`): alinhamento ao vblank
   CONFIRMADO — 3.588/3.589 frames/60 s (~59,8 fps vs ~50 antes), jitter p95
@@ -345,20 +365,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **DECISÃO HUMANA pendente (SPEC 6.3 — parar e reportar):** o gate
-   commit→present ≤ 1 intervalo exige composição reativa a commit
-   (fonte calloop para o socket Wayland + ping de commit + present reativo
-   no meio do intervalo; referência domicile surface_commit.rs/viz). O dono
-   escolhe: (a) investir na composição reativa agora, (b) aceitar NO-GO de
-   produto para este gate no M4 e registrá-lo para o M5, ou (c) emendar o
-   gate por ADR (proibido maquiar a métrica — SPEC 6.3).
-1. Em qualquer caminho: rodada de 60 s **com arraste** para amostras de
-   drag offset (duas rodadas seguidas sem arraste) e runtime do no-readback
-   para o binário vigente.
-2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master.
+0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
+   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh`,
+   **arrastando uma janela** durante a rodada. Verificar no metrics.json:
+   `commit_to_present_ms` p95 (alvo ≤ 16,67 — a amostra só existe quando o
+   jogo commita; game quase estático dá poucas amostras),
+   `drag_offset_px`, frames_presented e jitter.
+1. Se o p95 seguir em 2 intervalos: medir a cadeia reativa
+   (import→paint→present) com os marcadores `debug_drm_frame` e atacar o
+   maior custo; considerar p95 condicionado a commits observados cedo no
+   intervalo vs tardios (o gate é sobre o que o compositor controla).
+2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master,
+   runtime do no-readback.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
-   (seções 2026-12-11).
+   (seções 2026-12-11, incluindo Display::as_fd, calloop Generic,
+   try_clone_to_owned).
 
 ## Decisões tomadas
 
