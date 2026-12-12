@@ -1,34 +1,45 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-12 (restauração atomic corrigida localmente; reteste pendente)
+## Estado atual — 2026-12-12 (duas causas atomic corrigidas localmente; reteste pendente)
 
-**CAUSA DO ATOMIC `EINVAL` CONFIRMADA; PATCH LOCAL PRONTO; M4 NÃO GO.** As runs
-`150434` e `151607` capturaram o request e os ioctls juntos. Ambas têm 20 objetos,
-393 propriedades e 57 ocorrências imutáveis; a primeira é `plane=61`,
-`property=8`, `name=type`, `flags=0xc`, incluindo `DRM_MODE_PROP_IMMUTABLE`.
-A fonte Linux v6.12 rejeita propriedade imutável em
-`drm_property_change_valid_get`, e `drm_atomic_set_property` converte isso em
-`-EINVAL`. O Smithay pinado snapshots todas as propriedades e as reaplicava sem
-filtro no `AtomicDrmDevice::drop`.
+**IMUTÁVEIS E `DPMS` SÃO CAUSAS COMPROVADAS DE `EINVAL`; O SEGUNDO PATCH AINDA
+NÃO RODOU EM TTY. M4 NÃO GO.** A run física `175249`, com o binário
+`8ad7320b…177c` do patch `cfa1bed0`, reduziu a restauração de 393 para **324**
+propriedades e não contém nenhuma imutável. Assim, o primeiro filtro funcionou,
+mas a hipótese de que imutáveis eram a única causa foi reprovada: o atomic commit
+continuou retornando `EINVAL`, seguido de `DRM_IOCTL_DROP_MASTER = EINVAL` e
+openvt exit 8. O estado visual do console e as colunas nessa run não foram
+relatados.
 
-A correção `cfa1bed02e7f00797aff27aa24d47f5caee59f3b`, exportada em
-`patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch`,
-adiciona à restauração somente propriedades com `property::Info::mutable()`.
-Não muda snapshot, valores, `ALLOW_MODESET`, apresentação, scheduling, teardown ou
-liberação de master. Regressão red/green cobre imutável excluída e mutável
-preservada. Reaplicação do patch em clone limpo produziu diff idêntico; gates:
-36 testes `shellkitd`, builds normal/dev-screenshot, Clippy escopado, fmt, ledger
-322 ok/0 falhas e no-readback estático+runtime (controle 2, normal 0, 531
-submits). Diagnóstico, comandos e saídas:
-`drm-immutable-restore-fix-20261212.md`.
+A decodificação dos mesmos log/strace encontra 20 objetos — 12 planes, quatro
+CRTCs e quatro conectores, nenhum framebuffer — e quatro pares `DPMS=0`, um por
+conector. Linux v6.12 rejeita explicitamente `DPMS` na atomic UAPI em
+`drm_atomic_connector_set_property` (`drm_atomic_uapi.c:688-695`), mesmo com valor
+inalterado. Existem 176 ocorrências sem `DRM_MODE_PROP_ATOMIC`, mas esse bit não
+virou filtro geral: o driver aceita outras propriedades, como `rotation`, durante
+page flips. Somente a proibição com evidência no kernel foi aplicada.
 
-O binário físico corrigido tem SHA-256
-`8ad7320b85fb4d1112b3b6058f0f60da78be059a68e5cd920490dd85cc66177c`.
-**Nenhuma TTY foi executada com ele.** O `DROP_MASTER EINVAL` permanece sem causa
-provada e não é tratado por este patch. A run `150434` mostra que exit 0 não é
-teardown limpo: ela retornou 0 com restore e drop-master falhando; `151607`
-repetiu as falhas com exit 8. O gatilho variável do exit 8 e as colunas
-duplicadas continuam sem aceite.
+O commit Smithay `1271a70068510f7e8bc8097649a287745e0592bb`, exportado como
+`patches/smithay/0002-drm-skip-legacy-dpms-when-restoring-state.patch`, mantém o
+filtro de imutáveis e exclui também `DPMS` por `Info::name()`. A transformação
+offline do request `175249` remove exatamente quatro pares e preserva os demais
+objetos, propriedades e valores: **324 → 320 propriedades**. Snapshot,
+`ALLOW_MODESET`, apresentação, scheduling e ordem de teardown permanecem iguais;
+o shutdown normal não chama `DrmDevice::pause` e `PauseSession` continua pausando.
+
+Red/green cobre as três condições de restauração; os 83 testes Smithay e 36
+`shellkitd` passam. Builds normal/dev-screenshot, Clippy escopado, fmt, ledger
+ledger 325 ok/0 falhas e no-readback estático+runtime (controle 2, normal 0, 506
+submits) também passam. A série `0001`+`0002` tem 73 inserções/9 deleções e reaplicação em
+clone limpo produz diff idêntico. Diagnóstico, comandos, hashes e saídas:
+`drm-dpms-restore-fix-20261212.md`.
+
+O novo binário físico tem SHA-256
+`048683f883379ddca07c85a7ea7b1824b5541d91893be232bb7a146ba83123cb`.
+**Nenhuma TTY foi executada com ele.** A prova offline não garante aceite do
+request inteiro pelo kernel/driver. `DROP_MASTER EINVAL` é investigação separada;
+a run `150434` já mostrou que exit 0 não prova teardown limpo. O gatilho variável
+do exit 8 e as colunas duplicadas continuam sem correção comprovada.
 
 Após reboot, o dono deve executar **uma** vez:
 
@@ -36,10 +47,13 @@ Após reboot, o dono deve executar **uma** vez:
 SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
 ```
 
-Preservar `.log`, `.metrics.json` e `.ioctl.strace`; conferir restore e drop-master
-separadamente e relatar o console/colunas. É diagnóstico, não gate de latência.
-Só depois testar execuções consecutivas ou capturar o `SET_MASTER` inicial se o
-drop ainda falhar. Não reintroduzir `pause()` no shutdown nem alterar scheduling.
+Preservar `.log`, `.metrics.json` e `.ioctl.strace`. Conferir separadamente:
+(1) request de 320 propriedades sem `DPMS`; (2) restore atomic sem `EINVAL`;
+(3) `DROP_MASTER` sem `EINVAL`; (4) retorno ao console sem colunas duplicadas,
+relatado pelo dono. É diagnóstico, não gate de latência nem aceite visual
+automático. Só depois testar execuções consecutivas ou capturar o `SET_MASTER`
+inicial se o drop ainda falhar. Não reintroduzir `pause()` no shutdown, suprimir
+erros nem alterar scheduling.
 
 ## Histórico anterior
 

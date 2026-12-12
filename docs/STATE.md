@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23r (M4: **ATOMIC `EINVAL` DIAGNOSTICADO E CORRIGIDO LOCALMENTE; RETESTE FÍSICO PENDENTE**. As runs `150434`/`151607` provam 57 propriedades imutáveis no request de restauração; o patch Smithay `cfa1bed0` as exclui, com red/green e gates locais verdes. **M4 NÃO GO:** `DROP_MASTER EINVAL`, exit 8 variável e colunas seguem abertos; próxima run única após reboot com o binário `8ad7320b…177c`)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23s (M4: **IMUTÁVEIS E `DPMS` DIAGNOSTICADOS; DOIS PATCHES LOCAIS PRONTOS, RETESTE FÍSICO PENDENTE**. A run `175249` prova que o filtro de imutáveis funcionou (393→324 props), mas quatro `DPMS=0` ainda causavam `EINVAL`; o patch `1271a700` os exclui e a transformação offline gera 320 props. **M4 NÃO GO:** o novo binário `048683f8…23cb` não rodou em TTY; restore, `DROP_MASTER EINVAL`, exit 8 e console/colunas continuam sem aceite)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — RESTAURAÇÃO ATOMIC CORRIGIDA LOCALMENTE;
-RETESTE FÍSICO APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — RESTAURAÇÃO ATOMIC COM DOIS FILTROS
+CORRIGIDOS LOCALMENTE; RETESTE FÍSICO APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,21 +95,26 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
-- **M4 RESTAURAÇÃO ATOMIC: CAUSA CONFIRMADA E PATCH LOCAL PRONTO (2026-12-12,
-  sessão 23r):** as runs combinadas `150434`/`151607` contêm 20 objetos/393
-  propriedades, com 57 ocorrências imutáveis; a primeira é plane 61/property 8
-  (`type`, flags `0xc`). Linux v6.12 rejeita essas escritas com `-EINVAL`. O patch
-  Smithay `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` consulta
-  `property::Info::mutable()` e só adiciona propriedades mutáveis à restauração;
-  snapshot, `ALLOW_MODESET`, ordem de teardown, apresentação e scheduling não
-  mudam. Série exportada e reaplicação íntegra; 60 inserções/9 deleções. Red/green
-  cobre imutável ausente/mutável preservada. Gates: 36 testes `shellkitd`, builds
-  normal/dev-screenshot, Clippy escopado, fmt, ledger 322 ok/0 falhas e no-readback
-  estático+runtime (controle 2, normal 0, 531 submits). Binário:
-  `8ad7320b85fb4d1112b3b6058f0f60da78be059a68e5cd920490dd85cc66177c`.
-  Evidência: `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
-  **Nenhuma TTY com a correção; DROP_MASTER/exit 8/colunas não declarados
-  corrigidos; M4 NÃO GO.**
+- **M4 RESTAURAÇÃO ATOMIC: IMUTÁVEIS E `DPMS` CORRIGIDOS LOCALMENTE; NOVO RETESTE
+  PENDENTE (2026-12-12, sessão 23s):** a run física única `175249`, com o patch
+  `cfa1bed0` e binário `8ad7320b…177c`, reduziu o request de 393 para 324
+  propriedades e removeu todas as imutáveis, mas ainda terminou com atomic
+  `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8. A decodificação encontra 12
+  planes, quatro CRTCs e quatro conectores, sem framebuffers, e quatro `DPMS=0`.
+  Linux v6.12 `drm_atomic_connector_set_property` rejeita `DPMS` na atomic UAPI
+  mesmo com valor inalterado (`drm_atomic_uapi.c:688-695`). O segundo patch
+  Smithay `1271a70068510f7e8bc8097649a287745e0592bb` preserva o filtro de
+  imutáveis e também exclui `DPMS` por `property::Info::name()`; a transformação
+  offline remove somente esses quatro pares e gera 320 propriedades, mantendo os
+  demais objetos e valores. Não se filtra tudo sem o bit `ATOMIC`. Série
+  `0001`+`0002`: 73 inserções/9 deleções, reaplicação íntegra. Red/green cobre
+  imutável, `DPMS` e mutável preservada; 83 testes Smithay e 36 `shellkitd`,
+  builds normal/dev-screenshot, Clippy escopado, fmt, ledger 325 ok/0 falhas e
+  no-readback estático+runtime (controle 2, normal 0, 506 submits) passam.
+  Binário final: `048683f883379ddca07c85a7ea7b1824b5541d91893be232bb7a146ba83123cb`.
+  Evidência: `docs/evidence/M4/drm-dpms-restore-fix-20261212.md` e artefatos
+  `tty-20261212-175249.*`. **Nenhuma TTY com `1271a700`; o aceite do request de
+  320 props, DROP_MASTER, exit 8 e console/colunas não estão provados; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: RUN COM `RUST_LOG` INCONCLUSIVA (2026-12-12, sessão
   23q):** após reboot, `144257` não contém `Previous state`, erros KMS ou evento
   de pausa, mas também não tem strace e não registrou o filtro recebido; o exit 8
@@ -527,6 +532,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
+- **M4 teardown DRM/KMS:** `175249` reprovou a hipótese de que imutáveis eram a
+  única causa do atomic `EINVAL`; `DPMS` foi identificado e filtrado localmente,
+  mas o request resultante de 320 propriedades ainda não foi executado no hardware.
+  `DROP_MASTER EINVAL` tem investigação independente, o gatilho variável do
+  openvt exit 8 não foi provado e o retorno do console/colunas em `175249` não foi
+  relatado. Exit 0 sozinho não é sucesso de teardown (`150434`). Perdas continuam
+  indisponíveis quando `drm_sequence_valid: false`; a run oficial desse contrato é
+  `tty-20261212-002823`, não a coleta curta sob strace.
 - **M4 Electron/Chrome/SuperTuxKart:** o dono relatou que esses clientes não
   abrem nas duas execuções de 60 s aprovadas visualmente. Causa ainda NÃO
   DIAGNOSTICADA; é a correção prioritária após o commit do aceite.
@@ -550,17 +563,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: validar a restauração corrigida em TTY.** O dono deve
+1. **Próxima tarefa: validar os dois filtros de restauração em TTY.** O dono deve
    **reiniciar o computador** e, depois do boot, executar **uma** vez
    `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
-   com o binário `8ad7320b…177c`. Preservar `.log`, `.metrics.json` e
-   `.ioctl.strace`; conferir separadamente restore atomic e DROP_MASTER e relatar
-   retorno ao console/colunas. A run é diagnóstico, não aceite nem gate de
-   latência. Só depois testar execuções consecutivas ou capturar o `SET_MASTER`
-   inicial se o drop ainda falhar. Não reintroduzir pausa no shutdown, suprimir
-   erros nem alterar scheduling.
+   com o binário `048683f8…23cb`. Preservar `.log`, `.metrics.json` e
+   `.ioctl.strace`; conferir separadamente (a) request de 320 propriedades sem
+   `DPMS`, (b) restore atomic sem `EINVAL`, (c) `DROP_MASTER` sem `EINVAL` e
+   (d) retorno ao console sem colunas duplicadas, relatado pelo dono. A run é
+   diagnóstico, não aceite nem gate de latência. Só depois testar execuções
+   consecutivas ou capturar o `SET_MASTER` inicial se o drop ainda falhar. Não
+   reintroduzir pausa no shutdown, suprimir erros nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
-   normal 0 e 531 submits em `drm-immutable-restore-no-readback-20261212.log`.
+   normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
+   runtime associado.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
 4. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
    geometria autoritativa no Rust e gate de commit→present reescopado por
