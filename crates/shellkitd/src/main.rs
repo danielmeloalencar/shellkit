@@ -39,7 +39,7 @@ mod session;
 mod windows;
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -100,6 +100,11 @@ const SERVO_TEXTURE_TRANSFORM: Transform = Transform::Flipped180;
 // O target winit já apresenta a textura compartilhada na orientação upright;
 // ao contrário do DRM, aplicar Flipped180 aqui inverte a janela uma segunda vez.
 const NESTED_SERVO_TEXTURE_TRANSFORM: Transform = Transform::Normal;
+// ID de ponteiro que o Servo atribui ao mouse (`PointerId::Mouse as i32 == 0`;
+// `pointerevent.rs:35-38` — `NonPointerDevice = -1, Mouse`). Enviar outro ID no
+// handoff faz `setPointerCapture` retornar Ok() sem capturar (`element.rs:4697`),
+// e o arraste perde o ponteiro quando ele sai do frame.
+const SERVO_MOUSE_POINTER_ID: i32 = 0;
 
 fn ts() -> u128 {
     START.get().map(|t| t.elapsed().as_millis()).unwrap_or(0)
@@ -563,6 +568,9 @@ struct Shell {
     host_inputs: Vec<HostInput>,
     modifiers: KeyModifiers,
     pressed_keys: HashMap<u32, PressedTarget>,
+    /// Botões físicos ainda pressionados (domicile `pointer.held_buttons`):
+    /// o Smithay 0.7.0 só expõe `current_pressed` dentro do grab.
+    pressed_buttons: BTreeSet<u32>,
     repeat_key: Option<(u32, KeyModifiers)>,
     repeat_next: Instant,
     last_pointer: Option<OutputPoint>,
@@ -854,6 +862,11 @@ impl Shell {
             }
             HostInput::Button { code, state } => {
                 let pressed = state == ButtonState::Pressed;
+                if pressed {
+                    self.pressed_buttons.insert(code);
+                } else {
+                    self.pressed_buttons.remove(&code);
+                }
                 let point = self.last_pointer.unwrap_or_default();
                 if self.interactive_grab.is_some() && code == 0x110 {
                     let route = self.router.pointer_button(point, code, pressed);
@@ -1153,21 +1166,42 @@ impl Shell {
             smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::ResizeEdge,
         >,
     ) {
+        // Validação do domicile (xdg_shell.rs:482-508): o pedido precisa ser
+        // do press ainda vivo, do mesmo cliente do surface. `last_pointer`
+        // avança a cada motion e NÃO é a âncora do arraste — a âncora é
+        // `GrabStartData::location`, a posição do click no espaço global.
+        let start_data = self.compositor.pointer.grab_start_data();
         let id = self.id_of_surface(&surface);
+        let pressed = !self.pressed_buttons.is_empty();
+        let owned_by_client = start_data
+            .as_ref()
+            .and_then(|start| start.focus.as_ref())
+            .is_some_and(|(focus, _)| focus.id().same_client_as(&surface.id()));
         let valid = id.is_some()
             && self.last_pointer.is_some()
+            && start_data.is_some()
             && self.compositor.pointer.has_grab(serial)
+            && pressed
+            && owned_by_client
             && self.interactive_grab.is_none();
         if !valid {
             log!(
-                "[p1] handoff-rejeitado kind={kind:?} id={id:?} serial={} has_grab={}",
+                "[p1] handoff-rejeitado kind={kind:?} id={id:?} serial={} has_grab={} pressed={} owned={} start={}",
                 u32::from(serial),
-                self.compositor.pointer.has_grab(serial)
+                self.compositor.pointer.has_grab(serial),
+                pressed,
+                owned_by_client,
+                start_data.is_some()
             );
             return;
         }
         let id = id.expect("validado");
-        let point = self.last_pointer.expect("validado");
+        let start = start_data.expect("validado");
+        let press_point = OutputPoint::new(start.location.x, start.location.y);
+        // O leave enviado ao cliente usa a posição atual do ponteiro, como no
+        // domicile (`pointer.current_location()`); o press sintetizado na web
+        // e a âncora do grab usam a posição do click.
+        let current = self.last_pointer.expect("validado");
         self.compositor
             .pointer
             .unset_grab(&mut self.compositor.state, serial, InputTime::now());
@@ -1176,7 +1210,7 @@ impl Shell {
             &mut self.compositor.state,
             None,
             &MotionEvent {
-                location: smithay::utils::Point::new(point.x, point.y),
+                location: smithay::utils::Point::new(current.x, current.y),
                 serial: leave_serial,
                 time: InputTime::now(),
             },
@@ -1187,21 +1221,27 @@ impl Shell {
         self.interactive_grab = Some(InteractiveGrab {
             id: id.clone(),
             kind,
-            pointer_offset_x: point.x - window_rect.x,
-            pointer_offset_y: point.y - window_rect.y,
+            pointer_offset_x: press_point.x - window_rect.x,
+            pointer_offset_y: press_point.y - window_rect.y,
         });
         // O press físico começou no cliente. Reproduzimos esse mesmo press no
         // WebView para que o Servo tenha um ponteiro ativo e pointer capture
         // funcione; não é um novo arraste nem um evento para o cliente.
-        self.dispatch_pointer(PointerRoute::WebView { output: point }, point, Some(true));
+        self.dispatch_pointer(
+            PointerRoute::WebView {
+                output: press_point,
+            },
+            press_point,
+            Some(true),
+        );
         let (domain, mut payload) = match kind {
             InteractiveKind::Move => (
                 "windows.moveRequest",
-                serde_json::json!({"id": id, "x": point.x, "y": point.y, "pointerId": 1}),
+                serde_json::json!({"id": id, "x": press_point.x, "y": press_point.y, "pointerId": SERVO_MOUSE_POINTER_ID}),
             ),
             InteractiveKind::Resize => (
                 "windows.resizeRequest",
-                serde_json::json!({"id": id, "x": point.x, "y": point.y, "pointerId": 1}),
+                serde_json::json!({"id": id, "x": press_point.x, "y": press_point.y, "pointerId": SERVO_MOUSE_POINTER_ID}),
             ),
         };
         if let Some(edges) = edges {
@@ -1211,11 +1251,14 @@ impl Shell {
         self.pending_events.push(event);
         self.compositor.flush();
         log!(
-            "[p1] handoff-aceito kind={kind:?} id={} serial={} point=({:.2},{:.2})",
+            "[p1] handoff-aceito kind={kind:?} id={} serial={} press=({:.2},{:.2}) current=({:.2},{:.2}) pointerId={}",
             self.interactive_grab.as_ref().expect("grab").id,
             u32::from(serial),
-            point.x,
-            point.y
+            press_point.x,
+            press_point.y,
+            current.x,
+            current.y,
+            SERVO_MOUSE_POINTER_ID
         );
     }
 
@@ -3019,6 +3062,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         host_inputs: Vec::new(),
         modifiers: KeyModifiers::default(),
         pressed_keys: HashMap::new(),
+        pressed_buttons: BTreeSet::new(),
         repeat_key: None,
         repeat_next: Instant::now(),
         last_pointer: None,

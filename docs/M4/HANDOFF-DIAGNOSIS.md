@@ -88,6 +88,22 @@ do lugar".
 - Nenhuma mudança de geometria autoritativa (ADR-0016), nenhum patch novo no
   Servo (ADR-0013), nenhuma métrica maquiada (SPEC 6.3).
 
+## Patch aplicado (decisão humana 2026-12-11, sessão 23e)
+
+- `crates/shellkitd/src/main.rs`: constante `SERVO_MOUSE_POINTER_ID = 0`;
+  `Shell::pressed_buttons` rastreado em `HostInput::Button`; handoff valida
+  `has_grab(serial)` + `focus.id().same_client_as(&surface.id())` + press vivo,
+  ancora o press/payload/offset em `GrabStartData::location` (o leave ao cliente
+  segue em `last_pointer`) e publica `pointerId: 0` em move/resize request.
+- `packages/react/src/window-drag.ts`: `pointerId ?? 0` no handoff e listeners
+  de `pointermove`/`pointerup`/`pointercancel` em `window` durante o grab,
+  removidos no release/desmontagem.
+- Gates locais: `cargo fmt -p shellkitd -- --check`, clippy `-D warnings`,
+  32 testes, `npm --prefix packages/react run typecheck`, api-check 308 ok/0
+  falhas, no-readback estático. Binário:
+  `542cba85805789a5b62263ace2f0daf5f819a91e023880dffb079d1a92fd6288`.
+  Logs em `docs/evidence/M4/handoff-*.log`. **Reteste físico pendente.**
+
 ## Fontes consultadas (R9)
 
 | arquivo | linhas | uso |

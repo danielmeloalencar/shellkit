@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** — gate commit→present reescopado para ≤ 2 intervalos (33,4 ms a 60 Hz), com justificativa física (fase do commit é do cliente; piso do paint do Servo na rota A); SPEC 6.3 e checklist emendados. Run 213914: p95 34,9 ms — limítrofe no novo gate (2,1 intervalos), medido com 2.390 amostras. input→present ≤ 50 ✓. Restam seq=0, exit 8, no-readback runtime e drag com app GTK — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** (gate commit→present ≤ 2 intervalos). Diagnóstico do handoff FECHADO e patch aplicado: pointerId do Servo é 0 (nosso enviamos 1 → `setPointerCapture` silenciosamente não capturava); âncora agora em `GrabStartData::location`, validação do press como no domicile e listener global de pointermove. Gates locais verdes; binário `542cba85…6288`. Reteste físico com titlebar de cliente (gnome-disks) pendente — NÃO GO)
 
 ## Tarefa atual
 
@@ -110,8 +110,10 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   global de `pointermove` (`useFloatDrag.ts:120-126,165-206`), valida o press
   com `grab_start_data().focus` + `held_buttons` (`xdg_shell.rs:482-508`) e
   ancora o visual no press, não na posição atual do ponteiro.
-  **Aguardando decisão humana sobre aplicar o patch (pointerId 0 + âncora do
-  press + validação + listener global); nenhum código mudou ainda.**
+  Patch aplicado na decisão humana "patch completo" (mesma sessão): detalhes e
+  gates em `docs/M4/HANDOFF-DIAGNOSIS.md`. Binário
+  `542cba85805789a5b62263ace2f0daf5f819a91e023880dffb079d1a92fd6288`.
+  **Reteste físico pendente.**
 
 - **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
   23e):** run `tty-20261211-213914` (binário `b2ee07e1…33d8`, foot +
@@ -414,21 +416,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **DECISÃO HUMANA pendente:** aplicar ou não o patch do diagnóstico
-   `docs/M4/HANDOFF-DIAGNOSIS.md` (pointerId do Servo = 0, âncora em
-   `GrabStartData::location`, validação do press como no domicile e listener
-   global de pointermove). Sem isso, o arraste pela titlebar do cliente
-   continua com offset ~ centenas/ milhares de px e travadas.
-1. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh`, com um app
-   GTK (ex.: Font Viewer) aberto, **arrastado pela titlebar dele** (foot não
-   tem titlebar — 0 handoffs nas últimas rodadas) para finalmente coletar
-   `drag_offset_px`. Observar também `commit_to_present_ms` p95 contra o
-   **novo gate ADR-0017 (≤ 33,4 ms)**: a run 213914 marcou 34,9 ms — é
-   preciso ver se a variação fecha o gate com amostras suficientes.
-1. Rodar o runtime do no-readback para o binário vigente (`NO_READBACK_TRACE_BIN`,
-   gate estático já VERDE; a última medição runtime é de binário anterior).
-2. `seq=0` (cadeia vblank/page-flip) e exit 8 + drop-master no encerramento.
+0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
+   com o binário `542cba85…6288` via `./tools/test-tty-quick.sh`: abrir
+   gnome-disks (ou outro GTK CSD) e **arrastar pela titlebar do cliente**,
+   inclusive com movimentos rápidos e cruzando a borda da janela. Verificar no
+   metrics.json: `drag_offset_px` p95 (alvo ≈ 0 px; antes 765/2487 px),
+   `commit_to_present_ms` p95 vs 33,4 ms (ADR-0017) e input→present ≤ 50 ms.
+1. Se o offset cair mas o arraste ainda travar: medir `handoff-aceito` /
+   `handoff-rejeitado` e `setGeometry` no log (o novo log de rejeição imprime
+   `has_grab/pressed/owned/start`) — isso distingue validação estrita demais
+   de perda de capture.
+2. Depois: `seq=0`, exit 8 + drop-master e runtime do no-readback para o
+   binário vigente (`NO_READBACK_TRACE_BIN`; gate estático já VERDE).
 3. Manter ADR-0013, ADR-0016 e agora ADR-0017: nenhum patch novo no Servo
    nesta entrega, geometria autoritativa no Rust e gate de commit→present
    reescopado por decisão humana. APIs externas usadas estão no API-LEDGER

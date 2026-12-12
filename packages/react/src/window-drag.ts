@@ -72,6 +72,9 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
   const frameRef = useRef<HTMLElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const dragRef = useRef<Drag | null>(null);
+  // O grab continua mesmo quando o ponteiro sai do frame (domicile
+  // `useFloatDrag.ts`: listener em `window` + pointer capture).
+  const stopWindowListeners = useRef<(() => void) | null>(null);
   const geometryRef = useRef(g);
   geometryRef.current = g;
   const lastResize = useRef("");
@@ -86,7 +89,8 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
   }, [shell, w.id]);
 
   useEffect(() => {
-    controllers.set(w.id, (press) => begin(press.x, press.y, press.pointerId ?? 1));
+    // 0 é o ID do mouse no Servo pinado; o handoff Rust publica esse valor.
+    controllers.set(w.id, (press) => begin(press.x, press.y, press.pointerId ?? 0));
     return () => {
       if (controllers.get(w.id) !== undefined) controllers.delete(w.id);
     };
@@ -109,6 +113,8 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       offResize();
     };
   }, [shell]);
+
+  useEffect(() => () => stopWindowListeners.current?.(), []);
 
   useEffect(() => {
     if (!drag?.ending || drag.mode !== "transform") return;
@@ -146,6 +152,18 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     } catch {
       // Servo devolve Ok sem captura quando não há ponteiro ativo.
     }
+    // Rede dupla: `pointermove` em `window` mantém o arraste mesmo se a
+    // captura não pegar (ponteiro fora da janela em movimento rápido).
+    const onMove = (event: PointerLike) => moveTo(event.clientX, event.clientY);
+    const onUp = (event: PointerLike) => end(event.clientX, event.clientY);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    stopWindowListeners.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
   }
 
   function moveTo(x: number, y: number) {
@@ -178,6 +196,8 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
   function end(x: number, y: number) {
     const current = dragRef.current;
     if (!current || current.ending) return;
+    stopWindowListeners.current?.();
+    stopWindowListeners.current = null;
     moveTo(x, y);
     const final = nextMoveRect(current.start, x, y, current.startX, current.startY);
     void setGeometry(w.id, final).catch(() => {});

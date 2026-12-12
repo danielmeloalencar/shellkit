@@ -1,0 +1,72 @@
+{
+    "start_ns": 1797037264586852071,
+    "end_ns": 1797037324615753793,
+    "duration_s": 60.028901722,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 3575,
+            "frames_presented": 3574,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000274,
+                "p95": 0.054344,
+                "p99": 0.190304
+            },
+            "input_to_present_ms": {
+                "p50": 16.319617,
+                "p95": 18.649099,
+                "p99": 31.651408
+            },
+            "commit_to_present_ms": {
+                "p50": 22.778867,
+                "p95": 32.807874,
+                "p99": 36.225428
+            },
+            "drag_offset_px": {
+                "p50": 206.53777403465244,
+                "p95": 764.9795858555057,
+                "p99": 1024.8795129584114
+            },
+            "sample_counts": {
+                "jitter": 3573,
+                "input_latency": 2114,
+                "commit_latency": 234,
+                "drag_offset": 19997
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 3544,
+            "frames_presented": 3544,
+            "frames_lost": 0,
+            "jitter_ms": {
+                "p50": 0.000234,
+                "p95": 0.056354,
+                "p99": 16.666334
+            },
+            "input_to_present_ms": {
+                "p50": 16.246185,
+                "p95": 22.683714,
+                "p99": 33.189912
+            },
+            "commit_to_present_ms": {
+                "p50": 23.42251,
+                "p95": 35.014628,
+                "p99": 37.375461
+            },
+            "drag_offset_px": {
+                "p50": 1685.3569325575606,
+                "p95": 2486.852253414173,
+                "p99": 2556.0131969255817
+            },
+            "sample_counts": {
+                "jitter": 3543,
+                "input_latency": 2077,
+                "commit_latency": 236,
+                "drag_offset": 3361
+            }
+        }
+    ]
+}
