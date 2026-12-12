@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: ACEITE FÍSICO do hit-test ("aprovado", run 190521); composição reativa MEDIDA (run 212447, foot+arraste): input→present p95 16,7 ms = 1 intervalo ✓ (gate ≤ 50), 59,9 fps, jitter 0,05 ms; commit→present inconclusivo (7 amostras — foot quase estático) p95 32,8; drag_offset 0 — arraste foi pelo caminho da web (586 setGeometry), o sampling mede só o interactive_grab (titlebar do próprio cliente) — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: run 213914 com STK renderizando (2.390 amostras de commit): commit→present p95 34,9/34,9 ms vs gate 16,67 — FALHA COM DADO SÓLIDO; análise física: cadeia reativa ~8-12 ms + fase do commit φ~8-15 ms não cabem em 1 intervalo — limitação estrutural da rota A (Servo na cadeia); input→present 34 ms com carga (≤ 50 ✓); DECISÃO HUMANA pendente (SPEC 6.3) — NÃO GO)
 
 ## Tarefa atual
 
@@ -96,6 +96,24 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
+  23e):** run `tty-20261211-213914` (binário `b2ee07e1…33d8`, foot +
+  SuperTuxKart renderizando por GPU — 2.904 dmabuf-imported): **2.390
+  amostras de commit→present: p50 23,0/23,5 · p95 34,2/34,9 · p99 35,4/36,6
+  ms — gate 16,67 ms FALHA com dado conclusivo** (≈ 1,4 intervalo no p50,
+  ~2 no p95). Análise física fechada: o jogo commita φ≈8-15 ms após o
+  vblank (frame callback pós-present + render dele); a cadeia reativa
+  (drenagem+import+paint Servo+render das 2 saídas+fila ≈ 8-12 ms) não cabe
+  em T−φ para φ tardios → a fila aterrissa depois do vblank n+1 → flip em
+  n+2; a guarda de flip pendente ainda adia presents reativos quando o
+  frame alinhado acabou de fila r (δ ≈ 2,1T no p95). Com carga: input→present
+  p95 34-34,8 ms (gate 50 ms ✓ passa), 3.284/3.263 frames (54,7 fps —
+  intervalos escorregam no p95 do jitter 16,66). Conclusão: o gate ≤ 1
+  intervalo exige φ + cadeia ≤ T para p95 — fora de controle do compositor
+  (φ é do cliente) e abaixo do custo do Servo paint na rota A (ADR-0001).
+  drag_offset: 0 de novo — foot não tem titlebar própria (0 handoffs); o
+  sampling precisa de um app GTK (ex.: Font Viewer) arrastado pela titlebar.
+  **SPEC 6.3: parar e decidir humano. M4 NÃO GO.**
 - **M4 COMPOSIÇÃO REATIVA MEDIDA (2026-12-11, sessão 23e):** run
   `tty-20261211-212447` (binário `b2ee07e1…33d8`, foot + arraste):
   **input→present p50 16,4 / p95 16,7 ms = 1 intervalo — gate ≤ 50 ms PASSA**
@@ -379,19 +397,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
-   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh` e desta vez:
-   **(i) arrasta pela titlebar do PRÓPRIO foot** (o terminal desenha a
-   própria barra — isso dispara o xdg move → handoff → amostras de
-   drag_offset; arrastar pela barra da web não amostra) e **(ii) mantém o
-   SuperTuxKart aberto e renderizando** (commits contínuos dão amostras de
-   commit→present — o foot estático deu 7).
-1. Com ≥ 100 amostras de commit→present: avaliar o gate p95 ≤ 16,67
-   condicionado à fase do commit (cedo vs tardio no intervalo); se commits
-   tardios dominarem o p95, a limitação é da rota A (Servo na cadeia) —
-   ADR/no-go de produto para o humano decidir.
-2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master,
-   runtime do no-readback.
+0. **DECISÃO HUMANA pendente (SPEC 6.3 — parar e reportar):** o gate
+   commit→present ≤ 1 intervalo falhou com dado sólido (2.390 amostras,
+   p95 34,9 ms) e a análise física mostra que φ (fase do commit, do
+   cliente) + cadeia (≥ Servo paint, rota A) não cabem em 1 intervalo p95.
+   Opções: (a) ADR reescopando o gate para ≤ 2 intervalos p95 (33,4 ms a
+   60 Hz) com a justificativa física, (b) M5+: caminho de apresentação do
+   cliente fora da rota A (ADR novo), (c) manter o gate e marcar NO-GO de
+   produto. Proibido maquiar a métrica.
+1. Em qualquer caminho: rodada com **arraste de um app GTK pela titlebar**
+   (Font Viewer — foot não tem titlebar; 0 handoffs nas duas últimas) para
+   amostras de drag_offset, e runtime do no-readback para o binário vigente.
+2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master.
 3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
    geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
    (seções 2026-12-11, incluindo Display::as_fd, calloop Generic,
