@@ -208,11 +208,14 @@ Limitações observadas:
 
 - `SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh` · modo
   físico opcional que acopla `strace -tt -yy -v -s 256 -e trace=ioctl -p <pid>`
-  somente à thread principal do `shellkitd` e grava `tty-*.ioctl.strace`. As opções
-  foram verificadas localmente com `strace` 6.13 e `/bin/true`; a sintaxe dos dois
-  launchers passou `bash -n`. **Coleta TTY ainda NÃO EXECUTADA**; a run com tracer
-  é diagnóstico, não gate de latência. Evidência:
-  `docs/evidence/M4/drm-ioctl-trace-instrumentation-20261212.md`.
+  somente à thread principal do `shellkitd` e grava `tty-*.ioctl.strace`. Validado
+  fisicamente na run `125543`; é diagnóstico, não gate de latência. Evidências:
+  `docs/evidence/M4/drm-ioctl-trace-instrumentation-20261212.md` e
+  `drm-ioctl-trace-analysis-20261212.md`.
+- `SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh`
+  · encaminha `RUST_LOG` pelo sudo/openvt e ativa o `Previous state` já presente
+  no Smithay, sem rebuild. `bash -n` passou; **coleta após reboot ainda NÃO
+  EXECUTADA**. Comando e escopo: `docs/evidence/M4/drm-ioctl-trace-analysis-20261212.md`.
 - `curl -fsSL https://raw.githubusercontent.com/legionus/kbd/v2.7.1/src/openvt.c | nl -ba | tail -n 65`
   · confirma na tag correspondente ao `openvt` 2.7.1 instalado que exit 8 ocorre no
   retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:

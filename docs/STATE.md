@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23o (M4: **TRACE OPCIONAL DE IOCTL PRONTO; COLETA TTY PENDENTE**. Após reboot, `110352`/`110503` reprovaram a ordem explícita com EINVAL na restauração KMS/drop-master e exit 8. O launcher agora pode acoplar `strace` somente à thread principal sem mudar o binário ou o scheduling; `bash -n` e as opções do strace 6.13 passaram. **M4 NÃO GO:** falta a coleta física curta antes de qualquer nova correção)
+Atualizado: 2026-12-12 (UTC) · Sessão: 23p (M4: **IOCTLS FALHOS IDENTIFICADOS; REQUEST ATOMIC COMPLETO PENDENTE**. A run `125543` confirma dois clears aceitos, restauração `ALLOW_MODESET` de 20 objetos com EINVAL e `DROP_MASTER` com EINVAL. O launcher agora encaminha `RUST_LOG`, ativando o `Previous state` já presente no Smithay sem rebuild nem mudança KMS. **M4 NÃO GO:** o dono deve reiniciar e fazer uma coleta curta antes de qualquer correção)
 
 ## Tarefa atual
 
 **M4 — Sessão real (DRM, multi-saída) — ORDEM DE TEARDOWN REPROVADA FISICAMENTE;
-UMA RUN CURTA COM TRACE DE IOCTL É O PRÓXIMO PASSO. NÃO É GO.**
+UMA RUN APÓS REBOOT COM O REQUEST ATOMIC EM TRACE É O PRÓXIMO PASSO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: IOCTLS FALHOS IDENTIFICADOS (2026-12-12, sessão 23p):**
+  a execução única `125543` com strace mostra os dois commits de limpeza com
+  retorno 0, o commit de restauração `ALLOW_MODESET` com 20 objetos retornando
+  EINVAL e `DRM_IOCTL_DROP_MASTER` retornando EINVAL; são os únicos EINVAL do
+  trace. Isso ainda não distingue propriedade inválida de perda de master porque
+  os arrays não foram decodificados e o `SET_MASTER` inicial antecede o attach.
+  O launcher agora encaminha `RUST_LOG`, ativando `Previous state: {:?}` já
+  existente no Smithay sem rebuild ou mudança KMS. `bash -n`, diff-check e ledger
+  320/0 passam. Evidência: `docs/evidence/M4/drm-ioctl-trace-analysis-20261212.md`.
+  **Próxima coleta exige reboot e uma única run curta; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: DIAGNÓSTICO DE IOCTL INSTRUMENTADO (2026-12-12, sessão
   23o):** `SHELLKIT_TRACE_IOCTL=1` no launcher acopla `strace` somente à thread
   principal após o PID ser publicado, sem trocar o processo supervisionado pelo
@@ -518,13 +528,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: coletar o ioctl que retorna EINVAL.** O dono deve executar
-   **uma** vez `SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
-   e preservar o `.log`, `.metrics.json` e `.ioctl.strace` do mesmo timestamp.
-   Essa run é diagnóstico, não aceite nem gate de latência; pode repetir exit 8.
-   Depois o agente deve identificar o commit rejeitado e distinguir estado
-   anterior inválido de perda de master antes de editar o teardown. Não
-   reintroduzir pausa no shutdown nem alterar scheduling.
+1. **Próxima tarefa: capturar o request atomic completo.** O dono deve
+   **reiniciar o computador** e, depois do boot, executar **uma** vez
+   `SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh`.
+   Não habilitar `SHELLKIT_TRACE_IOCTL` nesta rodada. Preservar o novo `.log` e
+   `.metrics.json`; o marcador necessário é `Previous state:`. Essa run é
+   diagnóstico, não aceite nem gate de latência, e pode repetir exit 8. Depois o
+   agente deve localizar a propriedade/estado rejeitado antes de editar o
+   teardown. Não reintroduzir pausa no shutdown nem alterar scheduling.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 539 submits em `drm-source-order-no-readback-20261212.log`.
 3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.

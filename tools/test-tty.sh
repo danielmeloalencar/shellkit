@@ -235,6 +235,7 @@ run_session() {
     [[ -z "${SHELLKIT_SECONDS:-}" ]] || environment+=("SHELLKIT_SECONDS=$SHELLKIT_SECONDS")
     [[ -z "${SHELLKIT_DEBUG_DRM:-}" ]] || environment+=("SHELLKIT_DEBUG_DRM=$SHELLKIT_DEBUG_DRM")
     [[ -z "${SHELLKIT_DRM_TRANSFORM:-}" ]] || environment+=("SHELLKIT_DRM_TRANSFORM=$SHELLKIT_DRM_TRANSFORM")
+    [[ -z "${RUST_LOG:-}" ]] || environment+=("RUST_LOG=$RUST_LOG")
 
     cd "$REPO_ROOT" || return 1
     log "Iniciando na VT$FREE_VT; toda a saída continuará em $LOG_FILE"

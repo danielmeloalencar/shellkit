@@ -6,7 +6,9 @@
 #   ./tools/test-tty-quick.sh from-scratch
 #   SHELLKIT_SECONDS=10 ./tools/test-tty-quick.sh
 #   SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
+#   SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh
 #
+# RUST_LOG, quando definido, também atravessa o sudo e chega ao shellkitd.
 # O modo opcional SHELLKIT_TRACE_IOCTL=1 grava os ioctls da thread principal
 # em docs/evidence/M4/tty-*.ioctl.strace, sem alterar o binário do compositor.
 #
@@ -19,10 +21,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
-    cursor_environment=()
+    forwarded_environment=()
     for name in XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH XDG_DATA_HOME XDG_DATA_DIRS; do
-        [[ ! -v $name ]] || cursor_environment+=("$name=${!name}")
+        [[ ! -v $name ]] || forwarded_environment+=("$name=${!name}")
     done
+    [[ ! -v RUST_LOG ]] || forwarded_environment+=("RUST_LOG=$RUST_LOG")
     exec sudo env \
         "HOME=$HOME" \
         "PATH=$PATH" \
@@ -30,7 +33,7 @@ if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
         "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-60}" \
         "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \
         "SHELLKIT_TRACE_IOCTL=${SHELLKIT_TRACE_IOCTL:-0}" \
-        "${cursor_environment[@]}" \
+        "${forwarded_environment[@]}" \
         bash "$0" "$@"
 fi
 

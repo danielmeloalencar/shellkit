@@ -20,17 +20,23 @@ As duas medições passaram commit→present e input→present do ADR-0017; perd
 continuam indisponíveis por `seq=0`. Isso preserva os gates de latência, mas não
 altera a reprovação do encerramento.
 
-O launcher agora oferece `SHELLKIT_TRACE_IOCTL=1`, que acopla strace somente à
-thread principal sem mudar o binário ou o processo supervisionado pelo `openvt`.
-A sintaxe e as opções foram verificadas localmente; a coleta TTY ainda é **NÃO
-EXECUTADA**. Próxima run diagnóstica (não é aceite nem gate de latência):
+A execução única `125543` com strace confirmou dois commits de limpeza aceitos,
+seguidos do `DRM_IOCTL_MODE_ATOMIC` de restauração (`ALLOW_MODESET`, 20 objetos)
+com EINVAL e `DRM_IOCTL_DROP_MASTER` com EINVAL. São os únicos EINVAL do trace.
+Os arrays de propriedades não foram decodificados e o `SET_MASTER` inicial não foi
+capturado; a causa ainda não pode ser escolhida por suposição. Evidência:
+`drm-ioctl-trace-analysis-20261212.md`.
+
+O launcher agora também encaminha `RUST_LOG`, ativando o `Previous state: {:?}`
+já existente no Smithay sem rebuild ou mudança KMS. Para a próxima coleta, o dono
+deve **reiniciar o computador** e executar uma única vez:
 
 ```bash
-SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
+SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh
 ```
 
-Preservar o `.log`, `.metrics.json` e `.ioctl.strace` do mesmo timestamp.
-Detalhes: `drm-ioctl-trace-instrumentation-20261212.md`.
+Não habilitar `SHELLKIT_TRACE_IOCTL` nesta rodada. Preservar o novo `.log` e
+`.metrics.json`; é diagnóstico, não aceite nem gate de latência.
 
 ## Histórico anterior
 
