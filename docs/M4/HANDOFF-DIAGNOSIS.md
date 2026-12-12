@@ -1,0 +1,108 @@
+# M4 — Diagnóstico do handoff de move (titlebar do cliente)
+
+Data: 2026-12-11 (UTC) · Sessão 23e · Evidência: `docs/evidence/M4/tty-20261211-220103.log`
+e `.metrics.json` (gnome-disks, 60 s, binário `b2ee07e1…33d8`).
+
+## Sintoma (dado bruto)
+
+| métrica | saída 0 | saída 1 |
+|---|---:|---:|
+| `drag_offset_px` p50 | 206,5 px | 1685,4 px |
+| `drag_offset_px` p95 | 765,0 px | 2486,9 px |
+| amostras de drag | 19.997 | 3.361 |
+| `windows.setGeometry` durante o grab | 704 (antes do release) | — |
+
+Log: 1 `handoff-aceito` (linha 1727, `point=(315.23,115.13)`) e 1
+`grab-interativo-release` (linha 11451, `x=2519.78`). O offset esperado no
+release era `2519.78 - (315.23 - 39.77) ≈ 2244 px`, mas a última geometria
+antes do release era `rect=(443.77,264.87,480,320)` — **~1800 px de divergência**.
+O JS recebeu 704 `pointermove` (a janela andou), mas parou de seguir o ponteiro
+antes do release. É exatamente "mover rápido trava / às vezes a janela não sai
+do lugar".
+
+## Como o domicile resolve (referência pinada)
+
+1. **Compositor valida o press e o entrega ao shell** — `xdg_shell.rs:302-306`
+   (`move_request` → `hand_the_press_to_the_shell` → `WindowRequest::Move`).
+   `hand_the_press_to_the_shell` (`xdg_shell.rs:482-508`) exige three coisas:
+   `pointer.has_grab(serial)`, o `grab_start_data().focus` pertence ao mesmo
+   cliente do surface e `held_buttons` não está vazio. Depois cleara
+   `app`/`surface`/`held_buttons`, faz `unset_grab`, e envia um **leave** (motion
+   com o mesmo `current_location()` + frame) ao cliente — sem release.
+2. **O press continua vivo na página** — `docs/WRITING-A-SHELL.md:600-608`:
+   "the button is still down, so the drag is the shell's to run from the page's
+   own `pointerdown`: take pointer capture on an element of the shell's, and
+   follow the moves until the release." A shell captura o `pointerdown` real
+   (`followPresses`, `handed-drag.ts:33-49`, fase capture) e o repassa ao grab
+   com o `pointerId` **real** (`useHandedPress.ts:10`, `useWindows.ts:249-274`).
+3. **O grab usa `setPointerCapture(pointerId)` e escuta `pointermove` em
+   `window`** — `useFloatDrag.ts:120-126` e `:165-206`. Capture garante que os
+   moves continuem chegando mesmo quando o ponteiro sai do elemento; o listener
+   global é a segunda rede. `onMove` é chamado a **cada** pointermove.
+
+## Onde divergimos (causa raiz)
+
+1. **`pointerId` errado — o bug decisivo.** `main.rs:1197-1201` publica
+   `windows.moveRequest` com `"pointerId": 1`. No Servo pinado, mouse tem
+   `PointerId::Mouse as i32 == 0` (`pointerevent.rs:35-38`: `NonPointerDevice =
+   -1, Mouse` ⇒ `Mouse = 0`, verificado compilando o enum com rustc;
+   `mouseevent.rs:320-370` passa `PointerId::Mouse` em todo pointerevent de
+   mouse). `element.rs:4677-4716` `SetPointerCapture` **retorna `Ok(())` sem
+   capturar** quando `is_active_pointer(id)` é falso (`document_event_handler.rs:2758-2769`:
+   mouse só está ativo com botão pressionado). Nosso `window-drag.ts:145` chama
+   `setPointerCapture(1)` — ID inexistente — e o `catch` nem dispara. Resultado:
+   **nenhuma captura**. O drag só funciona enquanto o ponteiro está dentro do
+   frame da janela; ao sair dele (fácil quando se move rápido e a geometria
+   vem em saltos de ~16 ms), os `pointermove` param de chegar ao frame: a janela
+   congela e o offset de amostragem explode. É o sintoma relatado.
+2. **Âncora do press trocada pela posição atual.** `begin_interactive_request`
+   usa `self.last_pointer` (`main.rs:1170`). Esse valor é atualizado por **todo**
+   `HostInput::Motion` (`main.rs:819-821`) e pode ter avançado entre o press e o
+   processamento do `move_request`. O Smithay guarda a posição **do click** em
+   `GrabStartData::location` (`input/pointer/grab.rs:178`, global space;
+   `grab_start_data()` em `input/pointer/mod.rs:217-220`). O domicile ancora o
+   visual no press real da página; nós ancoramos numa posição possivelmente
+   futura — daí o salto inicial e parte do offset.
+3. **Validação mais fraca.** Validamos só `has_grab(serial)` e
+   `interactive_grab.is_none()` (`main.rs:1156-1160`); não conferimos se o botão
+   ainda está pressionado nem se o grab pertence ao mesmo cliente. O domicile
+   exige as três condições, para descartar move request tardio após release.
+4. **Listener só no elemento.** `window-drag.ts:213` usa `onPointerMove` do
+   frame; o domicile usa `window.addEventListener("pointermove", …)`. Sem
+   captura, isso é fatal; com captura correta, é redundância útil.
+
+## Correção proposta (produção, não específica desta máquina)
+
+- `main.rs`: antes de `unset_grab`, ler `grab_start_data()`; exigir
+  `has_grab(serial)` + `focus.id().same_client_as(&surface.id())` +
+  `current_pressed().contains(&0x110)`. Usar `start_data.location` como
+  `point` para (a) o press sintetizado no WebView, (b) o `x/y` do
+  `windows.moveRequest` e (c) `pointer_offset_*` do grab. `last_pointer`
+  continua apenas para o `leave`motion e para o cursor.
+- `main.rs`: publicar `"pointerId": 0` (ID real do mouse no Servo pinado, com
+  entrada no API-LEDGER) no payload de `windows.moveRequest` / `resizeRequest`.
+- `window-drag.ts`: manter `begin(event.pointerId …)` (já usa o payload) e,
+  durante o grab, registrar `pointermove`/`pointerup` em `window` (padrão
+  `follow` do domicile), removendo-os no release. `setPointerCapture` passa a
+  funcionar com o ID correto.
+- Nenhuma mudança de geometria autoritativa (ADR-0016), nenhum patch novo no
+  Servo (ADR-0013), nenhuma métrica maquiada (SPEC 6.3).
+
+## Fontes consultadas (R9)
+
+| arquivo | linhas | uso |
+|---|---|---|
+| `referecias/domicile/platform/core/compositor/src/xdg_shell.rs` | 302-306, 470-508 | validação do press + handoff |
+| `referecias/domicile/docs/WRITING-A-SHELL.md` | 600-608 | press vivo na página, capture, release |
+| `referecias/domicile/shells/manganese/window-management/src/handed-drag.ts` | 33-49 | `followPresses` (fase capture) |
+| `referecias/domicile/shells/manganese/window-management/src/useHandedPress.ts` | 10-… | replay do press real no grab |
+| `referecias/domicile/shells/manganese/window-management/src/floating/useFloatDrag.ts` | 120-126, 165-206 | `setPointerCapture(realId)` + listener global |
+| `referecias/servo/components/script/dom/event/pointerevent.rs` | 35-38 | `PointerId::Mouse as i32 == 0` |
+| `referecias/servo/components/script/dom/event/mouseevent.rs` | 320-370 | mouse → pointerevent com `PointerId::Mouse` |
+| `referecias/servo/components/script/dom/element/element.rs` | 4677-4716 | `setPointerCapture` silencioso se ponteiro inativo |
+| `referecias/servo/components/script/dom/document/document_event_handler.rs` | 2758-2769 | mouse ativo ⇔ botão pressionado |
+| `referecias/smithay/src/input/pointer/grab.rs` | 178-… | `GrabStartData::location` (click, global space) |
+| `referecias/smithay/src/input/pointer/mod.rs` | 217-220, 444-446, 572-576 | `grab_start_data`, `current_location`, `current_pressed` |
+| `wayland-backend-0.3.17/src/server_api.rs` | 173 | `ObjectId::same_client_as` |
+| `crates/shellkitd/src/main.rs` | 819-847, 855-883, 1147-1220 | nosso handoff, amostragem e release |
+| `packages/react/src/window-drag.ts` | 127-175, 209-215 | nosso drag e capture com ID 1 |

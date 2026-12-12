@@ -96,6 +96,23 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 DIAGNÓSTICO DO HANDOFF (2026-12-11, sessão 23e):** run
+  `tty-20261211-220103` (gnome-disks arrastado pela titlebar do cliente):
+  `drag_offset_px` p50 206/1685 · p95 765/2487 (19.997+3.361 amostras) —
+  handoff único, release único, 704 `setGeometry` durante o grab, mas a janela
+  parou em `rect.x=443` quando o ponteiro estava em `x=2519` (~1800 px de
+  divergência). Causa raiz documentada em `docs/M4/HANDOFF-DIAGNOSIS.md`:
+  nosso `windows.moveRequest` publica `pointerId: 1`, mas o Servo pinado usa
+  `PointerId::Mouse as i32 == 0` (`pointerevent.rs:35-38`) e
+  `setPointerCapture` com ID inativo retorna `Ok()` sem capturar
+  (`element.rs:4677-4716`) — o drag só acompanha dentro do frame. O domicile
+  usa o `pointerId` do `pointerdown` real, `setPointerCapture` e listener
+  global de `pointermove` (`useFloatDrag.ts:120-126,165-206`), valida o press
+  com `grab_start_data().focus` + `held_buttons` (`xdg_shell.rs:482-508`) e
+  ancora o visual no press, não na posição atual do ponteiro.
+  **Aguardando decisão humana sobre aplicar o patch (pointerId 0 + âncora do
+  press + validação + listener global); nenhum código mudou ainda.**
+
 - **M4 VEREDITO DO GATE COMMIT→PRESENT COM DADO SÓLIDO (2026-12-11, sessão
   23e):** run `tty-20261211-213914` (binário `b2ee07e1…33d8`, foot +
   SuperTuxKart renderizando por GPU — 2.904 dmabuf-imported): **2.390
@@ -397,7 +414,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
+0. **DECISÃO HUMANA pendente:** aplicar ou não o patch do diagnóstico
+   `docs/M4/HANDOFF-DIAGNOSIS.md` (pointerId do Servo = 0, âncora em
+   `GrabStartData::location`, validação do press como no domicile e listener
+   global de pointermove). Sem isso, o arraste pela titlebar do cliente
+   continua com offset ~ centenas/ milhares de px e travadas.
+1. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
    com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh`, com um app
    GTK (ex.: Font Viewer) aberto, **arrastado pela titlebar dele** (foot não
    tem titlebar — 0 handoffs nas últimas rodadas) para finalmente coletar
