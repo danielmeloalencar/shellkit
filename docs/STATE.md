@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: run 213914 com STK renderizando (2.390 amostras de commit): commit→present p95 34,9/34,9 ms vs gate 16,67 — FALHA COM DADO SÓLIDO; análise física: cadeia reativa ~8-12 ms + fase do commit φ~8-15 ms não cabem em 1 intervalo — limitação estrutural da rota A (Servo na cadeia); input→present 34 ms com carga (≤ 50 ✓); DECISÃO HUMANA pendente (SPEC 6.3) — NÃO GO)
+Atualizado: 2026-12-11 (UTC) · Sessão: 23e (M4: **ADR-0017 ACEITO** — gate commit→present reescopado para ≤ 2 intervalos (33,4 ms a 60 Hz), com justificativa física (fase do commit é do cliente; piso do paint do Servo na rota A); SPEC 6.3 e checklist emendados. Run 213914: p95 34,9 ms — limítrofe no novo gate (2,1 intervalos), medido com 2.390 amostras. input→present ≤ 50 ✓. Restam seq=0, exit 8, no-readback runtime e drag com app GTK — NÃO GO)
 
 ## Tarefa atual
 
@@ -397,24 +397,31 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **DECISÃO HUMANA pendente (SPEC 6.3 — parar e reportar):** o gate
-   commit→present ≤ 1 intervalo falhou com dado sólido (2.390 amostras,
-   p95 34,9 ms) e a análise física mostra que φ (fase do commit, do
-   cliente) + cadeia (≥ Servo paint, rota A) não cabem em 1 intervalo p95.
-   Opções: (a) ADR reescopando o gate para ≤ 2 intervalos p95 (33,4 ms a
-   60 Hz) com a justificativa física, (b) M5+: caminho de apresentação do
-   cliente fora da rota A (ADR novo), (c) manter o gate e marcar NO-GO de
-   produto. Proibido maquiar a métrica.
-1. Em qualquer caminho: rodada com **arraste de um app GTK pela titlebar**
-   (Font Viewer — foot não tem titlebar; 0 handoffs nas duas últimas) para
-   amostras de drag_offset, e runtime do no-readback para o binário vigente.
-2. Depois: `seq=0` (cadeia vblank/page-flip), exit 8 + drop-master.
-3. Manter ADR-0013 e ADR-0016: nenhum patch novo no Servo nesta entrega e
-   geometria autoritativa no Rust. APIs externas usadas estão no API-LEDGER
+0. **Não executar teste TTY autonomamente.** O dono executa a rodada de 60 s
+   com o binário `b2ee07e1…33d8` via `./tools/test-tty-quick.sh`, com um app
+   GTK (ex.: Font Viewer) aberto, **arrastado pela titlebar dele** (foot não
+   tem titlebar — 0 handoffs nas últimas rodadas) para finalmente coletar
+   `drag_offset_px`. Observar também `commit_to_present_ms` p95 contra o
+   **novo gate ADR-0017 (≤ 33,4 ms)**: a run 213914 marcou 34,9 ms — é
+   preciso ver se a variação fecha o gate com amostras suficientes.
+1. Rodar o runtime do no-readback para o binário vigente (`NO_READBACK_TRACE_BIN`,
+   gate estático já VERDE; a última medição runtime é de binário anterior).
+2. `seq=0` (cadeia vblank/page-flip) e exit 8 + drop-master no encerramento.
+3. Manter ADR-0013, ADR-0016 e agora ADR-0017: nenhum patch novo no Servo
+   nesta entrega, geometria autoritativa no Rust e gate de commit→present
+   reescopado por decisão humana. APIs externas usadas estão no API-LEDGER
    (seções 2026-12-11, incluindo Display::as_fd, calloop Generic,
    try_clone_to_owned).
 
 ## Decisões tomadas
+
+- **ADR-0017 ACEITO (2026-12-11, humano):** gate de commit→present reescopado
+  de 1 para **2 intervalos (33,4 ms a 60 Hz)**, com base em 2.390 amostras
+  (run `213914`, p95 34,9 ms) e na análise física: φ (fase do commit, do
+  cliente) + cadeia reativa (piso do Servo paint na rota A) não cabem em 1
+  intervalo; o valor de 1 intervalo segue como referência de excelência.
+  SPEC 6.3 e `docs/M4/CHECKLIST.md` emendados. Rejeitado maquiar a métrica
+  (§6.3). O gate de 1 intervalo volta ao M5+ se a rota A mudar.
 
 - **Spike de move (2026-12-10, humano + agente):** custo de patch Servo deixou de
   ser restrição por ADR-0015, mas a escolha do modelo foi por evidência de

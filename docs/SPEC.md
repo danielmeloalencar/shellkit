@@ -257,7 +257,7 @@ Medir os dois mecanismos de eventos (i) e (ii) e registrar a escolha em ADR-0006
 Gate de produto, não da ponte isoladamente: a ponte é um dos contribuintes do caminho input→pixel. Mantido nesta seção por estabilidade das referências cruzadas com o ROADMAP. Medir em build release com cliente instrumentado (timestamps em eventos e commits):
 
 - p95 de input → pixel apresentado ≤ 50 ms (3 frames a 60 Hz);
-- p95 de commit do cliente → present ≤ 1 intervalo de frame;
+- p95 de commit do cliente → present ≤ 2 intervalos de frame (33,4 ms a 60 Hz) — emenda de 2026-12-11, **ADR-0017** (decisão humana; o valor de 1 intervalo permanece como referência de excelência, não como gate);
 - registrar p50/p95/p99, taxa de eventos, coalescidos e perdidos, em `docs/evidence/`.
 
 Não atingir = GO técnico com NO-GO de produto: parar, reportar os números, humano decide. Proibido maquiar: readback, `glFinish` escondido, reduzir resolução ou carga sem declarar no relatório.

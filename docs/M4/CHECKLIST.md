@@ -99,7 +99,7 @@ Não preencha valores antes de rodar. Copie do JSON e anote a contagem de amostr
 | Frames perdidos | `outputs[].frames_lost` | |
 | Submits/apresentados | `frames_submitted` / `frames_presented` | |
 | Input→page flip p50/p95/p99 | `input_to_present_ms`; alvo p95 ≤ 50 ms | |
-| Commit→page flip p50/p95/p99 | `commit_to_present_ms`; alvo p95 ≤ 16,67 ms a 60 Hz | |
+| Commit→page flip p50/p95/p99 | `commit_to_present_ms`; alvo p95 ≤ 2 intervalos (33,4 ms a 60 Hz) — ADR-0017 | |
 | Drag offset p50/p95/p99 | `drag_offset_px`; alvo visual 0 px | |
 | Duração/amostras | `duration_s`, `sample_counts` | |
 
