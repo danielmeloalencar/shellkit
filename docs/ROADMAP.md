@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: run `175249` prova que o patch `cfa1bed0` removeu as imutáveis (393→324 props), mas o restore ainda falhou por quatro escritas `DPMS`, proibidas pela atomic UAPI do Linux v6.12. Patch `1271a700` também filtra `DPMS`; transformação offline gera 320 props sem alterar os demais valores. Red/green, 83 testes Smithay, 36 `shellkitd`, integridade e demais gates locais verdes (no-readback runtime 506 submits); binário `048683f8…23cb` aguarda uma run TTY após reboot. Restore, `DROP_MASTER EINVAL`, exit 8 e console/colunas exigem verificações separadas; run `002823` preserva perdas indisponíveis e ADR-0017 | 2026-12-12 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: revisão externa corrigiu a hipótese do `EINVAL` para ID não-resolvido em `FB_ID`/`MODE_ID`/`GAMMA_LUT`; sonda DEBUG-only preparada no patch Smithay 0003 e verificada offline (`cargo check/test/clippy`, série integral). `DROP_MASTER` e exit 8 seguem sem causa fechada. Próxima ação é uma run curta autorizada com a sonda; depois, aceite manual e medição final de 60 s | 2026-12-13 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -118,29 +118,32 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 
 ### M4 Sessão real
 
-- [x] **Backend `session` implementado (sessão 20):** libseat/udev/libinput,
-  DRM/KMS com GBM/EGL/GLES, extend horizontal no startup, `frame_submitted` no
-  vblank, atalhos de saída/restart/emergência/VT, launcher com `openvt`,
-  roteiro, checklist, métricas por saída e build `dev-screenshot`.
-- [x] **Teste manual TTY real executado (sessão 21):** page flips físicos nas
-  duas saídas confirmados; intervalo de 16.666 s entre frames corrigido e
-  testado. **Resultado: REPROVADO.**
-- [x] **Candidata de correção (2026-12-11):** `Transform::Normal` por padrão;
-  XCursor real com tema/herança, escala, hotspot, animação e fallback; fora da
-  VT não roda Servo/WebRender; retomada com `activate(true)` e pausa no `Drop`.
-  Build, 34 testes, Clippy, fmt, ledger, no-readback e smoke nested VERDES.
-- [ ] **Bloqueio OQ-7:** ao voltar ao GNOME, a máquina ficou extremamente lenta
-  e travou no teste anterior, exigindo reinício. A mitigação não foi validada
-  fisicamente; o agente não executou outro teste TTY.
-- [ ] Validar orientação, cursor e retorno seguro ao GNOME em teste curto
-  autorizado; medir 60 s somente depois desse aceite.
-- [ ] Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
-  single-output e layout dinâmico fora do escopo desta entrega.
+- [x] **Backend `session` implementado:** libseat/udev/libinput, DRM/KMS com
+  GBM/EGL/GLES, extend horizontal no startup, apresentação no vblank, atalhos,
+  launcher `openvt`, checklist e métricas por saída.
+- [x] **Correções físicas posteriores ao primeiro teste reprovado:** orientação,
+  cursor, input/hit-test, abertura de clientes, GPU/dmabuf, maximize por saída e
+  handoff GTK/CSD tiveram diagnóstico e aceites posteriores. O retorno visual ao
+  GNOME e a disposição dos monitores também foram aprovados.
+- [x] **Contratos de métrica:** ADR-0017 passou em `001355`; `seq=0` invalida
+  perdas explicitamente em `002823`; no-readback runtime local passou na trilha
+  dos filtros de restore. Nenhum desses resultados fecha o teardown.
+- [ ] **Bloqueio atual — teardown DRM/KMS:** `194900` tem atomic restore
+  `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8 mesmo com 20 objetos/320 props e
+  sem imutáveis/`DPMS`. A hipótese revisada aponta IDs não-resolvidos em
+  `FB_ID=160`, `MODE_ID=164/165` e `GAMMA_LUT=174/175`, rejeitados antes do
+  `plane_check`. Sonda DEBUG-only pronta no patch Smithay 0003; `DROP_MASTER` e
+  exit 8 continuam com causas independentes em aberto.
+- [ ] **Validação física final:** após a sonda e uma correção baseada em evidência,
+  repetir o teste manual e obter medição de 60 s válida. A run curta `194900` não
+  é gate; nenhuma TTY antes da instrumentação autorizada.
 - [ ] CI do compositor conforme o ADR-0005.
+- Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
+  single-output e layout dinâmico fora do escopo desta entrega.
 
 Saída: o desktop de teste roda numa sessão real em hardware ou VM.
-**M4 GO real exige teste manual aprovado e medição de 60 s válida. Não há GO.**
-Evidência: `docs/evidence/M4/REPORT.md`; decisão pendente: `docs/OPEN-QUESTIONS.md` (OQ-7).
+**M4 GO real exige teardown limpo, teste manual aprovado e medição de 60 s válida. Não há GO.**
+Evidência: `docs/evidence/M4/REPORT.md`, `claude/VERIFICATION.md`; decisão pendente: `docs/OPEN-QUESTIONS.md` (OQ-7).
 
 ### M5 Serviços de sistema e integração
 

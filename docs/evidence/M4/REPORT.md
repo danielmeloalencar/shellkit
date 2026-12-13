@@ -1,6 +1,43 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-12 (duas causas atomic corrigidas localmente; reteste pendente)
+## Estado atual — 2026-12-13 (run `194900`; handoff externo pronto)
+
+**M4 NÃO GO.** O binário `048683f8…23cb`, já com os filtros de imutáveis e
+`DPMS`, executou 5 s na run `194900`. O request de restore tinha 20 objetos/320
+propriedades, zero imutáveis, zero `DPMS` e zero IDs desconhecidos, mas continuou
+retornando `EINVAL`. `DRM_IOCTL_DROP_MASTER` também retornou `EINVAL` cerca de
+32,7 ms depois e o openvt terminou com código 8. As causas exatas dos três erros
+não foram fechadas nem devem ser presumidas como uma única cadeia causal.
+
+O dono relatou console visualmente restaurado, GNOME responsivo e ausência das
+antigas colunas duplicadas. Esse aceite visual é real, mas não altera o resultado
+dos ioctls: outro compositor pode refazer o modeset depois da saída. O trace curto
+da thread principal não é gate de latência; preserva perdas indisponíveis quando
+`drm_sequence_valid=false` e não contém amostras de input/commit/drag.
+
+Os planes 61/80 restauram `FB_ID=160` com CRTCs 72/91. A cadeia candidata é ID
+ausente/stale → `fb=NULL` → plane ativo sem FB → `EINVAL`, mas não está provada.
+A leitura do core v6.12.121 também corrige uma afirmação anterior: framebuffer de
+outro processo não falha o lookup simplesmente por ser “foreign”; FB não está na
+categoria sujeita a lease no IDR consultado. Filtrar `FB_ID` ou tudo sem o bit
+`ATOMIC` não é correção aceita, e a escada de restore continua rejeitada/revertida.
+
+O pacote `claude/` contém o prompt, as fontes pinadas, os excerpts e hashes da run,
+o decoder reproduzível e os launchers. A próxima ação é obter uma correção
+cirúrgica ou uma única instrumentação decisiva; **não pedir outra TTY antes disso**.
+Depois da correção, o GO ainda exige teste manual aprovado e medição final de
+60 s válida. Ver `claude/README.md`, `claude/VERIFICATION.md` e `docs/STATE.md`.
+
+## Atualização da revisão externa — 2026-12-13
+
+A revisão do pacote `claude/` corrigiu a cadeia acima: um ID de blob/objeto que
+não resolve é rejeitado por `drm_property_change_valid_get` antes do
+`drm_atomic_plane_check`, com `EINVAL` silencioso. Além de `FB_ID=160`, os blobs
+`MODE_ID=164/165` e `GAMMA_LUT=174/175` precisam ser medidos. Foi preparada a
+sonda 0003 (DEBUG-only) e um log por etapa do teardown; nada disso foi executado
+em TTY. Detalhes e verificações: `docs/evidence/M4/claude-review-20261213.md`.
+
+## Histórico da investigação de filtros — 2026-12-12 (antes da run `194900`)
 
 **IMUTÁVEIS E `DPMS` SÃO CAUSAS COMPROVADAS DE `EINVAL`; O SEGUNDO PATCH AINDA
 NÃO RODOU EM TTY. M4 NÃO GO.** A run física `175249`, com o binário

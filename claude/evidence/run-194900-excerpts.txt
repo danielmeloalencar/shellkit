@@ -1,0 +1,68 @@
+Original log SHA-256: 4db463fd924c5b66c38f1ffcf88e0206913d564464ed0d8734f23cdc8b186f8f
+Original strace SHA-256: 7eda18f957225890d82174500cc25653fe002c95fa3ff2f832772198276cee5d
+
+--- original log lines 1-14 ---
+[19:49:00] === shellkit M4 — teste manual ===
+[19:49:00] Data: 2026-12-12T19:49:00-03:00
+[19:49:00] Usuário: root (uid=0)
+[19:49:00] Terminal: /dev/pts/1
+[19:49:00] Repositório: /home/daniel/shellkit
+[19:49:00] Git: 29f6ae78e1a727656b61db93386b2b28e2178b2b
+[19:49:00] Desktop: minimal; modo: session
+[19:49:00] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261212-194900.log
+[19:49:00] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[19:49:00] SHA256 do binário: 048683f883379ddca07c85a7ea7b1824b5541d91893be232bb7a146ba83123cb
+[19:49:00] RUST_LOG: smithay::backend::drm=trace
+[19:49:00] SHELLKIT_TRACE_IOCTL: 1
+[19:49:00] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[19:49:00] SHA256 do desktop shell.js: 4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8
+
+--- original log lines 21-33 ---
+07:00.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060 Lite Hash Rate] [10de:2504] (rev a1)
+[19:49:00] GPU card0: driver=nvidia
+[19:49:00] nvidia-drm.modeset=Y
+[19:49:00] VT de origem: 3; VT livre escolhida: 1
+[19:49:00] Retorno manual: Ctrl+Alt+F3. Saída normal: Ctrl+Shift+Q.
+[19:49:00] Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência.
+[19:49:00] Diagnóstico de ioctl da thread principal: /home/daniel/shellkit/docs/evidence/M4/tty-20261212-194900.ioctl.strace
+[19:49:00] Iniciando na VT1; toda a saída continuará em /home/daniel/shellkit/docs/evidence/M4/tty-20261212-194900.log
+[p1] apps XDG descobertos=86
+[m4] libseat seat=seat0 active=true
+[m4] DRM primário node=card0 path=/dev/dri/card0
+[m4] render node path=/dev/dri/renderD128
+[m4] render node ACL concedido: u:1000:rw- em /dev/dri/renderD128 — clientes sem privilégio usam a GPU
+
+--- original log lines 3075-3085 ---
+[m4] page-flip output=HDMI-A-1 seq=0 clock=monotonic submit_to_flip_ms=8.622
+[p1] fim scriptado frames=300 janelas=0 restarts=0
+[metrics] Output 1: frames=296 lost=unavailable jitter_source=vblank_timestamps jitter(p50/p95/p99)=0.00/0.01/0.05ms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[metrics] Output 0: frames=295 lost=unavailable jitter_source=vblank_timestamps jitter(p50/p95/p99)=0.00/0.01/0.05ms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1797115742737635781,"end_ns":1797115747745232092,"duration_s":5.007596311,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":296,"frames_presented":295,"frames_lost":null,"drm_sequence_valid":false,"jitter_source":"vblank_timestamps","jitter_ms":{"p50":0.000304,"p95":0.010324,"p99":0.048274},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":294,"input_latency":0,"commit_latency":0,"drag_offset":0}},{"output_id":1,"frames_submitted":296,"frames_presented":296,"frames_lost":null,"drm_sequence_valid":false,"jitter_source":"vblank_timestamps","jitter_ms":{"p50":0.000164,"p95":0.013304,"p99":0.045554},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":295,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=300
+[2026-12-12T22:49:08Z TRACE smithay::backend::drm::gbm] destroying framebuffer fb=framebuffer::Handle(170)
+[2026-12-12T22:49:08Z TRACE smithay::backend::drm::gbm] destroying framebuffer fb=framebuffer::Handle(176)
+[2026-12-12T22:49:08Z TRACE smithay::backend::drm::gbm] destroying framebuffer fb=framebuffer::Handle(173)
+[2026-12-12T22:49:08Z TRACE smithay::backend::drm::gbm] destroying framebuffer fb=framebuffer::Handle(177)
+[2026-12-12T22:49:08Z DEBUG smithay::backend::drm::device::atomic] Device still active, trying to restore previous state
+
+--- original log line 3086 omitted here; see restore-request.json ---
+
+--- original log lines 3087-3094 ---
+[2026-12-12T22:49:08Z ERROR smithay::backend::drm::device::atomic] Failed to restore previous state. Error: Invalid argument (os error 22)
+[m4] DRM destruído com notifier da libseat presente
+[2026-12-12T22:49:08Z INFO  smithay::backend::drm::device::fd] Dropping device: Some("/dev/dri/card0")
+[2026-12-12T22:49:08Z ERROR smithay::backend::drm::device::fd] Failed to drop drm master state. Error: Invalid argument (os error 22)
+[19:49:08] shellkitd/openvt finalizado com código 8
+[19:49:08] Métricas JSON: /home/daniel/shellkit/docs/evidence/M4/tty-20261212-194900.metrics.json
+[19:49:08] Restaurando VT3...
+[19:49:08] === Fim do teste (exit code: 8) ===
+
+--- original strace: the only two EINVAL results ---
+19:49:08.317599 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_MODE_ATOMIC, "\x00\x04\x00\x00\x14\x00\x00\x00\x50\x95\x36\x8c\x77\x55\x00\x00\xb0\xfd\x35\x8c\x77\x55\x00\x00\xb0\xcf\x8a\x8c\x77\x55\x00\x00\xe0\xd9\x8a\x8c\x77\x55\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" => "\x00\x04\x00\x00\x14\x00\x00\x00\x50\x95\x36\x8c\x77\x55\x00\x00\xb0\xfd\x35\x8c\x77\x55\x00\x00\xb0\xcf\x8a\x8c\x77\x55\x00\x00\xe0\xd9\x8a\x8c\x77\x55\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00") = -1 EINVAL (Argumento inválido)
+19:49:08.350332 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_DROP_MASTER, 0) = -1 EINVAL (Argumento inválido)
+
+--- original strace: all RMFB calls ---
+19:49:08.104461 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_MODE_RMFB, "\xaa\x00\x00\x00" => "\xaa\x00\x00\x00") = 0
+19:49:08.111547 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_MODE_RMFB, "\xb0\x00\x00\x00" => "\xb0\x00\x00\x00") = 0
+19:49:08.215215 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_MODE_RMFB, "\xad\x00\x00\x00" => "\xad\x00\x00\x00") = 0
+19:49:08.228209 ioctl(9</dev/dri/card0<char 226:0>>, DRM_IOCTL_MODE_RMFB, "\xb1\x00\x00\x00" => "\xb1\x00\x00\x00") = 0

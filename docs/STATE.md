@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-12 (UTC) · Sessão: 23s (M4: **IMUTÁVEIS E `DPMS` DIAGNOSTICADOS; DOIS PATCHES LOCAIS PRONTOS, RETESTE FÍSICO PENDENTE**. A run `175249` prova que o filtro de imutáveis funcionou (393→324 props), mas quatro `DPMS=0` ainda causavam `EINVAL`; o patch `1271a700` os exclui e a transformação offline gera 320 props. **M4 NÃO GO:** o novo binário `048683f8…23cb` não rodou em TTY; restore, `DROP_MASTER EINVAL`, exit 8 e console/colunas continuam sem aceite)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/revisão externa (a revisão corrigiu a cadeia do `EINVAL`: `drm_property_change_valid_get` rejeita IDs não-resolvidos antes do `plane_check`. Instrumentação DEBUG-only preparada como patch Smithay 0003, compilada e testada; nenhuma TTY executada. **M4 NÃO GO:** próxima ação é uma run curta autorizada com `RUST_LOG` DEBUG para medir os IDs e o master)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — RESTAURAÇÃO ATOMIC COM DOIS FILTROS
-CORRIGIDOS LOCALMENTE; RETESTE FÍSICO APÓS REBOOT É O PRÓXIMO PASSO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — REVISÃO EXTERNA RECEBIDA; SONDA DE
+RESTORE/MASTER PREPARADA E VERIFICADA OFFLINE. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,35 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN DRM/KMS: REVISÃO EXTERNA CONVERTIDA EM INSTRUMENTAÇÃO
+  (2026-12-13):** a revisão corrigiu a hipótese: em `v6.12.121`,
+  `drm_property_change_valid_get` valida blob/objeto antes do dispatch e devolve
+  `EINVAL` silencioso se o ID não resolve; `FB_ID`, `MODE_ID` e `GAMMA_LUT` são
+  alvos candidatos. O diff externo foi aplicado, compilado e exportado como
+  `patches/smithay/0003-drm-probe-restore-ids-and-master-state.patch`; acrescenta
+  sonda DEBUG-only de resolução/conteúdo de IDs e do estado de master, sem mudar
+  request, commit, master, scheduling ou ordem de teardown. `session.rs` ganhou
+  apenas um log por etapa do teardown. Gates: `cargo check --lib` Smithay, 83
+  testes Smithay, Clippy `-D warnings`, `cargo check` da raiz, 36 testes
+  `shellkitd`, ledger 330 ok/0 falhas e série integral em clone limpo (diff SHA
+  `00a4d4e2…f045379`). Evidência: `docs/evidence/M4/claude-review-20261213.md`.
+  **Nenhuma TTY executada; M4 NÃO GO.**
+- **M4 TEARDOWN DRM/KMS: RUN `194900` DECODIFICADA E HANDOFF EXTERNO PRONTO
+  (2026-12-13):** o binário `048683f8…23cb` executou 5 s e encerrou com atomic
+  restore `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8. O request tem 20
+  objetos/320 propriedades, zero imutáveis, zero `DPMS` e zero IDs desconhecidos;
+  os planes 61/80 restauram `FB_ID=160` com CRTCs 72/91. O dono relatou console
+  visualmente restaurado, GNOME responsivo e ausência de colunas duplicadas, mas
+  o ioctl comprova que o restore não foi aceito. A leitura do core v6.12.121
+  corrige a hipótese anterior: framebuffer de outro processo não implica lookup
+  `NULL`, pois FB não é objeto sujeito a lease no IDR consultado; a candidata
+  restante é ID ausente/stale no instante do restore, ainda não provada. O pacote
+  `claude/` contém prompt, fontes/recortes pinados, hashes, evidência compacta,
+  launchers e decoder independente de cwd. Decoder reproduz byte a byte as 320
+  propriedades, `bash -n` e `sha256sum -c claude/SHA256SUMS` passam; nenhuma TTY
+  foi executada. Evidência: `claude/README.md` e `claude/VERIFICATION.md`.
+  **Próxima ação:** revisão externa; nenhuma nova run física até haver correção
+  cirúrgica ou instrumentação decisiva baseada nessa evidência. **M4 NÃO GO.**
 - **M4 RESTAURAÇÃO ATOMIC: IMUTÁVEIS E `DPMS` CORRIGIDOS LOCALMENTE; NOVO RETESTE
   PENDENTE (2026-12-12, sessão 23s):** a run física única `175249`, com o patch
   `cfa1bed0` e binário `8ad7320b…177c`, reduziu o request de 393 para 324
@@ -532,29 +561,27 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 teardown DRM/KMS:** `175249` reprovou a hipótese de que imutáveis eram a
-  única causa do atomic `EINVAL`; `DPMS` foi identificado e filtrado localmente,
-  mas o request resultante de 320 propriedades ainda não foi executado no hardware.
-  `DROP_MASTER EINVAL` tem investigação independente, o gatilho variável do
-  openvt exit 8 não foi provado e o retorno do console/colunas em `175249` não foi
-  relatado. Exit 0 sozinho não é sucesso de teardown (`150434`). Perdas continuam
-  indisponíveis quando `drm_sequence_valid: false`; a run oficial desse contrato é
-  `tty-20261212-002823`, não a coleta curta sob strace.
-- **M4 Electron/Chrome/SuperTuxKart:** o dono relatou que esses clientes não
-  abrem nas duas execuções de 60 s aprovadas visualmente. Causa ainda NÃO
-  DIAGNOSTICADA; é a correção prioritária após o commit do aceite.
-- **M4 arraste/commit→present/encerramento:** o percurso visual foi aprovado,
-  mas `130003` reprovou drag offset p95 (42,678 px) e commit→present p95
-  (33,769/33,761 ms); `130128` reprovou commit→present (32,894/32,925 ms) e não
-  coletou drag. `seq=0` invalida o gate de perdas e ambas repetiram exit 8 no
-  drop do DRM master.
+- **M4 teardown DRM/KMS:** `194900` rejeitou 20 objetos/320 propriedades com
+  `EINVAL`; `DROP_MASTER` também devolveu `EINVAL` e o openvt saiu 8. A revisão
+  externa deslocou a hipótese principal para ID não-resolvido/reciclado em
+  `FB_ID=160`, `MODE_ID=164/165` ou `GAMMA_LUT=174/175`, rejeitado em
+  `drm_property_change_valid_get` antes do `plane_check`. A sonda 0003 ainda não
+  rodou em hardware; as três causas não estão fechadas. O console/GNOME foram
+  aprovados visualmente, mas isso não fecha os ioctls.
+- **M4 aceite final:** orientação, cursor, clientes, GPU, hit-test, handoff e
+  retorno visual ao GNOME já tiveram correções/aceites posteriores às falhas
+  históricas. Commit→present passou o ADR-0017 em `001355`, a invalidação de
+  `seq=0` foi validada em `002823` e o no-readback runtime local passou. Depois da
+  correção do teardown ainda é necessária uma validação física final limpa, com
+  teste manual aprovado e medição de 60 s válida; a run curta `194900` não fecha
+  esse requisito.
 - **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
 - Critério de memória do S2 **PARCIAL** → fecha com o soak acima (SPEC 6.4).
 - **G3 (histórico resolvido):** época, 1.000 commits, input, separação SHM/dmabuf, composição simultânea e `no-readback` runtime foram executados e fechados como GO na run14. Runs 11–13 continuam só como histórico de sondas insuficientes; não sustentam o veredito. Ressalvas que seguem: jitter com pacing artificial (M4) e input injetado/matriz manual (S6 fará hit-test autoritativo).
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
-- `no-readback.sh`: estático + runtime gleam/glow **FECHADO no harness G3** (`no-readback-run14.log`, EXIT=0; controle negativo com duas detecções e trace normal com zero) e **repetido no `shellkitd` no P1** (`docs/evidence/P1/no-readback-runtime-*.log`, EXIT=0). Gate de produto RELEASE/SPEC 6.4 segue como tarefa própria do M4.
+- `no-readback.sh`: estático + runtime gleam/glow **FECHADO no harness G3** (`no-readback-run14.log`, EXIT=0; controle negativo com duas detecções e trace normal com zero), repetido no `shellkitd` no P1 e revalidado localmente na trilha dos filtros M4 (controle 2, caminho normal 0, 506 submits). A validação de produto RELEASE/SPEC 6.4 permanece um gate separado da depuração de teardown.
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
 
 ## Próxima ação exata
@@ -563,16 +590,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: validar os dois filtros de restauração em TTY.** O dono deve
-   **reiniciar o computador** e, depois do boot, executar **uma** vez
-   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
-   com o binário `048683f8…23cb`. Preservar `.log`, `.metrics.json` e
-   `.ioctl.strace`; conferir separadamente (a) request de 320 propriedades sem
-   `DPMS`, (b) restore atomic sem `EINVAL`, (c) `DROP_MASTER` sem `EINVAL` e
-   (d) retorno ao console sem colunas duplicadas, relatado pelo dono. A run é
-   diagnóstico, não aceite nem gate de latência. Só depois testar execuções
-   consecutivas ou capturar o `SET_MASTER` inicial se o drop ainda falhar. Não
-   reintroduzir pausa no shutdown, suprimir erros nem alterar scheduling.
+1. **Próxima tarefa: execução curta autorizada com a sonda 0003.** Com o dono
+   decidindo, rodar `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace,smithay::backend::drm::device=debug SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
+   e preservar `.log`/`.strace`. Confirmar as seis linhas `restore-probe` dos IDs,
+   o estado de master antes/após o commit e antes do `DROP_MASTER`, e os quatro
+   logs `[m4] teardown concluído step=...`. Se o dono aceitar, habilitar também
+   `drm.debug=0x10`. Não repetir a coleta antiga nem propor filtros especulativos,
+   escada de restore, supressão de erros ou mudança de scheduling sem evidência.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
    runtime associado.
