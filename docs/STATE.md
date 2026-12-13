@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/sonda (as runs `051519` e `055100` não mediram a sonda: a primeira usou o binário antigo `048683f8…23cb`; a segunda usou `20e728f3…65d7`, mas o guard `tracing::enabled!` consultava o dispatcher errado. O guard foi trocado para `tracing::log::log_enabled!`, o patch Smithay 0003 e o binário foram regenerados: binário `10ac2388…7422a`. **M4 NÃO GO:** próxima ação é nova run curta do dono com esse hash e conferência das linhas `restore-probe`)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/sonda (a run `062814` validou a instrumentação: 25 linhas `restore-probe`, restore `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8 persistem. Os blobs `NV_HDCP_TOPOLOGY` 158/166 não resolvem, mas provavelmente são filtrados do request; os candidatos `FB_ID`/`MODE_ID`/`GAMMA_LUT` resolveram. **M4 NÃO GO:** próxima ação é run curta com target atômico em trace para capturar o `AtomicModeReq` filtrado)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — REVISÃO EXTERNA RECEBIDA; SONDA DE
-RESTORE/MASTER PREPARADA E VERIFICADA OFFLINE. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — SONDA EXECUTADA NA RUN `062814`; RESTORE,
+MASTER E CONSOLE AINDA FALHAM. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -95,6 +95,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 SONDA DE RESTORE: RUN `062814` VÁLIDA, CAUSA AINDA ABERTA (2026-12-13):** o
+  dono executou o binário `10ac2388…7422a`; o log tem 25 linhas `restore-probe`. Os
+  blobs `FB_ID=160`, `MODE_ID=162/163` e `GAMMA_LUT=172/173` resolveram. Os únicos
+  não-resolvidos foram `NV_HDCP_TOPOLOGY=158/166`, provavelmente filtrados do request
+  como imutáveis; portanto não provam a causa do `EINVAL`. O fd era master antes/após
+  o restore e deixou de ser master antes do `DROP_MASTER`, sem outro ioctl de card0 no
+  intervalo. O exit 8 é do `openvt` quando `change_vt` falha; o thread principal do
+  `shellkitd` saiu 0. Próxima medição: trace do `AtomicModeReq` filtrado. Evidência:
+  `docs/evidence/M4/tty-20261213-062814-analysis.md`. **M4 NÃO GO.**
 - **M4 SONDA DE RESTORE: DUAS TENTATIVAS INVÁLIDAS E GUARD CORRIGIDO
   (2026-12-13):** o dono executou duas runs curtas em TTY real. `051519` usou o
   binário antigo `048683f8…23cb` e não contém a sonda. `055100` usou o binário da
@@ -603,15 +612,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: nova run curta do dono com o binário corrigido.** Confirmar
-   no log que o SHA-256 é `10ac2388305e68373b99020ba28fcd84c1a01b4a14e689bf77054cedf307422a`;
-   `051519` usou o binário antigo e `055100` usou o guard incorreto. Rodar
-   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace,smithay::backend::drm::device=debug SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
-   Confirmar as seis linhas `restore-probe` dos IDs, o estado de master antes/após
-   o commit e antes do `DROP_MASTER`, e os quatro logs
-   `[m4] teardown concluído step=...`. Se o dono aceitar, habilitar também
-   `drm.debug=0x10`. Não repetir a coleta antiga nem propor filtros especulativos,
-   escada de restore, supressão de erros ou mudança de scheduling sem evidência.
+1. **Próxima tarefa: run curta com o request atômico em trace.** A run `062814`
+   validou a sonda, mas o filtro `device=debug` ocultou o `TRACE Previous state`.
+   Rodar `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
+   Confirmar o hash `10ac2388…7422a`, capturar o `AtomicModeReq` filtrado atual e
+   correlacioná-lo com os probes/strace. Se o dono aceitar, habilitar também
+   `drm.debug=0x10` para obter a rejeição exata do kernel. Não alterar filtros,
+   restore, scheduling ou master sem essa evidência.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
    runtime associado.

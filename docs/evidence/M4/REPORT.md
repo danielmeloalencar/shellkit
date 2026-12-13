@@ -41,6 +41,16 @@ guard foi corrigido para `tracing::log::log_enabled!`; detalhes e verificações
 `docs/evidence/M4/claude-review-20261213.md` e
 `docs/evidence/M4/tty-20261213-055100-invalid-guard.md`.
 
+## Run `062814` — 2026-12-13
+
+A run validou a sonda: 25 linhas `restore-probe`, 300 frames por saída e os três
+erros finais persistem. Os candidatos `FB_ID`, `MODE_ID` e `GAMMA_LUT` resolveram;
+apenas `NV_HDCP_TOPOLOGY=158/166` retornou `ENOENT`, mas provavelmente está fora do
+request filtrado. O fd era master antes/após o restore e não era master no
+`DROP_MASTER`; o exit 8 vem do `openvt` quando `change_vt` falha. A causa do
+`EINVAL` do restore ainda exige o trace do `AtomicModeReq`. Detalhes:
+`docs/evidence/M4/tty-20261213-062814-analysis.md`.
+
 ## Histórico da investigação de filtros — 2026-12-12 (antes da run `194900`)
 
 **IMUTÁVEIS E `DPMS` SÃO CAUSAS COMPROVADAS DE `EINVAL`; O SEGUNDO PATCH AINDA
