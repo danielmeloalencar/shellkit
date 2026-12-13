@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use cursor_icon::CursorIcon;
@@ -48,9 +48,25 @@ type Surface = GbmBufferedSurface<GbmAllocator<DrmDeviceFd>, PendingPresent>;
 
 #[derive(Debug, Clone, Copy)]
 struct PendingPresent {
-    submitted_ns: u64,
+    /// Instante em que o frame entrou na fila GBM. Se já havia flip pendente,
+    /// a submissão KMS ocorre mais tarde, no `frame_submitted` desse flip.
+    queued_ns: u64,
     input_ns: Option<u64>,
     commit_ns: Option<u64>,
+}
+
+fn pipeline_has_capacity(depth: &AtomicU8) -> bool {
+    depth.load(Ordering::Relaxed) < 2
+}
+
+fn reserve_present(depth: &AtomicU8) {
+    let previous = depth.fetch_add(1, Ordering::Relaxed);
+    debug_assert!(previous < 2, "pipeline DRM excedeu pendente + enfileirado");
+}
+
+fn complete_present(depth: &AtomicU8) {
+    let previous = depth.fetch_sub(1, Ordering::Relaxed);
+    debug_assert!(previous > 0, "flip sem profundidade de pipeline");
 }
 
 struct DrmOutput {
@@ -60,9 +76,11 @@ struct DrmOutput {
     size: Size<i32, Physical>,
     refresh_interval_ns: u64,
     surface: Rc<RefCell<Surface>>,
-    /// Flip agendado e ainda não completado: um segundo queue_buffer neste
-    /// CRTC daria EBUSY. Zerado pelo evento de vblank.
-    pending_flag: Arc<AtomicBool>,
+    /// 0 = livre; 1 = flip pendente; 2 = pendente + próximo já enfileirado.
+    pipeline_depth: Arc<AtomicU8>,
+    /// Métricas preservadas enquanto a fila desta saída está cheia.
+    pending_input_ns: Option<u64>,
+    pending_commit_ns: Option<u64>,
 }
 
 pub struct DrmBackend {
@@ -84,8 +102,8 @@ pub struct DrmBackend {
     render_node_path: PathBuf,
     /// VT para onde a libseat retorna depois de liberarmos master no exit.
     return_vt: Option<i32>,
-    /// Vblanks recebidos — o relógio de apresentação do loop principal.
-    flip_count: Arc<AtomicU64>,
+    /// Flips físicos ainda não consumidos pelo loop para frame callbacks.
+    presented_count: Arc<AtomicU64>,
     _sources: Vec<RegistrationToken>,
 }
 
@@ -347,18 +365,16 @@ fn record_vblank(
             (actual_ns, "monotonic")
         }
     };
-    let submit_to_flip_ms =
-        actual_vblank_ns.saturating_sub(present.submitted_ns) as f64 / 1_000_000.0;
+    let queue_to_flip_ms = actual_vblank_ns.saturating_sub(present.queued_ns) as f64 / 1_000_000.0;
     crate::log!(
-        "[m4] page-flip output={output_name} seq={} clock={clock} submit_to_flip_ms={submit_to_flip_ms:.3}",
+        "[m4] page-flip output={output_name} seq={} clock={clock} queue_to_flip_ms={queue_to_flip_ms:.3}",
         metadata.sequence,
     );
     if let Some(commit_ns) = present.commit_ns {
-        let commit_to_submit_ms =
-            present.submitted_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
+        let commit_to_queue_ms = present.queued_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
         let commit_to_present_ms = actual_vblank_ns.saturating_sub(commit_ns) as f64 / 1_000_000.0;
         crate::log!(
-            "[m4] commit-present output={output_name} commit_to_submit_ms={commit_to_submit_ms:.3} submit_to_flip_ms={submit_to_flip_ms:.3} commit_to_present_ms={commit_to_present_ms:.3}"
+            "[m4] commit-present output={output_name} commit_to_queue_ms={commit_to_queue_ms:.3} queue_to_flip_ms={queue_to_flip_ms:.3} commit_to_present_ms={commit_to_present_ms:.3}"
         );
     }
     metrics.record_drm_present(output_id, actual_vblank_ns, metadata.sequence);
@@ -500,7 +516,9 @@ impl DrmBackend {
                 size,
                 refresh_interval_ns,
                 surface: Rc::new(RefCell::new(surface)),
-                pending_flag: Arc::new(AtomicBool::new(false)),
+                pipeline_depth: Arc::new(AtomicU8::new(0)),
+                pending_input_ns: None,
+                pending_commit_ns: None,
             });
             next_x = next_x.saturating_add(size.w);
         }
@@ -599,19 +617,8 @@ impl DrmBackend {
         );
 
         let vblank_metrics = metrics.clone();
-        // Desperta o loop principal a cada vblank: o frame seguinte começa
-        // alinhado ao monitor em vez de a um sleep livre que deriva de fase
-        // contra o KMS (anvil/udev dirige o render pelo evento do DRM).
-        let (flip_ping, flip_source) =
-            calloop::ping::make_ping().map_err(|err| format!("make_ping: {err}"))?;
-        let flip_count = Arc::new(AtomicU64::new(0));
-        sources.push(
-            event_loop
-                .insert_source(flip_source, |_, _, _| {})
-                .map_err(|err| format!("registrar flip ping: {err}"))?,
-        );
-        let vblank_flips = flip_count.clone();
-        let vblank_ping = flip_ping;
+        let presented_count = Arc::new(AtomicU64::new(0));
+        let vblank_presented = presented_count.clone();
         let vblank_outputs = outputs
             .iter()
             .map(|output| {
@@ -621,7 +628,7 @@ impl DrmBackend {
                         output_by_crtc[&output.crtc] as u32,
                         output.name.clone(),
                         output.surface.clone(),
-                        output.pending_flag.clone(),
+                        output.pipeline_depth.clone(),
                     ),
                 )
             })
@@ -629,9 +636,7 @@ impl DrmBackend {
         let drm_source = event_loop
             .insert_source(drm_notifier, move |event, metadata, _| match event {
                 DrmEvent::VBlank(crtc) => {
-                    vblank_flips.fetch_add(1, Ordering::Relaxed);
-                    vblank_ping.ping();
-                    let Some((output_id, output_name, surface, pending_flag)) =
+                    let Some((output_id, output_name, surface, pipeline_depth)) =
                         vblank_outputs.get(&crtc)
                     else {
                         return;
@@ -656,7 +661,10 @@ impl DrmBackend {
                             return;
                         }
                     };
-                    pending_flag.store(false, Ordering::Relaxed);
+                    // `frame_submitted` acabou de submeter o próximo frame que
+                    // já estava enfileirado, se houver. Liberamos uma posição.
+                    complete_present(pipeline_depth);
+                    vblank_presented.fetch_add(1, Ordering::Relaxed);
                     record_vblank(&vblank_metrics, *output_id, output_name, metadata, present);
                 }
                 DrmEvent::Error(err) => crate::log!("[m4] DRM erro: {err}"),
@@ -698,7 +706,7 @@ impl DrmBackend {
             present_attempts: 0,
             render_node_path,
             return_vt,
-            flip_count,
+            presented_count,
             _sources: sources,
         })
     }
@@ -741,10 +749,17 @@ impl DrmBackend {
         &self.render_node_path
     }
 
-    /// Vblanks recebidos desde o início da sessão — o relógio de
-    /// apresentação que o loop principal espera para se alinhar ao monitor.
-    pub fn flip_count(&self) -> u64 {
-        self.flip_count.load(Ordering::Relaxed)
+    /// Existe ao menos uma saída capaz de aceitar render/queue sem exceder
+    /// pendente + um frame à frente.
+    pub fn has_pipeline_capacity(&self) -> bool {
+        self.outputs
+            .iter()
+            .any(|output| pipeline_has_capacity(&output.pipeline_depth))
+    }
+
+    /// Flips físicos que ainda não geraram frame callbacks no loop principal.
+    pub fn take_presented_count(&self) -> u64 {
+        self.presented_count.swap(0, Ordering::Relaxed)
     }
 
     pub fn is_active(&self) -> bool {
@@ -787,16 +802,21 @@ impl DrmBackend {
             return Ok(());
         }
         for (output_id, output) in self.outputs.iter_mut().enumerate() {
-            if output.pending_flag.load(Ordering::Relaxed) {
-                // O flip anterior deste CRTC ainda está pendente: um segundo
-                // queue_buffer daria EBUSY. O quadro recém-importado vai no
-                // próximo present, quando este flip completar.
+            if input_ns.is_some() {
+                output.pending_input_ns = input_ns;
+            }
+            if commit_ns.is_some() {
+                output.pending_commit_ns = commit_ns;
+            }
+            if !pipeline_has_capacity(&output.pipeline_depth) {
+                // Já existe flip pendente e um próximo frame enfileirado. Não
+                // sobrescrever `queued_fb`; preservar as métricas para a vaga.
                 if debug && (attempt <= 4 || commit_ns.is_some()) {
-                    let commit_age_ms = commit_ns.map(|commit_ns| {
+                    let commit_age_ms = output.pending_commit_ns.map(|commit_ns| {
                         crate::current_time_ns().saturating_sub(commit_ns) as f64 / 1_000_000.0
                     });
                     crate::log!(
-                        "[DEBUG-m4tty] attempt={attempt} output={} pendente: present pulado commit_age_ms={commit_age_ms:?}",
+                        "[DEBUG-m4tty] attempt={attempt} output={} pipeline cheio: present pulado commit_age_ms={commit_age_ms:?}",
                         output.name
                     );
                 }
@@ -948,14 +968,16 @@ impl DrmBackend {
             }
             drop(framebuffer);
             let present = PendingPresent {
-                submitted_ns: crate::current_time_ns(),
-                input_ns,
-                commit_ns,
+                queued_ns: crate::current_time_ns(),
+                input_ns: output.pending_input_ns.take(),
+                commit_ns: output.pending_commit_ns.take(),
             };
             surface
                 .queue_buffer(None, Some(damage.to_vec()), present)
                 .map_err(|err| format!("queue_buffer {}: {err}", output.name))?;
-            output.pending_flag.store(true, Ordering::Relaxed);
+            // Com um flip pendente, `queue_buffer` apenas guarda `queued_fb`;
+            // `frame_submitted` fará a submissão KMS no evento desse flip.
+            reserve_present(&output.pipeline_depth);
             if debug && attempt <= 4 {
                 crate::log!(
                     "[DEBUG-m4tty] attempt={attempt} output={} queue_buffer:out",
@@ -1017,14 +1039,16 @@ impl Drop for DrmBackend {
 #[cfg(test)]
 mod tests {
     use super::{
-        SessionDevices, TeardownStep, acl_client_uid, activate_session, configured_transform,
-        ordered_teardown, pause_session, refresh_interval_ns, setfacl_grant_args,
-        setfacl_revoke_args, should_produce_frames, shutdown_session,
+        SessionDevices, TeardownStep, acl_client_uid, activate_session, complete_present,
+        configured_transform, ordered_teardown, pause_session, pipeline_has_capacity,
+        refresh_interval_ns, reserve_present, setfacl_grant_args, setfacl_revoke_args,
+        should_produce_frames, shutdown_session,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
     use std::ffi::OsStr;
     use std::path::Path;
+    use std::sync::atomic::{AtomicU8, Ordering};
 
     #[derive(Default)]
     struct FakeDevices {
@@ -1054,6 +1078,25 @@ mod tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn pipeline_permite_um_frame_a_frente_e_libera_no_flip() {
+        let depth = AtomicU8::new(0);
+        assert!(pipeline_has_capacity(&depth));
+        reserve_present(&depth);
+        assert_eq!(depth.load(Ordering::Relaxed), 1);
+        assert!(pipeline_has_capacity(&depth));
+        reserve_present(&depth);
+        assert_eq!(depth.load(Ordering::Relaxed), 2);
+        assert!(!pipeline_has_capacity(&depth));
+
+        complete_present(&depth);
+        assert_eq!(depth.load(Ordering::Relaxed), 1);
+        assert!(pipeline_has_capacity(&depth));
+        complete_present(&depth);
+        assert_eq!(depth.load(Ordering::Relaxed), 0);
+        assert!(pipeline_has_capacity(&depth));
     }
 
     #[test]

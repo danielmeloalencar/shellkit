@@ -1,11 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/teardown reescrito (ADR-0018, patch Smithay `f4478cd7`): sem restore de FB/estado alheio no exit, master idempotente e retorno por libseat; `openvt` sem `-w`. Gates offline: Smithay check, 49 testes DRM, 36 shellkitd, série idêntica em clone limpo. **Validação física única ainda pendente; M4 NÃO GO.** Próxima tarefa: pipeline commit→present, depois seq/perdas, no-readback e harness)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/pipeline implementado: `pending + queued` nativo do Smithay (depth≤2), `wait_flip` removido, present do próximo no evento de flip e callbacks pós-flip. 37 testes shellkitd verdes; latência física NÃO MEDIDA. Próxima tarefa: seq/perdas com fonte explícita, no-readback runtime e unificação do drag antes da validação única. **M4 NÃO GO.**
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — TEARDOWN IMPLEMENTADO OFFLINE;
-PIPELINE E DEMAIS GATES ANTES DA VALIDAÇÃO ÚNICA. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — TEARDOWN E PIPELINE IMPLEMENTADOS
+OFFLINE; MÉTRICAS/RUNTIME/HARNESS ANTES DA VALIDAÇÃO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
@@ -14,9 +14,10 @@ single-output e layout dinâmico ficam fora desta entrega.
 A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
 produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
 alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
-testar pause/resume e retorno ao nosso VT. Antes dela, o agente deve terminar o
-pipeline, métricas seq/perdas, no-readback runtime e unificação do drag. Não
-chamar TTY intermediária nem criar nova sonda Smithay.
+testar pause/resume e retorno ao nosso VT. Teardown e pipeline já estão
+implementados offline; antes dela restam métricas seq/perdas, no-readback
+runtime e unificação do drag. Não chamar TTY intermediária nem criar nova
+sonda Smithay.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -102,6 +103,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 PIPELINE DRM IMPLEMENTADO OFFLINE (2026-12-13):** depth por CRTC limita
+  pendente+enfileirado a 2; N+1 renderiza com N pendente e `frame_submitted`
+  submete o próximo no flip. `wait_flip`/`pending_flag` removidos; fila cheia
+  dorme no poll, fila com vaga usa timeout zero; callbacks DRM só após flip real.
+  Métricas de input/commit ficam por saída quando a fila está cheia; logs
+  distinguem `queued_ns` de flip. Teste `0→1→2→1→0` e 37 testes shellkitd verdes.
+  Evidência: `docs/evidence/M4/pipeline-drm-20261213.md`. **Nenhuma TTY nem
+  medição de latência com a mudança; alvo 16,67 ms não reivindicado; M4 NÃO GO.**
 - **M4 TEARDOWN REESCRITO POR DECISÃO HUMANA (ADR-0018, 2026-12-13):** patch
   Smithay único `f4478cd7` remove restore/snapshot de outro processo nos `Drop`
   atômico/legacy; `master_owned` torna acquire/release idempotentes com resume.

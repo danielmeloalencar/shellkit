@@ -67,7 +67,7 @@ use shellkit_web::input_router::{
     SurfacePlacement,
 };
 use shellkit_web::render::{EglRenderingContext, WinitFrameClock};
-use shellkit_web::shell_protocol::{escape_js_line_separators, ShellProtocolHandler, ShellState};
+use shellkit_web::shell_protocol::{ShellProtocolHandler, ShellState, escape_js_line_separators};
 use smithay::backend::egl::EGLDevice;
 use smithay::backend::input::{
     AbsolutePositionEvent, ButtonState, InputEvent, InputTime, KeyState, KeyboardKeyEvent, Keycode,
@@ -78,8 +78,8 @@ use smithay::backend::renderer::{Frame, ImportDma, Renderer};
 use smithay::backend::winit::{self, WinitEvent};
 use smithay::input::keyboard::FilterResult;
 use smithay::input::pointer::{ButtonEvent, MotionEvent};
-use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::reexports::wayland_server::Resource;
+use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Physical, Rectangle, Serial, Size, Transform};
 use smithay::wayland::dmabuf::{DmabufFeedback, DmabufFeedbackBuilder};
 use windows::WindowModel;
@@ -153,7 +153,9 @@ fn dmabuf_default_feedback(
         .and_then(drm_render_node_dev)
         .or_else(|| egl_render_device(renderer));
     let Some(device) = device else {
-        log!("[p1] dmabuf: nenhum device para o feedback — global v3; clientes Mesa renderizam por software");
+        log!(
+            "[p1] dmabuf: nenhum device para o feedback — global v3; clientes Mesa renderizam por software"
+        );
         return None;
     };
     match DmabufFeedbackBuilder::new(device, renderer.dmabuf_formats()).build() {
@@ -1595,6 +1597,15 @@ impl Shell {
             std::process::exit(1);
         }
         self.process_compositor_events();
+        let drm_presents = match &self.backend {
+            OutputBackend::Nested(_) => 0,
+            OutputBackend::Drm(backend) => backend.take_presented_count(),
+        };
+        if drm_presents > 0 {
+            // DRM: callback somente depois do flip físico, nunca ao enfileirar.
+            self.compositor.send_frame_callbacks(ts() as u32);
+            self.compositor.flush();
+        }
         self.debug_drm_frame("compositor:out");
 
         // (3) importa buffers commitados e publica no Servo
@@ -1746,9 +1757,12 @@ impl Shell {
         self.debug_drm_frame("cursor:out");
         self.router.begin_frame(self.frames_presented);
 
-        // (7) frame callbacks DEPOIS do present (invariante 5.3)
-        self.compositor.send_frame_callbacks(ts() as u32);
-        self.compositor.flush();
+        // (7) Nested não tem evento de flip físico: mantém callbacks pós-submit.
+        // DRM já os enviou acima, após `frame_submitted` no evento de vblank.
+        if matches!(self.backend, OutputBackend::Nested(_)) {
+            self.compositor.send_frame_callbacks(ts() as u32);
+            self.compositor.flush();
+        }
         self.debug_drm_frame("callbacks:out");
 
         // (8) crash do script → restart real (S1: recriar + reidratar)
@@ -1756,53 +1770,30 @@ impl Shell {
             self.restart_shell();
         }
 
-        // Nested mantém o pacing de 60 Hz; DRM usa o período real do modo KMS.
-        let period = match &self.backend {
-            OutputBackend::Nested(_) => Duration::from_nanos(16_666_667),
-            OutputBackend::Drm(backend) => Duration::from_nanos(backend.refresh_interval_ns()),
-        };
+        // Nested mantém sleep de 60 Hz. DRM não espera o flip do frame atual:
+        // renderiza N+1 com N pendente e bloqueia somente com a fila cheia.
         let elapsed = tick_start.elapsed();
         self.debug_drm_frame("sleep:in");
-        if elapsed < period {
-            match &self.backend {
-                // Nested: sleep do winit. DRM: espera o flip do frame atual
-                // completar (evento de vblank) — o próximo frame começa
-                // alinhado ao monitor; um sleep livre derivava de fase contra
-                // o KMS e o flip completava 1-2 intervalos depois do commit
-                // (commit→present p95 ~33 ms; SPEC 6.3: ≤ 1 intervalo).
-                OutputBackend::Nested(_) => std::thread::sleep(period - elapsed),
-                OutputBackend::Drm(_) => self.wait_flip(period - elapsed),
+        match &mut self.backend {
+            OutputBackend::Nested(_) => {
+                let period = Duration::from_nanos(16_666_667);
+                if elapsed < period {
+                    std::thread::sleep(period - elapsed);
+                }
+            }
+            OutputBackend::Drm(backend) => {
+                let timeout = if backend.has_pipeline_capacity() {
+                    Duration::ZERO
+                } else {
+                    Duration::from_nanos(backend.refresh_interval_ns())
+                };
+                if let Err(err) = self.event_loop.dispatch(timeout, &mut ()) {
+                    log!("[m4] dispatch DRM falhou: {err}");
+                    self.quit = true;
+                }
             }
         }
         self.debug_drm_frame("frame:out");
-    }
-
-    /// Espera o próximo vblank (flip completar) **ou** um commit de cliente —
-    /// composição reativa no meio do intervalo (SPEC 6.3; referência domicile
-    /// `surface_commit.rs`: commit → viz imediato, o scheduler decide o
-    /// present). Timeout de segurança = o próprio período.
-    fn wait_flip(&mut self, timeout: Duration) {
-        let OutputBackend::Drm(backend) = &mut self.backend else {
-            return;
-        };
-        let flips_before = backend.flip_count();
-        let commits_before = self.compositor.commit_count();
-        let deadline = Instant::now() + timeout;
-        while backend.flip_count() == flips_before {
-            // Drena o socket Wayland: é o que faz o contador de commits andar
-            // (a fonte calloop do fd apenas desperta o poll).
-            if let Err(err) = self.compositor.dispatch() {
-                log!("[p1] FALHA: {err}");
-            }
-            if self.compositor.commit_count() != commits_before {
-                return;
-            }
-            let now = Instant::now();
-            if now >= deadline {
-                return;
-            }
-            let _ = self.event_loop.dispatch(deadline - now, &mut ());
-        }
     }
 
     fn run_for(&mut self, duration: Duration) {
@@ -2170,7 +2161,9 @@ impl Shell {
         }
         if mode != "control" {
             if configure_after.sent != configure_before.sent {
-                return Err(format!("MOVE PROVA: move puro enviou configure: {configure_before:?} -> {configure_after:?}"));
+                return Err(format!(
+                    "MOVE PROVA: move puro enviou configure: {configure_before:?} -> {configure_after:?}"
+                ));
             }
             if stats["layoutWrites"].as_u64() != Some(0)
                 || stats["captureErrors"].as_u64() != Some(0)
@@ -2182,7 +2175,9 @@ impl Shell {
         } else if configure_after.sent <= configure_before.sent
             || stats["layoutWrites"].as_u64().unwrap_or(0) < (samples * 2) as u64
         {
-            return Err(format!("MOVE PROVA: controle não exerceu caminho legado: {configure_before:?} -> {configure_after:?} stats={stats}"));
+            return Err(format!(
+                "MOVE PROVA: controle não exerceu caminho legado: {configure_before:?} -> {configure_after:?} stats={stats}"
+            ));
         }
         if handoff
             && (stats["handoffs"].as_u64() != Some(1)
@@ -2278,7 +2273,9 @@ impl Shell {
             log!("[move-proof] frames={frames} dir={frame_dir}");
         }
         if mode != "control" && (p95 > 16.67 || offset_p95 > 0.75 || offset_max > 1.0) {
-            return Err(format!("MOVE PROVA REPROVADA: p95={p95:.3}ms offset_p95={offset_p95:.3}px max={offset_max:.3}px"));
+            return Err(format!(
+                "MOVE PROVA REPROVADA: p95={p95:.3}ms offset_p95={offset_p95:.3}px max={offset_max:.3}px"
+            ));
         }
         log!("[move-proof] CONCLUÍDA mode={mode} p95={p95:.3}ms offset_p95={offset_p95:.3}px");
         Ok(())
@@ -3060,9 +3057,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Commits de cliente chegam ao calloop na hora: o fd do event loop
     // Wayland (`wl_event_loop_get_fd`, via `Display::as_fd`; padrão anvil
-    // `Generic(display, READ)`) desperta o poll, e o wait_flip do frame
-    // seguinte drena e compõe no meio do intervalo (SPEC 6.3). O callback é
-    // no-op de propósito: a drenagem pertence ao dono do compositor.
+    // `Generic(display, READ)`) desperta o poll. Com a fila cheia, o loop DRM
+    // dorme nesse poll; commit ou flip acorda a próxima composição sem espera
+    // síncrona de vblank. O callback é no-op: drenar é do dono do compositor.
     let commit_fd = compositor.commit_poll_fd()?;
     event_loop
         .handle()
@@ -3306,7 +3303,7 @@ mod presentation_tests {
 
 #[cfg(test)]
 mod cli_tests {
-    use super::{drm_render_node_dev, parse_args, Cli};
+    use super::{Cli, drm_render_node_dev, parse_args};
     use std::path::Path;
     use std::path::PathBuf;
 
