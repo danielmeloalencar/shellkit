@@ -6,9 +6,10 @@
 # TTY real (uma VT livre; o binário usa libseat/DRM/KMS):
 #   sudo ./tools/test-tty.sh minimal session
 #
-# O launcher não compila, não instala pacotes e não inicia outro compositor.
-# Em session, openvt isola o processo na VT escolhida e o trap restaura a VT
-# de origem inclusive em erro, Ctrl+C ou término do shellkitd.
+# O launcher não compila Rust, não instala pacotes e não inicia outro
+# compositor. Ele rebuilda os bundles JS em toda execução para impedir aceite
+# com assets antigos. Em session, openvt isola o processo na VT escolhida e o
+# trap restaura a VT de origem inclusive em erro, Ctrl+C ou término do daemon.
 
 set -uo pipefail
 
@@ -28,6 +29,10 @@ CHILD_PID=""
 TRACE_PID=""
 TRACE_IOCTL_FILE=""
 PID_FILE=""
+DMESG_BEFORE_FILE=""
+DMESG_FILE=""
+DRM_DEBUG_FILE=""
+DRM_DEBUG_ACTIVE=0
 
 # Descobre o target sem invocar Cargo em runtime. O caminho vem do config
 # versionado; SHELLKITD_BIN continua disponível para um binário explicitamente
@@ -51,13 +56,107 @@ die() {
     exit 1
 }
 
+build_js_bundles() {
+    command -v npm >/dev/null 2>&1 || die "npm não encontrado; o harness exige bundles rebuildados em toda execução."
+    local build_home="${HOME:-}"
+    local build_as_user=0
+    if [[ ${EUID:-$(id -u)} -eq 0 && -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
+        command -v setpriv >/dev/null 2>&1 || die "setpriv não encontrado para rebuildar os bundles como o usuário atual."
+        build_home="$(getent passwd "$SUDO_UID" | cut -d: -f6)"
+        [[ -n "$build_home" ]] || die "Não foi possível determinar o HOME do uid $SUDO_UID."
+        build_as_user=1
+    fi
+
+    local project status
+    local -a projects=(
+        "$REPO_ROOT/crates/shellkitd/shell-ui"
+        "$REPO_ROOT/examples/minimal"
+        "$REPO_ROOT/examples/from-scratch"
+    )
+    for project in "${projects[@]}"; do
+        log "Rebuild JS: npm --prefix $project run build"
+        if [[ "$build_as_user" -eq 1 ]]; then
+            setpriv --reuid "$SUDO_UID" --regid "$SUDO_GID" --init-groups \
+                env "HOME=$build_home" "PATH=$PATH" \
+                npm --prefix "$project" run build 2>&1 | tee -a "$LOG_FILE"
+            status=${PIPESTATUS[0]}
+        else
+            npm --prefix "$project" run build 2>&1 | tee -a "$LOG_FILE"
+            status=${PIPESTATUS[0]}
+        fi
+        [[ "$status" -eq 0 ]] || die "Build JS falhou em $project (exit $status); teste não executado."
+    done
+}
+
 restore_ownership() {
     if [[ ${EUID:-$(id -u)} -eq 0 && -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
         chown "$SUDO_UID:$SUDO_GID" "$LOG_FILE" "$METRICS_FILE" "$PID_FILE" 2>/dev/null || true
         if [[ -n "$TRACE_IOCTL_FILE" ]]; then
             chown "$SUDO_UID:$SUDO_GID" "$TRACE_IOCTL_FILE" 2>/dev/null || true
         fi
+        local evidence_file
+        for evidence_file in "$DMESG_BEFORE_FILE" "$DMESG_FILE" "$DRM_DEBUG_FILE"; do
+            if [[ -n "$evidence_file" ]]; then
+                chown "$SUDO_UID:$SUDO_GID" "$evidence_file" 2>/dev/null || true
+            fi
+        done
     fi
+}
+
+capture_dmesg() {
+    local destination=$1
+    local temporary="$destination.tmp"
+    if dmesg --nopager --color=never --time-format=raw > "$temporary"; then
+        mv "$temporary" "$destination"
+        return 0
+    fi
+    rm -f "$temporary"
+    return 1
+}
+
+restore_drm_debug() {
+    [[ "$DRM_DEBUG_ACTIVE" -eq 1 ]] || return 0
+    if printf '0\n' > /sys/module/drm/parameters/debug; then
+        DRM_DEBUG_ACTIVE=0
+        printf 'restored=%s\n' "$(cat /sys/module/drm/parameters/debug 2>/dev/null || printf 'ilegivel')" >> "$DRM_DEBUG_FILE"
+        log "drm.debug restaurado para 0"
+        return 0
+    fi
+    warn "Não foi possível restaurar drm.debug=0."
+    return 1
+}
+
+configure_drm_debug() {
+    local requested="${SHELLKIT_DRM_DEBUG:-0}"
+    [[ "$requested" == "0" || "$requested" == "0x10" ]] || \
+        die "SHELLKIT_DRM_DEBUG aceita somente 0 ou 0x10 (atomic), recebeu: $requested"
+    [[ -w /sys/module/drm/parameters/debug ]] || \
+        die "Sem acesso de escrita a /sys/module/drm/parameters/debug; coleta não executada."
+
+    DRM_DEBUG_FILE="$LOG_DIR/tty-$DATE_STAMP.drm-debug.txt"
+    : > "$DRM_DEBUG_FILE" || die "Não foi possível criar $DRM_DEBUG_FILE"
+    local before active
+    before="$(cat /sys/module/drm/parameters/debug)" || die "Não foi possível ler drm.debug antes da run."
+    printf 'before=%s\nrequested=%s\n' "$before" "$requested" >> "$DRM_DEBUG_FILE"
+    log "drm.debug antes=$before; solicitado=$requested"
+
+    if [[ "$requested" == "0x10" ]]; then
+        command -v dmesg >/dev/null 2>&1 || die "dmesg não encontrado; coleta com drm.debug=0x10 recusada."
+        DMESG_BEFORE_FILE="$LOG_DIR/tty-$DATE_STAMP.dmesg.before.log"
+        DMESG_FILE="$LOG_DIR/tty-$DATE_STAMP.dmesg.log"
+        capture_dmesg "$DMESG_BEFORE_FILE" || die "Não foi possível preservar o dmesg inicial; coleta não executada."
+        log "dmesg inicial preservado em $DMESG_BEFORE_FILE"
+    fi
+
+    if ! printf '%s\n' "$requested" > /sys/module/drm/parameters/debug; then
+        die "Não foi possível definir drm.debug=$requested."
+    fi
+    DRM_DEBUG_ACTIVE=1
+    active="$(cat /sys/module/drm/parameters/debug)" || die "Não foi possível conferir drm.debug ativo."
+    printf 'active=%s\n' "$active" >> "$DRM_DEBUG_FILE"
+    [[ "$active" =~ ^(0[xX][0-9a-fA-F]+|[0-9]+)$ ]] || die "drm.debug efetivo não é numérico: $active"
+    (( active == requested )) || die "drm.debug efetivo=$active, esperado=$requested; coleta recusada."
+    log "drm.debug efetivo=$active (solicitado=$requested)"
 }
 
 cleanup() {
@@ -89,6 +188,17 @@ cleanup() {
         log "Restaurando VT$ORIGINAL_VT..."
         chvt "$ORIGINAL_VT" 2>/dev/null || warn "Não foi possível restaurar VT$ORIGINAL_VT automaticamente; use Ctrl+Alt+F$ORIGINAL_VT."
     fi
+    if [[ -n "$DMESG_FILE" ]]; then
+        if capture_dmesg "$DMESG_FILE"; then
+            log "dmesg da coleta preservado em $DMESG_FILE"
+        else
+            warn "Falha ao preservar o dmesg da coleta; a run não fecha a causa do teardown."
+            [[ "$exit_code" -ne 0 ]] || exit_code=1
+        fi
+    fi
+    if ! restore_drm_debug; then
+        [[ "$exit_code" -ne 0 ]] || exit_code=1
+    fi
     if [[ -n "$PID_FILE" ]]; then
         rm -f "$PID_FILE"
     fi
@@ -118,15 +228,17 @@ case "$DESKTOP_CHOICE" in
     *) die "Desktop desconhecido: $DESKTOP_CHOICE. Use minimal ou from-scratch." ;;
 esac
 
-[[ -x "$SHELLKITD_BIN" ]] || die "Binário não encontrado/executável: $SHELLKITD_BIN. Peça uma nova entrega ao desenvolvedor; não compile durante o teste."
+[[ -x "$SHELLKITD_BIN" ]] || die "Binário não encontrado/executável: $SHELLKITD_BIN. Peça uma nova entrega ao desenvolvedor; o harness não compila Rust."
 if command -v file >/dev/null 2>&1 && ! file -b "$SHELLKITD_BIN" | grep -q '^ELF '; then
     die "Binário corrompido (não é ELF): $SHELLKITD_BIN. Peça uma nova entrega; não tente contornar."
 fi
-[[ -f "$DESKTOP_DIST/index.html" ]] || die "Desktop não buildado: $DESKTOP_DIST/index.html. Peça uma nova entrega ao desenvolvedor."
-[[ -f "$DESKTOP_DIST/shell.js" ]] || die "Bundle do desktop não encontrado: $DESKTOP_DIST/shell.js. Peça uma nova entrega ao desenvolvedor."
+build_js_bundles
+[[ -f "$DESKTOP_DIST/index.html" ]] || die "Desktop não buildado: $DESKTOP_DIST/index.html."
+[[ -f "$DESKTOP_DIST/shell.js" ]] || die "Bundle do desktop não encontrado após o rebuild: $DESKTOP_DIST/shell.js."
 log "Binário: $SHELLKITD_BIN"
 log "SHA256 do binário: $(sha256sum "$SHELLKITD_BIN" | cut -d' ' -f1)"
 log "RUST_LOG: ${RUST_LOG:-desdefinido}"
+log "SHELLKIT_DRM_DEBUG: ${SHELLKIT_DRM_DEBUG:-0}"
 log "SHELLKIT_TRACE_IOCTL: ${SHELLKIT_TRACE_IOCTL:-desdefinido}"
 log "Desktop dist: $DESKTOP_DIST"
 log "SHA256 do desktop shell.js: $(sha256sum "$DESKTOP_DIST/shell.js" | cut -d' ' -f1)"
@@ -208,6 +320,7 @@ run_session() {
     log "VT de origem: $ORIGINAL_VT; VT livre escolhida: $FREE_VT"
     log "Retorno manual: Ctrl+Alt+F$ORIGINAL_VT. Saída normal: Ctrl+Shift+Q."
     log "Emergência: Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a UI de emergência."
+    configure_drm_debug
 
     # Não herda display do compositor hospedeiro. O socket dos clientes do teste
     # é privado à VT e passado por SHELLKIT_SOCKET.
