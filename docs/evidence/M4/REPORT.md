@@ -60,6 +60,9 @@ rejeita propriedade pela ausência do bit `ATOMIC` no caminho do ioctl, então e
 conjunto não deve ser filtrado sem evidência. Próxima medição: `drm.debug=0x10`.
 Detalhes: `docs/evidence/M4/tty-20261213-064446-analysis.md`.
 
+A run `065207` reproduz o request e os três erros, mas não preservou mensagens do
+kernel. Detalhes: `docs/evidence/M4/tty-20261213-065207-analysis.md`.
+
 ## Histórico da investigação de filtros — 2026-12-12 (antes da run `194900`)
 
 **IMUTÁVEIS E `DPMS` SÃO CAUSAS COMPROVADAS DE `EINVAL`; O SEGUNDO PATCH AINDA

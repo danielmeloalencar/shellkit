@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/request atômico (a run `064446` capturou o `AtomicModeReq` filtrado: 20 objetos/320 props, estrutura idêntica à run `194900` exceto IDs de `MODE_ID`/`GAMMA_LUT`; todos os candidatos no request resolvem e `NV_HDCP_TOPOLOGY` está fora dele. Restore `EINVAL`, perda de master e openvt exit 8 persistem. **M4 NÃO GO:** próxima ação é run autorizada com `drm.debug=0x10` para isolar a rejeição interna)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/request atômico (a run `065207` reproduz `064446`: 20 objetos/320 props, mesma estrutura exceto IDs de `MODE_ID`/`GAMMA_LUT`; todos os candidatos dentro do request resolvem e `NV_HDCP_TOPOLOGY` está fora. Restore `EINVAL`, perda de master e openvt exit 8 persistem. O artefato não preservou saída do kernel. **M4 NÃO GO:** próxima ação é run com `drm.debug=0x10` e dmesg preservado)
 
 ## Tarefa atual
 
@@ -95,6 +95,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 REPRODUÇÃO ESTÁVEL: RUN `065207` (2026-12-13):** request de 20 objetos/320
+  props idêntico em estrutura às runs `194900`/`064446`, diferindo apenas nos IDs de
+  `MODE_ID`/`GAMMA_LUT`; probes, `EINVAL`, perda de master e exit 8 se repetem. O
+  artefato não contém mensagens do kernel, então não fornece a rejeição interna.
+  Evidência: `docs/evidence/M4/tty-20261213-065207-analysis.md`. **M4 NÃO GO.**
 - **M4 REQUEST ATÔMICO CAPTURADO: RUN `064446` (2026-12-13):** o filtro com
   `device::atomic=trace` capturou o request atual: 20 objetos/320 props, estrutura
   idêntica à run `194900` exceto os IDs de `MODE_ID`/`GAMMA_LUT`. Todos os blobs/FBs
@@ -619,12 +624,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: run curta com `drm.debug=0x10`.** A run `064446` já capturou o
-   `AtomicModeReq` filtrado; falta a rejeição interna do kernel. Com a autorização do
-   dono, habilitar `drm.debug=0x10` pelo mecanismo já aceito e repetir
-   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
-   Procurar a mensagem atômica exata antes de alterar qualquer propriedade, filtro,
-   restore, scheduling ou master.
+1. **Próxima tarefa: run curta com `drm.debug=0x10` e dmesg preservado.** As runs
+   `064446`/`065207` já capturaram o request; falta a rejeição interna do kernel. Com
+   a autorização do dono, habilitar `drm.debug=0x10` pelo mecanismo já aceito, repetir
+   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
+   e preservar as mensagens do kernel do intervalo da run. Procurar a mensagem atômica
+   exata antes de alterar qualquer propriedade, filtro, restore, scheduling ou master.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
    runtime associado.

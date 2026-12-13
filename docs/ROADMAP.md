@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: a run `064446` capturou o request atômico filtrado; todos os candidatos dentro dele resolvem e `NV_HDCP_TOPOLOGY` está fora. Restore `EINVAL`, perda de master antes do `DROP_MASTER` e exit 8 do `openvt` seguem sem causa fechada. Próxima ação é `drm.debug=0x10`, se autorizado; depois, aceite manual e medição final de 60 s | 2026-12-13 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: as runs `064446`/`065207` capturaram request atômico filtrado estável; todos os candidatos dentro dele resolvem e `NV_HDCP_TOPOLOGY` está fora. Restore `EINVAL`, perda de master antes do `DROP_MASTER` e exit 8 do `openvt` seguem sem causa fechada. Próxima ação é `drm.debug=0x10` com dmesg preservado, se autorizado; depois, aceite manual e medição final de 60 s | 2026-12-13 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -128,10 +128,11 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 - [x] **Contratos de métrica:** ADR-0017 passou em `001355`; `seq=0` invalida
   perdas explicitamente em `002823`; no-readback runtime local passou na trilha
   dos filtros de restore. Nenhum desses resultados fecha o teardown.
-- [ ] **Bloqueio atual — teardown DRM/KMS:** a run `064446` capturou o request
-  filtrado (20 objetos/320 props); todos os candidatos dentro dele resolvem e
-  `NV_HDCP_TOPOLOGY` está fora. O fd deixa de ser master antes do `DROP_MASTER EINVAL`;
-  o exit 8 é falha de `change_vt` no `openvt`. Próxima evidência: `drm.debug=0x10`.
+- [ ] **Bloqueio atual — teardown DRM/KMS:** as runs `064446`/`065207` capturaram o
+  request filtrado estável (20 objetos/320 props); todos os candidatos dentro dele
+  resolvem e `NV_HDCP_TOPOLOGY` está fora. O fd deixa de ser master antes do
+  `DROP_MASTER EINVAL`; o exit 8 é falha de `change_vt` no `openvt`. Próxima
+  evidência: `drm.debug=0x10` com dmesg preservado.
 - [ ] **Validação física final:** após uma correção baseada em evidência, repetir o
   teste manual e obter medição de 60 s válida. Nenhuma TTY sem instrumentação
   autorizada; as runs inválidas não fecham nada.
