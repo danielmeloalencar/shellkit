@@ -65,5 +65,5 @@ $ sha256sum -c claude/SHA256SUMS   # executado dentro de claude/
 ```
 
 Nenhuma dessas verificações envolve TTY, GPU ou apresentação. A sonda está atrás de
-`tracing::enabled!(DEBUG)` e não altera request, commit, master, scheduling ou
+`tracing::log::log_enabled!(tracing::log::Level::Debug)` e não altera request, commit, master, scheduling ou
 ordem de teardown.

@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/revisão externa (a revisão corrigiu a cadeia do `EINVAL`: `drm_property_change_valid_get` rejeita IDs não-resolvidos antes do `plane_check`. Instrumentação DEBUG-only preparada como patch Smithay 0003, compilada e testada; nenhuma TTY executada. **M4 NÃO GO:** próxima ação é uma run curta autorizada com `RUST_LOG` DEBUG para medir os IDs e o master)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/sonda (as runs `051519` e `055100` não mediram a sonda: a primeira usou o binário antigo `048683f8…23cb`; a segunda usou `20e728f3…65d7`, mas o guard `tracing::enabled!` consultava o dispatcher errado. O guard foi trocado para `tracing::log::log_enabled!`, o patch Smithay 0003 e o binário foram regenerados: binário `10ac2388…7422a`. **M4 NÃO GO:** próxima ação é nova run curta do dono com esse hash e conferência das linhas `restore-probe`)
 
 ## Tarefa atual
 
@@ -95,6 +95,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 SONDA DE RESTORE: DUAS TENTATIVAS INVÁLIDAS E GUARD CORRIGIDO
+  (2026-12-13):** o dono executou duas runs curtas em TTY real. `051519` usou o
+  binário antigo `048683f8…23cb` e não contém a sonda. `055100` usou o binário da
+  sonda `20e728f3…65d7`, mas `tracing::enabled!(DEBUG)` consultou o dispatcher do
+  `tracing`, não o logger `log`/`env_logger` efetivamente configurado; o strace não
+  tem `AUTH_MAGIC` nem `GETFB2`, logo não mediu IDs/master. A guard passou a
+  `tracing::log::log_enabled!(tracing::log::Level::Debug)`, o patch Smithay 0003
+  foi amendado (`815e330e`, SHA `bdd378a5…db57bdd`) e o novo binário debug é
+  `10ac2388…7422a`. Gates offline: 3 testes atomic, 83 Smithay, Clippy
+  `-D warnings`, build `shellkitd` e integridade da série (`dd2aa155…01ee7`).
+  Evidência: `docs/evidence/M4/tty-20261213-051519-invalid-binary.md` e
+  `docs/evidence/M4/tty-20261213-055100-invalid-guard.md`. **Nenhuma medição da
+  sonda ainda; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: REVISÃO EXTERNA CONVERTIDA EM INSTRUMENTAÇÃO
   (2026-12-13):** a revisão corrigiu a hipótese: em `v6.12.121`,
   `drm_property_change_valid_get` valida blob/objeto antes do dispatch e devolve
@@ -106,7 +119,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   apenas um log por etapa do teardown. Gates: `cargo check --lib` Smithay, 83
   testes Smithay, Clippy `-D warnings`, `cargo check` da raiz, 36 testes
   `shellkitd`, ledger 330 ok/0 falhas e série integral em clone limpo (diff SHA
-  `00a4d4e2…f045379`). Evidência: `docs/evidence/M4/claude-review-20261213.md`.
+  `dd2aa155…01ee7` após correção do guard). Evidência: `docs/evidence/M4/claude-review-20261213.md`.
   **Nenhuma TTY executada; M4 NÃO GO.**
 - **M4 TEARDOWN DRM/KMS: RUN `194900` DECODIFICADA E HANDOFF EXTERNO PRONTO
   (2026-12-13):** o binário `048683f8…23cb` executou 5 s e encerrou com atomic
@@ -590,11 +603,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: execução curta autorizada com a sonda 0003.** Com o dono
-   decidindo, rodar `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace,smithay::backend::drm::device=debug SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
-   e preservar `.log`/`.strace`. Confirmar as seis linhas `restore-probe` dos IDs,
-   o estado de master antes/após o commit e antes do `DROP_MASTER`, e os quatro
-   logs `[m4] teardown concluído step=...`. Se o dono aceitar, habilitar também
+1. **Próxima tarefa: nova run curta do dono com o binário corrigido.** Confirmar
+   no log que o SHA-256 é `10ac2388305e68373b99020ba28fcd84c1a01b4a14e689bf77054cedf307422a`;
+   `051519` usou o binário antigo e `055100` usou o guard incorreto. Rodar
+   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm=trace,smithay::backend::drm::device=debug SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
+   Confirmar as seis linhas `restore-probe` dos IDs, o estado de master antes/após
+   o commit e antes do `DROP_MASTER`, e os quatro logs
+   `[m4] teardown concluído step=...`. Se o dono aceitar, habilitar também
    `drm.debug=0x10`. Não repetir a coleta antiga nem propor filtros especulativos,
    escada de restore, supressão de erros ou mudança de scheduling sem evidência.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho

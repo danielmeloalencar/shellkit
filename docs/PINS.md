@@ -17,7 +17,7 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 | Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
 |---|---|---|---|---|
 | servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `6dbc35c717385135a91c72ba4a5d889565484018` (G3 época enforced; `996b2481c24` = a–d; `f02d8868fb0` = c) |
-| smithay/smithay | `third_party/smithay` | `shellkit/patches` | `57e69728632a5bff49a1f278d5fc1559e847e57e` | `8989b380` (sonda DEBUG-only de IDs/master; inclui `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` e `1271a70068510f7e8bc8097649a287745e0592bb`: restauração sem imutáveis nem `DPMS` legado) |
+| smithay/smithay | `third_party/smithay` | `shellkit/patches` | `57e69728632a5bff49a1f278d5fc1559e847e57e` | `815e330e` (sonda DEBUG-only de IDs/master com logger efetivo; inclui `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` e `1271a70068510f7e8bc8097649a287745e0592bb`: restauração sem imutáveis nem `DPMS` legado) |
 
 - Série versionada do Servo (em ordem):
   `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
@@ -67,7 +67,7 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   2. `patches/smithay/0002-drm-skip-legacy-dpms-when-restoring-state.patch`
      (SHA-256 `d5388b41bff995a924e77db4bd943d9d7a77c8c7117f2080fd0d1aed3a74507b`);
   3. `patches/smithay/0003-drm-probe-restore-ids-and-master-state.patch`
-     (SHA-256 `065124022089ee3b9860c9933914b809acc3b6c178c78e30742b287ec0080655`).
+     (SHA-256 `bdd378a589ba92b97c3a9313815bd4ccf6e215cd40259fd39789afa23db57bdd`).
 
   A restauração atômica exclui propriedades imutáveis e `DPMS` legado; o patch 0003
   acrescenta somente sonda DEBUG-only de IDs/blobs/FBs e do estado de master.
@@ -86,9 +86,10 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`
 - Integridade: aplicação dos três patches em clone limpo do pin produziu diff
   binário idêntico ao da árvore de trabalho, SHA-256
-  `00a4d4e2755d6ae96a1de9da664b1adf41bcd1a44936ca8b6be454e73f045379`;
+  `dd2aa1558aa5d498a6563467a097f855f0ed5ce19c525ffea41beb7afe801ee7`;
   evidência em `docs/evidence/M4/drm-dpms-restore-series-integrity-20261212.txt`
-  (dois patches) e `docs/evidence/M4/claude-review-20261213.md` (série completa).
+  (dois patches), `docs/evidence/M4/claude-review-20261213.md` (série completa)
+  e `docs/evidence/M4/tty-20261213-055100-invalid-guard.md` (correção do guard).
 
 ## Toolchain
 

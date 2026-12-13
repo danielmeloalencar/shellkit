@@ -116,3 +116,17 @@ third_party diff SHA-256: 00a4d4e2755d6ae96a1de9da664b1adf41bcd1a44936ca8b6be454
 Nenhuma execução em TTY foi feita pelo agente. Qualquer nova run depende de
 autorização do dono e deve usar `RUST_LOG` com DEBUG e, se aceito,
 `drm.debug=0x10`.
+
+## Correção pós-run `055100`
+
+A primeira run com o binário da sonda não produziu `restore-probe`: o guard
+original `tracing::enabled!(DEBUG)` consulta o dispatcher do crate `tracing`,
+mas o processo usa o logger global do crate `log` via bridge. A guard passou a
+`tracing::log::log_enabled!(tracing::log::Level::Debug)`. O commit Smithay foi
+amendado para `815e330e`; o patch 0003 tem SHA-256
+`bdd378a589ba92b97c3a9313815bd4ccf6e215cd40259fd39789afa23db57bdd`; o novo
+binário debug tem SHA-256
+`10ac2388305e68373b99020ba28fcd84c1a01b4a14e689bf77054cedf307422a`. A run
+`055100` permanece válida apenas para reproduzir os erros e os logs de etapa,
+não para medir IDs/master. Detalhes:
+`docs/evidence/M4/tty-20261213-055100-invalid-guard.md`.

@@ -34,8 +34,12 @@ A revisão do pacote `claude/` corrigiu a cadeia acima: um ID de blob/objeto que
 não resolve é rejeitado por `drm_property_change_valid_get` antes do
 `drm_atomic_plane_check`, com `EINVAL` silencioso. Além de `FB_ID=160`, os blobs
 `MODE_ID=164/165` e `GAMMA_LUT=174/175` precisam ser medidos. Foi preparada a
-sonda 0003 (DEBUG-only) e um log por etapa do teardown; nada disso foi executado
-em TTY. Detalhes e verificações: `docs/evidence/M4/claude-review-20261213.md`.
+sonda 0003 (DEBUG-only) e um log por etapa do teardown. As duas tentativas de run
+curta (`051519`, `055100`) não mediram a sonda: a primeira usou o binário antigo e
+a segunda usou o guard `tracing::enabled!`, incompatível com o logger efetivo. O
+guard foi corrigido para `tracing::log::log_enabled!`; detalhes e verificações:
+`docs/evidence/M4/claude-review-20261213.md` e
+`docs/evidence/M4/tty-20261213-055100-invalid-guard.md`.
 
 ## Histórico da investigação de filtros — 2026-12-12 (antes da run `194900`)
 

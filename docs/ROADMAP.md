@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: revisão externa corrigiu a hipótese do `EINVAL` para ID não-resolvido em `FB_ID`/`MODE_ID`/`GAMMA_LUT`; sonda DEBUG-only preparada no patch Smithay 0003 e verificada offline (`cargo check/test/clippy`, série integral). `DROP_MASTER` e exit 8 seguem sem causa fechada. Próxima ação é uma run curta autorizada com a sonda; depois, aceite manual e medição final de 60 s | 2026-12-13 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: revisão externa corrigiu a hipótese do `EINVAL` para ID não-resolvido em `FB_ID`/`MODE_ID`/`GAMMA_LUT`. As runs `051519`/`055100` não mediram a sonda (binário antigo, depois guard de logger incorreto); a sonda 0003 foi corrigida para `tracing::log::log_enabled!` e verificada offline. Próxima ação é run curta autorizada com binário `10ac2388…7422a`; depois, aceite manual e medição final de 60 s | 2026-12-13 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -132,11 +132,11 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
   `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8 mesmo com 20 objetos/320 props e
   sem imutáveis/`DPMS`. A hipótese revisada aponta IDs não-resolvidos em
   `FB_ID=160`, `MODE_ID=164/165` e `GAMMA_LUT=174/175`, rejeitados antes do
-  `plane_check`. Sonda DEBUG-only pronta no patch Smithay 0003; `DROP_MASTER` e
-  exit 8 continuam com causas independentes em aberto.
+  `plane_check`. Sonda DEBUG-only corrigida no patch Smithay 0003; as runs
+  `051519`/`055100` não a mediram. `DROP_MASTER` e exit 8 continuam independentes.
 - [ ] **Validação física final:** após a sonda e uma correção baseada em evidência,
-  repetir o teste manual e obter medição de 60 s válida. A run curta `194900` não
-  é gate; nenhuma TTY antes da instrumentação autorizada.
+  repetir o teste manual e obter medição de 60 s válida. Nenhuma TTY antes da
+  instrumentação autorizada; as runs inválidas não fecham nada.
 - [ ] CI do compositor conforme o ADR-0005.
 - Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
   single-output e layout dinâmico fora do escopo desta entrega.
