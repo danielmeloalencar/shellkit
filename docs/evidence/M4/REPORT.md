@@ -51,6 +51,15 @@ request filtrado. O fd era master antes/após o restore e não era master no
 `EINVAL` do restore ainda exige o trace do `AtomicModeReq`. Detalhes:
 `docs/evidence/M4/tty-20261213-062814-analysis.md`.
 
+## Run `064446` — 2026-12-13
+
+O trace atômico capturou o request filtrado atual: 20 objetos/320 props, estrutura
+idêntica à run `194900` exceto os IDs de `MODE_ID`/`GAMMA_LUT`. Todos os blobs/FBs
+dentro do request resolvem; `NV_HDCP_TOPOLOGY` está fora dele. O kernel v6.12.121 não
+rejeita propriedade pela ausência do bit `ATOMIC` no caminho do ioctl, então esse
+conjunto não deve ser filtrado sem evidência. Próxima medição: `drm.debug=0x10`.
+Detalhes: `docs/evidence/M4/tty-20261213-064446-analysis.md`.
+
 ## Histórico da investigação de filtros — 2026-12-12 (antes da run `194900`)
 
 **IMUTÁVEIS E `DPMS` SÃO CAUSAS COMPROVADAS DE `EINVAL`; O SEGUNDO PATCH AINDA

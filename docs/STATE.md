@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/sonda (a run `062814` validou a instrumentação: 25 linhas `restore-probe`, restore `EINVAL`, `DROP_MASTER EINVAL` e openvt exit 8 persistem. Os blobs `NV_HDCP_TOPOLOGY` 158/166 não resolvem, mas provavelmente são filtrados do request; os candidatos `FB_ID`/`MODE_ID`/`GAMMA_LUT` resolveram. **M4 NÃO GO:** próxima ação é run curta com target atômico em trace para capturar o `AtomicModeReq` filtrado)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/request atômico (a run `064446` capturou o `AtomicModeReq` filtrado: 20 objetos/320 props, estrutura idêntica à run `194900` exceto IDs de `MODE_ID`/`GAMMA_LUT`; todos os candidatos no request resolvem e `NV_HDCP_TOPOLOGY` está fora dele. Restore `EINVAL`, perda de master e openvt exit 8 persistem. **M4 NÃO GO:** próxima ação é run autorizada com `drm.debug=0x10` para isolar a rejeição interna)
 
 ## Tarefa atual
 
@@ -95,6 +95,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 REQUEST ATÔMICO CAPTURADO: RUN `064446` (2026-12-13):** o filtro com
+  `device::atomic=trace` capturou o request atual: 20 objetos/320 props, estrutura
+  idêntica à run `194900` exceto os IDs de `MODE_ID`/`GAMMA_LUT`. Todos os blobs/FBs
+  dentro do request resolvem; `NV_HDCP_TOPOLOGY` está fora dele. O kernel v6.12.121
+  não rejeita propriedades pela ausência do bit `ATOMIC` no caminho do ioctl, então
+  filtrar esse conjunto não é justificado. A causa do `EINVAL` exige `drm.debug=0x10`.
+  Evidência: `docs/evidence/M4/tty-20261213-064446-analysis.md`. **M4 NÃO GO.**
 - **M4 SONDA DE RESTORE: RUN `062814` VÁLIDA, CAUSA AINDA ABERTA (2026-12-13):** o
   dono executou o binário `10ac2388…7422a`; o log tem 25 linhas `restore-probe`. Os
   blobs `FB_ID=160`, `MODE_ID=162/163` e `GAMMA_LUT=172/173` resolveram. Os únicos
@@ -612,13 +619,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: run curta com o request atômico em trace.** A run `062814`
-   validou a sonda, mas o filtro `device=debug` ocultou o `TRACE Previous state`.
-   Rodar `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
-   Confirmar o hash `10ac2388…7422a`, capturar o `AtomicModeReq` filtrado atual e
-   correlacioná-lo com os probes/strace. Se o dono aceitar, habilitar também
-   `drm.debug=0x10` para obter a rejeição exata do kernel. Não alterar filtros,
-   restore, scheduling ou master sem essa evidência.
+1. **Próxima tarefa: run curta com `drm.debug=0x10`.** A run `064446` já capturou o
+   `AtomicModeReq` filtrado; falta a rejeição interna do kernel. Com a autorização do
+   dono, habilitar `drm.debug=0x10` pelo mecanismo já aceito e repetir
+   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`.
+   Procurar a mensagem atômica exata antes de alterar qualquer propriedade, filtro,
+   restore, scheduling ou master.
 2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
    normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
    runtime associado.
