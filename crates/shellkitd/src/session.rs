@@ -954,14 +954,17 @@ impl Drop for DrmBackend {
             };
             shutdown_session(&mut devices, &self.active);
         }
-        ordered_teardown(|step| match step {
-            TeardownStep::RemoveDrmSource => self.event_loop.remove(self.drm_source),
-            TeardownStep::ClearOutputs => self.outputs.clear(),
-            TeardownStep::DropDrmDevice => {
-                drop(self.drm.take());
-                crate::log!("[m4] DRM destruído com notifier da libseat presente");
+        ordered_teardown(|step| {
+            match step {
+                TeardownStep::RemoveDrmSource => self.event_loop.remove(self.drm_source),
+                TeardownStep::ClearOutputs => self.outputs.clear(),
+                TeardownStep::DropDrmDevice => {
+                    drop(self.drm.take());
+                    crate::log!("[m4] DRM destruído com notifier da libseat presente");
+                }
+                TeardownStep::RemoveSessionSource => self.event_loop.remove(self.session_source),
             }
-            TeardownStep::RemoveSessionSource => self.event_loop.remove(self.session_source),
+            crate::log!("[m4] teardown concluído step={step:?}");
         });
     }
 }

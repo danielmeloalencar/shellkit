@@ -17,7 +17,7 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
 | Projeto | Caminho | Branch | Base (= pin) | Commit do patch |
 |---|---|---|---|---|
 | servo/servo | `third_party/servo` | `shellkit/patches` | `b58f3fe6cd17713d80fa1d04bc96c9d4e8072039` | `6dbc35c717385135a91c72ba4a5d889565484018` (G3 época enforced; `996b2481c24` = a–d; `f02d8868fb0` = c) |
-| smithay/smithay | `third_party/smithay` | `shellkit/patches` | `57e69728632a5bff49a1f278d5fc1559e847e57e` | `1271a70068510f7e8bc8097649a287745e0592bb` (restauração atômica sem imutáveis nem `DPMS` legado; inclui `cfa1bed02e7f00797aff27aa24d47f5caee59f3b`) |
+| smithay/smithay | `third_party/smithay` | `shellkit/patches` | `57e69728632a5bff49a1f278d5fc1559e847e57e` | `8989b380` (sonda DEBUG-only de IDs/master; inclui `cfa1bed02e7f00797aff27aa24d47f5caee59f3b` e `1271a70068510f7e8bc8097649a287745e0592bb`: restauração sem imutáveis nem `DPMS` legado) |
 
 - Série versionada do Servo (em ordem):
   `patches/servo/0001-paint-add-embedder-external-image-handler-for-client.patch`
@@ -65,25 +65,30 @@ inteiro é reconfiro: `tools/api-check.sh --verify-ledger`.
   1. `patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch`
      (SHA-256 `2af1f13550d95cec9aa8cba0a6a28fcf203e6fc8668658d3559897d418a0f651`);
   2. `patches/smithay/0002-drm-skip-legacy-dpms-when-restoring-state.patch`
-     (SHA-256 `d5388b41bff995a924e77db4bd943d9d7a77c8c7117f2080fd0d1aed3a74507b`).
+     (SHA-256 `d5388b41bff995a924e77db4bd943d9d7a77c8c7117f2080fd0d1aed3a74507b`);
+  3. `patches/smithay/0003-drm-probe-restore-ids-and-master-state.patch`
+     (SHA-256 `065124022089ee3b9860c9933914b809acc3b6c178c78e30742b287ec0080655`).
 
-  A restauração atômica exclui propriedades imutáveis e `DPMS` legado; não altera
-  snapshot, demais valores, `ALLOW_MODESET`, apresentação, scheduling, ordem de
-  teardown ou liberação de master. Medição combinada:
-  `1 file changed, 73 insertions(+), 9 deletions(-)` em Rust.
+  A restauração atômica exclui propriedades imutáveis e `DPMS` legado; o patch 0003
+  acrescenta somente sonda DEBUG-only de IDs/blobs/FBs e do estado de master.
+  Nenhum dos três altera snapshot, demais valores, `ALLOW_MODESET`, apresentação,
+  scheduling, ordem de teardown ou liberação de master. Medição combinada:
+  `2 files changed, 182 insertions(+), 12 deletions(-)` em Rust.
 - Clone recriável:
   ```sh
   git clone --no-hardlinks referecias/smithay third_party/smithay
   git -C third_party/smithay checkout -b shellkit/patches 57e69728632a5bff49a1f278d5fc1559e847e57e
   git -C third_party/smithay am /home/daniel/shellkit/patches/smithay/0001-drm-skip-immutable-properties-when-restoring-state.patch
   git -C third_party/smithay am /home/daniel/shellkit/patches/smithay/0002-drm-skip-legacy-dpms-when-restoring-state.patch
+  git -C third_party/smithay am /home/daniel/shellkit/patches/smithay/0003-drm-probe-restore-ids-and-master-state.patch
   ```
 - Exportar a série (diretório de saída absoluto):
   `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`
-- Integridade: aplicação dos dois patches em clone limpo do pin produziu diff
+- Integridade: aplicação dos três patches em clone limpo do pin produziu diff
   binário idêntico ao da árvore de trabalho, SHA-256
-  `9248c55df5a3b29c33d1c0794e962ac7490cf86070ac87d94213b962ef003991`;
-  evidência em `docs/evidence/M4/drm-dpms-restore-series-integrity-20261212.txt`.
+  `00a4d4e2755d6ae96a1de9da664b1adf41bcd1a44936ca8b6be454e73f045379`;
+  evidência em `docs/evidence/M4/drm-dpms-restore-series-integrity-20261212.txt`
+  (dois patches) e `docs/evidence/M4/claude-review-20261213.md` (série completa).
 
 ## Toolchain
 

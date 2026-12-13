@@ -95,3 +95,44 @@ static int drm_atomic_connector_set_property(struct drm_connector *connector,
 			       "legacy [PROP:%d:%s] can only be set via legacy uAPI\n",
 			       property->base.id, property->name);
 		return -EINVAL;
+
+Complemento de 2026-12-13 (revisão externa; tag v6.12.121):
+https://raw.githubusercontent.com/gregkh/linux/v6.12.121/drivers/gpu/drm/drm_property.c
+
+Recorte verbatim de drm_property.c:960-981 (o valor de objeto/blob é resolvido
+ANTES do dispatch da propriedade; um ID que não resolve retorna false e o chamador
+devolve EINVAL em drm_atomic_set_property):
+	} else if (drm_property_type_is(property, DRM_MODE_PROP_BLOB)) {
+		struct drm_property_blob *blob;
+
+		if (value == 0)
+			return true;
+
+		blob = drm_property_lookup_blob(property->dev, value);
+		if (blob) {
+			*ref = &blob->base;
+			return true;
+		} else {
+			return false;
+		}
+	} else if (drm_property_type_is(property, DRM_MODE_PROP_OBJECT)) {
+		/* a zero value for an object property translates to null: */
+		if (value == 0)
+			return true;
+
+		*ref = __drm_mode_object_find(property->dev, NULL, value,
+					      property->values[0]);
+		return *ref != NULL;
+	}
+
+Recorte verbatim de drm_atomic_uapi.c:1019-1021 e 1099-1100:
+	if (!drm_property_change_valid_get(prop, prop_value, &ref))
+		return -EINVAL;
+	...
+	drm_property_change_valid_put(prop, ref);
+	return ret;
+
+Portanto, a cadeia alternativa anterior "FB_ID não resolve → fb=NULL →
+drm_atomic_plane_check devolve EINVAL" não é a primeira parada: a validação
+silenciosa em drm_property_change_valid_get já rejeita o ID. Vale para FB_ID e
+para os blobs MODE_ID/GAMMA_LUT.

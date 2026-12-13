@@ -1,0 +1,28 @@
+Fonte consultada em 2026-12-13 (tag v6.12.121, kernel observado 6.12.121+deb13-amd64):
+https://raw.githubusercontent.com/gregkh/linux/v6.12.121/include/uapi/drm/drm.h
+https://raw.githubusercontent.com/gregkh/linux/v6.12.121/drivers/gpu/drm/drm_ioctl.c
+
+Recorte verbatim de include/uapi/drm/drm.h:458-463:
+/*
+ * DRM_IOCTL_GET_MAGIC and DRM_IOCTL_AUTH_MAGIC ioctl argument type.
+ */
+struct drm_auth {
+	drm_magic_t magic;
+};
+
+Recorte verbatim de include/uapi/drm/drm.h:1045 e 1072:
+#define DRM_IOCTL_GET_MAGIC		DRM_IOR( 0x02, struct drm_auth)
+#define DRM_IOCTL_AUTH_MAGIC		DRM_IOW( 0x11, struct drm_auth)
+
+Recorte verbatim de drivers/gpu/drm/drm_ioctl.c:590:
+	DRM_IOCTL_DEF(DRM_IOCTL_AUTH_MAGIC, drm_authmagic, DRM_MASTER),
+
+Constante derivada das macros _IOW com DRM_IOCTL_BASE='d' (0x64), nr=0x11 e
+sizeof(struct drm_auth)=sizeof(drm_magic_t)=4:
+
+	_IOC(_IOC_WRITE, 'd', 0x11, 4) = 0x40046411
+
+Interpretação da sonda com magic=0: EACCES significa que este fd NÃO é o master
+atual (flag DRM_MASTER em drm_ioctl_permit, drm_ioctl.c:555-557); EINVAL (magic
+inexistente) ou retorno 0 significa que o fd é o master atual. Um magic 0 nunca
+autentica um cliente, portanto a sonda não muda o estado de autenticação.
