@@ -1,0 +1,373 @@
+   Compiling smithay v0.7.0 (/home/daniel/shellkit/third_party/smithay)
+error: cannot find macro `warn` in this scope
+   --> src/backend/drm/device/atomic.rs:331:35
+    |
+331 |                         Ok(()) => warn!(
+    |                                   ^^^^
+    |
+    = note: `warn` is in scope, but it is an attribute: `#[warn]`
+
+error[E0277]: the trait bound `NonZero<u32>: From<&T>` is not satisfied
+   --> src/backend/drm/device/atomic.rs:279:58
+    |
+279 | ...                   full.add_raw_property(handle.into(), prop_handle, val);
+    |                                                    ^^^^ the trait `From<&T>` is not implemented for `NonZero<u32>`
+    |
+    = note: required for `&T` to implement `Into<NonZero<u32>>`
+help: consider dereferencing here
+    |
+279 |                             full.add_raw_property((*handle).into(), prop_handle, val);
+    |                                                   ++      +
+
+error[E0277]: the trait bound `NonZero<u32>: From<&T>` is not satisfied
+   --> src/backend/drm/device/atomic.rs:282:58
+    |
+282 | ...                   core.add_raw_property(handle.into(), prop_handle, val);
+    |                                                    ^^^^ the trait `From<&T>` is not implemented for `NonZero<u32>`
+    |
+    = note: required for `&T` to implement `Into<NonZero<u32>>`
+help: consider dereferencing here
+    |
+282 |                             core.add_raw_property((*handle).into(), prop_handle, val);
+    |                                                   ++      +
+
+error[E0277]: the trait bound `NonZero<u32>: From<&T>` is not satisfied
+   --> src/backend/drm/device/atomic.rs:286:61
+    |
+286 | ...                   disable.add_raw_property(handle.into(), prop_handle, val);
+    |                                                       ^^^^ the trait `From<&T>` is not implemented for `NonZero<u32>`
+    |
+    = note: required for `&T` to implement `Into<NonZero<u32>>`
+help: consider dereferencing here
+    |
+286 |                             disable.add_raw_property((*handle).into(), prop_handle, val);
+    |                                                      ++      +
+
+error[E0308]: mismatched types
+   --> src/backend/drm/device/atomic.rs:473:17
+    |
+472 |             req.add_raw_property(
+    |                 ---------------- arguments to this method are incorrect
+473 |                 plane::Handle::from(NonZeroU32::new(61).unwrap()),
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `NonZero<u32>`, found `Handle`
+    |
+    = note: expected struct `NonZero<u32>`
+               found struct `drm::control::plane::Handle`
+note: method defined here
+   --> /home/daniel/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/atomic.rs:21:12
+    |
+ 21 |     pub fn add_raw_property(
+    |            ^^^^^^^^^^^^^^^^
+help: call `Into::into` on this expression to convert `drm::control::plane::Handle` into `NonZero<u32>`
+    |
+473 |                 plane::Handle::from(NonZeroU32::new(61).unwrap()).into(),
+    |                                                                  +++++++
+
+error[E0283]: type annotations needed
+   --> src/xwayland/xwm/dnd.rs:985:45
+    |
+985 |             if prop.type_ != AtomEnum::ATOM.into() {
+    |                           --                ^^^^
+    |                           |
+    |                           type must be known at this point
+    |
+    = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+            - impl PartialEq for u32;
+            - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+    |
+985 -             if prop.type_ != AtomEnum::ATOM.into() {
+985 +             if prop.type_ != <AtomEnum as Into<T>>::into(AtomEnum::ATOM) {
+    |
+
+error[E0283]: type annotations needed
+   --> src/xwayland/xwm/dnd.rs:985:45
+    |
+985 |             if prop.type_ != AtomEnum::ATOM.into() {
+    |                                             ^^^^
+    |
+    = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+            - impl From<AtomEnum> for std::option::Option<u16>;
+            - impl From<AtomEnum> for std::option::Option<u32>;
+            - impl From<AtomEnum> for std::option::Option<u8>;
+            - impl From<AtomEnum> for u16;
+            - impl From<AtomEnum> for u32;
+            - impl From<AtomEnum> for u8;
+    = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+    |
+985 -             if prop.type_ != AtomEnum::ATOM.into() {
+985 +             if prop.type_ != <AtomEnum as Into<T>>::into(AtomEnum::ATOM) {
+    |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1563:82
+     |
+1563 |             atom if atom == self.atoms._NET_WM_NAME || atom == AtomEnum::WM_NAME.into() => {
+     |                                                             --                   ^^^^
+     |                                                             |
+     |                                                             type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+1563 -             atom if atom == self.atoms._NET_WM_NAME || atom == AtomEnum::WM_NAME.into() => {
+1563 +             atom if atom == self.atoms._NET_WM_NAME || atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_NAME) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1563:82
+     |
+1563 |             atom if atom == self.atoms._NET_WM_NAME || atom == AtomEnum::WM_NAME.into() => {
+     |                                                                                  ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+1563 -             atom if atom == self.atoms._NET_WM_NAME || atom == AtomEnum::WM_NAME.into() => {
+1563 +             atom if atom == self.atoms._NET_WM_NAME || atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_NAME) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1567:48
+     |
+1567 |             atom if atom == AtomEnum::WM_CLASS.into() => {
+     |                          --                    ^^^^
+     |                          |
+     |                          type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+1567 -             atom if atom == AtomEnum::WM_CLASS.into() => {
+1567 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_CLASS) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1567:48
+     |
+1567 |             atom if atom == AtomEnum::WM_CLASS.into() => {
+     |                                                ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+1567 -             atom if atom == AtomEnum::WM_CLASS.into() => {
+1567 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_CLASS) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1579:55
+     |
+1579 |             atom if atom == AtomEnum::WM_NORMAL_HINTS.into() => {
+     |                          --                           ^^^^
+     |                          |
+     |                          type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+1579 -             atom if atom == AtomEnum::WM_NORMAL_HINTS.into() => {
+1579 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_NORMAL_HINTS) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1579:55
+     |
+1579 |             atom if atom == AtomEnum::WM_NORMAL_HINTS.into() => {
+     |                                                       ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+1579 -             atom if atom == AtomEnum::WM_NORMAL_HINTS.into() => {
+1579 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_NORMAL_HINTS) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1583:56
+     |
+1583 |             atom if atom == AtomEnum::WM_TRANSIENT_FOR.into() => {
+     |                          --                            ^^^^
+     |                          |
+     |                          type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+1583 -             atom if atom == AtomEnum::WM_TRANSIENT_FOR.into() => {
+1583 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_TRANSIENT_FOR) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1583:56
+     |
+1583 |             atom if atom == AtomEnum::WM_TRANSIENT_FOR.into() => {
+     |                                                        ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+1583 -             atom if atom == AtomEnum::WM_TRANSIENT_FOR.into() => {
+1583 +             atom if atom == <AtomEnum as Into<T>>::into(AtomEnum::WM_TRANSIENT_FOR) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1925:40
+     |
+1925 |             x if x == AtomEnum::STRING.into() => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+     |                    --                  ^^^^
+     |                    |
+     |                    type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+1925 -             x if x == AtomEnum::STRING.into() => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+1925 +             x if x == <AtomEnum as Into<T>>::into(AtomEnum::STRING) => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/surface.rs:1925:40
+     |
+1925 |             x if x == AtomEnum::STRING.into() => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+     |                                        ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+1925 -             x if x == AtomEnum::STRING.into() => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+1925 +             x if x == <AtomEnum as Into<T>>::into(AtomEnum::STRING) => Ok(Some(WINDOWS_1252.decode(&bytes).0.to_string())),
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/mod.rs:2004:57
+     |
+2004 |                         if prop.type_ == AtomEnum::ATOM.into() {
+     |                                       --                ^^^^
+     |                                       |
+     |                                       type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+2004 -                         if prop.type_ == AtomEnum::ATOM.into() {
+2004 +                         if prop.type_ == <AtomEnum as Into<T>>::into(AtomEnum::ATOM) {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/mod.rs:2004:57
+     |
+2004 |                         if prop.type_ == AtomEnum::ATOM.into() {
+     |                                                         ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+2004 -                         if prop.type_ == AtomEnum::ATOM.into() {
+2004 +                         if prop.type_ == <AtomEnum as Into<T>>::into(AtomEnum::ATOM) {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/mod.rs:2021:42
+     |
+2021 |                 x if x == AtomEnum::NONE.into() => {
+     |                        --                ^^^^
+     |                        |
+     |                        type must be known at this point
+     |
+     = note: multiple `impl`s satisfying `u32: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+             - impl PartialEq for u32;
+             - impl PartialEq<serde_json::Value> for u32;
+help: try using a fully qualified path to specify the expected types
+     |
+2021 -                 x if x == AtomEnum::NONE.into() => {
+2021 +                 x if x == <AtomEnum as Into<T>>::into(AtomEnum::NONE) => {
+     |
+
+error[E0283]: type annotations needed
+    --> src/xwayland/xwm/mod.rs:2021:42
+     |
+2021 |                 x if x == AtomEnum::NONE.into() => {
+     |                                          ^^^^
+     |
+     = note: multiple `impl`s satisfying `_: From<AtomEnum>` found in the `x11rb_protocol` crate:
+             - impl From<AtomEnum> for std::option::Option<u16>;
+             - impl From<AtomEnum> for std::option::Option<u32>;
+             - impl From<AtomEnum> for std::option::Option<u8>;
+             - impl From<AtomEnum> for u16;
+             - impl From<AtomEnum> for u32;
+             - impl From<AtomEnum> for u8;
+     = note: required for `AtomEnum` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+     |
+2021 -                 x if x == AtomEnum::NONE.into() => {
+2021 +                 x if x == <AtomEnum as Into<T>>::into(AtomEnum::NONE) => {
+     |
+
+warning: unused variable: `val`
+   --> src/backend/drm/device/atomic.rs:380:5
+    |
+380 |     val: property::RawValue,
+    |     ^^^ help: if this is intentional, prefix it with an underscore: `_val`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0277, E0283, E0308.
+For more information about an error, try `rustc --explain E0277`.
+warning: `smithay` (lib test) generated 1 warning
+error: could not compile `smithay` (lib test) due to 21 previous errors; 1 warning emitted

@@ -1,0 +1,76 @@
+{
+    "start_ns": 1797155089019377149,
+    "end_ns": 1797155094023002401,
+    "duration_s": 5.003625252,
+    "vblank_interval_ns": 16666667,
+    "outputs": [
+        {
+            "output_id": 0,
+            "frames_submitted": 300,
+            "frames_presented": 299,
+            "frames_lost": null,
+            "drm_sequence_valid": false,
+            "jitter_source": "vblank_timestamps",
+            "jitter_ms": {
+                "p50": 0.000274,
+                "p95": 0.031394,
+                "p99": 0.050224
+            },
+            "input_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "commit_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 298,
+                "input_latency": 0,
+                "commit_latency": 0,
+                "drag_offset": 0
+            }
+        },
+        {
+            "output_id": 1,
+            "frames_submitted": 300,
+            "frames_presented": 300,
+            "frames_lost": null,
+            "drm_sequence_valid": false,
+            "jitter_source": "vblank_timestamps",
+            "jitter_ms": {
+                "p50": 0.000314,
+                "p95": 0.032284,
+                "p99": 0.057334
+            },
+            "input_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "commit_to_present_ms": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "drag_offset_px": {
+                "p50": null,
+                "p95": null,
+                "p99": null
+            },
+            "sample_counts": {
+                "jitter": 299,
+                "input_latency": 0,
+                "commit_latency": 0,
+                "drag_offset": 0
+            }
+        }
+    ]
+}

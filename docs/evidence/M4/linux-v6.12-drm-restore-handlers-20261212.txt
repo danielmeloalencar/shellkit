@@ -1,0 +1,138 @@
+Fonte consultada em 2026-12-12 (kernel observado: 6.12.121+deb13-amd64):
+https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/gpu/drm/drm_atomic_uapi.c
+https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/gpu/drm/drm_framebuffer.c
+https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/gpu/drm/drm_ioctl.c
+https://raw.githubusercontent.com/torvalds/linux/v6.12/drivers/gpu/drm/drm_auth.c
+https://raw.githubusercontent.com/torvalds/linux/v6.12/include/uapi/drm/drm_mode.h
+
+Definições UAPI de flags (drm_mode.h:518-545):
+#define DRM_MODE_PROP_PENDING	(1<<0) /* deprecated, do not use */
+#define DRM_MODE_PROP_RANGE	(1<<1)
+#define DRM_MODE_PROP_IMMUTABLE	(1<<2)
+#define DRM_MODE_PROP_ENUM	(1<<3) /* enumerated type with text strings */
+#define DRM_MODE_PROP_BLOB	(1<<4)
+#define DRM_MODE_PROP_BITMASK	(1<<5) /* bitmask of enumerated types */
+#define DRM_MODE_PROP_EXTENDED_TYPE	0x0000ffc0
+#define DRM_MODE_PROP_TYPE(n)		((n) << 6)
+#define DRM_MODE_PROP_OBJECT		DRM_MODE_PROP_TYPE(1)
+#define DRM_MODE_PROP_SIGNED_RANGE	DRM_MODE_PROP_TYPE(2)
+#define DRM_MODE_PROP_ATOMIC        0x80000000
+
+drm-sys 0.8.1 (Cargo.lock) repete os mesmos valores (bindings.rs:162-168,1448):
+DRM_MODE_PROP_IMMUTABLE=4, ENUM=8, BLOB=16, ATOMIC=2147483648, OBJECT=64.
+
+Recorte verbatim de drm_atomic_uapi.c:479-497 (plane: FB_ID de outro arquivo é
+silenciosamente desanexado — SEM EINVAL; IN_FENCE_FD=-1 retorna 0; CRTC_ID é
+objeto global):
+	if (property == config->prop_fb_id) {
+		struct drm_framebuffer *fb;
+
+		fb = drm_framebuffer_lookup(dev, file_priv, val);
+		drm_atomic_set_fb_for_plane(state, fb);
+		if (fb)
+			drm_framebuffer_put(fb);
+	} else if (property == config->prop_in_fence_fd) {
+		if (state->fence)
+			return -EINVAL;
+
+		if (U642I64(val) == -1)
+			return 0;
+
+		state->fence = sync_file_get_fence(val);
+		if (!state->fence)
+			return -EINVAL;
+
+	} else if (property == config->prop_crtc_id) {
+		struct drm_crtc *crtc = drm_crtc_find(dev, file_priv, val);
+
+		if (val && !crtc) {
+
+Recorte verbatim de drm_framebuffer.c (drm_framebuffer_lookup — framebuffer é
+objeto por drm_file; ID de outro arquivo não é encontrado):
+struct drm_framebuffer *drm_framebuffer_lookup(struct drm_device *dev,
+					       struct drm_file *file_priv,
+					       uint32_t id)
+{
+	struct drm_mode_object *obj;
+	struct drm_framebuffer *fb = NULL;
+
+	obj = __drm_mode_object_find(dev, file_priv, id, DRM_MODE_OBJECT_FB);
+	if (obj)
+		fb = obj_to_fb(obj);
+	return fb;
+}
+
+Recorte verbatim de drm_atomic_uapi.c:376-382 (CRTC: MODE_ID consulta blob
+GLOBAL ao device; blob de outro arquivo ainda é resolvido):
+	else if (property == config->prop_mode_id) {
+		struct drm_property_blob *mode =
+			drm_property_lookup_blob(dev, val);
+		ret = drm_atomic_set_mode_prop_for_crtc(state, mode);
+		drm_property_blob_put(mode);
+		return ret;
+
+Recorte verbatim de drm_atomic_uapi.c:408-417 (CRTC: OUT_FENCE_PTR=0 retorna 0):
+	} else if (property == config->prop_out_fence_ptr) {
+		s32 __user *fence_ptr = u64_to_user_ptr(val);
+
+		if (!fence_ptr)
+			return 0;
+
+		if (put_user(-1, fence_ptr))
+			return -EFAULT;
+
+		set_out_fence_for_crtc(state->state, crtc, fence_ptr);
+
+Recorte verbatim de drm_ioctl.c:543-563 (drm_ioctl_permit — ioctl ATOMIC exige
+master; não-master retorna EACCES, nunca EINVAL):
+static int drm_ioctl_permit(u32 flags, struct drm_file *file_priv)
+{
+	/* ROOT_ONLY is only for CAP_SYS_ADMIN */
+	if (unlikely((flags & DRM_ROOT_ONLY) && !capable(CAP_SYS_ADMIN)))
+		return -EACCES;
+
+	/* AUTH is only for authenticated or render client */
+	if (unlikely((flags & DRM_AUTH) && !drm_is_render_client(file_priv) &&
+		     !file_priv->authenticated))
+		return -EACCES;
+
+	/* MASTER is only for master or control clients */
+	if (unlikely((flags & DRM_MASTER) &&
+		     !drm_is_current_master(file_priv)))
+		return -EACCES;
+
+	/* Render clients must be explicitly allowed */
+	if (unlikely(!(flags & DRM_RENDER_ALLOW) &&
+		     drm_is_render_client(file_priv)))
+		return -EACCES;
+
+	return 0;
+}
+
+Registro do ioctl (drm_ioctl.c:592-593,642):
+	DRM_IOCTL_DEF(DRM_IOCTL_SET_MASTER, drm_setmaster_ioctl, 0),
+	DRM_IOCTL_DEF(DRM_IOCTL_DROP_MASTER, drm_dropmaster_ioctl, 0),
+	DRM_IOCTL_DEF(DRM_IOCTL_MODE_ATOMIC, drm_mode_atomic_ioctl, DRM_MASTER),
+
+Recorte verbatim de drm_auth.c:234-243 (drm_master_check_perm — root com
+CAP_SYS_ADMIN passa; o check não explica EINVAL do DROP_MASTER):
+static int
+drm_master_check_perm(struct drm_device *dev, struct drm_file *file_priv)
+{
+	if (file_priv->was_master &&
+	    rcu_access_pointer(file_priv->pid) == task_tgid(current))
+		return 0;
+
+	if (!capable(CAP_SYS_ADMIN))
+		return -EACCES;
+
+	return 0;
+}
+
+Consequência para a run 194900 (análise, não afirmação de mecanismo interno do
+driver): os 320 pares passam por todos os handlers do núcleo listados acima; o
+restore recebeu EINVAL — não EACCES — logo o fd passou pela checagem DRM_MASTER
+e a rejeição está na fase de validação/commit do driver (NVIDIA). O DROP_MASTER
+EINVAL 32 ms depois indica file não-master nesse instante, sem nenhum ioctl no
+card0 entre os dois (strace de uma thread); a transição de master não foi
+capturada e o mecanismo permanece NÃO PROVADO.
