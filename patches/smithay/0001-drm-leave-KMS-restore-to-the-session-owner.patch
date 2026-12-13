@@ -1,0 +1,442 @@
+From f4478cd7901e02e536c06086971c7cf0db52822e Mon Sep 17 00:00:00 2001
+From: Daniel Alencar <danielmalencar2011@gmail.com>
+Date: Sun, 13 Dec 2026 18:16:13 -0300
+Subject: [PATCH] drm: leave KMS restore to the session owner
+
+---
+ src/backend/drm/device/atomic.rs | 107 ++-----------------------------
+ src/backend/drm/device/fd.rs     |  56 +++++++++++++++-
+ src/backend/drm/device/legacy.rs |  97 ++--------------------------
+ src/backend/drm/device/mod.rs    |   4 +-
+ 4 files changed, 68 insertions(+), 196 deletions(-)
+
+diff --git a/src/backend/drm/device/atomic.rs b/src/backend/drm/device/atomic.rs
+index b0ddf1d4..2cb9aefb 100644
+--- a/src/backend/drm/device/atomic.rs
++++ b/src/backend/drm/device/atomic.rs
+@@ -1,27 +1,16 @@
+ use std::collections::HashMap;
+-use std::sync::{
+-    Arc, RwLock,
+-    atomic::{AtomicBool, Ordering},
+-};
++use std::sync::{Arc, RwLock, atomic::AtomicBool};
+ 
+ use drm::control::atomic::AtomicModeReq;
+ use drm::control::{
+-    AtomicCommitFlags, Device as ControlDevice, PropertyValueSet, ResourceHandle, connector, crtc,
+-    framebuffer, plane, property,
++    AtomicCommitFlags, Device as ControlDevice, ResourceHandle, connector, crtc, plane, property,
+ };
+ 
+ use super::DrmDeviceFd;
+ use crate::backend::drm::error::AccessError;
+ use crate::{backend::drm::error::Error, utils::DevPath};
+ 
+-use tracing::{debug, error, info_span, trace};
+-
+-type OldState = (
+-    Vec<(connector::Handle, PropertyValueSet)>,
+-    Vec<(crtc::Handle, PropertyValueSet)>,
+-    Vec<(framebuffer::Handle, PropertyValueSet)>,
+-    Vec<(plane::Handle, PropertyValueSet)>,
+-);
++use tracing::{debug, info_span, trace};
+ 
+ #[derive(Clone, Debug, Default)]
+ pub struct PropMapping {
+@@ -84,7 +73,6 @@ impl PropMapping {
+ pub struct AtomicDrmDevice {
+     pub(crate) fd: DrmDeviceFd,
+     pub(crate) active: Arc<AtomicBool>,
+-    old_state: OldState,
+     pub(crate) prop_mapping: Arc<RwLock<PropMapping>>,
+     pub(super) span: tracing::Span,
+ }
+@@ -92,16 +80,16 @@ pub struct AtomicDrmDevice {
+ impl AtomicDrmDevice {
+     pub fn new(fd: DrmDeviceFd, active: Arc<AtomicBool>, disable_connectors: bool) -> Result<Self, Error> {
+         let span = info_span!("drm_atomic");
+-        let mut dev = AtomicDrmDevice {
++        let dev = AtomicDrmDevice {
+             fd,
+             active,
+-            old_state: (Vec::new(), Vec::new(), Vec::new(), Vec::new()),
+             prop_mapping: Default::default(),
+             span,
+         };
+         let _guard = dev.span.enter();
+ 
+-        // Enumerate (and save) the current device state.
++        // The previous compositor owns its KMS state. Do not snapshot it for a
++        // cross-process restore on drop; only our property mapping is needed.
+         let res_handles = dev.fd.resource_handles().map_err(|source| {
+             Error::Access(AccessError {
+                 errmsg: "Error loading drm resources",
+@@ -118,24 +106,11 @@ impl AtomicDrmDevice {
+             })
+         })?;
+ 
+-        let mut old_state = dev.old_state.clone();
+         let mut mapping = dev.prop_mapping.write().unwrap();
+-
+-        // This helper function takes a snapshot of the current device properties.
+-        // (everything in the atomic api is set via properties.)
+-        add_props(&dev.fd, res_handles.connectors(), &mut old_state.0)?;
+-        add_props(&dev.fd, res_handles.crtcs(), &mut old_state.1)?;
+-        add_props(&dev.fd, res_handles.framebuffers(), &mut old_state.2)?;
+-        add_props(&dev.fd, &planes, &mut old_state.3)?;
+-
+-        // And because the mapping is not consistent across devices,
+-        // we also need to lookup the handle for a property name.
+-        // And we do this a fair bit, so lets cache that mapping.
+         map_props(&dev.fd, res_handles.connectors(), &mut mapping.connectors)?;
+         map_props(&dev.fd, res_handles.crtcs(), &mut mapping.crtcs)?;
+         map_props(&dev.fd, &planes, &mut mapping.planes)?;
+ 
+-        dev.old_state = old_state;
+         trace!("Mapping: {:#?}", mapping);
+ 
+         drop(mapping);
+@@ -235,76 +210,6 @@ impl AtomicDrmDevice {
+     }
+ }
+ 
+-impl Drop for AtomicDrmDevice {
+-    fn drop(&mut self) {
+-        if self.active.load(Ordering::SeqCst) {
+-            let _guard = self.span.enter();
+-
+-            // Here we restore the card/tty's to it's previous state.
+-            // In case e.g. getty was running on the tty sets the correct framebuffer again,
+-            // so that getty will be visible.
+-            // We do exit correctly if this fails, but the user will be presented with
+-            // a black screen if no display handler takes control again.
+-
+-            // create an atomic mode request consisting of all properties we captured on creation.
+-            // TODO, check current connector status and remove deactivated connectors from this req.
+-
+-            debug!("Device still active, trying to restore previous state");
+-            let mut req = AtomicModeReq::new();
+-            fn add_multiple_props<T: ResourceHandle>(
+-                req: &mut AtomicModeReq,
+-                old_state: &[(T, PropertyValueSet)],
+-            ) {
+-                for (handle, set) in old_state {
+-                    let (prop_handles, values) = set.as_props_and_values();
+-                    for (&prop_handle, &val) in prop_handles.iter().zip(values.iter()) {
+-                        req.add_raw_property((*handle).into(), prop_handle, val);
+-                    }
+-                }
+-            }
+-
+-            add_multiple_props(&mut req, &self.old_state.0);
+-            add_multiple_props(&mut req, &self.old_state.1);
+-            add_multiple_props(&mut req, &self.old_state.2);
+-            add_multiple_props(&mut req, &self.old_state.3);
+-
+-            trace!("Previous state: {:?}", req);
+-            if let Err(err) = self.fd.atomic_commit(AtomicCommitFlags::ALLOW_MODESET, req) {
+-                error!("Failed to restore previous state. Error: {}", err);
+-            }
+-        }
+-    }
+-}
+-
+-// Add all properties of given handles to a given drm resource type to state.
+-// You may use this to snapshot the current state of the drm device (fully or partially).
+-fn add_props<D, T>(fd: &D, handles: &[T], state: &mut Vec<(T, PropertyValueSet)>) -> Result<(), Error>
+-where
+-    D: DevPath + ControlDevice,
+-    T: ResourceHandle,
+-{
+-    let iter = handles.iter().map(|x| (x, fd.get_properties(*x)));
+-    if let Some(len) = iter.size_hint().1 {
+-        state.reserve_exact(len)
+-    }
+-
+-    iter.map(|(x, y)| (*x, y))
+-        .try_for_each(|(x, y)| match y {
+-            Ok(y) => {
+-                state.push((x, y));
+-                Ok(())
+-            }
+-            Err(err) => Err(err),
+-        })
+-        .map_err(|source| {
+-            Error::Access(AccessError {
+-                errmsg: "Error reading properties",
+-                dev: fd.dev_path(),
+-                source,
+-            })
+-        })
+-}
+-
+ /// Create a mapping of property names and handles for given handles of a given drm resource type.
+ /// You may use this to easily lookup properties by name instead of going through this procedure manually.
+ pub(in crate::backend::drm) fn map_props<D, T>(
+diff --git a/src/backend/drm/device/fd.rs b/src/backend/drm/device/fd.rs
+index 2f44245b..edee584e 100644
+--- a/src/backend/drm/device/fd.rs
++++ b/src/backend/drm/device/fd.rs
+@@ -1,17 +1,30 @@
+ use drm::{Device as BasicDevice, control::Device as ControlDevice};
+ use std::{
+     os::unix::io::{AsFd, AsRawFd, BorrowedFd, RawFd},
+-    sync::{Arc, Weak},
++    sync::{
++        Arc, Weak,
++        atomic::{AtomicBool, Ordering},
++    },
+ };
+ use tracing::{error, info, warn};
+ 
+ use crate::backend::drm::{DrmNode, NodeType};
+ use crate::utils::{DevPath, DeviceFd};
+ 
++fn master_acquire_needed(master_owned: &AtomicBool) -> bool {
++    !master_owned.load(Ordering::SeqCst)
++}
++
++fn master_release_needed(master_owned: &AtomicBool) -> bool {
++    master_owned.swap(false, Ordering::SeqCst)
++}
++
+ #[derive(Debug)]
+ struct InternalDrmDeviceFd {
+     fd: DeviceFd,
++    /// Whether this fd can acquire master, not whether it currently owns it.
+     privileged: bool,
++    master_owned: AtomicBool,
+ }
+ 
+ impl PartialEq for InternalDrmDeviceFd {
+@@ -23,7 +36,7 @@ impl PartialEq for InternalDrmDeviceFd {
+ impl Drop for InternalDrmDeviceFd {
+     fn drop(&mut self) {
+         info!("Dropping device: {:?}", self.fd.dev_path());
+-        if self.privileged {
++        if self.privileged && master_release_needed(&self.master_owned) {
+             if let Err(err) = self.release_master_lock() {
+                 error!("Failed to drop drm master state. Error: {}", err);
+             }
+@@ -70,6 +83,7 @@ impl DrmDeviceFd {
+         let mut dev = InternalDrmDeviceFd {
+             fd,
+             privileged: false,
++            master_owned: AtomicBool::new(false),
+         };
+ 
+         // Render nodes have no master; the kernel refuses SET_MASTER on them.
+@@ -83,6 +97,7 @@ impl DrmDeviceFd {
+                 warn!("Unable to become drm master, assuming unprivileged mode");
+             } else {
+                 dev.privileged = true;
++                dev.master_owned.store(true, Ordering::SeqCst);
+             }
+         }
+ 
+@@ -93,6 +108,24 @@ impl DrmDeviceFd {
+         self.0.privileged
+     }
+ 
++    /// Acquires master only when this fd does not already own it.
++    pub(in crate::backend::drm) fn acquire_master_lock_once(&self) -> std::io::Result<()> {
++        if !master_acquire_needed(&self.0.master_owned) {
++            return Ok(());
++        }
++        self.0.acquire_master_lock()?;
++        self.0.master_owned.store(true, Ordering::SeqCst);
++        Ok(())
++    }
++
++    /// Releases master at most once per acquisition, including pause → drop.
++    pub(in crate::backend::drm) fn release_master_lock_once(&self) -> std::io::Result<()> {
++        if !master_release_needed(&self.0.master_owned) {
++            return Ok(());
++        }
++        self.0.release_master_lock()
++    }
++
+     /// Returns the underlying `DeviceFd`
+     pub fn device_fd(&self) -> DeviceFd {
+         self.0.fd.clone()
+@@ -139,3 +172,22 @@ impl PartialEq<DrmDeviceFd> for WeakDrmDeviceFd {
+         Weak::upgrade(&self.0).is_some_and(|arc| Arc::ptr_eq(&arc, &other.0))
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn master_pause_resume_and_drop_are_idempotent() {
++        let owned = AtomicBool::new(true);
++        assert!(!master_acquire_needed(&owned));
++        assert!(master_release_needed(&owned));
++        assert!(!master_release_needed(&owned));
++
++        assert!(master_acquire_needed(&owned));
++        owned.store(true, Ordering::SeqCst);
++        assert!(!master_acquire_needed(&owned));
++        assert!(master_release_needed(&owned));
++        assert!(!master_release_needed(&owned));
++    }
++}
+diff --git a/src/backend/drm/device/legacy.rs b/src/backend/drm/device/legacy.rs
+index 5a1105a6..8776a780 100644
+--- a/src/backend/drm/device/legacy.rs
++++ b/src/backend/drm/device/legacy.rs
+@@ -1,78 +1,28 @@
+-use std::collections::HashMap;
+-use std::sync::{
+-    Arc,
+-    atomic::{AtomicBool, Ordering},
+-};
++use std::sync::{Arc, atomic::AtomicBool};
+ 
+-use drm::control::{Device as ControlDevice, connector, crtc};
++use drm::control::{Device as ControlDevice, connector};
+ 
+ use super::DrmDeviceFd;
+ use crate::backend::drm::error::{AccessError, Error};
+ use crate::utils::DevPath;
+ 
+-use tracing::{debug, error, info_span, trace};
++use tracing::{debug, info_span, trace};
+ 
+ #[derive(Debug)]
+ pub struct LegacyDrmDevice {
+     pub(crate) fd: DrmDeviceFd,
+     pub(crate) active: Arc<AtomicBool>,
+-    old_state: HashMap<crtc::Handle, (crtc::Info, Vec<connector::Handle>)>,
+     pub(super) span: tracing::Span,
+ }
+ 
+ impl LegacyDrmDevice {
+     pub fn new(fd: DrmDeviceFd, active: Arc<AtomicBool>, disable_connectors: bool) -> Result<Self, Error> {
+         let span = info_span!("drm_legacy");
+-        let mut dev = LegacyDrmDevice {
+-            fd,
+-            active,
+-            old_state: HashMap::new(),
+-            span,
+-        };
++        let dev = LegacyDrmDevice { fd, active, span };
+         let _guard = dev.span.enter();
+ 
+-        // Enumerate (and save) the current device state.
+-        // We need to keep the previous device configuration to restore the state later,
+-        // so we query everything, that we can set.
+-        let res_handles = dev.fd.resource_handles().map_err(|source| {
+-            Error::Access(AccessError {
+-                errmsg: "Error loading drm resources",
+-                dev: dev.fd.dev_path(),
+-                source,
+-            })
+-        })?;
+-        for &con in res_handles.connectors() {
+-            let con_info = dev.fd.get_connector(con, false).map_err(|source| {
+-                Error::Access(AccessError {
+-                    errmsg: "Error loading connector info",
+-                    dev: dev.fd.dev_path(),
+-                    source,
+-                })
+-            })?;
+-            if let Some(enc) = con_info.current_encoder() {
+-                let enc_info = dev.fd.get_encoder(enc).map_err(|source| {
+-                    Error::Access(AccessError {
+-                        errmsg: "Error loading encoder info",
+-                        dev: dev.fd.dev_path(),
+-                        source,
+-                    })
+-                })?;
+-                if let Some(crtc) = enc_info.crtc() {
+-                    let info = dev.fd.get_crtc(crtc).map_err(|source| {
+-                        Error::Access(AccessError {
+-                            errmsg: "Error loading crtc info",
+-                            dev: dev.fd.dev_path(),
+-                            source,
+-                        })
+-                    })?;
+-                    dev.old_state
+-                        .entry(crtc)
+-                        .or_insert((info, Vec::new()))
+-                        .1
+-                        .push(con);
+-                }
+-            }
+-        }
++        // The previous compositor owns its KMS state. Do not capture it for a
++        // cross-process restore on drop.
+ 
+         // If the user does not explicitly requests us to skip this,
+         // we clear out the complete connector<->crtc mapping on device creation.
+@@ -121,41 +71,6 @@ impl LegacyDrmDevice {
+     }
+ }
+ 
+-impl Drop for LegacyDrmDevice {
+-    fn drop(&mut self) {
+-        if self.active.load(Ordering::SeqCst) {
+-            let _guard = self.span.enter();
+-
+-            // Here we restore the tty to it's previous state.
+-            // In case e.g. getty was running on the tty sets the correct framebuffer again,
+-            // so that getty will be visible.
+-            // We do exit correctly, if this fails, but the user will be presented with
+-            // a black screen, if no display handler takes control again.
+-
+-            debug!("Device still active, trying to restore previous state");
+-            for (handle, (info, connectors)) in self.old_state.drain() {
+-                trace!(
+-                    framebuffer = ?info.framebuffer(),
+-                    offset = ?info.position(),
+-                    ?connectors,
+-                    mode = ?info.mode(),
+-                    "Resetting crtc {:?}",
+-                    handle,
+-                );
+-                if let Err(err) = self.fd.set_crtc(
+-                    handle,
+-                    info.framebuffer(),
+-                    info.position(),
+-                    &connectors,
+-                    info.mode(),
+-                ) {
+-                    error!("Failed to reset crtc ({:?}). Error: {}", handle, err);
+-                }
+-            }
+-        }
+-    }
+-}
+-
+ pub fn set_connector_state<D>(
+     dev: &D,
+     connectors: impl Iterator<Item = connector::Handle>,
+diff --git a/src/backend/drm/device/mod.rs b/src/backend/drm/device/mod.rs
+index 0075a9e6..d7d87be7 100644
+--- a/src/backend/drm/device/mod.rs
++++ b/src/backend/drm/device/mod.rs
+@@ -415,7 +415,7 @@ impl DrmDevice {
+         self.set_active(false);
+         self.surfaces.retain(|surface| surface.strong_count() != 0);
+         if self.device_fd().is_privileged() {
+-            if let Err(err) = self.release_master_lock() {
++            if let Err(err) = self.device_fd().release_master_lock_once() {
+                 error!("Failed to drop drm master state Error: {}", err);
+             }
+         }
+@@ -429,7 +429,7 @@ impl DrmDevice {
+     /// to handle errors caused by those.
+     pub fn activate(&mut self, disable_connectors: bool) -> Result<(), Error> {
+         if self.device_fd().is_privileged() {
+-            if let Err(err) = self.acquire_master_lock() {
++            if let Err(err) = self.device_fd().acquire_master_lock_once() {
+                 error!("Failed to acquire drm master on activate. Error: {}", err);
+                 return Err(Error::DrmMasterFailed);
+             }
+-- 
+2.47.3
+

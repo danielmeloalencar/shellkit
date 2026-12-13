@@ -1,29 +1,22 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/coleta decisiva preparada (`c0f8bfe`): o launcher confirma `drm.debug=0x10`, preserva dmesg antes/depois, restaura debug=0, rebuilda os três bundles JS e registra hashes. Build e smoke nested verdes; binário inalterado `10ac2388…7422a`. **TTY NÃO EXECUTADA; M4 NÃO GO:** o dono fará UMA coleta de 5 s e devolverá log+dmesg)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/teardown reescrito (ADR-0018, patch Smithay `f4478cd7`): sem restore de FB/estado alheio no exit, master idempotente e retorno por libseat; `openvt` sem `-w`. Gates offline: Smithay check, 49 testes DRM, 36 shellkitd, série idêntica em clone limpo. **Validação física única ainda pendente; M4 NÃO GO.** Próxima tarefa: pipeline commit→present, depois seq/perdas, no-readback e harness)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — COLETA `drm.debug=0x10` PREPARADA;
-AGUARDANDO EXECUÇÃO ÚNICA DO DONO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — TEARDOWN IMPLEMENTADO OFFLINE;
+PIPELINE E DEMAIS GATES ANTES DA VALIDAÇÃO ÚNICA. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
 single-output e layout dinâmico ficam fora desta entrega.
 
-Próxima ação exata (dono, uma única vez no console; depois PARAR e devolver os
-artefatos, sem repetir):
-
-```bash
-SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10 SHELLKIT_TRACE_IOCTL=1 \
-RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace \
-./tools/test-tty-quick.sh
-```
-
-Preservar o novo `tty-*`: `.log`, `.metrics.json`, `.ioctl.strace`,
-`.dmesg.before.log`, `.dmesg.log` e `.drm-debug.txt`. Nenhuma correção de
-teardown/scheduling foi feita nesta etapa; latência, pipeline, seq/perdas e a
-estratégia de VT só mudam depois da rejeição real do kernel.
+A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
+produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
+alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
+testar pause/resume e retorno ao nosso VT. Antes dela, o agente deve terminar o
+pipeline, métricas seq/perdas, no-readback runtime e unificação do drag. Não
+chamar TTY intermediária nem criar nova sonda Smithay.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -109,6 +102,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 TEARDOWN REESCRITO POR DECISÃO HUMANA (ADR-0018, 2026-12-13):** patch
+  Smithay único `f4478cd7` remove restore/snapshot de outro processo nos `Drop`
+  atômico/legacy; `master_owned` torna acquire/release idempotentes com resume.
+  Shellkit libera master antes de ClearOutputs/DropDrmDevice e retorna a VT por
+  libseat antes de remover o notifier. `openvt` não tem `-w`/retorno; status real
+  fica em `.shellkitd.exit` e `chvt` só cobre emergência. Gates: Smithay check,
+  49 testes DRM, 36 shellkitd, bash -n e série idêntica em clone limpo. Full test
+  Smithay com XWayland falhou fora do diff e ficou registrado. Evidência:
+  `docs/evidence/M4/teardown-strategy-20261213.md`. **Não executado em TTY;
+  validação única com `0x10`+dmesg continua pendente; M4 NÃO GO.**
 - **M4 COLETA DECISIVA PREPARADA, TTY NÃO EXECUTADA (2026-12-13, `c0f8bfe`):**
   `test-tty-quick.sh` encaminha `SHELLKIT_DRM_DEBUG`/`SHELLKITD_BIN`; o launcher
   rebuilda shell-ui/minimal/from-scratch em toda execução (como o usuário original

@@ -1,0 +1,68 @@
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling smallvec v1.16.6
+   Compiling exr v1.74.3
+   Compiling polling v3.12.0
+   Compiling calloop v0.14.5
+   Compiling drm-ffi v0.9.1
+   Compiling smithay v0.7.0 (/home/daniel/shellkit/third_party/smithay)
+   Compiling tracing-subscriber v0.3.23
+   Compiling image v0.25.10
+   Compiling drm v0.14.1
+   Compiling reis v0.7.1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.43s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/referecias/smithay/debug/deps/smithay-4d4e0b46d7cd77f0)
+
+running 49 tests
+test backend::allocator::format::tests::format_bpp_greater_or_equal_than_depth ... ok
+test backend::allocator::format::tests::format_with_opaque_has_alpha ... ok
+test backend::allocator::format::tests::opaque_alternatives ... ok
+test backend::allocator::format::tests::opaque_has_same_bpp ... ok
+test backend::allocator::format::tests::opaque_inverse ... ok
+test backend::allocator::format::tests::opaque_neq ... ok
+test backend::drm::device::fd::tests::master_pause_resume_and_drop_are_idempotent ... ok
+test backend::drm::surface::atomic::test::surface_is_send ... ok
+test backend::drm::surface::atomic::test::test_fixed_point ... ok
+test backend::drm::surface::atomic::test::test_fractional_fixed_point ... ok
+test backend::drm::surface::legacy::test::surface_is_send ... ok
+test backend::renderer::damage::shaper::tests::small_damage ... ok
+test backend::renderer::damage::shaper::tests::tile_shaping ... ok
+test utils::clock::test::monotonic ... ok
+test utils::geometry::tests::rectangle_contains_rect_extends ... ok
+test utils::geometry::tests::rectangle_contains_rect_itself ... ok
+test utils::geometry::tests::rectangle_contains_rect_outside ... ok
+test utils::geometry::tests::rectangle_no_overlap_left ... ok
+test utils::geometry::tests::rectangle_no_overlap_right ... ok
+test utils::geometry::tests::rectangle_no_overlap_top ... ok
+test utils::geometry::tests::rectangle_overlaps_or_touches_left ... ok
+test utils::geometry::tests::rectangle_overlaps_or_touches_right ... ok
+test utils::geometry::tests::rectangle_overlaps_or_touches_top ... ok
+test utils::geometry::tests::rectangle_subtract_center_hole ... ok
+test utils::geometry::tests::rectangle_subtract_full ... ok
+test utils::geometry::tests::rectangle_subtract_full_bottom ... ok
+test utils::geometry::tests::rectangle_subtract_full_left ... ok
+test utils::geometry::tests::rectangle_subtract_full_right ... ok
+test utils::geometry::tests::rectangle_subtract_full_top ... ok
+test utils::geometry::tests::rectangle_subtract_rects_many_checks_all_rects ... ok
+test utils::geometry::tests::size_sub_saturate_zero ... ok
+test utils::geometry::tests::transform_rect_180 ... ok
+test utils::geometry::tests::transform_rect_270 ... ok
+test utils::geometry::tests::transform_rect_90 ... ok
+test utils::geometry::tests::transform_rect_f ... ok
+test utils::geometry::tests::transform_rect_f180 ... ok
+test utils::geometry::tests::transform_rect_f270 ... ok
+test utils::geometry::tests::transform_rect_f90 ... ok
+test utils::geometry::tests::transform_rect_ident ... ok
+test utils::serial::tests::consecutive_serials ... ok
+test utils::serial::tests::non_consecutive_serials ... ok
+test utils::serial::tests::serial_equals_self ... ok
+test utils::serial::tests::serial_wrap_around ... ok
+test utils::signaling::tests::basic_signal ... ok
+test utils::signaling::tests::delayed_register ... ok
+test utils::signaling::tests::delayed_signal ... ok
+test utils::signaling::tests::remove_callback ... ok
+test utils::user_data::tests::insert_twice ... ok
+test backend::renderer::damage::shaper::tests::shape_pixels ... ok
+
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

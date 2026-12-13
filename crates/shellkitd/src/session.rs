@@ -10,14 +10,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use cursor_icon::CursorIcon;
 use dpi::PhysicalSize;
-use smithay::backend::allocator::gbm::{GbmAllocator, GbmBufferFlags, GbmDevice};
 use smithay::backend::allocator::Fourcc;
+use smithay::backend::allocator::gbm::{GbmAllocator, GbmBufferFlags, GbmDevice};
 use smithay::backend::drm::{
     DrmDevice, DrmDeviceFd, DrmEvent, DrmEventMetadata, DrmEventTime, DrmNode, GbmBufferedSurface,
     NodeType,
@@ -29,10 +29,10 @@ use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
 use smithay::backend::renderer::{Bind, Frame, ImportMem, Renderer};
 use smithay::backend::session::libseat::LibSeatSession;
 use smithay::backend::session::{Event as SessionEvent, Session};
-use smithay::backend::udev::{all_gpus, primary_gpu, UdevBackend, UdevEvent};
+use smithay::backend::udev::{UdevBackend, UdevEvent, all_gpus, primary_gpu};
 use smithay::reexports::calloop::{LoopHandle, RegistrationToken};
-use smithay::reexports::drm::control::crtc;
 use smithay::reexports::drm::control::ModeTypeFlags;
+use smithay::reexports::drm::control::crtc;
 use smithay::reexports::input::Libinput;
 use smithay::reexports::rustix::fs::OFlags;
 use smithay::utils::{
@@ -40,9 +40,9 @@ use smithay::utils::{
 };
 use smithay_drm_extras::drm_scanner::{DrmScanEvent, DrmScanner, SimpleCrtcMapper};
 
+use crate::HostInput;
 use crate::cursor::{CursorCacheKey, XCursor};
 use crate::metrics::MetricsCollector;
-use crate::HostInput;
 
 type Surface = GbmBufferedSurface<GbmAllocator<DrmDeviceFd>, PendingPresent>;
 
@@ -82,6 +82,8 @@ pub struct DrmBackend {
     inputs: Rc<RefCell<Vec<HostInput>>>,
     present_attempts: u64,
     render_node_path: PathBuf,
+    /// VT para onde a libseat retorna depois de liberarmos master no exit.
+    return_vt: Option<i32>,
     /// Vblanks recebidos — o relógio de apresentação do loop principal.
     flip_count: Arc<AtomicU64>,
     _sources: Vec<RegistrationToken>,
@@ -96,6 +98,24 @@ fn refresh_interval_ns(vrefresh_hz: u32) -> u64 {
     } else {
         1_000_000_000_u64 / u64::from(vrefresh_hz)
     }
+}
+
+fn requested_return_vt() -> Result<Option<i32>, String> {
+    let Some(value) = std::env::var_os("SHELLKIT_RETURN_VT") else {
+        return Ok(None);
+    };
+    let value = value
+        .into_string()
+        .map_err(|_| "SHELLKIT_RETURN_VT não é UTF-8".to_string())?;
+    let vt = value
+        .parse::<i32>()
+        .map_err(|err| format!("SHELLKIT_RETURN_VT={value:?} inválida: {err}"))?;
+    if vt <= 0 {
+        return Err(format!(
+            "SHELLKIT_RETURN_VT deve ser positiva, recebeu {vt}"
+        ));
+    }
+    Ok(Some(vt))
 }
 
 /// Transformação da saída física. Monitores comuns não recebem nenhuma
@@ -250,9 +270,8 @@ fn pause_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
     *active.borrow_mut() = false;
 }
 
-/// Encerramento não é uma troca de VT: se a sessão ainda está ativa, o Drop do
-/// DrmDevice precisa restaurar o KMS e liberar master uma única vez. Se já houve
-/// PauseSession, a pausa correspondente já foi feita; repetir também seria erro.
+/// O input para antes do master. O passo KMS seguinte é explícito no teardown:
+/// nunca restauramos FB/estado de outro processo durante o exit.
 fn shutdown_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
     devices.suspend_input();
     *active.borrow_mut() = false;
@@ -261,18 +280,22 @@ fn shutdown_session(devices: &mut impl SessionDevices, active: &RefCell<bool>) {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TeardownStep {
     RemoveDrmSource,
+    PauseDrmDevice,
     ClearOutputs,
     DropDrmDevice,
+    ReturnVt,
     RemoveSessionSource,
 }
 
-/// O notifier da libseat é o dono forte da sessão. Ele precisa sobreviver até o
-/// último Arc do dispositivo DRM ser destruído, ou a restauração KMS perde o
-/// master e falha com EACCES.
+/// Liberamos master enquanto ainda somos master e antes de qualquer troca de
+/// VT. O display manager da VT de destino faz o modeset. O notifier da libseat
+/// permanece forte até depois do retorno solicitado por libseat/logind.
 fn ordered_teardown(mut apply: impl FnMut(TeardownStep)) {
     apply(TeardownStep::RemoveDrmSource);
+    apply(TeardownStep::PauseDrmDevice);
     apply(TeardownStep::ClearOutputs);
     apply(TeardownStep::DropDrmDevice);
+    apply(TeardownStep::ReturnVt);
     apply(TeardownStep::RemoveSessionSource);
 }
 
@@ -352,6 +375,7 @@ impl DrmBackend {
         event_loop: &LoopHandle<'static, ()>,
         metrics: Arc<MetricsCollector>,
     ) -> Result<Self, String> {
+        let return_vt = requested_return_vt()?;
         let (mut session, session_notifier) =
             LibSeatSession::new().map_err(|err| format!("libseat: {err}"))?;
         let seat_name = session.seat();
@@ -673,6 +697,7 @@ impl DrmBackend {
             inputs,
             present_attempts: 0,
             render_node_path,
+            return_vt,
             flip_count,
             _sources: sources,
         })
@@ -957,10 +982,30 @@ impl Drop for DrmBackend {
         ordered_teardown(|step| {
             match step {
                 TeardownStep::RemoveDrmSource => self.event_loop.remove(self.drm_source),
+                TeardownStep::PauseDrmDevice => {
+                    if let Some(drm) = self.drm.as_ref() {
+                        drm.borrow_mut().pause();
+                    }
+                    crate::log!(
+                        "[m4] master liberado antes da VT; restore de FB alheio desativado"
+                    );
+                }
                 TeardownStep::ClearOutputs => self.outputs.clear(),
                 TeardownStep::DropDrmDevice => {
                     drop(self.drm.take());
                     crate::log!("[m4] DRM destruído com notifier da libseat presente");
+                }
+                TeardownStep::ReturnVt => {
+                    if let Some(vt) = self.return_vt {
+                        match self.session.change_vt(vt) {
+                            Ok(()) => {
+                                crate::log!("[m4] retorno para VT{vt} solicitado via libseat")
+                            }
+                            Err(err) => {
+                                crate::log!("[m4] retorno libseat para VT{vt} falhou: {err}")
+                            }
+                        }
+                    }
                 }
                 TeardownStep::RemoveSessionSource => self.event_loop.remove(self.session_source),
             }
@@ -972,9 +1017,9 @@ impl Drop for DrmBackend {
 #[cfg(test)]
 mod tests {
     use super::{
-        acl_client_uid, activate_session, configured_transform, ordered_teardown, pause_session,
-        refresh_interval_ns, setfacl_grant_args, setfacl_revoke_args, should_produce_frames,
-        shutdown_session, SessionDevices, TeardownStep,
+        SessionDevices, TeardownStep, acl_client_uid, activate_session, configured_transform,
+        ordered_teardown, pause_session, refresh_interval_ns, setfacl_grant_args,
+        setfacl_revoke_args, should_produce_frames, shutdown_session,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
@@ -1045,7 +1090,7 @@ mod tests {
     }
 
     #[test]
-    fn encerramento_nao_pausa_drm_antes_do_drop_restaurar_kms() {
+    fn encerramento_suspende_input_antes_de_liberar_master() {
         for initially_active in [true, false] {
             let active = RefCell::new(initially_active);
             let mut devices = FakeDevices::default();
@@ -1056,15 +1101,17 @@ mod tests {
     }
 
     #[test]
-    fn teardown_destroi_drm_antes_de_liberar_a_sessao() {
+    fn teardown_libera_master_e_retorna_vt_antes_de_liberar_a_sessao() {
         let mut steps = Vec::new();
         ordered_teardown(|step| steps.push(step));
         assert_eq!(
             steps,
             [
                 TeardownStep::RemoveDrmSource,
+                TeardownStep::PauseDrmDevice,
                 TeardownStep::ClearOutputs,
                 TeardownStep::DropDrmDevice,
+                TeardownStep::ReturnVt,
                 TeardownStep::RemoveSessionSource,
             ]
         );

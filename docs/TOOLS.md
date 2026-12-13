@@ -227,9 +227,11 @@ Limitações observadas:
   `drm.debug=0` no trap. `dmesg --help` e `setpriv --help` foram executados para
   confirmar as opções; a escrita em sysfs, a captura root e a restauração física
   continuam **NÃO EXECUTADAS** até a coleta do dono. Não é gate de latência.
-- `CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo test --manifest-path third_party/smithay/Cargo.toml -p smithay --lib restore_ -- --nocapture`
-  · regressão da restauração atomic sem propriedades imutáveis; 2 testes verdes.
-  Para reexportar a série: `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`.
+- `CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo test --manifest-path third_party/smithay/Cargo.toml -p smithay --lib --no-default-features --features backend_drm`
+  · escopo DRM sem os erros preexistentes de XWayland; 49 testes verdes, incluindo
+  master idempotente (2026-12-13). `cargo check ... -p smithay --lib` também passou.
+  O teste com todas as features falhou em XWayland, fora do diff, e não é listado
+  como verde. Para reexportar a série: `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`.
 - `curl -fsSL https://raw.githubusercontent.com/legionus/kbd/v2.7.1/src/openvt.c | nl -ba | tail -n 65`
   · confirma na tag correspondente ao `openvt` 2.7.1 instalado que exit 8 ocorre no
   retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:

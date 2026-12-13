@@ -51,9 +51,11 @@ Valores aceitos: `0` (padrão), `90`, `180`, `270` e `flipped`. Isso controla a
 rotação da saída DRM, não a geometria lógica das janelas. O cursor XCursor é
 pré-rotacionado com o hotspot para permanecer upright em saídas giradas.
 
-O `sudo` é usado pelo launcher para `openvt`/`chvt`. O `shellkitd` adquire a
-sessão por **libseat** (logind ou seatd); o script não inventa display, não usa
-o compositor hospedeiro e não troca para software rendering como “fallback”.
+O `sudo` é usado pelo launcher para `openvt` e, só em emergência, `chvt`. O
+`shellkitd` adquire a sessão e devolve a VT por **libseat** (logind ou seatd);
+o `openvt` não supervisiona nem retorna a VT (`-w` removido pelo ADR-0018). O
+script não inventa display, não usa o compositor hospedeiro e não troca para
+software rendering como “fallback”.
 
 O launcher:
 
@@ -61,9 +63,10 @@ O launcher:
 2. registra os SHA-256 do binário e do `shell.js` escolhido;
 3. registra GPU, driver e, quando aplicável, `nvidia-drm.modeset`;
 4. encontra uma VT livre com `fgconsole -n`;
-5. abre o `shellkitd session` nessa VT com `openvt`;
-6. grava `docs/evidence/M4/tty-<data>.log`;
-7. restaura a VT de origem ao terminar, inclusive em erro ou `Ctrl+C`.
+5. abre o `shellkitd session` nessa VT com `openvt`, sem `-w`;
+6. grava `docs/evidence/M4/tty-<data>.log` e o status real em `.shellkitd.exit`;
+7. o daemon libera master e retorna a VT por libseat; `chvt` só cobre erro/Ctrl+C
+   sem teardown libseat.
 
 ### Coleta diagnóstica única do teardown
 

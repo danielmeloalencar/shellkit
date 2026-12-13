@@ -8,8 +8,8 @@
 #
 # O launcher não compila Rust, não instala pacotes e não inicia outro
 # compositor. Ele rebuilda os bundles JS em toda execução para impedir aceite
-# com assets antigos. Em session, openvt isola o processo na VT escolhida e o
-# trap restaura a VT de origem inclusive em erro, Ctrl+C ou término do daemon.
+# com assets antigos. Em session, openvt apenas aloca/seleciona a VT inicial;
+# o daemon devolve a VT por libseat e o trap usa chvt só como emergência.
 
 set -uo pipefail
 
@@ -29,6 +29,8 @@ CHILD_PID=""
 TRACE_PID=""
 TRACE_IOCTL_FILE=""
 PID_FILE=""
+STATUS_FILE=""
+GRACEFUL_SESSION_EXIT=0
 DMESG_BEFORE_FILE=""
 DMESG_FILE=""
 DRM_DEBUG_FILE=""
@@ -95,7 +97,7 @@ restore_ownership() {
             chown "$SUDO_UID:$SUDO_GID" "$TRACE_IOCTL_FILE" 2>/dev/null || true
         fi
         local evidence_file
-        for evidence_file in "$DMESG_BEFORE_FILE" "$DMESG_FILE" "$DRM_DEBUG_FILE"; do
+        for evidence_file in "$DMESG_BEFORE_FILE" "$DMESG_FILE" "$DRM_DEBUG_FILE" "$STATUS_FILE"; do
             if [[ -n "$evidence_file" ]]; then
                 chown "$SUDO_UID:$SUDO_GID" "$evidence_file" 2>/dev/null || true
             fi
@@ -184,9 +186,11 @@ cleanup() {
     if [[ -n "$VT_LAUNCH_PID" ]]; then
         wait "$VT_LAUNCH_PID" 2>/dev/null || true
     fi
-    if [[ -n "$ORIGINAL_VT" ]]; then
-        log "Restaurando VT$ORIGINAL_VT..."
+    if [[ -n "$ORIGINAL_VT" && "$GRACEFUL_SESSION_EXIT" -eq 0 ]]; then
+        log "Restauração de emergência da VT$ORIGINAL_VT (sem teardown libseat)..."
         chvt "$ORIGINAL_VT" 2>/dev/null || warn "Não foi possível restaurar VT$ORIGINAL_VT automaticamente; use Ctrl+Alt+F$ORIGINAL_VT."
+    elif [[ -n "$ORIGINAL_VT" ]]; then
+        log "Retorno da VT$ORIGINAL_VT delegado ao shellkitd/libseat; sem chvt duplicado."
     fi
     if [[ -n "$DMESG_FILE" ]]; then
         if capture_dmesg "$DMESG_FILE"; then
@@ -331,7 +335,8 @@ run_session() {
         export XDG_RUNTIME_DIR="/run/user/$SUDO_UID"
     fi
 
-    PID_FILE="/tmp/opencode/shellkitd-tty-$DATE_STAMP-$$.pid"
+    PID_FILE="$LOG_DIR/tty-$DATE_STAMP.shellkitd.pid"
+    STATUS_FILE="$LOG_DIR/tty-$DATE_STAMP.shellkitd.exit"
     mkdir -p "$(dirname "$PID_FILE")"
     if [[ "${SHELLKIT_TRACE_IOCTL:-0}" == "1" ]]; then
         command -v strace >/dev/null 2>&1 || die "SHELLKIT_TRACE_IOCTL=1 exige strace instalado."
@@ -350,20 +355,26 @@ run_session() {
     [[ -z "${SHELLKIT_SECONDS:-}" ]] || environment+=("SHELLKIT_SECONDS=$SHELLKIT_SECONDS")
     [[ -z "${SHELLKIT_DEBUG_DRM:-}" ]] || environment+=("SHELLKIT_DEBUG_DRM=$SHELLKIT_DEBUG_DRM")
     [[ -z "${SHELLKIT_DRM_TRANSFORM:-}" ]] || environment+=("SHELLKIT_DRM_TRANSFORM=$SHELLKIT_DRM_TRANSFORM")
+    environment+=("SHELLKIT_RETURN_VT=$ORIGINAL_VT")
     [[ -z "${RUST_LOG:-}" ]] || environment+=("RUST_LOG=$RUST_LOG")
 
     cd "$REPO_ROOT" || return 1
-    log "Iniciando na VT$FREE_VT; toda a saída continuará em $LOG_FILE"
-    openvt -c "$FREE_VT" -s -w -- env -u WAYLAND_DISPLAY -u DISPLAY "${environment[@]}" \
-        bash -c 'echo "$$" > "$4"; exec > >(tee -a "$3") 2>&1; exec "$1" session --desktop "$2"' \
-        shellkit-tty "$SHELLKITD_BIN" "$DESKTOP_DIST" "$LOG_FILE" "$PID_FILE" &
+    log "Iniciando na VT$FREE_VT; openvt apenas aloca a VT, sem -w nem retorno próprio"
+    openvt -c "$FREE_VT" -s -- env -u WAYLAND_DISPLAY -u DISPLAY "${environment[@]}" \
+        bash -c 'exec > >(tee -a "$3") 2>&1; "$1" session --desktop "$2" & child=$!; echo "$child" > "$4"; wait "$child"; status=$?; printf "%s\n" "$status" > "$5"; exit "$status"' \
+        shellkit-tty "$SHELLKITD_BIN" "$DESKTOP_DIST" "$LOG_FILE" "$PID_FILE" "$STATUS_FILE" &
     VT_LAUNCH_PID=$!
 
     for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
         [[ ! -s "$PID_FILE" ]] || break
-        kill -0 "$VT_LAUNCH_PID" 2>/dev/null || break
         sleep 0.1
     done
+    local openvt_exit=0
+    wait "$VT_LAUNCH_PID" || openvt_exit=$?
+    VT_LAUNCH_PID=""
+    [[ "$openvt_exit" -eq 0 ]] || warn "openvt de inicialização terminou com código $openvt_exit."
+
+    local exit_code=1
     if [[ -s "$PID_FILE" ]]; then
         CHILD_PID="$(cat "$PID_FILE")"
         log "shellkitd PID=$CHILD_PID na VT$FREE_VT"
@@ -372,14 +383,25 @@ run_session() {
             TRACE_PID=$!
             log "strace PID=$TRACE_PID acoplado somente à thread principal do shellkitd"
         fi
+        while kill -0 "$CHILD_PID" 2>/dev/null; do
+            sleep 0.1
+        done
+        CHILD_PID=""
+        for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+            [[ ! -s "$STATUS_FILE" ]] || break
+            sleep 0.1
+        done
+        if [[ -s "$STATUS_FILE" ]]; then
+            exit_code="$(cat "$STATUS_FILE")"
+            [[ "$exit_code" =~ ^[0-9]+$ ]] || die "Status do shellkitd inválido em $STATUS_FILE: $exit_code"
+            GRACEFUL_SESSION_EXIT=1
+        else
+            warn "shellkitd terminou sem publicar status; a VT será restaurada por emergência."
+        fi
     else
-        warn "PID do shellkitd não foi publicado; openvt ainda será aguardado e a VT será restaurada."
+        warn "PID do shellkitd não foi publicado; a VT será restaurada por emergência."
     fi
 
-    wait "$VT_LAUNCH_PID"
-    local exit_code=$?
-    VT_LAUNCH_PID=""
-    CHILD_PID=""
     if [[ -n "$TRACE_PID" ]]; then
         wait "$TRACE_PID"
         local trace_exit_code=$?
@@ -388,7 +410,7 @@ run_session() {
             warn "strace finalizou com código $trace_exit_code; o trace pode estar incompleto."
         fi
     fi
-    log "shellkitd/openvt finalizado com código $exit_code"
+    log "shellkitd finalizado com código $exit_code; openvt não executa change_vt no retorno"
     extract_metrics || true
     return "$exit_code"
 }

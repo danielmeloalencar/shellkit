@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: harness `c0f8bfe` pronto para UMA coleta `drm.debug=0x10` com dmesg preservado e restauração de debug/VT; build e nested verdes, TTY NÃO EXECUTADA. Restore `EINVAL`, perda de master e exit 8 seguem sem causa fechada; depois do dado decisivo, uma correção e validação física final | 2026-12-13 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: ADR-0018/patch `f4478cd7` implementados: sem restore alheio no exit, master idempotente e retorno libseat; Smithay check + 49 DRM + 36 shellkitd e série limpa verdes. Pipeline, seq/perdas, no-readback e harness antes de UMA validação `0x10`+dmesg | 2026-12-13 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -128,12 +128,11 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 - [x] **Contratos de métrica:** ADR-0017 passou em `001355`; `seq=0` invalida
   perdas explicitamente em `002823`; no-readback runtime local passou na trilha
   dos filtros de restore. Nenhum desses resultados fecha o teardown.
-- [ ] **Bloqueio atual — teardown DRM/KMS:** as runs `064446`/`065207` capturaram o
-  request filtrado estável (20 objetos/320 props); todos os candidatos dentro dele
-  resolvem e `NV_HDCP_TOPOLOGY` está fora. O fd deixa de ser master antes do
-  `DROP_MASTER EINVAL`; o exit 8 é falha de `change_vt` no `openvt`. O harness
-  `c0f8bfe` para `drm.debug=0x10` + dmesg está validado offline; a coleta física
-  única e sua análise continuam pendentes. Nenhum novo patch de sonda.
+- [ ] **Bloqueio atual — teardown DRM/KMS:** ADR-0018 e patch `f4478cd7`
+  eliminam restore alheio no exit, tornam master idempotente e delegam o retorno
+  à libseat/display manager. Gates offline e integridade passaram. Falta a única
+  run física, com `0x10`+dmesg, pause/resume e GNOME sem tela preta; se falhar,
+  PARAR + ADR de limitação/Mesa, sem nova sonda.
 - [ ] **Validação física final:** após uma correção baseada em evidência, repetir o
   teste manual e obter medição de 60 s válida. Nenhuma TTY sem instrumentação
   autorizada; as runs inválidas não fecham nada.
@@ -215,6 +214,8 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0014 | Camadas de DX: capacidades primeiro (catálogo §3 do SDK-DX v2), componentes prontos opcionais headless-first; gate from-scratch | Humano | Solicitação da camada DX; emenda v2 2026-12-08 | SPEC 7.1–7.4 + briefing trilha JS | **ACEITO + EMENDADO v2** (2026-12-08) (`docs/adr/0014-camadas-dx.md`, `docs/SDK-DX.md`) |
 | 0015 | Orçamento aberto para o spike decisivo de move/resize; custo não é critério, fluidez é | Humano | Decisão 2026-12-10 | Servo 590/36, domicile @ ec60250; sem Chromium | **ACEITO** (2026-12-10) (`docs/adr/0015-orcamento-fluidez.md`) |
 | 0016 | Manter geometria autoritativa no Rust após A vencer B por evidência | Agente (decisão humana por evidência no ADR-0015) | Fim do spike 2026-12-10 | A p95=5,35/5,72 ms; B p95=17,45 ms | **ACEITO** (2026-12-10) (`docs/adr/0016-geometria-rust-autoritativa-move.md`) |
+| 0017 | Gate commit→present em 2 intervalos; 1 intervalo segue referência de excelência | Humano | Diagnóstico de latência M4 | run `213914` e análise de fase/cadeia | **ACEITO** (2026-12-11) (`docs/adr/0017-gate-commit-present-2-intervalos.md`) |
+| 0018 | Teardown sem restaurar KMS alheio; master uma vez e VT por libseat | Humano | Falhas de restore/master/openvt no M4 | run `154509` e decisão de não repetir sonda | **ACEITO** (2026-12-13) (`docs/adr/0018-teardown-kms-sem-restore-alheio.md`) |
 
 ## Registro de riscos
 
