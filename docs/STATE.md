@@ -1,15 +1,29 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/request atômico (a run `065207` reproduz `064446`: 20 objetos/320 props, mesma estrutura exceto IDs de `MODE_ID`/`GAMMA_LUT`; todos os candidatos dentro do request resolvem e `NV_HDCP_TOPOLOGY` está fora. Restore `EINVAL`, perda de master e openvt exit 8 persistem. O artefato não preservou saída do kernel. **M4 NÃO GO:** próxima ação é run com `drm.debug=0x10` e dmesg preservado)
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/coleta decisiva preparada (`c0f8bfe`): o launcher confirma `drm.debug=0x10`, preserva dmesg antes/depois, restaura debug=0, rebuilda os três bundles JS e registra hashes. Build e smoke nested verdes; binário inalterado `10ac2388…7422a`. **TTY NÃO EXECUTADA; M4 NÃO GO:** o dono fará UMA coleta de 5 s e devolverá log+dmesg)
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — SONDA EXECUTADA NA RUN `062814`; RESTORE,
-MASTER E CONSOLE AINDA FALHAM. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — COLETA `drm.debug=0x10` PREPARADA;
+AGUARDANDO EXECUÇÃO ÚNICA DO DONO. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
 single-output e layout dinâmico ficam fora desta entrega.
+
+Próxima ação exata (dono, uma única vez no console; depois PARAR e devolver os
+artefatos, sem repetir):
+
+```bash
+SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10 SHELLKIT_TRACE_IOCTL=1 \
+RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace \
+./tools/test-tty-quick.sh
+```
+
+Preservar o novo `tty-*`: `.log`, `.metrics.json`, `.ioctl.strace`,
+`.dmesg.before.log`, `.dmesg.log` e `.drm-debug.txt`. Nenhuma correção de
+teardown/scheduling foi feita nesta etapa; latência, pipeline, seq/perdas e a
+estratégia de VT só mudam depois da rejeição real do kernel.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -95,6 +109,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 COLETA DECISIVA PREPARADA, TTY NÃO EXECUTADA (2026-12-13, `c0f8bfe`):**
+  `test-tty-quick.sh` encaminha `SHELLKIT_DRM_DEBUG`/`SHELLKITD_BIN`; o launcher
+  rebuilda shell-ui/minimal/from-scratch em toda execução (como o usuário original
+  sob sudo), registra hashes, confirma `drm.debug=0x10`, preserva dmesg inicial/final
+  e restaura debug=0 no trap. Falha de debug/dmesg impede uma coleta válida.
+  Gates: `bash -n` e diff-check limpos; `cargo build -p shellkitd` exit 0 (41,65 s);
+  smoke nested exit 0 com 167 submits/3,007 s e os três builds JS. Binário SHA-256
+  `10ac2388305e68373b99020ba28fcd84c1a01b4a14e689bf77054cedf307422a`; minimal
+  `4175fca286b4e7c06ffac86c2af644f7294e3ead119618cda8dcc2eba6ba39c8`.
+  Evidência: `docs/evidence/M4/drm-debug-harness-20261213.md`, logs `132941` e
+  `drm-debug-harness-*`. **Nenhuma escrita sysfs/dmesg root/troca de VT executada;
+  nenhuma conclusão de teardown; M4 NÃO GO.**
 - **M4 REPRODUÇÃO ESTÁVEL: RUN `065207` (2026-12-13):** request de 20 objetos/320
   props idêntico em estrutura às runs `194900`/`064446`, diferindo apenas nos IDs de
   `MODE_ID`/`GAMMA_LUT`; probes, `EINVAL`, perda de master e exit 8 se repetem. O
@@ -595,13 +621,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 teardown DRM/KMS:** `194900` rejeitou 20 objetos/320 propriedades com
-  `EINVAL`; `DROP_MASTER` também devolveu `EINVAL` e o openvt saiu 8. A revisão
-  externa deslocou a hipótese principal para ID não-resolvido/reciclado em
-  `FB_ID=160`, `MODE_ID=164/165` ou `GAMMA_LUT=174/175`, rejeitado em
-  `drm_property_change_valid_get` antes do `plane_check`. A sonda 0003 ainda não
-  rodou em hardware; as três causas não estão fechadas. O console/GNOME foram
-  aprovados visualmente, mas isso não fecha os ioctls.
+- **M4 teardown DRM/KMS:** `065207` reproduziu o request de 20 objetos/320
+  propriedades, `EINVAL` no restore, perda de master antes do `DROP_MASTER` e
+  openvt exit 8. Todos os candidatos dentro do request resolvem; a rejeição
+  interna continua desconhecida porque nenhum artefato preservou o dmesg. O
+  harness para a coleta decisiva está pronto, mas a run física é NÃO EXECUTADA.
+  Não há correção de teardown nem veredito novo; console/GNOME aprovados
+  visualmente não fecham os ioctls.
 - **M4 aceite final:** orientação, cursor, clientes, GPU, hit-test, handoff e
   retorno visual ao GNOME já tiveram correções/aceites posteriores às falhas
   históricas. Commit→present passou o ADR-0017 em `001355`, a invalidação de

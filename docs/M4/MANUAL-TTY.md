@@ -57,12 +57,31 @@ o compositor hospedeiro e não troca para software rendering como “fallback”
 
 O launcher:
 
-1. confirma o binário e o `dist` do desktop;
-2. registra GPU, driver e, quando aplicável, `nvidia-drm.modeset`;
-3. encontra uma VT livre com `fgconsole -n`;
-4. abre o `shellkitd session` nessa VT com `openvt`;
-5. grava `docs/evidence/M4/tty-<data>.log`;
-6. restaura a VT de origem ao terminar, inclusive em erro ou `Ctrl+C`.
+1. confirma o binário e rebuilda os três bundles JS como o usuário original;
+2. registra os SHA-256 do binário e do `shell.js` escolhido;
+3. registra GPU, driver e, quando aplicável, `nvidia-drm.modeset`;
+4. encontra uma VT livre com `fgconsole -n`;
+5. abre o `shellkitd session` nessa VT com `openvt`;
+6. grava `docs/evidence/M4/tty-<data>.log`;
+7. restaura a VT de origem ao terminar, inclusive em erro ou `Ctrl+C`.
+
+### Coleta diagnóstica única do teardown
+
+Execute somente a candidata entregue para esta coleta, no console físico:
+
+```bash
+SHELLKIT_SECONDS=5 \
+SHELLKIT_DRM_DEBUG=0x10 \
+SHELLKIT_TRACE_IOCTL=1 \
+RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace \
+./tools/test-tty-quick.sh
+```
+
+O harness ativa o trace atomic do kernel, preserva `tty-*.dmesg.before.log` e
+`tty-*.dmesg.log`, registra `tty-*.drm-debug.txt` e restaura `drm.debug=0` no
+encerramento. Se não conseguir confirmar o debug ou preservar o dmesg inicial,
+ele para antes de trocar de VT. Esta run é diagnóstica, não gate de latência.
+Entregue também o `.log`, `.metrics.json` e `.ioctl.strace`; não repita a run.
 
 Se houver NVIDIA e `nvidia-drm.modeset` não estiver `Y`/`1`, ele **para antes de
 trocar de VT**. Não tente contornar essa verificação.

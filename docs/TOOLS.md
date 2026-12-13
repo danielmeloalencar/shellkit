@@ -190,11 +190,14 @@ Limitações observadas:
   logs `docs/evidence/M4/drag-first-frame-*-20261211.log`. Desde a correção 3
   do handoff, o modo `handoff` também exige `last.mode=handoff` e zero
   transforms/RPCs, além de conferir o DOM no primeiro frame apresentado.
-  Rebuildar os bundles antes da prova quando o JS mudar:
+  Desde 2026-12-13, `test-tty.sh` rebuilda os três bundles em **toda** execução:
   `npm --prefix crates/shellkitd/shell-ui run build`,
   `npm --prefix examples/minimal run build` e
-  `npm --prefix examples/from-scratch run build`. `test-tty.sh` registra o
-  SHA-256 do `shell.js` escolhido para impedir aceite com bundle antigo.
+  `npm --prefix examples/from-scratch run build`. Sob `sudo`, os builds voltam
+  ao uid/gid original com `setpriv --reuid --regid --init-groups`, sem criar
+  dist root-owned. O launcher registra o SHA-256 do `shell.js` escolhido.
+  Validação nested executada: `SHELLKIT_SECONDS=3 ./tools/test-tty.sh minimal
+  nested` — três builds e 167 submits em 3,007 s (`tty-20261213-132941`).
 - `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo
   buffer; usado pelo modo `resize` para provar stretch antes do commit.
 - `source tools/env.sh && cargo build -p shellkitd --features dev-screenshot`
@@ -217,6 +220,13 @@ Limitações observadas:
   trace de ioctls da thread principal. O launcher registra o `RUST_LOG` recebido.
   Coletas validadas nas runs `150434`/`151607`; decodificação e a próxima run com
   o patch estão em `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
+- **Preparado, TTY NÃO EXECUTADA:** `SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10
+  SHELLKIT_TRACE_IOCTL=1 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace
+  ./tools/test-tty-quick.sh`. O harness grava `tty-*.dmesg.before.log`,
+  `tty-*.dmesg.log` e `tty-*.drm-debug.txt`, confirma o valor efetivo e restaura
+  `drm.debug=0` no trap. `dmesg --help` e `setpriv --help` foram executados para
+  confirmar as opções; a escrita em sysfs, a captura root e a restauração física
+  continuam **NÃO EXECUTADAS** até a coleta do dono. Não é gate de latência.
 - `CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo test --manifest-path third_party/smithay/Cargo.toml -p smithay --lib restore_ -- --nocapture`
   · regressão da restauração atomic sem propriedades imutáveis; 2 testes verdes.
   Para reexportar a série: `git -C third_party/smithay format-patch 57e69728632a5bff49a1f278d5fc1559e847e57e..HEAD -o /home/daniel/shellkit/patches/smithay/`.

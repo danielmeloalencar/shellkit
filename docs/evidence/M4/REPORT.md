@@ -1,6 +1,16 @@
 # M4 — evidência da entrega para teste TTY
 
-## Estado atual — 2026-12-13 (run `194900`; handoff externo pronto)
+## Coleta decisiva preparada — 2026-12-13 (`c0f8bfe`)
+
+**TTY NÃO EXECUTADA; M4 NÃO GO.** O launcher agora rebuilda os três bundles JS,
+registra hashes, confirma `drm.debug=0x10`, preserva dmesg antes/depois e
+restaura debug=0 no trap. Build e smoke nested passaram (167 submits/3,007 s);
+o binário permanece `10ac2388…7422a`, sem mudança Rust/KMS nem novo probe. O
+comando físico único e os artefatos exigidos estão em
+`docs/evidence/M4/drm-debug-harness-20261213.md`. Aguardar o dmesg do dono antes
+de escolher qualquer correção de teardown ou mudança de scheduling/VT.
+
+## Estado anterior — 2026-12-13 (run `194900`; handoff externo pronto)
 
 **M4 NÃO GO.** O binário `048683f8…23cb`, já com os filtros de imutáveis e
 `DPMS`, executou 5 s na run `194900`. O request de restore tinha 20 objetos/320
