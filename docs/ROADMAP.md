@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: ADR-0018 e pipeline `pending+queued` implementados offline; Smithay check + 49 DRM + 37 shellkitd e série limpa verdes. Restam seq/perdas com fonte explícita, no-readback runtime e drag único antes de UMA validação `0x10`+dmesg | 2026-12-13 |
+| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: ADR-0018/0019 e pipeline implementados offline; 49 DRM + 38 shellkitd verdes; perdas têm fonte explícita. Restam no-readback runtime, drag único, prova seq-based Mesa e UMA validação NVIDIA `0x10`+dmesg | 2026-12-13 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -216,6 +216,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0016 | Manter geometria autoritativa no Rust após A vencer B por evidência | Agente (decisão humana por evidência no ADR-0015) | Fim do spike 2026-12-10 | A p95=5,35/5,72 ms; B p95=17,45 ms | **ACEITO** (2026-12-10) (`docs/adr/0016-geometria-rust-autoritativa-move.md`) |
 | 0017 | Gate commit→present em 2 intervalos; 1 intervalo segue referência de excelência | Humano | Diagnóstico de latência M4 | run `213914` e análise de fase/cadeia | **ACEITO** (2026-12-11) (`docs/adr/0017-gate-commit-present-2-intervalos.md`) |
 | 0018 | Teardown sem restaurar KMS alheio; master uma vez e VT por libseat | Humano | Falhas de restore/master/openvt no M4 | run `154509` e decisão de não repetir sonda | **ACEITO** (2026-12-13) (`docs/adr/0018-teardown-kms-sem-restore-alheio.md`) |
+| 0019 | Perdas por sequência real ou timestamps com fonte explícita | Humano | `seq=0` na NVIDIA | 7.085 eventos na run `002823`; alternativa por timestamps + prova Mesa | **ACEITO** (2026-12-13) (`docs/adr/0019-metricas-perdas-sem-sequencia-nvidia.md`) |
 
 ## Registro de riscos
 

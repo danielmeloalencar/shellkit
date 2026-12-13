@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/pipeline implementado: `pending + queued` nativo do Smithay (depth≤2), `wait_flip` removido, present do próximo no evento de flip e callbacks pós-flip. 37 testes shellkitd verdes; latência física NÃO MEDIDA. Próxima tarefa: seq/perdas com fonte explícita, no-readback runtime e unificação do drag antes da validação única. **M4 NÃO GO.**
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/métricas de perdas (ADR-0019): `frames_lost_source=drm_sequence|vblank_timestamp_count|none`; seq real com wrap, alternativa por timestamps/refresh para `seq=0`, nested continua null. 38 testes shellkitd verdes. Restam no-readback runtime, drag único, prova seq-based em Mesa e validação NVIDIA única. **M4 NÃO GO.**
 
 ## Tarefa atual
 
@@ -14,10 +14,10 @@ single-output e layout dinâmico ficam fora desta entrega.
 A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
 produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
 alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
-testar pause/resume e retorno ao nosso VT. Teardown e pipeline já estão
-implementados offline; antes dela restam métricas seq/perdas, no-readback
-runtime e unificação do drag. Não chamar TTY intermediária nem criar nova
-sonda Smithay.
+testar pause/resume e retorno ao nosso VT. Teardown, pipeline e contrato de
+perdas já estão implementados offline; antes dela restam no-readback runtime e
+unificação do drag. A prova seq-based em Mesa também é obrigatória (ADR-0019).
+Não chamar TTY intermediária nem criar nova sonda Smithay.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -103,6 +103,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 PERDAS COM FONTE EXPLÍCITA (ADR-0019, 2026-12-13):** coletor mantém
+  lacuna seq-based e intervalos sem flip por timestamps desde o primeiro evento.
+  `frames_lost_source` escolhe `drm_sequence`, `vblank_timestamp_count` ou `none`;
+  NVIDIA com seq=0 tem número por timestamps sem inventar sequência; nested
+  permanece null. Wrap u32 e transição válida→zero cobertos; 38 testes shellkitd
+  verdes. Evidência: `docs/evidence/M4/metrics-frames-lost-20261213.md`.
+  **Alternativa NVIDIA e prova seq-based em Mesa ainda não executadas fisicamente.**
 - **M4 PIPELINE DRM IMPLEMENTADO OFFLINE (2026-12-13):** depth por CRTC limita
   pendente+enfileirado a 2; N+1 renderiza com N pendente e `frame_submitted`
   submete o próximo no flip. `wait_flip`/`pending_flag` removidos; fila cheia
