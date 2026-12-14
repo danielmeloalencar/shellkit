@@ -109,6 +109,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **PLANO M5 CRIADO (2026-12-14):** `docs/M5/PLAN.md` com critérios de saída,
+  arquitetura (shellkit-state → shellkitd → protocol → SDK), restrições
+  (domicile só mecanismo, sem Chromium; OQ-10 para áudio; R1/R9 para novas
+  APIs), 8 passos em commits pequenos e riscos. Nenhum código de serviço
+  escrito nesta etapa.
 - **S5 = GO (2026-12-14):** `crates/shellkit-services` com snapshot imutável e
   `status`/`supported` por serviço, `zbus 6.6.0` do lock vendorizado e 12 APIs
   no ledger (seção S5), exemplo `s5-snapshot` e JSON real com SHA-256
@@ -732,12 +737,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5, tarefa seguinte — ações e hooks de serviço (após o S5 = GO).**
-Criar `docs/M5/PLAN.md` com escopo e critérios; estender `shellkit-protocol`
-com os tipos de snapshot e as RPCs tipadas de cada serviço, expor os hooks do
-catálogo (SPEC 7.2) em `@shellkit/core`/`@shellkit/react` sobre o mesmo
-snapshot do Rust, com `status`, `supported: false` e erro tipado nas ações;
-escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
+**M5 passo 2 — `crates/shellkit-state` (plano em `docs/M5/PLAN.md`).**
+Criar o crate de modelo de domínio puro com as conversões do snapshot do S5
+para os tipos do `shellkit-protocol`, com `None` quando `supported == false` e
+testes sem GPU/D-Bus. Depois seguir os passos 3–8 do plano: ponte de serviços
+no `shellkitd`, RPCs com leituras ricas e ações tipadas, JS/MockDesktop,
+servidor de notificações e host de tray, portais/clipboard, gates e relatório.
+Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
 gates. O estado técnico do M4 está em

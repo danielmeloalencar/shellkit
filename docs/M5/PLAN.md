@@ -1,0 +1,143 @@
+# M5 — Serviços de sistema e integração (plano)
+
+Data: 2026-12-14 (UTC) · Status: EM ANDAMENTO · Marco: M5 (Tamanho G)
+Dependências fechadas: **S5 = GO** (`docs/spikes/S5/REPORT.md`), ADR-0006
+(push primário + long-poll de re-sincronização), ADR-0014 (catálogo SDK-DX v2),
+ADR-0013 (sem novos patches no Servo). M4 foi **pulado** por ADR-0021 sem
+alterar gates; nada aqui reabre o M4.
+
+## Objetivo e critérios de saída (ROADMAP M5 + SPEC 7.2/7.3/7.4 e 8)
+
+Quick settings, notificações e tray funcionando em sessão real, com um app
+Flatpak abrindo diálogo de arquivo. Critérios concretos:
+
+1. Os domínios do catálogo SPEC 7.2 passam a ter fonte real no Rust: snapshot
+   e patches publicados pelo `shellkitd` (Rust é dono do estado; a web recebe
+   snapshot + patches e envia comandos tipados).
+2. Todo hook do catálogo existente (`useNetwork`, `useBluetooth`, `useAudio`,
+   `usePower`, `useBrightness`, `useNightLight`, `useTheme`, `useNotifications`,
+   `useTray`, `useSession`, `useIdle`, `useClipboard`) retorna
+   `status: 'loading' | 'ready' | 'unavailable'` e `supported: false` quando o
+   hardware/serviço falta, sem lançar; ações retornam Promise com erro tipado
+   (`code`, `message`).
+3. Ações de escrita (`connect`, `pair`, `setVolume`, `set`, `launch`) têm teste
+   real em hardware/VM — não só `MockDesktop`. Onde a ação ainda não existe,
+   ela é tipada e rejeita com `unsupported` documentado.
+4. Notificações: o compositor passa a ser dono de
+   `org.freedesktop.Notifications`; tray: host de StatusNotifierItem e
+   DBusMenu. Portais: backend próprio de FileChooser/Settings/captura.
+5. Gates: `fmt-gate.sh`, clippy `-D warnings`, `cargo test --workspace`,
+   `sdk-ci.sh`, `api-check --verify-ledger` 0 falhas, `no-readback.sh`
+   (estático; runtime com o binário de apresentação quando houver),
+   `git diff --check`.
+6. Evidência bruta em `docs/evidence/M5/`, relatório em `docs/M5/REPORT.md`,
+   decisões humanas em ADR/OQ antes de agir.
+
+## Estado atual que se reaproveita
+
+- `crates/shellkit-services` (S5): snapshot imutável de 9 domínios com
+  `status`/`supported`; zbus 6.6.0 já no lock, vendorizado e com 12 assinaturas
+  no `docs/API-LEDGER.md` seção S5. **Somente leitura e granularidade grossa**
+  (ex.: `network` tem `connectivity`/`state`, ainda não tem `wifi.networks`;
+  `audio` tem servidor/versão, ainda não tem `nodes`/`streams`).
+- `crates/shellkit-protocol`: `ShellSnapshot` já tem `Option<...>` para todos os
+  domínios de serviço (`brightness`, `connectivity`, `wifi`, `ethernet`,
+  `bluetooth`, `audio`, `power`, `notifications`, `tray`, `clipboard`, `idle`,
+  `input`, `theme`, `night_light`, `wallpaper`, `shortcuts`); `None` = domínio
+  indisponível. Os tipos (`BrightnessState`, `WifiState`, `AudioState`,
+  `PowerState`, `TrayState`, ...) já existem e são gerados para TS via ts-rs.
+- `packages/core`/`packages/react`: `shellActions(handle)` já centraliza as
+  ações; os hooks do catálogo existem e leem a store por seletor;
+  `MockDesktop` dá paridade em navegador comum. Falta ligar ao snapshot real.
+- `ShellState::register_method` em `crates/shellkit-web/src/shell_protocol.rs`
+  é a tabela de RPC; `shellkitd` já registra `windows.*`/`apps.*`/`shell.*`.
+
+## Arquitetura
+
+```
+crates/shellkit-services/   leituras e escritas de sistema (zbus/sysfs/CLI).
+                            Sem decisão de política; erros tipados.
+crates/shellkit-state/      NOVO: modelo de domínio puro e conversão
+                            services::Snapshot -> protocol::{...State}.
+                            Testável sem GPU nem D-Bus (P1: extração M5).
+crates/shellkitd/           ponte: uma thread/tarefa de serviços publica
+                            snapshot inicial no ShellState e patches
+                            state.set/state.remove quando um domínio muda;
+                            registra RPCs de serviço na mesma tabela.
+                            NUNCA bloqueia o loop principal (AGENTS: serviços
+                            falam com a thread principal por canais).
+crates/shellkit-protocol/   fonte única dos tipos; ts-rs gera protocol.ts.
+packages/core + react       hooks e ações já tipados passam a ler os campos
+                            reais; MockDesktop usa o mesmo formato.
+```
+
+Fluxo (SPEC 4.3/6.1): Rust publica snapshot no `shell.hello`; mudanças viram
+`state.set`/`state.remove` por push coalescido (ADR-0006); long-poll só
+re-sincroniza após gap. A web envia comandos tipados; Rust decide e publica o
+novo estado — a web nunca mantém cópia autoritativa.
+
+## Decisões e restrições
+
+- **Domicile:** reaproveitar decisões de mecanismo de sistema (zbus, sysfs,
+  pactl/pw-cli, SNI/DBusMenu, dono de Notifications). **Diferença preservada:**
+  eles usam Chromium; o shellkit usa Servo e jamais usará Chromium. Nada de
+  motor, `<webview>` ou extensões entra daquela árvore (`referecias/` é
+  somente leitura, R9).
+- **OQ-10 (audio):** `pactl` não existe nesta máquina; `pw-cli` é provisório
+  para leitura. Antes de implementar `useAudio` de escrita, humano decide
+  crate `pipewire` vs protocolo pulse vs CLI. Até lá, ações de áudio são
+  `unsupported` tipado.
+- **R1/R9:** nenhuma API nova entra sem fonte consultada na versão do lock e
+  entrada no ledger com `arquivo:linha`. zbus já está verificado na seção S5;
+  leituras mais ricas (Wi-Fi, nós de áudio, dispositivos Bluetooth, bateria)
+  e qualquer método de escrita exigem novas verificações.
+- **Notificações/tray:** o dono atual do nome é o GNOME nesta máquina. O
+  servidor próprio do shellkit só roda na sessão do shellkit; não disputar o
+  nome com a sessão GNOME em desenvolvimento (registrar limitação).
+- Sem readback de pixels; sem novo patch no Servo (ADR-0013/ADR-0010).
+- Um spike/tarefa por vez, com orçamento R10 (150 chamadas ou 4 h).
+
+## Passos (commits pequenos, R4)
+
+1. [x] Plano + `docs/STATE.md` (este arquivo).
+2. [ ] `crates/shellkit-state`: modelo puro e conversões do snapshot do S5 para
+   os tipos do protocolo; `None` quando `supported == false`. Testes sem
+   GPU/D-Bus. Evidência: `docs/evidence/M5/state-*`.
+3. [ ] `shellkitd`: thread de serviços com snapshot inicial + patches no
+   `ShellState`; prova nested com JSON e `state.set` reais. Evidência:
+   `docs/evidence/M5/bridge-*`.
+4. [ ] RPCs de serviço: leituras ricas (Wi-Fi, nós de áudio, Bluetooth,
+   bateria) e ações de escrita disponíveis; `unsupported` tipado no resto.
+   Cada API nova verificada no ledger antes do código. Evidência:
+   `docs/evidence/M5/rpc-*`.
+5. [ ] JS: ligar hooks e `shellActions` aos novos campos; paridade no
+   `MockDesktop`; testes `node --test` e typecheck positivo/negativo via
+   `sdk-ci.sh`. Evidência: `docs/evidence/M5/sdk-*`.
+6. [ ] Servidor de notificações (dono do nome) e host de tray
+   (StatusNotifierItem + DBusMenu), com decisão sobre o conflito de nome.
+   Evidência real em sessão própria: `docs/evidence/M5/notifications-tray-*`.
+7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
+   arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
+8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
+
+## Riscos e mitigções
+
+- **Granularidade do S5:** o snapshot atual não preenche `WifiState`,
+  `AudioState.nodes`, `BluetoothState.devices` nem `BatteryState.percent`.
+  Mitigação: passo 4 amplia as leituras com R9/R1; até lá os campos ficam
+  `None` (não inventados).
+- **Bloqueio do loop:** D-Bus síncrono na thread principal travaria o
+  compositor. Mitigação: thread/tarefa própria + canal (regra de arquitetura).
+- **Conflito de dono de nome:** GNOME já possui `Notifications` e portais na
+  máquina de desenvolvimento. Mitigação: rodar em sessão própria para prova;
+  nunca matar a sessão do usuário para "testar".
+- **Ações em hardware:** `connect`/`pair`/`set` exigem teste real. Mitigação:
+  prova em VM/hardware com evidência; sem isso, `unsupported` e pendência.
+- **Toolchain/zbus:** versão 6.x removeu a API blocking; usar `zbus::block_on`
+  uma vez e proxies sem cache (já validado no S5).
+
+## Saída
+
+Relatório `docs/M5/REPORT.md` com o que passou e o que ficou pendente, gates
+verdes, evidência bruta e ADRs/OQs para qualquer decisão humana. Marco só é
+marcado `CONCLUÍDO` quando todos os critérios acima estiverem provados.
