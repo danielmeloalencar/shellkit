@@ -14,8 +14,8 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **SUSPENSO POR DECISÃO HUMANA — NÃO GO (ADR-0020)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. OQ-8 (Intel/AMD) e OQ-9 (latência) pendentes; nenhuma nova run NVIDIA nesta fase | 2026-12-14 |
-| M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
+| M4 | Sessão real (DRM, multi-saída) | M | **PULADO POR DECISÃO HUMANA — NÃO GO (ADR-0021)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms; gates inalterados. OQ-8 e OQ-9 ficam como pendências para retomada | 2026-12-14 |
+| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 iniciado: snapshots somente leitura dos serviços) | 2026-12-14 |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
 | M8 | Exemplos e release candidate | M | NÃO INICIADO | |
@@ -147,15 +147,15 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 - Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
   single-output e layout dinâmico fora do escopo desta entrega.
 
-Saída: o desktop de teste roda numa sessão real em hardware ou VM.
-**M4 suspenso por decisão humana (ADR-0020): GO técnico parcial, NO-GO de produto pelo gate de latência.**
+Saída (não atingida): o desktop de teste roda numa sessão real em hardware ou VM.
+**M4 PULADO por decisão humana (ADR-0021): GO técnico parcial, NO-GO de produto pelo gate de latência; gates inalterados e nenhuma alegação de GO. OQ-8/OQ-9 ficam pendentes para retomada.**
 Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
 `docs/evidence/M4/REPORT.md`, `claude/VERIFICATION.md`; decisões pendentes:
 `docs/OPEN-QUESTIONS.md` (OQ-8 e OQ-9).
 
 ### M5 Serviços de sistema e integração
 
-- [ ] S5: snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries
+- [ ] S5 (**EM ANDAMENTO**): snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries
 - [ ] Ações em cada serviço, hooks correspondentes e `supported: false` onde o hardware falta
 - [ ] Notificações (servidor próprio), tray (StatusNotifierItem e DBusMenu), tema, night light
 - [ ] Clipboard e arrastar e soltar entre apps, com gate próprio
@@ -227,6 +227,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0018 | Teardown sem restaurar KMS alheio; master uma vez e VT por libseat | Humano | Falhas de restore/master/openvt no M4 | run `154509` e decisão de não repetir sonda | **ACEITO** (2026-12-13) (`docs/adr/0018-teardown-kms-sem-restore-alheio.md`) |
 | 0019 | Perdas por sequência real ou timestamps com fonte explícita | Humano | `seq=0` na NVIDIA | 7.085 eventos na run `002823`; alternativa por timestamps + prova Mesa | **ACEITO** (2026-12-13) (`docs/adr/0019-metricas-perdas-sem-sequencia-nvidia.md`) |
 | 0020 | Suspensão do M4 sem alterar gates | Humano | Reprovação de commit→present nas runs finais | p95 41,6–45,7 ms contra gate 33,4 ms | **ACEITO** (2026-12-14) (`docs/adr/0020-suspensao-do-m4-sem-mudar-gates.md`) |
+| 0021 | Pulo do M4 e início do M5; gates inalterados | Humano | Retomada do ADR-0020 (2026-12-14) | Decisão de seguir para a próxima fase sem reescrever o gate | **ACEITO** (2026-12-14) (`docs/adr/0021-pulo-do-m4-e-inicio-do-m5.md`) |
 
 ## Registro de riscos
 

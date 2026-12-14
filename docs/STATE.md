@@ -1,26 +1,25 @@
 # STATE
 
-Atualizado: 2026-12-14 (UTC) · Sessão: M4/SUSPENSO POR DECISÃO HUMANA (ADR-0020). Runs finais `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) e OQ-9 (latência) ficam pendentes. **M4 NÃO GO; pare até nova decisão.**
+Atualizado: 2026-12-14 (UTC) · Sessão: M5/S5 EM ANDAMENTO (ADR-0021: M4 pulado por decisão humana, gates inalterados). Runs finais do M4 `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) segue pendente; OQ-9 (latência) foi respondida pelo pulo, sem fechar o gate. **M4 PULADO — NÃO GO; M5 iniciado pelo S5.**
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — SUSPENSA POR DECISÃO HUMANA.
-GO TÉCNICO PARCIAL; NO-GO DE PRODUTO PELO GATE DE LATÊNCIA. NÃO É GO.**
-O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
-GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
-em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
-single-output e layout dinâmico ficam fora desta entrega.
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5: serviços legíveis).**
+Status: spike S5 não iniciado; primeira tarefa = plano do S5 e levantamento de
+fontes/serviços na máquina real, conforme a seção 8 do spec.
 
-As runs `012802`/`012909` confirmaram o encerramento limpo do ADR-0018: master
-uma vez, sem restore de FB alheio, `EINVAL=0`, retorno por libseat e exit 0.
-SuperTuxKart usou dmabuf na run principal; o dono relatou "concluído. Tudo
-ocorreu perfeitamente". Não houve registro de pause/resume manual nem amostras
-de drag offset. `frames_lost` usou `vblank_timestamp_count` com
-`drm_sequence_valid=false`, sem sequência inventada. O gate commit→present
-reprovou: p95 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms do ADR-0017 e
-16,67 ms do alvo estrito. O humano decidiu suspender o M4 sem mudar gates
-(ADR-0020): **PARAR**, não repetir run NVIDIA e retomar em outro momento.
-Pendências: OQ-8 (Intel/AMD para seq-based) e OQ-9 (decisão sobre latência).
+O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
+ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
+commit→present (p95 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms). O modo
+`shellkitd session` usa libseat/udev/libinput e DRM/KMS com GBM/EGL/GLES; uma
+GPU e todos os conectores do startup em extend horizontal, recortando a textura
+do mesmo WebView. As runs `012802`/`012909` provaram teardown limpo (master uma
+vez, `EINVAL=0`, retorno por libseat, exit 0), dmabuf/GPU e aceite visual do
+dono; não houve registro de pause/resume manual nem amostras de drag offset.
+`frames_lost` usou `vblank_timestamp_count` com `drm_sequence_valid=false`,
+sem sequência inventada. Nenhuma nova run NVIDIA será executada nesta fase.
+OQ-9 (latência) ficou respondida pelo pulo, sem fechamento do gate; OQ-8
+(prova seq-based em Intel/AMD) continua pendente para retomada futura.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -106,6 +105,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 PULADO; M5 INICIADO (2026-12-14, ADR-0021):** decisão humana de
+  formalizar o pulo do M4 sem alterar gates e iniciar o M5 pelo S5. ADR criado
+  em `docs/adr/0021-pulo-do-m4-e-inicio-do-m5.md`; `docs/ROADMAP.md` marca
+  M4 = PULADO / M5 = EM ANDAMENTO e registra o ADR; `docs/OPEN-QUESTIONS.md`
+  registra OQ-9 como respondida pelo pulo (gate não fechado) e OQ-8 pendente.
+  Nenhum gate alterado, nenhuma nova run NVIDIA e nenhum código de serviço
+  escrito ainda. Evidência: este commit de documentação.
 - **M4 VALIDAÇÃO FÍSICA FINAL EXECUTADA; M4 SUSPENSO (2026-12-14, ADR-0020):**
   runs `012802`/`012909`, release `29410a42…2fa`, `drm.debug=0x10`, dmesg
   preservado, debug restaurado para 0. Ambas com exit 0, `EINVAL=0`, nenhuma
@@ -689,7 +695,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 SUSPENSO — pendência de produto (ADR-0020, OQ-9):** commit→present p95
+- **M4 PULADO — pendência de produto registrada (ADR-0021; OQ-9 respondida sem fechar o gate):** commit→present p95
   41,69/41,62 ms na run `012802` e 45,66/45,58 ms na `012909`, contra gate
   33,4 ms e alvo 16,67 ms. Input→present e jitter passaram. Humano decidiu parar sem alterar gate nem repetir run.
 - **M4 pendência mecanística (OQ-8):** prova seq-based em Intel/AMD físico;
@@ -709,11 +715,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**NENHUMA NESTA SESSÃO — M4 suspenso por decisão humana (ADR-0020).**
-O agente deve parar. Não executar `./tools/test-m4-final.sh`, não repetir run
-NVIDIA, não iniciar M5, não alterar gates e não criar sonda Smithay. Na retomada,
-o humano deve decidir OQ-9 (latência) e OQ-8 (prova seq-based em Intel/AMD);
-o estado técnico e os artefatos estão em
+**M5/S5, passo 1 — plano e levantamento de fontes (R1/R9).**
+Criar `docs/spikes/S5/PLAN.md` com escopo, critérios de saída e orçamento;
+levantar em `Cargo.lock`/registry a versão e a fonte de `zbus` (e das demais
+crates de serviço) antes de escrever qualquer chamada de API, registrando em
+`docs/API-LEDGER.md`; inspecionar na máquina real quais serviços existem
+(NetworkManager, BlueZ, UPower, logind, PipeWire, backlight, notificações,
+tray) e capturar a saída bruta em `docs/evidence/S5/`. Não executar
+`./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar gates.
+O estado técnico do M4 está em
 `docs/evidence/M4/final-physical-acceptance-20261214.md`.
 
 Critérios já avaliados nas runs `012802`/`012909`:
@@ -731,6 +741,9 @@ permanecem; nenhum gate foi reescrito.
 
 ## Decisões tomadas
 
+- **ADR-0021 ACEITO (2026-12-14, humano):** M4 pulado sem alterar gates; M5
+  iniciado pelo S5. OQ-9 respondida pelo pulo (gate não fechado) e OQ-8
+  pendente para retomada (`docs/adr/0021-pulo-do-m4-e-inicio-do-m5.md`).
 - **ADR-0017 ACEITO (2026-12-11, humano):** gate de commit→present reescopado
   de 1 para **2 intervalos (33,4 ms a 60 Hz)**, com base em 2.390 amostras
   (run `213914`, p95 34,9 ms) e na análise física: φ (fase do commit, do
