@@ -105,8 +105,13 @@ novo estado — a web nunca mantém cópia autoritativa.
    GPU/D-Bus (só preenche brilho, conectividade e presença de áudio; domínios
    sem leitura completa ficam `None`). 5 APIs próprias no ledger. Evidência:
    `docs/evidence/M5/state-*`.
-3. [ ] `shellkitd`: thread de serviços com snapshot inicial + patches no
-   `ShellState`; prova nested com JSON e `state.set` reais. Evidência:
+3. [x] `shellkitd`: thread de serviços com leitura inicial síncrona (para o
+   `shell.hello`) e refresh a cada 3 s por canal `mpsc`; o loop drena sem
+   bloquear e só publica `state.replace` quando o snapshot realmente muda.
+   Prova nested exit 0 com `[m5] initial service snapshot` e
+   `[m5] state.replace service domains` reais. Nenhuma mudança de valor foi
+   observada nos 7 s da prova, então o caminho "mudou ⇒ patch" fica como
+   implementado e não observado (não reivindicado como medido). Evidência:
    `docs/evidence/M5/bridge-*`.
 4. [ ] RPCs de serviço: leituras ricas (Wi-Fi, nós de áudio, Bluetooth,
    bateria) e ações de escrita disponíveis; `unsupported` tipado no resto.

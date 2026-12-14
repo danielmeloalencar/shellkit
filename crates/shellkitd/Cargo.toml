@@ -9,6 +9,8 @@ description = "Binário do shellkit (SPEC 4.2): modos nested (P1) e, no M4, sess
 shellkit-web = { path = "../shellkit-web" }
 shellkit-compositor = { path = "../shellkit-compositor" }
 shellkit-protocol = { path = "../shellkit-protocol" }
+shellkit-services = { path = "../shellkit-services" }
+shellkit-state = { path = "../shellkit-state" }
 # Mesma árvore patchada do shellkit-web (ADR-0004; sem patches novos — ADR-0013).
 servo = { path = "../../third_party/servo/components/servo", default-features = false, features = ["bundled", "harfrust", "js_jit", "aws-lc-rs"] }
 servo-base = { path = "../../third_party/servo/components/shared/base" }

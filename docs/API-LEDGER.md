@@ -618,3 +618,11 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState>` — nós/streams vazios até o passo 4 | 40 | grep -n na fonte do workspace | 2026-12-14 |
 | `shellkit_state::bridge` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot)` — atribui sempre, limpando domínios que ficaram `unsupported` | 51 | grep -n na fonte do workspace | 2026-12-14 |
 | `shellkit_state::empty_snapshot` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn empty_snapshot() -> ShellSnapshot` — domínios de serviço `None`, sem valores fabricados | 63 | grep -n na fonte do workspace | 2026-12-14 |
+
+## M5 passo 3 — ponte de serviços no shellkitd (verificado em 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `Shell::root_snapshot` | shellkit@local | crates/shellkitd/src/main.rs | `fn root_snapshot(&self) -> serde_json::Value` — agora chama `shellkit_state::bridge(&self.services, &mut snapshot)` antes de serializar | 609 | grep -n na fonte do workspace | 2026-12-14 |
+| `Shell::drain_services` | shellkit@local | crates/shellkitd/src/main.rs | `fn drain_services(&mut self)` — drena `mpsc::Receiver`, compara JSON e só marca dirty quando o snapshot mudou | 644 | grep -n na fonte do workspace | 2026-12-14 |
+| leitura de serviços em thread própria | shellkit@local | crates/shellkitd/src/main.rs | `mpsc::channel()` + `std::thread::spawn` com `shellkit_services::collect()` a cada 3 s; leitura inicial síncrona para o `shell.hello` | 3133-3135 | leitura da fonte do workspace + run nested | 2026-12-14 |

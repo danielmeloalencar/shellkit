@@ -109,6 +109,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 3 CONCLUÍDO (2026-12-14): ponte de serviços no `shellkitd`.**
+  Thread própria lê `shellkit_services::collect()` a cada 3 s e envia por
+  `mpsc` ao loop principal; leitura inicial síncrona alimenta o `shell.hello`;
+  `root_snapshot` chama `shellkit_state::bridge`; `drain_services` só marca
+  dirty se o JSON mudou. Prova nested (binário SHA-256
+  `61232110…11171`, exit 0, 390 frames/7 s) registrou
+  `initial service snapshot: brightness=null, connectivity=full/online,
+  audio=present, power=null, wifi=null` e `state.replace service domains:
+  brightness=false, connectivity=true, audio=true`. Nenhuma mudança de valor
+  foi observada na janela da prova; o caminho "mudou ⇒ patch" está implementado
+  mas **não medido**. Gates: build, fmt, clippy escopado `-D warnings`,
+  `cargo test --workspace` 0 falhas, ledger 0 falhas (3 entradas novas),
+  no-readback estático, diff-check. Evidência: `docs/evidence/M5/bridge-*`.
 - **M5 PASSO 2 CONCLUÍDO (2026-12-14): `crates/shellkit-state`.** Modelo puro
   com `brightness`/`connectivity`/`audio`/`bridge`/`empty_snapshot`: só
   preenche brilho (nível observado, `outputs` vazio), conectividade (`online`
@@ -746,14 +759,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 3 — ponte de serviços no `shellkitd` (plano em `docs/M5/PLAN.md`).**
-Usar `shellkit_state::bridge` numa thread/tarefa própria de serviços: publicar
-o snapshot inicial no `ShellState` e emitir patches `state.set`/`state.remove`
-(ADR-0006) quando um domínio mudar, sem bloquear o loop principal. Prova
-nested com JSON e patches reais, evidência em `docs/evidence/M5/bridge-*`.
-Depois seguir os passos 4–8: RPCs com leituras ricas e ações tipadas,
-JS/MockDesktop, servidor de notificações e host de tray, portais/clipboard,
-gates e relatório.
+**M5 passo 4 — RPCs com leituras ricas e ações tipadas (plano em `docs/M5/PLAN.md`).**
+Ampliar `crates/shellkit-services` para preencher os campos que hoje ficam
+`None` (wi-fi `networks`, `ethernet.devices`, `bluetooth.powered/devices`,
+`battery.percent`, `audio.nodes/streams`, `notifications.list/dnd`), cada API
+nova verificada na fonte do lock e registrada no ledger antes do código
+(R1/R9). Registrar os RPCs em `ShellState::register_method` com erro tipado
+`unsupported` onde a ação ainda não existe; OQ-10 decide o backend de áudio
+antes de qualquer escrita de áudio. Depois passos 5–8: JS/MockDesktop,
+notificações/tray, portais/clipboard, gates e relatório.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

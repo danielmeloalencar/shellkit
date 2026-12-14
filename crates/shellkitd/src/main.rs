@@ -44,6 +44,7 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
+use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -589,6 +590,10 @@ struct Shell {
     last_input_ns: Option<u64>,
     last_commit_ns: Option<u64>,
     published_this_frame: Vec<(String, u64)>,
+    /// Serviços de sistema lidos numa thread própria (M5 passo 3): o loop
+    /// principal só drena o canal e publica quando o snapshot muda.
+    services: shellkit_services::Snapshot,
+    service_rx: Receiver<shellkit_services::Snapshot>,
     pending_events: Vec<shellkit_protocol::ShellEvent>,
     state_dirty: bool,
     emergency_visible: bool,
@@ -602,7 +607,7 @@ impl Shell {
     /// SDK-DX v2 §3). Domínios sem backend no P1 ficam `None` ⇒ a web vê
     /// `status: 'unavailable'` / `supported: false` (SPEC 7.3).
     fn root_snapshot(&self) -> serde_json::Value {
-        let snapshot = shellkit_protocol::domain::ShellSnapshot {
+        let mut snapshot = shellkit_protocol::domain::ShellSnapshot {
             windows: self.model.windows_map(),
             apps: self.catalog.snapshot(),
             session: shellkit_protocol::domain::SessionSnapshot {
@@ -628,7 +633,24 @@ impl Shell {
             input: None,
             shortcuts: None,
         };
+        // M5 passo 3: domínios observados pelo S5 entram no contrato. O bridge
+        // é puro (sem D-Bus/GPU) e só preenche o que foi lido de verdade.
+        shellkit_state::bridge(&self.services, &mut snapshot);
         serde_json::to_value(snapshot).expect("snapshot serializável")
+    }
+
+    /// Drena leituras da thread de serviços. Só marca o estado sujo quando o
+    /// snapshot realmente mudou, evitando `state.replace` a cada polling.
+    fn drain_services(&mut self) {
+        while let Ok(snapshot) = self.service_rx.try_recv() {
+            let new = serde_json::to_value(&snapshot).expect("serviços serializáveis");
+            let old = serde_json::to_value(&self.services).expect("serviços serializáveis");
+            if new != old {
+                self.services = snapshot;
+                log!("[m5] services changed: {new}");
+                self.mark_dirty();
+            }
+        }
     }
 
     fn mark_dirty(&mut self) {
@@ -1461,6 +1483,7 @@ impl Shell {
     }
 
     fn push_web_events(&mut self) {
+        self.drain_services();
         if let Some(point) = self.pending_pointer.take() {
             let event = self.shell_state.push_event(
                 "pointer.position",
@@ -1471,6 +1494,14 @@ impl Shell {
         if self.state_dirty {
             self.state_dirty = false;
             let snapshot = self.root_snapshot();
+            log!(
+                "[m5] state.replace service domains: {}",
+                serde_json::json!({
+                    "brightness": snapshot.get("brightness").is_some_and(|v| !v.is_null()),
+                    "connectivity": snapshot.get("connectivity").is_some_and(|v| !v.is_null()),
+                    "audio": snapshot.get("audio").is_some_and(|v| !v.is_null()),
+                })
+            );
             self.shell_state.set_snapshot(snapshot.clone());
             let event = self.shell_state.push_event(
                 "state.replace",
@@ -3097,6 +3128,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             })
             .collect(),
     );
+    // M5 passo 3: leitura inicial síncrona para que o próprio `shell.hello`
+    // já traga os domínios observados; atualizações seguem num thread próprio.
+    let initial_services = shellkit_services::collect();
+    let (service_tx, service_rx) = mpsc::channel();
+    std::thread::spawn(move || loop {
+        if service_tx.send(shellkit_services::collect()).is_err() {
+            break; // canal fechado: o processo está saindo
+        }
+        std::thread::sleep(Duration::from_secs(3));
+    });
     let mut shell = Shell {
         backend,
         winit_evt,
@@ -3131,6 +3172,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         frames_presented: 0,
         last_submit: None,
         published_this_frame: Vec::new(),
+        services: initial_services,
+        service_rx,
         pending_events: Vec::new(),
         state_dirty: true,
         emergency_visible: false,
@@ -3141,7 +3184,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         last_input_ns: None,
         last_commit_ns: None,
     };
-    shell.shell_state.set_snapshot(shell.root_snapshot());
+    let initial_snapshot = shell.root_snapshot();
+    log!(
+        "[m5] initial service snapshot: {}",
+        serde_json::json!({
+            "brightness": initial_snapshot.get("brightness"),
+            "connectivity": initial_snapshot.get("connectivity"),
+            "audio": initial_snapshot.get("audio"),
+            "power": initial_snapshot.get("power"),
+            "wifi": initial_snapshot.get("wifi"),
+        })
+    );
+    shell.shell_state.set_snapshot(initial_snapshot);
 
     // Espera o load da página (pump contínuo — lição S2: nunca dormir sem pump).
     let deadline = Instant::now() + Duration::from_secs(60);
