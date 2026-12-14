@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/drag unificado: shell-ui usa só `useMoveDrag`; stats preservadas e flag `__shellkitMoveControl` corrigida. Handoff/transform/control/resize/minimal verdes com offset 0; sdk-ci exit 0; move-proof e TTY rebuildam os 3 bundles. Restam no-readback runtime, prova seq-based Mesa e validação NVIDIA única. **M4 NÃO GO.**
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/no-readback shellkitd VERDE estático+runtime (controle 2, normal 0, 520 submits/10 s; binário `b4d14d89…367c`). Teardown/pipeline/perdas/drag já implementados e verdes offline. Restam prova seq-based em Mesa, gates finais/clippy/release e UMA validação NVIDIA com `0x10`+dmesg. **M4 NÃO GO.**
 
 ## Tarefa atual
 
@@ -15,9 +15,9 @@ A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
 produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
 alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
 testar pause/resume e retorno ao nosso VT. Teardown, pipeline e contrato de
-perdas e unificação do drag já estão implementados offline; antes dela resta
-no-readback runtime. A prova seq-based em Mesa também é obrigatória (ADR-0019).
-Não chamar TTY intermediária nem criar nova sonda Smithay.
+perdas, unificação do drag e no-readback runtime já estão verdes offline. A
+prova seq-based em Mesa também é obrigatória (ADR-0019). Não chamar TTY
+intermediária nem criar nova sonda Smithay.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -103,6 +103,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 NO-READBACK SHELLKITD ESTÁTICO+RUNTIME VERDE (2026-12-13):** binário
+  normal `b4d14d89…367c`; controle negativo com 2 leituras detectadas e caminho
+  normal com 0 leituras/520 submits em 10 s, `no-readback-runtime-FIM` e status
+  0. Estático passou no mesmo comando. Evidência:
+  `docs/evidence/M4/no-readback-shellkitd-20261213.md` e três logs associados.
 - **M4 DRAG UNIFICADO E BUNDLES REPRODUZÍVEIS (2026-12-13):** shell-ui usa só
   `useMoveDrag`; instrumentação `__shellkitMoveStats` migrou para o hook e a flag
   `__shellkitMoveControl` foi corrigida. move-proof/test-tty rebuildam os três

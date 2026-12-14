@@ -128,7 +128,9 @@ Limitações observadas:
   e as duas precisam ser detectadas; se não forem, o gate falha. Sem
   `NO_READBACK_TRACE_BIN`, o runtime fica **NÃO EXECUTADO**, a saída diz
   explicitamente "somente estático" e o gate não pode ser anunciado como
-  estático + runtime. A exceção estática aceita somente o cfg positivo exato
+  estático + runtime. Em 2026-12-13 foi executado no `shellkitd` atual:
+  controle 2, caminho normal 0, 520 submits/10 s
+  (`docs/evidence/M4/no-readback-shellkitd-20261213.md`). A exceção estática aceita somente o cfg positivo exato
   `#[cfg(feature = "dev-screenshot")]`; controle temporário sob `cfg(not(...))`
   foi rejeitado com exit 1 em
   `docs/evidence/S4b-g3/no-readback-static-negative-run14.log`.
