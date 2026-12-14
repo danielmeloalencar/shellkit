@@ -613,11 +613,23 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 
 | símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
 |---|---|---|---|---|---|---|
-| `shellkit_state::brightness` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn brightness(service: &Service<BrightnessSnapshot>) -> Option<BrightnessState>` — `outputs` vazio, nunca inventado | 19 | grep -n na fonte do workspace | 2026-12-14 |
-| `shellkit_state::connectivity` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn connectivity(service: &Service<NetworkSnapshot>) -> Option<ConnectivityState>` — `online` só em `full`/`limited`, `kind="unknown"` | 30 | grep -n na fonte do workspace | 2026-12-14 |
-| `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState>` — nós/streams vazios até o passo 4 | 40 | grep -n na fonte do workspace | 2026-12-14 |
-| `shellkit_state::bridge` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot)` — atribui sempre, limpando domínios que ficaram `unsupported` | 51 | grep -n na fonte do workspace | 2026-12-14 |
-| `shellkit_state::empty_snapshot` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn empty_snapshot() -> ShellSnapshot` — domínios de serviço `None`, sem valores fabricados | 63 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::brightness` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn brightness(service: &Service<BrightnessSnapshot>) -> Option<BrightnessState>` — `outputs` vazio, nunca inventado | 22 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::connectivity` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn connectivity(service: &Service<NetworkSnapshot>) -> Option<ConnectivityState>` — `online` só em `full`/`limited`, `kind="unknown"` | 33 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState>` — nós/streams vazios até o passo 4 | 43 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::bridge` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot)` — atribui sempre, limpando domínios que ficaram `unsupported` | 113 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::empty_snapshot` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn empty_snapshot() -> ShellSnapshot` — domínios de serviço `None`, sem valores fabricados | 125 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::wifi` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState>` — rede protegida vira `"secured"`, `known`/`saved` vazios até leitura de perfis | 53 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::power` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn power(service: &Service<PowerSnapshot>) -> Option<PowerState>` — bateria desconhecida vira `present=false/percent=None`, nunca 0% | 80 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_services::battery_state_label` | shellkit@local | crates/shellkit-services/src/lib.rs | `pub fn battery_state_label(value: u32) -> &'static str` — estados UPower 0..6, `unknown` como fallback | 335 | grep -n na fonte do workspace | 2026-12-14 |
+
+## M5 passo 4 — RPCs de serviço (verificado em 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `ShellState::snapshot` | shellkit@local | crates/shellkit-web/src/shell_protocol.rs | `pub fn snapshot(&self) -> serde_json::Value` — cópia do snapshot compartilhado para RPCs de leitura | 192 | grep -n na fonte do workspace | 2026-12-14 |
+| `services.snapshot` (RPC) | shellkit@local | crates/shellkitd/src/main.rs | método registrado em `register_rpc`; devolve os 8 domínios de serviço do snapshot compartilhado | 2863 | grep -n + teste `rpc_service_tests` | 2026-12-14 |
+| ações de escrita `unsupported` | shellkit@local | crates/shellkitd/src/main.rs | 20 métodos (`network.*`, `bluetooth.*`, `audio.*`, `power.setProfile`, `brightness.set`, `nightLight.set`, `theme.setScheme`, `notifications.*`, `tray.activate`, `clipboard.copy`) rejeitam com `unsupported` tipado | 2877 | leitura da fonte + teste `acoes_de_escrita_rejeitam_com_unsupported` | 2026-12-14 |
+| `rpc_service_tests` | shellkit@local | crates/shellkitd/src/main.rs | 2 testes: `services.snapshot` devolve domínios; escritas recusam com `unsupported` | 3464 | `cargo test -p shellkitd rpc_service` | 2026-12-14 |
 
 ## M5 passo 3 — ponte de serviços no shellkitd (verificado em 2026-12-14)
 
@@ -626,3 +638,15 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `Shell::root_snapshot` | shellkit@local | crates/shellkitd/src/main.rs | `fn root_snapshot(&self) -> serde_json::Value` — agora chama `shellkit_state::bridge(&self.services, &mut snapshot)` antes de serializar | 609 | grep -n na fonte do workspace | 2026-12-14 |
 | `Shell::drain_services` | shellkit@local | crates/shellkitd/src/main.rs | `fn drain_services(&mut self)` — drena `mpsc::Receiver`, compara JSON e só marca dirty quando o snapshot mudou | 644 | grep -n na fonte do workspace | 2026-12-14 |
 | leitura de serviços em thread própria | shellkit@local | crates/shellkitd/src/main.rs | `mpsc::channel()` + `std::thread::spawn` com `shellkit_services::collect()` a cada 3 s; leitura inicial síncrona para o `shell.hello` | 3133-3135 | leitura da fonte do workspace + run nested | 2026-12-14 |
+
+## M5 passo 4 — leituras ricas (verificado em 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `OwnedObjectPath` | zbus@6.6.0 | vendor/zbus/src/wire/object_path.rs | `pub struct OwnedObjectPath(ObjectPath<'static>)` com `Type`, `Serialize` e `impl Deserialize` (linha 310) — usado para `ao` de `GetDevices`/`AccessPoints` | 242 | grep -n + leitura da fonte vendorizada | 2026-12-14 |
+| `zbus::OwnedObjectPath` (reexport) | zbus@6.6.0 | vendor/zbus/src/lib.rs | reexport na raiz (`pub use ... OwnedObjectPath`); `zbus::zvariant::OwnedObjectPath` é alias deprecado | 74 | grep -n + leitura + aviso de depreciação do rustc | 2026-12-14 |
+| `GetDevices` | NetworkManager@1.52 (barramento do sistema) | docs/evidence/M5/dbus-types-20261214.txt | método na raiz `/org/freedesktop/NetworkManager`, interface `org.freedesktop.NetworkManager`, retorno `ao` | 53 | `busctl --system get-property ... Devices` + domicile `networkmanager-wifi.ts:249` | 2026-12-14 |
+| `AccessPoints` / `ActiveAccessPoint` | NetworkManager@1.52 | docs/evidence/M5/dbus-types-20261214.txt | propriedades `ao`/`o` da interface `org.freedesktop.NetworkManager.Device.Wireless` | 54 | domicile `networkmanager-wifi.ts:528-533` (source via codegraph) | 2026-12-14 |
+| `Ssid` / `Strength` / `Flags` / `WpaFlags` / `RsnFlags` | NetworkManager@1.52 | docs/evidence/M5/dbus-types-20261214.txt | propriedades `ay`/`u`/`u`/`u`/`u` da interface `org.freedesktop.NetworkManager.AccessPoint`; SSID decodificado como UTF-8; protegido se `Flags & 1` ou Wpa/Rsn != 0 | 57 | domicile `networkmanager-wifi.ts:488-489,508-544` (source via codegraph) | 2026-12-14 |
+| `GetDisplayDevice` | UPower@1.90.9 (barramento do sistema) | docs/evidence/M5/dbus-types-20261214.txt | método `o` na raiz `/org/freedesktop/UPower`, interface `org.freedesktop.UPower`; `GetDisplayDevices` não existe nesta versão | 16 | `busctl --system introspect/call` | 2026-12-14 |
+| `Percentage` / `State` / `TimeToEmpty` / `TimeToFull` / `Type` | UPower@1.90.9 | docs/evidence/M5/dbus-types-20261214.txt | propriedades `d`/`u`/`x`/`x`/`u` da interface `org.freedesktop.UPower.Device` no DisplayDevice | 29 | `busctl --system get-property` | 2026-12-14 |

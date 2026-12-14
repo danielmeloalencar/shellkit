@@ -1,0 +1,67 @@
+Consultas R9/R1 para o passo 4 do M5, executadas em 2026-12-14 nesta máquina.
+Cada comando foi executado de verdade; as saídas abaixo são as brutas.
+
+$ timeout 15 busctl --system call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower GetDisplayDevices
+Call failed: Método inexistente “GetDisplayDevices”
+
+$ timeout 15 busctl --system introspect org.freedesktop.UPower /org/freedesktop/UPower | grep -iE 'method|Device'
+.Introspect                         method    -         s            -
+.GetMachineId                       method    -         s            -
+.Ping                               method    -         -            -
+.Get                                method    ss        v            -
+.GetAll                             method    s         a{sv}        -
+.Set                                method    ssv       -            -
+.EnumerateDevices                   method    -         ao           -
+.GetCriticalAction                  method    -         s            -
+.GetDisplayDevice                   method    -         o            -
+.DeviceAdded                        signal    o         -            -
+.DeviceRemoved                      signal    o         -            -
+
+$ timeout 15 upower -e
+/org/freedesktop/UPower/devices/DisplayDevice
+
+$ timeout 15 busctl --system call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices
+ao 0
+
+$ timeout 15 busctl --system call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower GetDisplayDevice
+o "/org/freedesktop/UPower/devices/DisplayDevice"
+
+$ timeout 15 busctl --system get-property org.freedesktop.UPower /org/freedesktop/UPower/devices/DisplayDevice org.freedesktop.UPower.Device Percentage State TimeToEmpty TimeToFull Type
+d 0
+u 0
+x 0
+x 0
+u 0
+
+$ timeout 15 busctl --system get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Devices
+ao 3 "/org/freedesktop/NetworkManager/Devices/1" "/org/freedesktop/NetworkManager/Devices/2" "/org/freedesktop/NetworkManager/Devices/3"
+
+$ for d in 1 2 3; do p="/org/freedesktop/NetworkManager/Devices/$d"; echo "$p"; timeout 10 busctl --system get-property org.freedesktop.NetworkManager "$p" org.freedesktop.NetworkManager.Device DeviceType State; done
+/org/freedesktop/NetworkManager/Devices/1
+u 32
+u 100
+/org/freedesktop/NetworkManager/Devices/2
+u 1
+u 100
+/org/freedesktop/NetworkManager/Devices/3
+u 13
+u 100
+
+Decisões do domicile reaproveitadas (somente leitura de fonte, não motor):
+- `referecias/domicile/platform/system/network/src/networkmanager-wifi.ts:39` —
+  `WIFI_DEVICE = 2` (`NM_DEVICE_TYPE_WIFI`).
+- `networkmanager-wifi.ts:249` — `GetDevices` na raiz devolve `ao`.
+- `networkmanager-wifi.ts:528-533` — interface
+  `org.freedesktop.NetworkManager.Device.Wireless` com propriedades
+  `AccessPoints`, `ActiveAccessPoint` e `Bitrate`.
+- `networkmanager-wifi.ts:537-544` — interface
+  `org.freedesktop.NetworkManager.AccessPoint` com `Ssid` (`ay`),
+  `Strength` (`u`), `Flags`, `WpaFlags`, `RsnFlags`.
+- `networkmanager-wifi.ts:508-511` — SSID é decodificado de bytes UTF-8.
+- `networkmanager-wifi.ts:488-489` — rede protegida se `Flags & 1` ou
+  `WpaFlags != 0` ou `RsnFlags != 0`.
+
+Fonte zbus 6.6.0 vendorizada:
+- `vendor/zbus/src/wire/object_path.rs:242` — `pub struct OwnedObjectPath`.
+- `vendor/zbus/src/wire/object_path.rs:310` — `impl Deserialize for OwnedObjectPath`.
+- `vendor/zbus/src/lib.rs:89` — `pub mod zvariant` (reexport).

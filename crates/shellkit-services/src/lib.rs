@@ -10,7 +10,18 @@ use std::process::Command;
 
 use serde::Serialize;
 use zbus::proxy::{Builder, CacheProperties};
-use zbus::{Connection, Proxy};
+use zbus::{Connection, OwnedObjectPath, Proxy};
+
+const NM: &str = "org.freedesktop.NetworkManager";
+const NM_ROOT: &str = "/org/freedesktop/NetworkManager";
+const NM_DEVICE: &str = "org.freedesktop.NetworkManager.Device";
+const NM_WIRELESS: &str = "org.freedesktop.NetworkManager.Device.Wireless";
+const NM_AP: &str = "org.freedesktop.NetworkManager.AccessPoint";
+/// `NM_DEVICE_TYPE_WIFI` (domicile `networkmanager-wifi.ts:39`).
+const NM_DEVICE_TYPE_WIFI: u32 = 2;
+const UPOWER: &str = "org.freedesktop.UPower";
+const UPOWER_ROOT: &str = "/org/freedesktop/UPower";
+const UPOWER_DEVICE: &str = "org.freedesktop.UPower.Device";
 
 /// `status` from SPEC 7.3: absent hardware is never an error to the caller.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -57,12 +68,32 @@ fn failed<T>(what: &str, error: impl std::fmt::Display) -> Service<T> {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct WifiNetworkReading {
+    pub ssid: String,
+    /// 0 through 100, straight from `Strength`.
+    pub signal: u8,
+    pub secured: bool,
+    pub active: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WifiReading {
+    /// False when NetworkManager has no Wi-Fi device (`DeviceType == 2`).
+    pub present: bool,
+    pub enabled: bool,
+    pub networks: Vec<WifiNetworkReading>,
+    pub active: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct NetworkSnapshot {
     /// NM connectivity state: unknown, none, portal, limited, full.
     pub connectivity: &'static str,
     pub state: u32,
     pub networking_enabled: bool,
     pub wireless_enabled: bool,
+    /// None when the device/access-point objects could not be read.
+    pub wifi: Option<WifiReading>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -72,11 +103,26 @@ pub struct BluetoothSnapshot {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct BatteryReading {
+    /// UPower `Type`/`State` 0 mean unknown (no battery on this machine).
+    pub present: bool,
+    pub percent: Option<f64>,
+    pub state: &'static str,
+    pub time_to_empty_min: Option<u32>,
+    pub time_to_full_min: Option<u32>,
+    pub ac_online: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct PowerSnapshot {
     pub on_battery: bool,
     pub lid_is_closed: bool,
     pub upower_version: String,
     pub active_profile: Option<String>,
+    /// None when the UPower display device could not be read.
+    pub battery: Option<BatteryReading>,
+    /// Profiles list is not read yet; a profile id is, via `ActiveProfile`.
+    pub profiles: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -181,9 +227,9 @@ async fn read_network(conn: &Result<Connection, zbus::Error>) -> Service<Network
     };
     let proxy = match uncached(
         conn,
-        "org.freedesktop.NetworkManager",
-        "/org/freedesktop/NetworkManager",
-        "org.freedesktop.NetworkManager",
+        NM,
+        NM_ROOT,
+        NM,
     )
     .await
     {
@@ -193,11 +239,13 @@ async fn read_network(conn: &Result<Connection, zbus::Error>) -> Service<Network
     let (connectivity, state, networking, wireless) = read_network_properties(&proxy).await;
     match (connectivity, state, networking, wireless) {
         (Ok(connectivity), Ok(state), Ok(networking), Ok(wireless)) => {
+            let wifi = read_wifi(conn, &proxy, wireless).await;
             Service::ready(NetworkSnapshot {
                 connectivity: connectivity_label(connectivity),
                 state,
                 networking_enabled: networking,
                 wireless_enabled: wireless,
+                wifi,
             })
         }
         (Err(error), ..) => failed("Connectivity", error),
@@ -222,6 +270,103 @@ async fn read_network_properties(
         proxy.get_property("NetworkingEnabled").await,
         proxy.get_property("WirelessEnabled").await,
     )
+}
+
+/// Wi-Fi device and access points, following domicile's NetworkManager
+/// reading (`networkmanager-wifi.ts:243-347`). No scan or write is issued.
+async fn read_wifi(
+    conn: &Connection,
+    root: &Proxy<'_>,
+    enabled: bool,
+) -> Option<WifiReading> {
+    let devices: Vec<OwnedObjectPath> = root.call("GetDevices", &()).await.ok()?;
+    let mut wifi_device: Option<OwnedObjectPath> = None;
+    for path in devices {
+        let device = uncached(conn, NM, path.as_str(), NM_DEVICE).await.ok()?;
+        let device_type: u32 = device.get_property("DeviceType").await.ok()?;
+        if device_type == NM_DEVICE_TYPE_WIFI {
+            wifi_device = Some(path);
+            break;
+        }
+    }
+    let Some(device) = wifi_device else {
+        return Some(WifiReading {
+            present: false,
+            enabled,
+            networks: Vec::new(),
+            active: None,
+        });
+    };
+    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS).await.ok()?;
+    let points: Vec<OwnedObjectPath> = wireless.get_property("AccessPoints").await.ok()?;
+    let active_ap: OwnedObjectPath = wireless.get_property("ActiveAccessPoint").await.ok()?;
+    let mut networks = Vec::new();
+    for point in points {
+        let proxy = uncached(conn, NM, point.as_str(), NM_AP).await.ok()?;
+        let ssid: Vec<u8> = proxy.get_property("Ssid").await.ok()?;
+        let strength: u32 = proxy.get_property("Strength").await.ok()?;
+        let flags: u32 = proxy.get_property("Flags").await.ok()?;
+        let wpa: u32 = proxy.get_property("WpaFlags").await.ok()?;
+        let rsn: u32 = proxy.get_property("RsnFlags").await.ok()?;
+        let name = String::from_utf8_lossy(&ssid).into_owned();
+        if name.is_empty() {
+            continue; // hidden network: no honest name to publish
+        }
+        networks.push(WifiNetworkReading {
+            active: point == active_ap,
+            ssid: name,
+            signal: strength.min(100) as u8,
+            secured: (flags & 1) != 0 || wpa != 0 || rsn != 0,
+        });
+    }
+    let active = networks
+        .iter()
+        .find(|network| network.active)
+        .map(|network| network.ssid.clone());
+    Some(WifiReading {
+        present: true,
+        enabled,
+        networks,
+        active,
+    })
+}
+
+/// UPower device state (`org.freedesktop.UPower.Device.State`).
+pub fn battery_state_label(value: u32) -> &'static str {
+    match value {
+        0 => "unknown",
+        1 => "charging",
+        2 => "discharging",
+        3 => "empty",
+        4 => "full",
+        5 => "pending-charge",
+        6 => "pending-discharge",
+        _ => "unknown",
+    }
+}
+
+/// UPower display device; `GetDisplayDevices` does not exist in 1.90.9.
+async fn read_battery(conn: &Connection, on_battery: bool) -> Option<BatteryReading> {
+    let root = uncached(conn, UPOWER, UPOWER_ROOT, UPOWER).await.ok()?;
+    let display: OwnedObjectPath = root.call("GetDisplayDevice", &()).await.ok()?;
+    let device = uncached(conn, UPOWER, display.as_str(), UPOWER_DEVICE)
+        .await
+        .ok()?;
+    let kind: u32 = device.get_property("Type").await.ok()?;
+    let state: u32 = device.get_property("State").await.ok()?;
+    let percent: f64 = device.get_property("Percentage").await.ok()?;
+    let to_empty: i64 = device.get_property("TimeToEmpty").await.ok()?;
+    let to_full: i64 = device.get_property("TimeToFull").await.ok()?;
+    // Type/State 0 mean "unknown" — no battery, not a 0% battery.
+    let present = kind != 0 && state != 0;
+    Some(BatteryReading {
+        present,
+        percent: present.then_some(percent),
+        state: battery_state_label(state),
+        time_to_empty_min: (to_empty > 0).then_some(to_empty as u32),
+        time_to_full_min: (to_full > 0).then_some(to_full as u32),
+        ac_online: !on_battery,
+    })
 }
 
 async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<BluetoothSnapshot> {
@@ -282,6 +427,8 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
         lid_is_closed,
         upower_version: version,
         active_profile,
+        battery: read_battery(conn, on_battery).await,
+        profiles: Vec::new(),
     })
 }
 

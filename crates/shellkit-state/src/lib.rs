@@ -10,9 +10,12 @@
 use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
-    AppsState, AudioState, BrightnessState, ConnectivityState, SessionSnapshot, ShellSnapshot,
+    AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, PowerState,
+    SessionSnapshot, ShellSnapshot, WifiNetwork, WifiState,
 };
-use shellkit_services::{AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, Service};
+use shellkit_services::{
+    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, PowerSnapshot, Service,
+};
 
 /// Brightness: the S5 reading has a level, but no per-output mapping.
 /// `outputs` stays empty rather than inventing an output name.
@@ -45,18 +48,77 @@ pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState> {
     })
 }
 
+/// Wi-Fi: built only from access points actually read by the service layer.
+/// `known`/`saved` stay empty until saved profiles are read (step 4 follow-up).
+pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState> {
+    let reading = service.data.as_ref()?.wifi.as_ref()?;
+    Some(WifiState {
+        present: reading.present,
+        enabled: reading.enabled,
+        networks: reading
+            .networks
+            .iter()
+            .map(|network| WifiNetwork {
+                ssid: network.ssid.clone(),
+                signal: network.signal,
+                security: if network.secured {
+                    "secured".to_owned()
+                } else {
+                    "open".to_owned()
+                },
+                known: false,
+                active: network.active,
+            })
+            .collect(),
+        active: reading.active.clone(),
+        saved: Vec::new(),
+    })
+}
+
+/// Power: the display device gives battery fields; when it is unknown the
+/// battery is marked absent instead of reporting a fabricated 0% charge.
+pub fn power(service: &Service<PowerSnapshot>) -> Option<PowerState> {
+    let data = service.data.as_ref()?;
+    let battery = match data.battery.as_ref() {
+        Some(reading) => BatteryState {
+            present: reading.present,
+            percent: reading.percent,
+            state: Some(reading.state.to_owned()),
+            time_to_empty_min: reading.time_to_empty_min,
+            time_to_full_min: reading.time_to_full_min,
+            ac_online: reading.ac_online,
+        },
+        None => BatteryState {
+            present: false,
+            percent: None,
+            state: None,
+            time_to_empty_min: None,
+            time_to_full_min: None,
+            ac_online: !data.on_battery,
+        },
+    };
+    Some(PowerState {
+        battery,
+        profile: data
+            .active_profile
+            .clone()
+            .unwrap_or_else(|| "unknown".to_owned()),
+        profiles: data.profiles.clone(),
+    })
+}
+
 /// Copy the observed domains into the protocol snapshot. Every bridged field
 /// is assigned unconditionally: a domain that became unsupported is cleared,
 /// not left stale from an earlier snapshot.
 pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) {
     base.brightness = brightness(&services.brightness);
     base.connectivity = connectivity(&services.network);
+    base.wifi = wifi(&services.network);
+    base.power = power(&services.power);
     base.audio = audio(&services.audio);
-    // Deliberately not bridged from the coarse S5 reading: `wifi` (no
-    // networks), `ethernet` (no devices), `bluetooth` (no `powered`), `power`
-    // (no battery percentage/presence), `notifications` (no list or DND),
-    // `tray` (unavailable), `theme`, `night_light`, `idle`, `clipboard`,
-    // `input`, `shortcuts`. Step 4 adds readings before bridging them.
+    // Still not bridged: `ethernet` (no devices), `bluetooth` (no `powered`),
+    // `notifications` (no list or DND), `tray` (unavailable), `theme`,
+    // `night_light`, `idle`, `clipboard`, `input`, `shortcuts`.
 }
 
 /// A minimal, honest empty contract for tests and the initial handshake.
@@ -98,7 +160,10 @@ pub fn empty_snapshot() -> ShellSnapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shellkit_services::{BluetoothSnapshot, PowerSnapshot, ServiceStatus};
+    use shellkit_services::{
+        BatteryReading, BluetoothSnapshot, PowerSnapshot, ServiceStatus, WifiNetworkReading,
+        WifiReading,
+    };
 
     fn services() -> shellkit_services::Snapshot {
         shellkit_services::Snapshot {
@@ -110,6 +175,17 @@ mod tests {
                     state: 70,
                     networking_enabled: true,
                     wireless_enabled: true,
+                    wifi: Some(WifiReading {
+                        present: true,
+                        enabled: true,
+                        networks: vec![WifiNetworkReading {
+                            ssid: "shellkit-test".to_owned(),
+                            signal: 72,
+                            secured: true,
+                            active: true,
+                        }],
+                        active: Some("shellkit-test".to_owned()),
+                    }),
                 }),
                 reason: None,
             },
@@ -127,6 +203,15 @@ mod tests {
                     lid_is_closed: false,
                     upower_version: "1.90.9".to_owned(),
                     active_profile: Some("performance".to_owned()),
+                    battery: Some(BatteryReading {
+                        present: true,
+                        percent: Some(0.62),
+                        state: "discharging",
+                        time_to_empty_min: Some(120),
+                        time_to_full_min: None,
+                        ac_online: false,
+                    }),
+                    profiles: Vec::new(),
                 }),
                 reason: None,
             },
@@ -191,11 +276,16 @@ mod tests {
         assert!(audio.present);
         assert!(audio.nodes.is_empty());
         assert!(audio.streams.is_empty());
-        // Coarse readings must not become protocol states with guessed values.
-        assert!(snapshot.wifi.is_none());
+        let wifi = snapshot.wifi.expect("wi-fi bridged");
+        assert!(wifi.present);
+        assert_eq!(wifi.networks[0].ssid, "shellkit-test");
+        assert_eq!(wifi.networks[0].security, "secured");
+        let power = snapshot.power.expect("power bridged");
+        assert_eq!(power.profile, "performance");
+        assert_eq!(power.battery.percent, Some(0.62));
+        // Domains whose readings are still incomplete stay absent.
         assert!(snapshot.ethernet.is_none());
         assert!(snapshot.bluetooth.is_none());
-        assert!(snapshot.power.is_none());
         assert!(snapshot.notifications.is_none());
         assert!(snapshot.tray.is_none());
     }
@@ -217,6 +307,16 @@ mod tests {
         };
         bridge(&services, &mut snapshot);
         assert!(snapshot.brightness.is_none());
+    }
+
+    #[test]
+    fn unknown_battery_is_not_a_zero_percent_battery() {
+        let mut services = services();
+        services.power.data.as_mut().unwrap().battery = None;
+        let state = power(&services.power).expect("power bridged");
+        assert!(!state.battery.present);
+        assert_eq!(state.battery.percent, None);
+        assert!(state.battery.ac_online); // from OnBattery=false, still known
     }
 
     #[test]

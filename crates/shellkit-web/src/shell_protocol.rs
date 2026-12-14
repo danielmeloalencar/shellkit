@@ -188,6 +188,11 @@ impl ShellState {
         *self.snapshot.lock().unwrap() = snapshot;
     }
 
+    /// Cópia do snapshot compartilhado (leituras e RPCs de serviço, M5).
+    pub fn snapshot(&self) -> serde_json::Value {
+        self.snapshot.lock().unwrap().clone()
+    }
+
     /// Despacha um método RPC já com o token validado pelo chamador.
     pub fn dispatch(&self, name: &str, params: serde_json::Value) -> RpcResult {
         let f = self.rpc_methods.lock().unwrap().get(name).cloned();

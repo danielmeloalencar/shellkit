@@ -1499,6 +1499,8 @@ impl Shell {
                 serde_json::json!({
                     "brightness": snapshot.get("brightness").is_some_and(|v| !v.is_null()),
                     "connectivity": snapshot.get("connectivity").is_some_and(|v| !v.is_null()),
+                    "wifi": snapshot.get("wifi").is_some_and(|v| !v.is_null()),
+                    "power": snapshot.get("power").is_some_and(|v| !v.is_null()),
                     "audio": snapshot.get("audio").is_some_and(|v| !v.is_null()),
                 })
             );
@@ -2854,6 +2856,57 @@ fn register_rpc(
             }),
         );
     }
+    // M5 passo 4: leitura dos serviços já publicados e ações de escrita ainda
+    // não implementadas. O snapshot vem da própria ponte (Rust é o dono);
+    // cada escrita rejeita com `unsupported` até os passos seguintes.
+    shell_state.register_method(
+        "services.snapshot",
+        Arc::new(move |state, _params| {
+            let snapshot = state.snapshot();
+            Ok(serde_json::json!({
+                "brightness": snapshot.get("brightness"),
+                "connectivity": snapshot.get("connectivity"),
+                "wifi": snapshot.get("wifi"),
+                "bluetooth": snapshot.get("bluetooth"),
+                "audio": snapshot.get("audio"),
+                "power": snapshot.get("power"),
+                "notifications": snapshot.get("notifications"),
+                "tray": snapshot.get("tray"),
+            }))
+        }),
+    );
+    for method in [
+        "network.connect",
+        "network.disconnect",
+        "network.scan",
+        "network.setWifiEnabled",
+        "bluetooth.power",
+        "bluetooth.scan",
+        "bluetooth.pair",
+        "bluetooth.connect",
+        "bluetooth.forget",
+        "audio.setVolume",
+        "audio.mute",
+        "audio.setDefault",
+        "power.setProfile",
+        "brightness.set",
+        "nightLight.set",
+        "theme.setScheme",
+        "notifications.dismiss",
+        "notifications.setDnd",
+        "tray.activate",
+        "clipboard.copy",
+    ] {
+        shell_state.register_method(
+            method,
+            Arc::new(move |_state, _params| {
+                Err(RpcErr::new(
+                    "unsupported",
+                    "escrita de serviço não implementada no M5 passo 4 (OQ-10 e passos seguintes)",
+                ))
+            }),
+        );
+    }
     {
         let commands = commands.clone();
         shell_state.register_method(
@@ -3404,5 +3457,55 @@ mod cli_tests {
         assert!(parse_args(&args(&["--desktop"])).is_err());
         assert!(parse_args(&args(&["unknown"])).is_err());
         assert!(parse_args(&args(&["--desktop", env!("CARGO_MANIFEST_DIR")])).is_err());
+    }
+}
+
+#[cfg(test)]
+mod rpc_service_tests {
+    use super::{register_rpc, AppCatalog, WebCommand};
+    use shellkit_web::shell_protocol::ShellState;
+    use std::sync::{Arc, Mutex};
+
+    fn state_with_services() -> Arc<ShellState> {
+        let state = ShellState::new("/tmp", "x");
+        let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
+        let catalog = Arc::new(AppCatalog::discover());
+        register_rpc(&state, &commands, &catalog, "shellkit-test");
+        state.set_snapshot(serde_json::json!({
+            "audio": { "present": true, "nodes": [], "streams": [] },
+            "brightness": null,
+        }));
+        state
+    }
+
+    #[test]
+    fn services_snapshot_devolve_os_dominios_publicados() {
+        let state = state_with_services();
+        let result = state
+            .dispatch("services.snapshot", serde_json::json!({}))
+            .expect("rpc ok");
+        assert_eq!(
+            result["audio"],
+            serde_json::json!({ "present": true, "nodes": [], "streams": [] })
+        );
+        assert_eq!(result["brightness"], serde_json::json!(null));
+        assert_eq!(result["power"], serde_json::json!(null));
+    }
+
+    #[test]
+    fn acoes_de_escrita_rejeitam_com_unsupported() {
+        let state = state_with_services();
+        for method in [
+            "brightness.set",
+            "audio.setVolume",
+            "network.connect",
+            "bluetooth.pair",
+            "notifications.setDnd",
+        ] {
+            let error = state
+                .dispatch(method, serde_json::json!({}))
+                .expect_err("ação de escrita deve recusar");
+            assert_eq!(error.error.code, "unsupported");
+        }
     }
 }

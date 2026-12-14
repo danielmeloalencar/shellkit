@@ -113,10 +113,19 @@ novo estado — a web nunca mantém cópia autoritativa.
    observada nos 7 s da prova, então o caminho "mudou ⇒ patch" fica como
    implementado e não observado (não reivindicado como medido). Evidência:
    `docs/evidence/M5/bridge-*`.
-4. [ ] RPCs de serviço: leituras ricas (Wi-Fi, nós de áudio, Bluetooth,
-   bateria) e ações de escrita disponíveis; `unsupported` tipado no resto.
+4. [x] RPCs de serviço e leituras ricas — **parcial por decisão de escopo**:
+   Wi-Fi (`GetDevices` + `Device.Wireless`/`AccessPoint`, SSID UTF-8,
+   `secured` por Flags/Wpa/Rsn), bateria via `GetDisplayDevice` do UPower
+   (`Type`/`State` 0 ⇒ `present=false`, nunca 0% inventado), RPC
+   `services.snapshot` (leitura dos 8 domínios) e 20 ações de escrita
+   rejeitando com `unsupported` tipado (testes em `rpc_service_tests`).
+   **Fora deste passo, por decisão registrada:** nós/streams de áudio e
+   escrita de áudio (OQ-10), lista de notificações (passo 6), perfis salvos
+   de Wi-Fi (acompanha `network.connect`), Ethernet (sem leitura ainda) e
+   Bluetooth `powered` (passo do host de tray/BlueZ ObjectManager).
    Cada API nova verificada no ledger antes do código. Evidência:
-   `docs/evidence/M5/rpc-*`.
+   `docs/evidence/M5/rpc-*`, `rich-snapshot-20261214.json`,
+   `bridge-rich-nested-20261214.log`, `dbus-types-20261214.txt`.
 5. [ ] JS: ligar hooks e `shellActions` aos novos campos; paridade no
    `MockDesktop`; testes `node --test` e typecheck positivo/negativo via
    `sdk-ci.sh`. Evidência: `docs/evidence/M5/sdk-*`.

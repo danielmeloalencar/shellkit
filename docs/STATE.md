@@ -109,6 +109,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 4 PARCIAL CONCLUÍDO (2026-12-14): leituras ricas + RPCs.**
+  `shellkit-services` lê Wi-Fi (`GetDevices` + `Device.Wireless` +
+  `AccessPoint`; SSID UTF-8, `secured` por `Flags & 1`/Wpa/Rsn — decisões
+  domicile) e bateria (`GetDisplayDevice`; `Type`/`State` 0 ⇒ `present=false`
+  em vez de 0% inventado). `shellkit-state::wifi`/`::power` preenchem
+  `WifiState`/`PowerState` (bateria desconhecida ⇒ ausente; `known`/`saved`
+  vazios). RPC `services.snapshot` devolve os 8 domínios e 20 ações de escrita
+  rejeitam `unsupported` tipado (2 testes novos em `rpc_service_tests`).
+  Prova nested com `wifi`/`power` no `state.replace`; JSON rico real em
+  `docs/evidence/M5/rich-snapshot-20261214.json`. **Fora do passo, por
+  decisão:** áudio (OQ-10), notificações (passo 6), perfis salvos Wi-Fi,
+  Ethernet, Bluetooth `powered`. Gates: fmt, clippy, `cargo test --workspace`
+  0 falhas, ledger **362 ok/0 falhas**, no-readback estático, diff-check.
+  Evidência: `docs/evidence/M5/rpc-*`, `dbus-types-20261214.txt`.
 - **M5 PASSO 3 CONCLUÍDO (2026-12-14): ponte de serviços no `shellkitd`.**
   Thread própria lê `shellkit_services::collect()` a cada 3 s e envia por
   `mpsc` ao loop principal; leitura inicial síncrona alimenta o `shell.hello`;
@@ -759,15 +773,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 4 — RPCs com leituras ricas e ações tipadas (plano em `docs/M5/PLAN.md`).**
-Ampliar `crates/shellkit-services` para preencher os campos que hoje ficam
-`None` (wi-fi `networks`, `ethernet.devices`, `bluetooth.powered/devices`,
-`battery.percent`, `audio.nodes/streams`, `notifications.list/dnd`), cada API
-nova verificada na fonte do lock e registrada no ledger antes do código
-(R1/R9). Registrar os RPCs em `ShellState::register_method` com erro tipado
-`unsupported` onde a ação ainda não existe; OQ-10 decide o backend de áudio
-antes de qualquer escrita de áudio. Depois passos 5–8: JS/MockDesktop,
-notificações/tray, portais/clipboard, gates e relatório.
+**M5 passo 5 — JS/MockDesktop sobre o snapshot de serviços (plano em `docs/M5/PLAN.md`).**
+Ligar os hooks existentes (`useNetwork`, `usePower`, `useBrightness`,
+`useAudio`, `useNotifications`, `useTray`) aos campos reais do snapshot; as
+ações já tipadas recebem `unsupported` do Rust e mapeiam para erro tipado no
+SDK. Atualizar o `MockDesktop` com o mesmo formato (paridade) e rodar
+`sdk-ci.sh` com typecheck positivo/negativo. Antes de qualquer escrita de
+áudio, OQ-10 precisa de decisão humana. Depois passos 6–8: notificações/tray,
+portais/clipboard, gates e relatório.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
