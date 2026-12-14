@@ -1502,6 +1502,8 @@ impl Shell {
                     "wifi": snapshot.get("wifi").is_some_and(|v| !v.is_null()),
                     "power": snapshot.get("power").is_some_and(|v| !v.is_null()),
                     "audio": snapshot.get("audio").is_some_and(|v| !v.is_null()),
+                    "notifications": snapshot.get("notifications").is_some_and(|v| !v.is_null()),
+                    "tray": snapshot.get("tray").is_some_and(|v| !v.is_null()),
                 })
             );
             self.shell_state.set_snapshot(snapshot.clone());
@@ -3199,6 +3201,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 None
             }
         };
+        let tray = match shellkit_services::start_tray_service() {
+            Ok(service) => {
+                log!("[m5] tray watcher: owned={}", service.owned);
+                Some(service)
+            }
+            Err(error) => {
+                log!("[m5] tray watcher indisponível: {error}");
+                None
+            }
+        };
         loop {
             let mut snapshot = shellkit_services::collect();
             if let Some(service) = &notifications {
@@ -3206,6 +3218,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     data.owned_by_shellkit = service.owned;
                     data.list = service.server.active();
                     data.dnd = service.server.dnd();
+                }
+            }
+            if let Some(service) = &tray {
+                if let Some(data) = snapshot.tray.data.as_mut() {
+                    data.owned_by_shellkit = service.owned;
+                    data.items = service.read_items();
+                } else {
+                    log!(
+                        "[m5] tray merge: serviço sem leitura (status={:?})",
+                        snapshot.tray.status
+                    );
                 }
             }
             if service_tx.send(snapshot).is_err() {

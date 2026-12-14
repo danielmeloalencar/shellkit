@@ -1,0 +1,339 @@
+//! Host de tray: `org.kde.StatusNotifierWatcher` + leitura dos itens.
+//!
+//! Mecanismo do domicile (`docs/architecture/SYSTEM-TRAY.md`), sem nada de
+//! engine: o compositor hospeda o watcher, lê os itens e a web desenha os
+//! ícones/menus. Esta primeira versão usa **varredura por ciclo** (provisão
+//! reversível, R6) em vez de `MatchRule`/`NameOwnerChanged`: um item que some
+//! é removido na próxima leitura. Menus (`com.canonical.dbusmenu`) ficam para
+//! o passo seguinte; `TrayItem.menu` sai vazio enquanto não lidos.
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
+
+use serde::{Deserialize, Serialize};
+use zbus::message::Header;
+use zbus::object_server::SignalEmitter;
+use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Proxy};
+
+pub const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
+pub const WATCHER_PATH: &str = "/StatusNotifierWatcher";
+pub const ITEM_INTERFACE: &str = "org.kde.StatusNotifierItem";
+pub const ITEM_PATH: &str = "/StatusNotifierItem";
+
+/// Um item publicável. `menu` são as entradas do DBusMenu; vazio até a
+/// leitura de menus existir (o caminho do menu fica em `menu_path`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TrayItemRecord {
+    pub id: String,
+    pub title: String,
+    /// `Active`/`Passive`/`NeedsAttention` do item.
+    pub status: String,
+    pub icon: Option<String>,
+    /// Caminho do DBusMenu no barramento do item, quando existe.
+    pub menu_path: Option<String>,
+    pub item_is_menu: bool,
+}
+
+/// Registro de itens. `Arc` compartilha entre o ObjectServer e o shellkitd.
+#[derive(Clone, Debug, Default)]
+pub struct TrayWatcher {
+    items: Arc<Mutex<HashMap<String, String>>>,
+}
+
+/// Endereço de um item a partir de `RegisterStatusNotifierItem(service)` e do
+/// remetente da chamada (domicile `host/src/tray.rs:90`).
+fn address(service: &str, sender: &str) -> (String, String) {
+    match service.find('/') {
+        // Caminho de objeto na conexão do remetente (libappindicator).
+        Some(0) => (sender.to_owned(), service.to_owned()),
+        // `nome/caminho`.
+        Some(at) => (service[..at].to_owned(), service[at..].to_owned()),
+        // A spec e o KDE passam só o nome de barramento.
+        None => (service.to_owned(), ITEM_PATH.to_owned()),
+    }
+}
+
+impl TrayWatcher {
+    /// Pares (barramento, caminho) registrados, em ordem estável.
+    pub fn registered(&self) -> Vec<(String, String)> {
+        let items = self.items.lock().expect("itens do tray").clone();
+        let mut list: Vec<(String, String)> = items.into_iter().collect();
+        list.sort();
+        list
+    }
+
+    /// Lê cada item e devolve os publicáveis. Itens `Passive` são ignorados
+    /// (decisão domicile) e item ilegível é removido — sumiu ou está morto.
+    pub fn read_items(&self, connection: &Connection) -> Vec<TrayItemRecord> {
+        let mut records = Vec::new();
+        for (bus, path) in self.registered() {
+            let properties = match get_all(connection, &bus, &path) {
+                Ok(properties) => properties,
+                Err(_) => {
+                    self.items
+                        .lock()
+                        .expect("itens do tray")
+                        .remove(&bus);
+                    continue;
+                }
+            };
+            let status = text(&properties, "Status").unwrap_or_default();
+            if status == "Passive" {
+                continue;
+            }
+            records.push(TrayItemRecord {
+                id: text(&properties, "Id").unwrap_or_else(|| bus.clone()),
+                title: text(&properties, "Title").unwrap_or_default(),
+                status,
+                icon: text(&properties, "IconName").filter(|icon| !icon.is_empty()),
+                menu_path: menu_path(&properties),
+                item_is_menu: boolean(&properties, "ItemIsMenu"),
+            });
+        }
+        records
+    }
+}
+
+#[interface(name = "org.kde.StatusNotifierWatcher")]
+impl TrayWatcher {
+    /// Enfileira o registro; a leitura das propriedades acontece no ciclo do
+    /// serviço, nunca no executor do barramento.
+    fn register_status_notifier_item(&self, service: &str, #[zbus(header)] header: Header<'_>) {
+        let Some(sender) = header.sender() else {
+            return;
+        };
+        let (bus, path) = address(service, sender.as_str());
+        self.items
+            .lock()
+            .expect("itens do tray")
+            .insert(bus, path);
+    }
+
+    /// Ignora outros hosts: este compositor é o único tray da sessão.
+    fn register_status_notifier_host(&self, _service: &str) {}
+
+    #[zbus(property)]
+    fn registered_status_notifier_items(&self) -> Vec<String> {
+        self.registered().into_iter().map(|(bus, _)| bus).collect()
+    }
+
+    #[zbus(property)]
+    fn is_status_notifier_host_registered(&self) -> bool {
+        true
+    }
+
+    #[zbus(property)]
+    fn protocol_version(&self) -> i32 {
+        0
+    }
+
+    #[zbus(signal)]
+    async fn status_notifier_item_registered(
+        emitter: &SignalEmitter<'_>,
+        service: &str,
+    ) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    async fn status_notifier_item_unregistered(
+        emitter: &SignalEmitter<'_>,
+        service: &str,
+    ) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    async fn status_notifier_host_registered(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
+}
+
+/// `Properties.GetAll` do item, numa chamada só (domicile `tray.rs:484-490`).
+fn get_all(
+    connection: &Connection,
+    bus: &str,
+    path: &str,
+) -> zbus::Result<HashMap<String, OwnedVariant>> {
+    zbus::block_on(async {
+        let proxy = Proxy::new(connection, bus, path, "org.freedesktop.DBus.Properties").await?;
+        proxy.call("GetAll", &(ITEM_INTERFACE,)).await
+    })
+}
+
+fn text(properties: &HashMap<String, OwnedVariant>, key: &str) -> Option<String> {
+    properties
+        .get(key)
+        .and_then(|value| String::try_from(value.clone()).ok())
+}
+
+fn boolean(properties: &HashMap<String, OwnedVariant>, key: &str) -> bool {
+    properties
+        .get(key)
+        .and_then(|value| bool::try_from(value.clone()).ok())
+        .unwrap_or(false)
+}
+
+/// Caminho do menu; `/` e `/NO_DBUSMENU` significam "sem menu" (domicile).
+fn menu_path(properties: &HashMap<String, OwnedVariant>) -> Option<String> {
+    properties
+        .get("Menu")
+        .and_then(|value| OwnedObjectPath::try_from(value.clone()).ok())
+        .map(|path| path.as_str().to_owned())
+        .filter(|path| path != "/" && path != "/NO_DBUSMENU")
+}
+
+/// Conexão viva do watcher + handle dos itens + se o nome é nosso.
+pub struct TrayService {
+    _connection: Connection,
+    pub watcher: TrayWatcher,
+    pub owned: bool,
+}
+
+impl TrayService {
+    /// Lê os itens registrados no NOSSO watcher; ilegíveis são removidos.
+    pub fn read_items(&self) -> Vec<TrayItemRecord> {
+        self.watcher.read_items(&self._connection)
+    }
+}
+
+/// Bloqueia a thread chamadora: conecta na sessão, serve o watcher e toma os
+/// nomes (watcher + host; itens checam o host antes de registrar). Se o nome
+/// do watcher já tem dono (a sessão aninhada de outro desktop), devolve
+/// `owned: false` e o domínio fica indisponível — recomendação domicile.
+pub fn start_tray_service() -> zbus::Result<TrayService> {
+    zbus::block_on(async {
+        let connection = Connection::session().await?;
+        let watcher = TrayWatcher::default();
+        connection
+            .object_server()
+            .at(WATCHER_PATH, watcher.clone())
+            .await?;
+        let owned = match connection.request_name(WATCHER_NAME).await {
+            Ok(()) => true,
+            Err(zbus::Error::NameTaken) => false,
+            Err(error) => return Err(error),
+        };
+        // O nome de host é best-effort: sem ele alguns itens não registram.
+        let _ = connection
+            .request_name(format!("org.kde.StatusNotifierHost-{}", std::process::id()))
+            .await;
+        Ok(TrayService {
+            _connection: connection,
+            watcher,
+            owned,
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Nomes próprios de teste por processo (elementos nunca começam com dígito).
+    fn test_name(kind: &str) -> String {
+        format!("org.shellkit.test.tray.{kind}p{}", std::process::id())
+    }
+
+    /// Item mínimo de teste: só as propriedades que o host lê.
+    struct TestItem;
+
+    #[interface(name = "org.kde.StatusNotifierItem")]
+    impl TestItem {
+        #[zbus(property)]
+        fn id(&self) -> String {
+            "teste".to_owned()
+        }
+
+        #[zbus(property)]
+        fn title(&self) -> String {
+            "Item de teste".to_owned()
+        }
+
+        #[zbus(property)]
+        fn status(&self) -> String {
+            "Active".to_owned()
+        }
+
+        #[zbus(property)]
+        fn icon_name(&self) -> String {
+            String::new()
+        }
+
+        #[zbus(property)]
+        fn menu(&self) -> OwnedObjectPath {
+            "/NO_DBUSMENU".try_into().expect("caminho válido")
+        }
+
+        #[zbus(property)]
+        fn item_is_menu(&self) -> bool {
+            false
+        }
+    }
+
+    #[test]
+    fn watcher_registra_e_le_itens_na_sessao_real() {
+        // `read_items` é síncrono (block_on próprio): o teste fica em fases
+        // FORA do runtime para nunca aninhar `block_on`.
+        let watcher = TrayWatcher::default();
+        let item_name = test_name("item.");
+        let bogus = test_name("bogus.");
+        let (watcher_connection, client, destination, item_connection) = zbus::block_on(async {
+            let watcher_connection = zbus::connection::Builder::session()
+                .serve_at(WATCHER_PATH, watcher.clone())
+                .name(test_name("watcher."))
+                .build()
+                .await
+                .expect("conexão do watcher");
+            let client = Connection::session().await.expect("conexão do cliente");
+            let destination = watcher_connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned();
+            let item_connection = zbus::connection::Builder::session()
+                .serve_at(ITEM_PATH, TestItem)
+                .name(test_name("item."))
+                .build()
+                .await
+                .expect("conexão do item");
+            Ok::<_, zbus::Error>((watcher_connection, client, destination, item_connection))
+        })
+        .expect("conexões da sessão");
+
+        zbus::block_on(async {
+            let proxy = Proxy::new(&client, destination.as_str(), WATCHER_PATH, WATCHER_NAME)
+                .await
+                .expect("proxy do watcher");
+            let registered: zbus::Result<()> = proxy
+                .call("RegisterStatusNotifierItem", &(item_name.as_str(),))
+                .await;
+            assert!(registered.is_ok(), "registro do item");
+        });
+
+        assert!(watcher
+            .registered()
+            .iter()
+            .any(|(bus, path)| bus == &item_name && path == ITEM_PATH));
+        let items = watcher.read_items(&client);
+        assert_eq!(items.len(), 1, "um item legível");
+        assert_eq!(items[0].id, "teste");
+        assert_eq!(items[0].title, "Item de teste");
+        assert_eq!(items[0].status, "Active");
+        assert_eq!(items[0].menu_path, None, "/NO_DBUSMENU não é menu");
+
+        // Item registrado mas ilegível (barramento inexistente) é removido
+        // na próxima leitura, sem panic.
+        zbus::block_on(async {
+            let proxy = Proxy::new(&client, destination.as_str(), WATCHER_PATH, WATCHER_NAME)
+                .await
+                .expect("proxy do watcher");
+            let bogus_registered: zbus::Result<()> = proxy
+                .call("RegisterStatusNotifierItem", &(bogus.as_str(),))
+                .await;
+            assert!(bogus_registered.is_ok());
+        });
+        assert!(watcher.registered().iter().any(|(bus, _)| bus == &bogus));
+        watcher.read_items(&client);
+        assert!(
+            !watcher.registered().iter().any(|(bus, _)| bus == &bogus),
+            "item ilegível sai do registro"
+        );
+        drop(watcher_connection);
+        drop(item_connection);
+    }
+}

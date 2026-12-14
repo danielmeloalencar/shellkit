@@ -109,6 +109,24 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 6 (TRAY) — WATCHER + LEITURA DE ITENS (2026-12-14).**
+  `crates/shellkit-services/src/tray.rs` hospeda `org.kde.StatusNotifierWatcher`
+  (interface do domicile, fonte verbatim no ledger) com registro de itens,
+  propriedades e sinais; `address()` cobre nome, caminho (libappindicator) e
+  `nome/caminho`; itens lidos por `Properties.GetAll` por ciclo (provisão
+  reversível), `Passive` não publicado, ilegível removido; nomes watcher +
+  host. Teste de contrato na sessão real com item mínimo registrado:
+  registro → leitura (id/título/status) → `/NO_DBUSMENU` ⇒ sem menu → item
+  inexistente é removido na leitura. Integrado à thread de serviços com
+  `owned_by_shellkit`/`items` no snapshot; `shellkit_state::tray` publica
+  somente com dono próprio. Prova nested: `tray watcher: owned=true`,
+  `services changed` com `tray owned=true items=[]` e `state.replace`
+  publicando o domínio. Correção honesta: S5 detectava o watcher pelo nome
+  errado (`org.freedesktop.*`); corrigido para `org.kde.*` com o erro e a
+  correção registrados no ledger. Menus (DBusMenu) ainda não lidos. Gates:
+  fmt, clippy (services + principal) `-D warnings`, workspace tests, ledger
+  **390 ok/0 falhas**, no-readback estático, diff-check. Evidência:
+  `docs/evidence/M5/tray-*`, `tray-sources-20261214.txt`.
 - **M5 PASSO 6 (CONTINUAÇÃO) CONCLUÍDO (2026-12-14): notificações integradas.**
   A thread de serviços do `shellkitd` mantém a conexão de sessão viva com o
   `NotificationsServer` servido e funde `owned_by_shellkit`/`list`/`dnd` no
@@ -813,13 +831,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 6 (restante) — host de tray (StatusNotifierWatcher + DBusMenu).**
-Implementar o host seguindo `referecias/domicile/docs/architecture/SYSTEM-TRAY.md`
-(mecanismo; sem nada de Chromium): registrar o watcher, converter ícones
-(pixmaps) servidos por `shell://icon`, traduzir DBusMenu para a árvore do
-protocolo. APIs novas de zbus (ObjectManager, DBusMenu) exigem consulta à
-fonte do lock e entrada no ledger antes do código (R1/R9). Prova em sessão
-própria. Depois passos 7–8: portais/clipboard, gates e relatório.
+**M5 passo 6 (restante) — DBusMenu e ações do tray; depois portais/clipboard.**
+Ler `com.canonical.dbusmenu` (`AboutToShow(0)` + `GetLayout`) do item
+registrado e preencher `TrayItem.menu`; ativar itens (`Activate`/
+`SecondaryActivate`/`ContextMenu` via RPC `tray.activate` hoje `unsupported`)
+seguindo o domicile (sem token xdg-activation nesta fase). APIs novas de zbus
+exigem consulta à fonte do lock e entrada no ledger antes do código (R1/R9).
+Depois passos 7–8: portais/clipboard, gates e relatório.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

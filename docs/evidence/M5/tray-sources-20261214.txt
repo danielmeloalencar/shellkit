@@ -1,0 +1,32 @@
+Consultas R9/R1 para o host de tray do M5 (passo 6), executadas em 2026-12-14.
+Fonte: `referecias/domicile` (somente leitura) e zbus 6.6.0 vendorizado.
+
+Decisões do domicile (mecanismo; NADA de Chromium/engine):
+- `referecias/domicile/docs/architecture/SYSTEM-TRAY.md:33-36` — StatusNotifierItem
+  é o único protocolo de tray que clientes Wayland usam; o compositor hospeda.
+- `SYSTEM-TRAY.md:55` — itens `Passive` não são enviados (trays os escondem).
+- `SYSTEM-TRAY.md:87` — item sem menu tem `Menu` vazio ou `/NO_DBUSMENU`.
+- `platform/core/compositor/src/tray.rs:50` — `WATCHER_NAME = "org.kde.StatusNotifierWatcher"`.
+- `tray.rs:53` — `WATCHER_PATH = "/StatusNotifierWatcher"`.
+- `tray.rs:56` — `ITEM_INTERFACE = "org.kde.StatusNotifierItem"`.
+- `tray.rs:244-248` — além do nome do watcher, pede
+  `org.kde.StatusNotifierHost-<pid>` (itens checam o host antes de registrar).
+- `tray.rs:659-712` — interface do watcher, fonte verbatim:
+  `register_status_notifier_item(&self, service: &str, #[zbus(header)] header)`,
+  `register_status_notifier_host(&self, _service: &str)` (ignorado),
+  propriedades `registered_status_notifier_items(as)`,
+  `is_status_notifier_host_registered(b)`, `protocol_version(i)` e sinais
+  `StatusNotifierItemRegistered(s)`, `StatusNotifierItemUnregistered(s)`,
+  `StatusNotifierHostRegistered()`.
+- `platform/core/host/src/tray.rs:90` — `address(service, sender)`:
+  `service` pode ser nome de barramento (caminho padrão), caminho de objeto na
+  conexão do remetente (começa com `/`, libappindicator) ou `nome/caminho`.
+- `compositor/src/tray.rs:484-490` — leitura do item via
+  `Properties.GetAll(org.kde.StatusNotifierItem)` devolvendo `a{sv}`.
+
+zbus 6.6.0 vendorizado:
+- `vendor/zbus/src/message/header.rs:393` — `pub fn sender(&self) -> Option<&UniqueName<'m>>`.
+- `vendor/zbus/src/wire/owned_variant.rs:26` — `pub struct OwnedVariant(pub(crate) Variant<'static>)`.
+- `owned_variant.rs:51-91` — `TryFrom<OwnedVariant>` para `bool`, `String`,
+  `i32`, `u32`, `f64`, `OwnedObjectPath` (usados para `Id`, `Title`, `Status`,
+  `IconName`, `Menu`, `ItemIsMenu`).

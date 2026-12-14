@@ -5,11 +5,13 @@
 //! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
 
 pub mod notifications;
+pub mod tray;
 
 pub use notifications::{
     serve as serve_notifications, start_notifications_service, NotificationRecord,
     NotificationsServer, NotificationsService, NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
+pub use tray::{start_tray_service, TrayItemRecord, TrayService, TrayWatcher, WATCHER_NAME};
 
 use std::fs;
 use std::path::Path;
@@ -161,6 +163,10 @@ pub struct NotificationSnapshot {
 pub struct TraySnapshot {
     /// `org.freedesktop.StatusNotifierWatcher` is not running in this session.
     pub watcher_present: bool,
+    /// Verdadeiro somente quando o NOSSO watcher tem o nome da sessão.
+    pub owned_by_shellkit: bool,
+    /// Itens lidos do NOSSO watcher; vazio quando não somos o dono.
+    pub items: Vec<tray::TrayItemRecord>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -567,13 +573,15 @@ async fn read_tray(conn: &Result<Connection, zbus::Error>) -> Service<TraySnapsh
     };
     match list_names(conn).await {
         Ok(names) => {
-            let watcher_present = names
-                .iter()
-                .any(|name| name == "org.freedesktop.StatusNotifierWatcher");
+            let watcher_present = names.iter().any(|name| name == tray::WATCHER_NAME);
             if watcher_present {
-                Service::ready(TraySnapshot { watcher_present })
+                Service::ready(TraySnapshot {
+                    watcher_present,
+                    owned_by_shellkit: false,
+                    items: Vec::new(),
+                })
             } else {
-                Service::unavailable("no org.freedesktop.StatusNotifierWatcher in this session")
+                Service::unavailable("no org.kde.StatusNotifierWatcher in this session")
             }
         }
         Err(error) => failed("ListNames", error),

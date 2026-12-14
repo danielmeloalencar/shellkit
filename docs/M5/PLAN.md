@@ -148,9 +148,24 @@ novo estado — a web nunca mantém cópia autoritativa.
    rota com dono próprio é coberta pelos testes do servidor e da conversão.
    Teste de contrato na sessão real com nome próprio por processo:
    `cargo test -p shellkit-services notifications`. Leitura de sinais por um
-   cliente segue não coberta. Host de tray (SNI/DBusMenu) NÃO INICIADO.
-   APIs no ledger (seções passo 6 e continuação). Evidência:
-   `docs/evidence/M5/notifications-test-20261214.log`, `integration-*`.
+   cliente segue não coberta.
+   **Tray: watcher + leitura de itens entregues.** `crates/shellkit-services/
+   src/tray.rs` serve `org.kde.StatusNotifierWatcher` (interface do domicile,
+   fonte verbatim) com `RegisterStatusNotifierItem`/`RegisterStatusNotifierHost`
+   e propriedades/sinais; `address()` cobre nome, caminho (libappindicator) e
+   `nome/caminho`; itens são lidos por `Properties.GetAll` por ciclo
+   (provisão reversível em vez de `NameOwnerChanged`), `Passive` não é
+   publicado e ilegível é removido. Nomes watcher + host; `shellkit_state::tray`
+   publica o domínio somente com `owned_by_shellkit`; menus (DBusMenu) ainda
+   NÃO lidos — `menu` sai vazio (o caminho existe em `menu_path`). Prova
+   nested nesta máquina: `tray watcher: owned=true` (não havia watcher na
+   sessão GNOME), `services changed` com `tray owned=true items=[]` e
+   `state.replace` publicando `tray`. Correção honesta registrada: o S5
+   detectava o watcher pelo nome errado (`org.freedesktop.*`); o protocolo
+   KDE usa `org.kde.StatusNotifierWatcher`. Teste de contrato com item real
+   na sessão: `cargo test -p shellkit-services tray`. Evidência:
+   `docs/evidence/M5/notifications-test-20261214.log`, `integration-*`,
+   `tray-*`, `tray-sources-20261214.txt`.
 7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.

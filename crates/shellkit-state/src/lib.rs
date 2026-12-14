@@ -12,11 +12,11 @@ use std::collections::BTreeMap;
 use shellkit_protocol::domain::{
     AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, Notification,
     NotificationAction, NotificationsState, PowerState, SessionSnapshot, ShellSnapshot,
-    WifiNetwork, WifiState,
+    TrayItem as ProtocolTrayItem, TrayState, WifiNetwork, WifiState,
 };
 use shellkit_services::{
     AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NotificationSnapshot, PowerSnapshot,
-    Service,
+    Service, TraySnapshot,
 };
 
 /// Brightness: the S5 reading has a level, but no per-output mapping.
@@ -149,6 +149,28 @@ pub fn notifications(service: &Service<NotificationSnapshot>) -> Option<Notifica
     })
 }
 
+/// Tray: publicado somente quando o NOSSO watcher tem o nome da sessão. As
+/// entradas de menu (DBusMenu) ainda não são lidas: a lista sai vazia, nunca
+/// inventada; o caminho do menu existe em `TrayItemRecord.menu_path`.
+pub fn tray(service: &Service<TraySnapshot>) -> Option<TrayState> {
+    let data = service.data.as_ref()?;
+    if !data.owned_by_shellkit {
+        return None;
+    }
+    Some(TrayState {
+        items: data
+            .items
+            .iter()
+            .map(|item| ProtocolTrayItem {
+                id: item.id.clone(),
+                title: item.title.clone(),
+                icon: item.icon.clone(),
+                menu: Vec::new(),
+            })
+            .collect(),
+    })
+}
+
 /// Copy the observed domains into the protocol snapshot. Every bridged field
 /// is assigned unconditionally: a domain that became unsupported is cleared,
 /// not left stale from an earlier snapshot.
@@ -159,9 +181,9 @@ pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) 
     base.power = power(&services.power);
     base.audio = audio(&services.audio);
     base.notifications = notifications(&services.notifications);
+    base.tray = tray(&services.tray);
     // Still not bridged: `ethernet` (no devices), `bluetooth` (no `powered`),
-    // `tray` (unavailable), `theme`, `night_light`, `idle`, `clipboard`,
-    // `input`, `shortcuts`.
+    // `theme`, `night_light`, `idle`, `clipboard`, `input`, `shortcuts`.
 }
 
 /// A minimal, honest empty contract for tests and the initial handshake.
@@ -396,6 +418,35 @@ mod tests {
         assert_eq!(owned.list[0].actions[0].id, "abrir");
         // Nome de outra sessão: a web não vê lista alheia.
         assert!(notifications(&service(false)).is_none());
+    }
+
+    #[test]
+    fn tray_somente_quando_o_watcher_e_nosso() {
+        let service = |owned: bool| Service {
+            status: shellkit_services::ServiceStatus::Ready,
+            supported: true,
+            data: Some(TraySnapshot {
+                watcher_present: true,
+                owned_by_shellkit: owned,
+                items: vec![shellkit_services::TrayItemRecord {
+                    id: "telegram".to_owned(),
+                    title: "Telegram".to_owned(),
+                    status: "Active".to_owned(),
+                    icon: Some("telegram".to_owned()),
+                    menu_path: Some("/MenuBar".to_owned()),
+                    item_is_menu: false,
+                }],
+            }),
+            reason: None,
+        };
+        let owned = tray(&service(true)).expect("dono: publica");
+        assert_eq!(owned.items.len(), 1);
+        assert_eq!(owned.items[0].id, "telegram");
+        assert_eq!(owned.items[0].icon.as_deref(), Some("telegram"));
+        // Menus (DBusMenu) ainda não lidos: vazio, não inventado.
+        assert!(owned.items[0].menu.is_empty());
+        // Watcher de outra sessão: nada publicado.
+        assert!(tray(&service(false)).is_none());
     }
 
     #[test]

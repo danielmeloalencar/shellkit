@@ -659,8 +659,29 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `NotificationsServer::{active,dnd,set_dnd}` | shellkit@local | crates/shellkit-services/src/notifications.rs | leitura/estado do servidor por `Arc` compartilhado entre ObjectServer e shellkitd | 55 | grep -n na fonte do workspace | 2026-12-14 |
 | `shellkit_state::notifications` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn notifications(service: &Service<NotificationSnapshot>) -> Option<NotificationsState>` — publica somente com `owned_by_shellkit`; pares [chave,rótulo] de ações, ímpar ignorado | 114 | grep -n na fonte do workspace | 2026-12-14 |
 | thread de serviços (notificações) | shellkit@local | crates/shellkitd/src/main.rs | thread funde `collect()` com o estado do servidor (`owned_by_shellkit`, `list`, `dnd`) a cada ciclo; edição 2021, sem let-chains | 3152 | grep -n na fonte do workspace + run nested | 2026-12-14 |
+
+## M5 passo 6 (tray) — implementação própria (verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `TrayWatcher` | shellkit@local | crates/shellkit-services/src/tray.rs | `#[derive(Clone, Default)] pub struct TrayWatcher { items: Arc<Mutex<HashMap<String, String>>> }` — registro compartilhado entre ObjectServer e shellkitd | 39 | grep -n na fonte do workspace | 2026-12-14 |
+| `address` | shellkit@local | crates/shellkit-services/src/tray.rs | `fn address(service: &str, sender: &str) -> (String, String)` — caminho puro, `nome/caminho` ou nome com caminho padrão (decisão domicile) | 45 | grep -n na fonte do workspace | 2026-12-14 |
+| `TrayWatcher::read_items` | shellkit@local | crates/shellkit-services/src/tray.rs | `pub fn read_items(&self, connection: &Connection) -> Vec<TrayItemRecord>` — `Properties.GetAll` por item; `Passive` não publicado; ilegível removido | 67 | grep -n + teste de contrato na sessão real | 2026-12-14 |
+| `TrayService::read_items` | shellkit@local | crates/shellkit-services/src/tray.rs | `pub fn read_items(&self) -> Vec<TrayItemRecord>` — usa a conexão própria do serviço | 189 | grep -n na fonte do workspace | 2026-12-14 |
+| `start_tray_service` | shellkit@local | crates/shellkit-services/src/tray.rs | `pub fn start_tray_service() -> zbus::Result<TrayService>` — watcher + nomes `org.kde.StatusNotifierWatcher` e `org.kde.StatusNotifierHost-<pid>` (best-effort) | 198 | grep -n na fonte do workspace + run nested | 2026-12-14 |
+| `shellkit_state::tray` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn tray(service: &Service<TraySnapshot>) -> Option<TrayState>` — publica somente com `owned_by_shellkit`; menus vazios até o DBusMenu existir | 155 | grep -n na fonte do workspace | 2026-12-14 |
+| `read_tray` (nome corrigido) | shellkit@local | crates/shellkit-services/src/lib.rs | detecção de watcher passa a usar `tray::WATCHER_NAME` (`org.kde.StatusNotifierWatcher`); o nome `org.freedesktop.*` do spec não existe no protocolo KDE | — | run nested: `tray merge: serviço sem leitura` → corrigido → `services changed` com `owned_by_shellkit=true` | 2026-12-14 |
 | `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
 | `zbus::Error::NameTaken` | zbus@6.6.0 | vendor/zbus/src/error.rs | variante sem dados; `request_name` falha com ela se o nome já tem dono | 95 | grep -n + leitura | 2026-12-14 |
+
+## M5 passo 6 (tray) — host StatusNotifierWatcher (verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `Header::sender` | zbus@6.6.0 | vendor/zbus/src/message/header.rs | `pub fn sender(&self) -> Option<&UniqueName<'m>>` | 393 | grep -n + leitura da fonte vendorizada | 2026-12-14 |
+| `OwnedVariant` | zbus@6.6.0 | vendor/zbus/src/wire/owned_variant.rs | `pub struct OwnedVariant(Variant<'static>)` com `TryFrom<OwnedVariant>` para `bool`, `String`, `i32`, `u32`, `f64`, `OwnedObjectPath` | 26 | grep -n + leitura | 2026-12-14 |
+| `org.kde.StatusNotifierWatcher` (interface) | domicile@local (referência) | docs/evidence/M5/tray-sources-20261214.txt | watcher em `/StatusNotifierWatcher`: `RegisterStatusNotifierItem(s)`, `RegisterStatusNotifierHost(s)`, props `RegisteredStatusNotifierItems(as)`, `IsStatusNotifierHostRegistered(b)`, `ProtocolVersion(i)`, sinais `StatusNotifierItemRegistered(s)`/`Unregistered(s)`/`HostRegistered()` | 15 | codegraph explore fonte verbatim `compositor/src/tray.rs:659-712` | 2026-12-14 |
+| `org.kde.StatusNotifierItem` (leitura) | domicile@local (referência) | docs/evidence/M5/tray-sources-20261214.txt | `Properties.GetAll` na interface do item; `address(service, sender)` trata nome, caminho (libappindicator) e `nome/caminho`; itens `Passive` não são publicados | 19 | leitura `host/src/tray.rs:90` + `compositor/src/tray.rs:484-490` + `SYSTEM-TRAY.md:55` | 2026-12-14 |
 
 ## M5 passo 3 — ponte de serviços no shellkitd (verificado em 2026-12-14)
 

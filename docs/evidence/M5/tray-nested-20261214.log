@@ -1,0 +1,18 @@
+[p1] apps XDG descobertos=86
+[p1] EGL compartilhado OK; texture=1
+[2026-12-14T19:01:54Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
+[p1] socket wayland=shellkit-m5-9
+[m5] initial service snapshot: {"brightness":null,"connectivity":{"online":true,"level":"full","type":"unknown"},"audio":{"present":true,"nodes":[],"streams":[]},"power":{"battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profile":"performance","profiles":[]},"wifi":{"present":false,"enabled":true,"networks":[],"active":null,"saved":[]}}
+[m5] notifications server: owned=false
+[m5] tray watcher: owned=true
+[p1] load_status@230 HeadParsed
+[p1] load_status@297 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] resized 1280x800
+[m5] services changed: {"network":{"status":"ready","supported":true,"data":{"connectivity":"full","state":70,"networking_enabled":true,"wireless_enabled":true,"wifi":{"present":false,"enabled":true,"networks":[],"active":null}}},"bluetooth":{"status":"ready","supported":true,"data":{"present":false}},"power":{"status":"ready","supported":true,"data":{"on_battery":false,"lid_is_closed":false,"upower_version":"1.90.9","active_profile":"performance","battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profiles":[]}},"brightness":{"status":"unavailable","supported":false,"reason":"no usable /sys/class/backlight device"},"session":{"status":"ready","supported":true,"data":{"handle_lid_switch":"suspend","block_inhibited":"sleep:handle-power-key:handle-suspend-key:handle-hibernate-key"}},"notifications":{"status":"ready","supported":true,"data":{"owner":":1.38","owned_by_shellkit":false,"list":[],"dnd":false}},"tray":{"status":"ready","supported":true,"data":{"watcher_present":true,"owned_by_shellkit":true,"items":[]}},"audio":{"status":"ready","supported":true,"data":{"server":"pipewire","version":"1.4.2","user_name":"daniel"}},"apps":{"status":"ready","supported":true,"data":{"count":162,"sample":["About","Access Prompt","Accessibility","Advanced Network Configuration","Appearance"]}}}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] fim scriptado frames=446 janelas=0 restarts=0
+[metrics] Output 0: frames=0 lost=no-data jitter_source=none jitter(p50/p95/p99)=NaN/NaN/NaNms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1797274914206257323,"end_ns":1797274922218658682,"duration_s":8.012401359,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":446,"frames_presented":0,"frames_lost":null,"frames_lost_source":"none","drm_sequence_valid":null,"jitter_source":"none","jitter_ms":{"p50":null,"p95":null,"p99":null},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":0,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=446
