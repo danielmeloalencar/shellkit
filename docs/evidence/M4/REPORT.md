@@ -1,5 +1,18 @@
 # M4 — evidência da entrega para teste TTY
 
+## Resultado final e suspensão — 2026-12-14 (ADR-0020)
+
+**M4 SUSPENSO POR DECISÃO HUMANA; NÃO GO DE PRODUTO.**
+As runs `012802`/`012909` executaram o release final com `drm.debug=0x10` e
+dmesg preservado. Teardown limpo: `EINVAL=0`, sem falhas de restore/drop-master,
+exit 0 e retorno por libseat. Run principal com SuperTuxKart em GPU por dmabuf,
+move/maximize e aceite visual do dono ("concluído. Tudo ocorreu perfeitamente").
+Input→present p95 ≤ 50 ms e jitter p95 ~0,037 ms passaram. **Commit→present p95
+reprovou**: 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms do ADR-0017 e
+16,67 ms do alvo. O humano decidiu parar sem mudar gates, sem nova run NVIDIA e
+sem iniciar M5. OQ-8 (seq-based Intel/AMD) e OQ-9 (latência) ficam pendentes.
+Relatório bruto: `docs/evidence/M4/final-physical-acceptance-20261214.md`.
+
 ## Coleta decisiva preparada — 2026-12-13 (`c0f8bfe`)
 
 **TTY NÃO EXECUTADA; M4 NÃO GO.** O launcher agora rebuilda os três bundles JS,

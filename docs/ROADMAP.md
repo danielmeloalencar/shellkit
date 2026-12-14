@@ -14,7 +14,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M1 | Motor vivo: React no Servo e a ponte | M | **CONCLUÍDO** (S1 = GO; S2 = GO; protocolo gerado; store do core entregue com 10 testes) | 2026-12-05 |
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
-| M4 | Sessão real (DRM, multi-saída) | M | **BLOQUEADO — NÃO GO**: gates offline finais verdes no release `29410a42…2fa`, incluindo no-readback runtime; teardown/pipeline/perdas/drag prontos. VM virtio não fornece sequência (OQ-8 pendente Intel/AMD). Próxima e única: validação NVIDIA 60 s com `0x10`+dmesg, pause/resume, GPU do cliente e maximize | 2026-12-14 |
+| M4 | Sessão real (DRM, multi-saída) | M | **SUSPENSO POR DECISÃO HUMANA — NÃO GO (ADR-0020)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. OQ-8 (Intel/AMD) e OQ-9 (latência) pendentes; nenhuma nova run NVIDIA nesta fase | 2026-12-14 |
 | M5 | Serviços de sistema e integração | G | NÃO INICIADO | |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
@@ -128,21 +128,30 @@ Saída: gate G3; um cliente real (por exemplo `foot`) aparece e responde a entra
 - [x] **Contratos de métrica:** ADR-0017 passou em `001355`; `seq=0` invalida
   perdas explicitamente em `002823`; no-readback runtime local passou na trilha
   dos filtros de restore. Nenhum desses resultados fecha o teardown.
-- [ ] **Bloqueio atual — teardown DRM/KMS:** ADR-0018 e patch `f4478cd7`
-  eliminam restore alheio no exit, tornam master idempotente e delegam o retorno
-  à libseat/display manager. Gates offline e integridade passaram. Falta a única
-  run física, com `0x10`+dmesg, pause/resume e GNOME sem tela preta; se falhar,
-  PARAR + ADR de limitação/Mesa, sem nova sonda.
-- [ ] **Validação física final:** após uma correção baseada em evidência, repetir o
-  teste manual e obter medição de 60 s válida. Nenhuma TTY sem instrumentação
-  autorizada; as runs inválidas não fecham nada.
+- [x] **Teardown DRM/KMS resolvido:** ADR-0018 e patch `f4478cd7` eliminam
+  restore alheio no exit, tornam master idempotente e delegam o retorno à
+  libseat. Runs `012802`/`012909`: `EINVAL=0`, falhas de restore/drop-master 0,
+  `.shellkitd.exit=0`, launcher exit 0 e retorno à VT3. Não repetir.
+- [x] **Validação física executada:** duas runs de 60 s com release
+  `29410a42…2fa`, `drm.debug=0x10` e dmesg preservado; SuperTuxKart em GPU por
+  dmabuf na run principal, move/maximize exercitados e aceite visual do dono.
+  Não houve registro de pause/resume manual nem amostras de drag offset.
+- [ ] **Bloqueio atual — gate de produto commit→present (OQ-9):** p95
+  41,69/41,62 ms na run principal e 45,66/45,58 ms na repetição, contra 33,4 ms
+  do ADR-0017 e 16,67 ms do alvo estrito. ADR-0020 suspende o M4 e proíbe
+  alterar gates ou repetir a run sem nova decisão humana.
+- [ ] **Pendência seq-based (OQ-8):** prova em Intel/AMD físico; virtio entregou
+  `seq=0` e `EOPNOTSUPP`. NVIDIA reporta perdas por
+  `vblank_timestamp_count`, sem sequência inventada.
 - [ ] CI do compositor conforme o ADR-0005.
 - Multi-saída: extend horizontal inicial implementado; mirror, hotplug,
   single-output e layout dinâmico fora do escopo desta entrega.
 
 Saída: o desktop de teste roda numa sessão real em hardware ou VM.
-**M4 GO real exige teardown limpo, teste manual aprovado e medição de 60 s válida. Não há GO.**
-Evidência: `docs/evidence/M4/REPORT.md`, `claude/VERIFICATION.md`; decisão pendente: `docs/OPEN-QUESTIONS.md` (OQ-7).
+**M4 suspenso por decisão humana (ADR-0020): GO técnico parcial, NO-GO de produto pelo gate de latência.**
+Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
+`docs/evidence/M4/REPORT.md`, `claude/VERIFICATION.md`; decisões pendentes:
+`docs/OPEN-QUESTIONS.md` (OQ-8 e OQ-9).
 
 ### M5 Serviços de sistema e integração
 
@@ -217,6 +226,7 @@ Saída: lista de funcionalidades inteira funcionando em sessão real.
 | 0017 | Gate commit→present em 2 intervalos; 1 intervalo segue referência de excelência | Humano | Diagnóstico de latência M4 | run `213914` e análise de fase/cadeia | **ACEITO** (2026-12-11) (`docs/adr/0017-gate-commit-present-2-intervalos.md`) |
 | 0018 | Teardown sem restaurar KMS alheio; master uma vez e VT por libseat | Humano | Falhas de restore/master/openvt no M4 | run `154509` e decisão de não repetir sonda | **ACEITO** (2026-12-13) (`docs/adr/0018-teardown-kms-sem-restore-alheio.md`) |
 | 0019 | Perdas por sequência real ou timestamps com fonte explícita | Humano | `seq=0` na NVIDIA | 7.085 eventos na run `002823`; alternativa por timestamps + prova Mesa | **ACEITO** (2026-12-13) (`docs/adr/0019-metricas-perdas-sem-sequencia-nvidia.md`) |
+| 0020 | Suspensão do M4 sem alterar gates | Humano | Reprovação de commit→present nas runs finais | p95 41,6–45,7 ms contra gate 33,4 ms | **ACEITO** (2026-12-14) (`docs/adr/0020-suspensao-do-m4-sem-mudar-gates.md`) |
 
 ## Registro de riscos
 

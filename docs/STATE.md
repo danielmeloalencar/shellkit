@@ -1,25 +1,26 @@
 # STATE
 
-Atualizado: 2026-12-14 (UTC) · Sessão: M4/pronto para a validação NVIDIA única. Release `29410a421ab27b33ea66a8205a4edaf19cd765048310d1383697031f46dfd2fa`; no-readback estático+runtime também verde nesse binário (controle 2, normal 0, 481 submits). OQ-8 detalha a prova seq-based pendente em Intel/AMD físico: virtio entregou seq=0 e EOPNOTSUPP. Pipeline/teardown/perdas/drag implementados. **M4 NÃO GO até a run física; não repetir nem criar nova sonda Smithay.**
+Atualizado: 2026-12-14 (UTC) · Sessão: M4/SUSPENSO POR DECISÃO HUMANA (ADR-0020). Runs finais `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) e OQ-9 (latência) ficam pendentes. **M4 NÃO GO; pare até nova decisão.**
 
 ## Tarefa atual
 
-**M4 — Sessão real (DRM, multi-saída) — TEARDOWN E PIPELINE IMPLEMENTADOS
-OFFLINE; MÉTRICAS/RUNTIME/HARNESS ANTES DA VALIDAÇÃO. NÃO É GO.**
+**M4 — Sessão real (DRM, multi-saída) — SUSPENSA POR DECISÃO HUMANA.
+GO TÉCNICO PARCIAL; NO-GO DE PRODUTO PELO GATE DE LATÊNCIA. NÃO É GO.**
 O modo `shellkitd session` usa libseat/udev/libinput e DRM/KMS com
 GBM/EGL/GLES. Uma GPU e todos os conectores presentes no startup são dispostos
 em extend horizontal, recortando a textura do mesmo WebView; hotplug, mirror,
 single-output e layout dinâmico ficam fora desta entrega.
 
-A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
-produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
-alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
-testar pause/resume e retorno ao nosso VT. Teardown, pipeline e contrato de
-perdas, unificação do drag e no-readback runtime já estão verdes offline. A
-prova seq-based ficou pendente de Intel/AMD físico (OQ-8): virtio-gpu não
-oferece sequência (`EOPNOTSUPP`), então não será repetida. A validação NVIDIA
-usa a alternativa honesta por timestamps e continua sendo UMA única run, sem
-nova sonda Smithay.
+As runs `012802`/`012909` confirmaram o encerramento limpo do ADR-0018: master
+uma vez, sem restore de FB alheio, `EINVAL=0`, retorno por libseat e exit 0.
+SuperTuxKart usou dmabuf na run principal; o dono relatou "concluído. Tudo
+ocorreu perfeitamente". Não houve registro de pause/resume manual nem amostras
+de drag offset. `frames_lost` usou `vblank_timestamp_count` com
+`drm_sequence_valid=false`, sem sequência inventada. O gate commit→present
+reprovou: p95 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms do ADR-0017 e
+16,67 ms do alvo estrito. O humano decidiu suspender o M4 sem mudar gates
+(ADR-0020): **PARAR**, não repetir run NVIDIA e retomar em outro momento.
+Pendências: OQ-8 (Intel/AMD para seq-based) e OQ-9 (decisão sobre latência).
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -105,6 +106,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 VALIDAÇÃO FÍSICA FINAL EXECUTADA; M4 SUSPENSO (2026-12-14, ADR-0020):**
+  runs `012802`/`012909`, release `29410a42…2fa`, `drm.debug=0x10`, dmesg
+  preservado, debug restaurado para 0. Ambas com exit 0, `EINVAL=0`, nenhuma
+  falha de restore/drop-master e retorno por libseat. Run principal: 60,0028 s,
+  3.601/3.600 submits, 3.599/3.598 presents, 5.512 `dmabuf-imported`, zero
+  `shm-imported`, move/maximize, input p95 45,04/44,95 ms, jitter p95 0,037 ms,
+  `frames_lost=1` por `vblank_timestamp_count`. Dono: "concluído. Tudo ocorreu
+  perfeitamente". **NO-GO de produto:** commit→present p95 41,69/41,62 ms
+  (e 45,66/45,58 ms na repetição), contra 33,4 ms do ADR-0017 e 16,67 ms do
+  alvo. Duas runs apareceram embora uma fosse planejada; não foi feita outra.
+  Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`.
 - **M4 ENTRYPOINT DE VALIDAÇÃO FINAL (2026-12-14):** `tools/test-m4-final.sh`
   executa a run NVIDIA com um único comando: valida hash do release, força
   `SHELLKIT_SECONDS=60`/`SHELLKIT_DRM_DEBUG=0x10`, remove tracing/RUST_LOG e
@@ -677,20 +689,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Falhando ou pendente
 
-- **M4 teardown DRM/KMS:** `065207` reproduziu o request de 20 objetos/320
-  propriedades, `EINVAL` no restore, perda de master antes do `DROP_MASTER` e
-  openvt exit 8. Todos os candidatos dentro do request resolvem; a rejeição
-  interna continua desconhecida porque nenhum artefato preservou o dmesg. O
-  harness para a coleta decisiva está pronto, mas a run física é NÃO EXECUTADA.
-  Não há correção de teardown nem veredito novo; console/GNOME aprovados
-  visualmente não fecham os ioctls.
-- **M4 aceite final:** orientação, cursor, clientes, GPU, hit-test, handoff e
-  retorno visual ao GNOME já tiveram correções/aceites posteriores às falhas
-  históricas. Commit→present passou o ADR-0017 em `001355`, a invalidação de
-  `seq=0` foi validada em `002823` e o no-readback runtime local passou. Depois da
-  correção do teardown ainda é necessária uma validação física final limpa, com
-  teste manual aprovado e medição de 60 s válida; a run curta `194900` não fecha
-  esse requisito.
+- **M4 SUSPENSO — pendência de produto (ADR-0020, OQ-9):** commit→present p95
+  41,69/41,62 ms na run `012802` e 45,66/45,58 ms na `012909`, contra gate
+  33,4 ms e alvo 16,67 ms. Input→present e jitter passaram. Humano decidiu parar sem alterar gate nem repetir run.
+- **M4 pendência mecanística (OQ-8):** prova seq-based em Intel/AMD físico;
+  virtio entregou seq=0 e `EOPNOTSUPP`. NVIDIA reporta perdas por
+  `vblank_timestamp_count`, sem sequência inventada.
+- **M4 evidência ausente nas runs finais:** não há evento de pause/resume manual
+  nem amostra de drag offset; o retorno final por libseat e o aceite visual do
+  dono estão registrados, mas não fecham essas duas verificações específicas.
 - **Soak M2 60 min = PARCIAL (com ressalva)** (`soak-60min-clean.log`, `exit=0`, 3600 s, processo único): RSS estabiliza em ~435 MB após ~30 min (2,6 MB/h na última meia hora), fds 43→43, 224430 eventos/0 gaps — curva monotônica (0 quedas/719 amostras) e +245 MB no total. **Enquadrado pelo humano via ADR-0011**: warm-up limitado, não reprova; teto do harness ~500 MB. Runs 1 e 2 sobrepostos descartados. Gate de produto §6.4 em aberto até `shellkitd`.
 - **ADR-0003 ACEITO** (G2 fechado): revalidação no M4 com DRM multi-saída real é condição de reversão, registrada no ADR; não reverter sem novo ADR.
 - Topologia **PARCIAL** em proxy 1 janela (winit 0.31-beta: 2 event loops/thread não suportados — fonte citada); medição com 2 saídas físicas fica para o compositor real (M3+) ou quando o winit suportar.
@@ -702,31 +709,25 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-0. **Handoff GTK/CSD concluído; não repetir a investigação.** Aceite físico na
-   run `231814`, com os hashes corretos e declaração do dono em
-   `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
-   `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Única validação física do dono (60 s, release, `0x10`+dmesg):**
-   ```bash
-   ./tools/test-m4-final.sh
-   ```
-   O wrapper valida hash do release, força `0x10`, usa o binário release e
-   desativa tracing/RUST_LOG. Abrir SuperTuxKart; mover/maximizar nas duas saídas; confirmar GPU do cliente
-   (`dmabuf-imported`); trocar para a VT de origem e voltar; confirmar GNOME
-   responsivo ao terminar. Devolver `tty-*`: `.log`, `.metrics.json`,
-   `.shellkitd.exit`, `.dmesg.before.log`, `.dmesg.log` e `.drm-debug.txt`.
-2. **Critérios da run:** nenhum restore/drop-master `EINVAL`, exit 0 no
-   `.shellkitd.exit` e no launcher, page-flips nas duas saídas, pause/resume sem
-   tela preta, `frames_lost_source=vblank_timestamp_count` com número real, e
-   p95 commit→present ≤ 16,67 ms como alvo (gate ADR-0017 permanece 33,4 ms).
-   Se falhar: **PARAR**, escrever ADR de limitação com o dmesg e não tentar
-   outra run NVIDIA.
-3. Gates offline já verdes: fmt, clippy `-D warnings`, 39 testes `shellkitd`,
-   49 testes DRM do Smithay, sdk-ci, ledger 0 falhas, integridade da série e
-   no-readback estático+runtime no release. Não revalidar S6/handoff.
-4. Manter ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019 e OQ-8: sem patch
-   novo no Servo, geometria autoritativa no Rust, nenhuma mudança de gate,
-   nenhum restore alheio e pendência Intel/AMD registrada.
+**NENHUMA NESTA SESSÃO — M4 suspenso por decisão humana (ADR-0020).**
+O agente deve parar. Não executar `./tools/test-m4-final.sh`, não repetir run
+NVIDIA, não iniciar M5, não alterar gates e não criar sonda Smithay. Na retomada,
+o humano deve decidir OQ-9 (latência) e OQ-8 (prova seq-based em Intel/AMD);
+o estado técnico e os artefatos estão em
+`docs/evidence/M4/final-physical-acceptance-20261214.md`.
+
+Critérios já avaliados nas runs `012802`/`012909`:
+
+- passes: teardown sem `EINVAL`/restore/drop-master, exit 0, dmabuf/GPU,
+  input→present p95 ≤ 50 ms, jitter ≤ 0,04 ms, perdas com fonte declarada;
+- falha: commit→present p95 41,69/41,62 ms e 45,66/45,58 ms contra gate 33,4 ms
+  e alvo 16,67 ms;
+- não provado: pause/resume manual, drag offset e sequência DRM válida.
+
+Gates offline permanecem verdes: fmt, clippy `-D warnings`, 39 testes
+`shellkitd`, 49 testes DRM, sdk-ci, ledger 0 falhas, integridade da série e
+no-readback estático+runtime no release. ADR-0013/0016/0017/0018/0019/0020
+permanecem; nenhum gate foi reescrito.
 
 ## Decisões tomadas
 
@@ -737,6 +738,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   intervalo; o valor de 1 intervalo segue como referência de excelência.
   SPEC 6.3 e `docs/M4/CHECKLIST.md` emendados. Rejeitado maquiar a métrica
   (§6.3). O gate de 1 intervalo volta ao M5+ se a rota A mudar.
+- **ADR-0018/0019 ACEITOS (2026-12-13, humano):** teardown sem restore alheio,
+  master uma vez e VT por libseat; perdas por sequência real ou timestamps com
+  fonte explícita, sem valor inventado.
+- **ADR-0020 ACEITO (2026-12-14, humano):** M4 suspenso após reprovação do gate
+  de latência nas runs finais; nenhum gate alterado, nenhuma nova run NVIDIA e
+  nenhum início de M5 nesta fase. Retomada depende de decisão sobre OQ-8/OQ-9.
 
 - **Spike de move (2026-12-10, humano + agente):** custo de patch Servo deixou de
   ser restrição por ADR-0015, mas a escolha do modelo foi por evidência de
