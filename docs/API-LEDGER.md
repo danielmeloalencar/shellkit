@@ -631,6 +631,25 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | ações de escrita `unsupported` | shellkit@local | crates/shellkitd/src/main.rs | 20 métodos (`network.*`, `bluetooth.*`, `audio.*`, `power.setProfile`, `brightness.set`, `nightLight.set`, `theme.setScheme`, `notifications.*`, `tray.activate`, `clipboard.copy`) rejeitam com `unsupported` tipado | 2877 | leitura da fonte + teste `acoes_de_escrita_rejeitam_com_unsupported` | 2026-12-14 |
 | `rpc_service_tests` | shellkit@local | crates/shellkitd/src/main.rs | 2 testes: `services.snapshot` devolve domínios; escritas recusam com `unsupported` | 3464 | `cargo test -p shellkitd rpc_service` | 2026-12-14 |
 
+## M5 passo 6 — servidor de notificações (zbus 6.6.0; verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `Connection::request_name` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub async fn request_name<'w, W>(&self, well_known_name: W) -> Result<()>` | 783 | grep -n + leitura da fonte vendorizada | 2026-12-14 |
+| `Connection::request_name_with_flags` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub async fn request_name_with_flags<'w, W>(&self, well_known_name: W, flags: RequestNameFlags) -> Result<RequestNameReply>` | 893 | grep -n + leitura | 2026-12-14 |
+| `Connection::object_server` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub fn object_server(&self) -> &ObjectServer` (feature `service`) | 1206 | grep -n + leitura | 2026-12-14 |
+| `ObjectServer::at` | zbus@6.6.0 | vendor/zbus/src/object_server/mod.rs | `pub async fn at<'p, P, I>(&self, path: P, iface: I) -> Result<Option<I>>` — registra interface; `None` = sucesso | 152 | grep -n + leitura | 2026-12-14 |
+| `ConnectionBuilder::serve_at` | zbus@6.6.0 | vendor/zbus/src/connection/builder.rs | `pub fn serve_at<P, I>(self, path: P, iface: I) -> Self` | 509 | grep -n + leitura | 2026-12-14 |
+| `SignalEmitter::new` | zbus@6.6.0 | vendor/zbus/src/object_server/signal_emitter.rs | `pub fn new<P>(conn: &Connection, path: P) -> Result<Self>` | 21 | grep -n + leitura | 2026-12-14 |
+| `SignalEmitter::emit` | zbus@6.6.0 | vendor/zbus/src/object_server/signal_emitter.rs | `pub async fn emit<'i, 'm, I, M, B>(&self, interface: I, signal_name: M, body: &B) -> Result<()>` | 45 | grep -n + leitura | 2026-12-14 |
+| `Proxy::receive_signal` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn receive_signal<'m, M>(&self, signal_name: M) -> Result<SignalStream<'m>>` | 922 | grep -n + leitura | 2026-12-14 |
+| `zbus::interface` (macro de servidor) | zbus@6.6.0 | vendor/zbus_macros/src/lib.rs | `#[interface(name = "…")]` em `impl`; métodos `async` com `#[zbus(signal_emitter)]`/`#[zbus(header)]`; sinais `#[zbus(signal)] async fn f(&SignalEmitter<'_>, args) -> zbus::Result<()>;` sem corpo | 159 (reexport) e doc 330-380 | leitura do doc embutido na fonte vendorizada | 2026-12-14 |
+| `Connection::unique_name` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub fn unique_name(&self) -> Option<&OwnedUniqueName>` | 1112 | grep -n + leitura | 2026-12-14 |
+| `zbus::fdo::Error` (variantes) | zbus@6.6.0 | vendor/zbus/src/fdo/error.rs | enum com `InvalidArgs(String)`; sem `InvalidId` — id inexistente em `CloseNotification` usa `InvalidArgs` | 66 | grep -n + leitura | 2026-12-14 |
+| `ConnectionBuilder::session` | zbus@6.6.0 | vendor/zbus/src/connection/builder.rs | `pub fn session() -> Self` (sem Result; erros ficam no `build`) | 136 | grep -n + leitura + erro E0308/E0107 corrigido no teste | 2026-12-14 |
+| `ConnectionBuilder::name` | zbus@6.6.0 | vendor/zbus/src/connection/builder.rs | `pub fn name<W>(mut self, well_known_name: W) -> Self` | 557 | grep -n + leitura + erro de nome com dígito inicial corrigido | 2026-12-14 |
+| `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
+
 ## M5 passo 3 — ponte de serviços no shellkitd (verificado em 2026-12-14)
 
 | símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |

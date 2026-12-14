@@ -4,6 +4,13 @@
 //! APIs used here are listed in `docs/API-LEDGER.md` (section S5) and were
 //! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
 
+pub mod notifications;
+
+pub use notifications::{
+    serve as serve_notifications, NotificationRecord, NotificationsServer, NOTIFICATIONS_NAME,
+    NOTIFICATIONS_PATH,
+};
+
 use std::fs;
 use std::path::Path;
 use std::process::Command;

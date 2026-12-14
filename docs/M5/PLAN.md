@@ -136,9 +136,20 @@ novo estado — a web nunca mantém cópia autoritativa.
    rejeitam com erro tipado. 13/13 testes React; `sdk-ci.sh` VERDE (typechecks,
    15 core, 13 React, builds, lint, render gate). Evidência:
    `docs/evidence/M5/sdk-ci-20261214.log`, `react-tests-20261214.log`.
-6. [ ] Servidor de notificações (dono do nome) e host de tray
-   (StatusNotifierItem + DBusMenu), com decisão sobre o conflito de nome.
-   Evidência real em sessão própria: `docs/evidence/M5/notifications-tray-*`.
+6. [ ] Servidor de notificações (**mecanismo entregue**) e host de tray
+   (**pendente**). `crates/shellkit-services/src/notifications.rs` serve a
+   interface `org.freedesktop.Notifications` com `#[interface]` do zbus 6.6.0
+   (`Notify` com `replaces_id`, `CloseNotification` com `InvalidArgs` para id
+   inexistente + sinal `NotificationClosed`, `GetCapabilities = ["body"]`
+   honesto, `GetServerInformation`, `ActionInvoked` declarado) e
+   `serve()` pede o nome — somente na sessão do shellkit. Teste contra a
+   sessão real do barramento com nome próprio por processo (nunca disputa o
+   nome com o GNOME da máquina de dev): `cargo test -p shellkit-services
+   notifications`. A leitura de sinais por um cliente e a publicação de
+   `notifications.list` no snapshot ficam para a integração no `shellkitd`.
+   Host de tray (StatusNotifierWatcher + DBusMenu) ainda NÃO INICIADO.
+   APIs no ledger (seção passo 6). Evidência:
+   `docs/evidence/M5/notifications-test-20261214.log`, `notif-*`.
 7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.

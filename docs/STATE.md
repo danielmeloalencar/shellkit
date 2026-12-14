@@ -109,6 +109,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 6 PARCIAL (2026-12-14): mecanismo do servidor de notificações.**
+  `crates/shellkit-services/src/notifications.rs` serve
+  `org.freedesktop.Notifications` com `#[interface]` do zbus 6.6.0: `Notify`
+  cria/substitui por `replaces_id`, `CloseNotification` remove e emite
+  `NotificationClosed` (id inexistente ⇒ `InvalidArgs`),
+  `GetCapabilities=["body"]` (honesto: ações chegam com o drawer),
+  `GetServerInformation`, sinal `ActionInvoked` declarado. `serve()` pede o
+  nome somente na sessão do shellkit. Teste contra a sessão real do barramento
+  com nome próprio por processo (`p<pid>`, elemento não pode começar com
+  dígito) passa: notify→id 1, replace→id 1, capabilities/info, close ok,
+  close inexistente falha. **Tray (SNI/DBusMenu) NÃO INICIADO**; publicar
+  `notifications.list` no snapshot e leitura de sinais por cliente ficam para
+  a integração no `shellkitd`. 11 suítes de teste no workspace verdes; ledger
+  **377 ok/0 falhas**. Evidência: `docs/evidence/M5/notifications-test-*`,
+  `notif-*`.
 - **M5 PASSO 5 CONCLUÍDO (2026-12-14): paridade JS com o snapshot real.** Os
   hooks já liam os campos genéricos do contrato; o passo provou paridade com
   dois testes novos: (1) fixture `realSessionState` no formato EXATO da ponte
@@ -784,15 +799,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 6 — servidor de notificações e host de tray (plano em `docs/M5/PLAN.md`).**
-Implementar o dono de `org.freedesktop.Notifications` e o host
-StatusNotifierWatcher/DBusMenu seguindo as decisões do domicile
-(`docs/architecture/NOTIFICATIONS.md`, `SYSTEM-TRAY.md`), com zbus 6.6.0 já
-verificado (novas APIs de serviço — `request_name`, emissão de sinais —
-exigem consulta à fonte do lock e entrada no ledger antes do código, R1/R9).
-Prova em sessão própria (não disputar o nome com o GNOME da máquina de dev);
-decidir o conflito de nome se surgir. Depois passos 7–8: portais/clipboard,
-gates e relatório do marco.
+**M5 passo 6 (continuação) — integrar notificações ao `shellkitd` e host de tray.**
+Servir `NotificationsServer` na conexão de sessão da thread de serviços,
+publicar `notifications.list` no snapshot (e limpar ao fechar), e implementar
+o host StatusNotifierWatcher/DBusMenu seguindo `referecias/domicile/docs/
+architecture/SYSTEM-TRAY.md` (mecanismo; sem nada de Chromium). APIs novas de
+zbus (ObjectManager, DBusMenu) exigem consulta à fonte do lock e entrada no
+ledger antes do código (R1/R9). Prova em sessão própria, sem disputar nome
+com o GNOME. Depois passos 7–8: portais/clipboard, gates e relatório.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
