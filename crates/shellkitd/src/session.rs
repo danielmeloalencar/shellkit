@@ -118,6 +118,22 @@ fn refresh_interval_ns(vrefresh_hz: u32) -> u64 {
     }
 }
 
+fn render_node_for_gpu(gpu_path: &Path) -> Option<PathBuf> {
+    DrmNode::from_path(gpu_path)
+        .ok()?
+        .dev_path_with_type(NodeType::Render)
+}
+
+fn choose_gpu_path(
+    primary: Option<PathBuf>,
+    all: Vec<PathBuf>,
+    has_render_node: impl Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    primary
+        .filter(|path| has_render_node(path))
+        .or_else(|| all.into_iter().find(|path| has_render_node(path)))
+}
+
 fn requested_return_vt() -> Result<Option<i32>, String> {
     let Some(value) = std::env::var_os("SHELLKIT_RETURN_VT") else {
         return Ok(None);
@@ -400,19 +416,14 @@ impl DrmBackend {
             session.is_active()
         );
 
-        let gpu_path = primary_gpu(&seat_name)
-            .map_err(|err| format!("primary_gpu: {err}"))?
-            .or_else(|| {
-                all_gpus(&seat_name)
-                    .ok()
-                    .and_then(|mut gpus| gpus.drain(..).next())
-            })
-            .ok_or_else(|| "nenhuma GPU DRM encontrada no seat".to_string())?;
+        let primary = primary_gpu(&seat_name).map_err(|err| format!("primary_gpu: {err}"))?;
+        let all = all_gpus(&seat_name).unwrap_or_default();
+        let gpu_path = choose_gpu_path(primary, all, |path| render_node_for_gpu(path).is_some())
+            .ok_or_else(|| "nenhuma GPU DRM com render node encontrada no seat".to_string())?;
         let node = DrmNode::from_path(&gpu_path)
             .map_err(|err| format!("DrmNode {}: {err}", gpu_path.display()))?;
         crate::log!("[m4] DRM primário node={node} path={}", gpu_path.display());
-        let render_node_path = node
-            .dev_path_with_type(NodeType::Render)
+        let render_node_path = render_node_for_gpu(&gpu_path)
             .ok_or_else(|| format!("sem render node para {}", gpu_path.display()))?;
         crate::log!("[m4] render node path={}", render_node_path.display());
         grant_render_node_access(&render_node_path);
@@ -1039,15 +1050,15 @@ impl Drop for DrmBackend {
 #[cfg(test)]
 mod tests {
     use super::{
-        SessionDevices, TeardownStep, acl_client_uid, activate_session, complete_present,
-        configured_transform, ordered_teardown, pause_session, pipeline_has_capacity,
-        refresh_interval_ns, reserve_present, setfacl_grant_args, setfacl_revoke_args,
-        should_produce_frames, shutdown_session,
+        SessionDevices, TeardownStep, acl_client_uid, activate_session, choose_gpu_path,
+        complete_present, configured_transform, ordered_teardown, pause_session,
+        pipeline_has_capacity, refresh_interval_ns, reserve_present, setfacl_grant_args,
+        setfacl_revoke_args, should_produce_frames, shutdown_session,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;
     use std::ffi::OsStr;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::sync::atomic::{AtomicU8, Ordering};
 
     #[derive(Default)]
@@ -1078,6 +1089,17 @@ mod tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn gpu_sem_render_node_e_ignorada_na_selecao() {
+        let primary = Some(PathBuf::from("/dev/dri/card1"));
+        let all = vec![
+            PathBuf::from("/dev/dri/card1"),
+            PathBuf::from("/dev/dri/card0"),
+        ];
+        let selected = choose_gpu_path(primary, all, |path| path == Path::new("/dev/dri/card0"));
+        assert_eq!(selected, Some(PathBuf::from("/dev/dri/card0")));
     }
 
     #[test]
