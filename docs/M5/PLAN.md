@@ -163,9 +163,20 @@ novo estado — a web nunca mantém cópia autoritativa.
    `state.replace` publicando `tray`. Correção honesta registrada: o S5
    detectava o watcher pelo nome errado (`org.freedesktop.*`); o protocolo
    KDE usa `org.kde.StatusNotifierWatcher`. Teste de contrato com item real
-   na sessão: `cargo test -p shellkit-services tray`. Evidência:
+   na sessão: `cargo test -p shellkit-services tray`.
+   **DBusMenu: leitura entregue.** `read_menu` chama `AboutToShow(0)` (relê
+   uma vez se `true`) e `GetLayout(0, -1, [])` (assinatura `iias`, layout
+   `(ia{sv}av)`), caminha a árvore com o enum `Variant` (Structure/Dict/Array),
+   pula invisíveis/separadores, achata na ordem de leitura com teto de
+   profundidade 8 e desescapa rótulos (`&&`/`__`/`_`). `TrayItem.menu` agora
+   carrega as entradas reais (`TrayMenuEntryRecord`), mapeadas para
+   `TrayMenuEntry` no contrato. **A rota GetLayout sobre um item real de
+   aplicativo segue NÃO TESTADA** (não há app de tray nesta máquina); o
+   caminho `/NO_DBUSMENU` ⇒ menu vazio é coberto pelo teste de contrato, e a
+   conversão é coberta por teste de unidade. Clique (`Event`) e
+   `tray.activate` ficam para o próximo passo. Evidência:
    `docs/evidence/M5/notifications-test-20261214.log`, `integration-*`,
-   `tray-*`, `tray-sources-20261214.txt`.
+   `tray-*`, `menu-*`, `tray-sources-20261214.txt`.
 7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.

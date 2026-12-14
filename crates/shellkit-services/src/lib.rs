@@ -11,7 +11,10 @@ pub use notifications::{
     serve as serve_notifications, start_notifications_service, NotificationRecord,
     NotificationsServer, NotificationsService, NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
-pub use tray::{start_tray_service, TrayItemRecord, TrayService, TrayWatcher, WATCHER_NAME};
+pub use tray::{
+    start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,
+    WATCHER_NAME,
+};
 
 use std::fs;
 use std::path::Path;

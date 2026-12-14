@@ -109,6 +109,20 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 6 (DBUSMENU) — LEITURA DE MENUS (2026-12-14).**
+  `read_menu` no host de tray: `AboutToShow(0)` (relê uma vez se `true`) e
+  `GetLayout(0, -1, [])` (layout `(ia{sv}av)`), caminhada manual da árvore com
+  o enum `Variant` da fonte vendorizada (`Structure::fields`, `Dict::iter`,
+  `Array`), pula `visible=false` e separadores, achata com teto de
+  profundidade 8 e desescapa rótulos (`&&`→`&`, `__`→`_`, `_` de mnemônico
+  sai). `TrayItem.menu` agora carrega entradas reais e o contrato recebe
+  `TrayMenuEntry` (teste de unidade atualizado). **Rota `GetLayout` contra um
+  item real de aplicativo NÃO TESTADA** (sem app de tray nesta máquina);
+  `/NO_DBUSMENU` ⇒ menu vazio segue coberto pelo teste de contrato. Clique
+  (`Event`) fica para o RPC `tray.activate`. Gates: fmt, clippy (services +
+  principal) `-D warnings`, workspace tests (5 services + 6 state), ledger
+  **393 ok/0 falhas**, no-readback estático, diff-check; nested exit 0 com
+  `tray:true`. Evidência: `docs/evidence/M5/menu-*`, `tray-sources-20261214.txt`.
 - **M5 PASSO 6 (TRAY) — WATCHER + LEITURA DE ITENS (2026-12-14).**
   `crates/shellkit-services/src/tray.rs` hospeda `org.kde.StatusNotifierWatcher`
   (interface do domicile, fonte verbatim no ledger) com registro de itens,
@@ -831,13 +845,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 6 (restante) — DBusMenu e ações do tray; depois portais/clipboard.**
-Ler `com.canonical.dbusmenu` (`AboutToShow(0)` + `GetLayout`) do item
-registrado e preencher `TrayItem.menu`; ativar itens (`Activate`/
-`SecondaryActivate`/`ContextMenu` via RPC `tray.activate` hoje `unsupported`)
-seguindo o domicile (sem token xdg-activation nesta fase). APIs novas de zbus
-exigem consulta à fonte do lock e entrada no ledger antes do código (R1/R9).
-Depois passos 7–8: portais/clipboard, gates e relatório.
+**M5 passo 6 (restante) — ativação de itens do tray; depois portais/clipboard.**
+Implementar `tray.activate` (`Activate`/`SecondaryActivate`/`ContextMenu`
+com `call_noreply`, sem token xdg-activation nesta fase — decisão domicile)
+e registrar o clique de menu (`Event(id, "clicked", …)`) quando a web
+solicitar. Validar a rota `GetLayout` contra um item real (app com tray, por
+exemplo Telegram) numa sessão própria. Depois passos 7–8: portais/clipboard,
+gates e relatório do marco.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

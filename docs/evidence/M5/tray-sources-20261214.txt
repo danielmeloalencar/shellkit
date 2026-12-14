@@ -30,3 +30,18 @@ zbus 6.6.0 vendorizado:
 - `owned_variant.rs:51-91` — `TryFrom<OwnedVariant>` para `bool`, `String`,
   `i32`, `u32`, `f64`, `OwnedObjectPath` (usados para `Id`, `Title`, `Status`,
   `IconName`, `Menu`, `ItemIsMenu`).
+
+DBusMenu (`com.canonical.dbusmenu`) — fonte verbatim via codegraph
+(`referecias/domicile/platform/sdk/core/src/dbusmenu.ts`):
+- `dbusmenu.ts:204-211` — `GetLayout` chamado com `[0, -1, []]`
+  (assinatura `iias`); a resposta é `[revision, layout]` e as entradas vêm de
+  `layout[2]` (`getLayoutSchema` em `dbusmenu.ts:339-343`).
+- `dbusmenu.ts:230-239` — `entriesOf`: entrada com `visible === false` sai;
+  `type === "separator"` vira separador; o resto é item com
+  `label`/`enabled`/submenu (`children-display`).
+- `dbusmenu.ts:123-133` — `AboutToShow(0)` responde `b`; `true` ⇒ reler.
+- `dbusmenu.ts:134-142` — clique é `Event(id, "clicked", variant, 0)`
+  (assinatura `isvu`).
+- `dbusmenu.ts:99-100` — layout item é `(ia{sv}av)`:
+  `[id, properties, children]`.
+

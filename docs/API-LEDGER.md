@@ -671,6 +671,17 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `start_tray_service` | shellkit@local | crates/shellkit-services/src/tray.rs | `pub fn start_tray_service() -> zbus::Result<TrayService>` — watcher + nomes `org.kde.StatusNotifierWatcher` e `org.kde.StatusNotifierHost-<pid>` (best-effort) | 198 | grep -n na fonte do workspace + run nested | 2026-12-14 |
 | `shellkit_state::tray` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn tray(service: &Service<TraySnapshot>) -> Option<TrayState>` — publica somente com `owned_by_shellkit`; menus vazios até o DBusMenu existir | 155 | grep -n na fonte do workspace | 2026-12-14 |
 | `read_tray` (nome corrigido) | shellkit@local | crates/shellkit-services/src/lib.rs | detecção de watcher passa a usar `tray::WATCHER_NAME` (`org.kde.StatusNotifierWatcher`); o nome `org.freedesktop.*` do spec não existe no protocolo KDE | — | run nested: `tray merge: serviço sem leitura` → corrigido → `services changed` com `owned_by_shellkit=true` | 2026-12-14 |
+
+## M5 passo 6 (DBusMenu) — leitura de menus (verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `GetLayout` | dbusmenu@spec (domicile) | docs/evidence/M5/tray-sources-20261214.txt | `com.canonical.dbusmenu.GetLayout(i parentId, i recursionDepth, as) -> (u revision, (ia{sv}av) layout)`; leitura do domicile chama `[0, -1, []]` e usa `layout[2]` | 24 | codegraph explore `platform/sdk/core/src/dbusmenu.ts:204-240,339-343` (fonte verbatim) | 2026-12-14 |
+| `AboutToShow` | dbusmenu@spec (domicile) | docs/evidence/M5/tray-sources-20261214.txt | `AboutToShow(i) -> b`; o shell chama `AboutToShow(0)` ao abrir e relê se `true` | 21 | codegraph explore `dbusmenu.ts:123-133` | 2026-12-14 |
+| `Event` (clique) | dbusmenu@spec (domicile) | docs/evidence/M5/tray-sources-20261214.txt | `Event(isvu)`: `Event(id, "clicked", variant, 0)`; clique fica para o RPC `tray.activate` | 22 | codegraph explore `dbusmenu.ts:134-142` | 2026-12-14 |
+| `Variant::try_from(&OwnedVariant)` | zbus@6.6.0 | vendor/zbus/src/wire/owned_variant.rs | `impl<'o> TryFrom<&'o OwnedVariant> for Variant<'o>` (clona o conteúdo) — caminhada da árvore `(ia{sv}av)` | 270 | grep -n + leitura | 2026-12-14 |
+| `Variant::{Structure,Dict,Array}` (enum público) | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | variantes `Structure(Structure)`, `Dict(Dict)`, `Array(Array)`, `Str`, `Bool`, `I32`; `Structure::fields()`, `Dict::iter()`, `Array` iterável | 95 | grep -n + leitura | 2026-12-14 |
+| `Variant::try_to_owned` | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | `pub fn try_to_owned(&self) -> crate::Result<OwnedVariant>` — constrói filhos `av` no teste do menu | 269 | grep -n + leitura | 2026-12-14 |
 | `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
 | `zbus::Error::NameTaken` | zbus@6.6.0 | vendor/zbus/src/error.rs | variante sem dados; `request_name` falha com ela se o nome já tem dono | 95 | grep -n + leitura | 2026-12-14 |
 

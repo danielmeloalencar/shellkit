@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use shellkit_protocol::domain::{
     AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, Notification,
     NotificationAction, NotificationsState, PowerState, SessionSnapshot, ShellSnapshot,
-    TrayItem as ProtocolTrayItem, TrayState, WifiNetwork, WifiState,
+    TrayItem as ProtocolTrayItem, TrayMenuEntry, TrayState, WifiNetwork, WifiState,
 };
 use shellkit_services::{
     AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NotificationSnapshot, PowerSnapshot,
@@ -165,7 +165,15 @@ pub fn tray(service: &Service<TraySnapshot>) -> Option<TrayState> {
                 id: item.id.clone(),
                 title: item.title.clone(),
                 icon: item.icon.clone(),
-                menu: Vec::new(),
+                menu: item
+                    .menu
+                    .iter()
+                    .map(|entry| TrayMenuEntry {
+                        id: entry.id.clone(),
+                        label: entry.label.clone(),
+                        enabled: entry.enabled,
+                    })
+                    .collect(),
             })
             .collect(),
     })
@@ -435,6 +443,11 @@ mod tests {
                     icon: Some("telegram".to_owned()),
                     menu_path: Some("/MenuBar".to_owned()),
                     item_is_menu: false,
+                    menu: vec![shellkit_services::TrayMenuEntryRecord {
+                        id: "3".to_owned(),
+                        label: "Abrir".to_owned(),
+                        enabled: true,
+                    }],
                 }],
             }),
             reason: None,
@@ -443,8 +456,11 @@ mod tests {
         assert_eq!(owned.items.len(), 1);
         assert_eq!(owned.items[0].id, "telegram");
         assert_eq!(owned.items[0].icon.as_deref(), Some("telegram"));
-        // Menus (DBusMenu) ainda não lidos: vazio, não inventado.
-        assert!(owned.items[0].menu.is_empty());
+        // Menu lido de verdade chega como entradas do contrato.
+        assert_eq!(owned.items[0].menu.len(), 1);
+        assert_eq!(owned.items[0].menu[0].id, "3");
+        assert_eq!(owned.items[0].menu[0].label, "Abrir");
+        assert!(owned.items[0].menu[0].enabled);
         // Watcher de outra sessão: nada publicado.
         assert!(tray(&service(false)).is_none());
     }

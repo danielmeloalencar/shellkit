@@ -13,15 +13,16 @@ use std::sync::{Arc, Mutex};
 use serde::{Deserialize, Serialize};
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
-use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Proxy};
+use zbus::zvariant::Type;
+use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant};
 
 pub const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
 pub const WATCHER_PATH: &str = "/StatusNotifierWatcher";
 pub const ITEM_INTERFACE: &str = "org.kde.StatusNotifierItem";
 pub const ITEM_PATH: &str = "/StatusNotifierItem";
 
-/// Um item publicável. `menu` são as entradas do DBusMenu; vazio até a
-/// leitura de menus existir (o caminho do menu fica em `menu_path`).
+/// Um item publicável. `menu` são as entradas do DBusMenu (árvore achatada na
+/// ordem de leitura); vazio quando o item não tem menu ou ele não foi lido.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TrayItemRecord {
     pub id: String,
@@ -32,6 +33,17 @@ pub struct TrayItemRecord {
     /// Caminho do DBusMenu no barramento do item, quando existe.
     pub menu_path: Option<String>,
     pub item_is_menu: bool,
+    pub menu: Vec<TrayMenuEntryRecord>,
+}
+
+/// Uma entrada do menu, na forma do contrato (`TrayMenuEntry`).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct TrayMenuEntryRecord {
+    /// O id numérico do dbusmenu, como texto (o clique usa o número).
+    pub id: String,
+    /// Rótulo com o mnemônico `_` removido (`__` vira `_`).
+    pub label: String,
+    pub enabled: bool,
 }
 
 /// Registro de itens. `Arc` compartilha entre o ObjectServer e o shellkitd.
@@ -88,6 +100,10 @@ impl TrayWatcher {
                 icon: text(&properties, "IconName").filter(|icon| !icon.is_empty()),
                 menu_path: menu_path(&properties),
                 item_is_menu: boolean(&properties, "ItemIsMenu"),
+                menu: match menu_path(&properties) {
+                    Some(path) => read_menu(connection, &bus, &path).unwrap_or_default(),
+                    None => Vec::new(),
+                },
             });
         }
         records
@@ -175,6 +191,174 @@ fn menu_path(properties: &HashMap<String, OwnedVariant>) -> Option<String> {
         .and_then(|value| OwnedObjectPath::try_from(value.clone()).ok())
         .map(|path| path.as_str().to_owned())
         .filter(|path| path != "/" && path != "/NO_DBUSMENU")
+}
+
+/// Item do layout do dbusmenu: `(ia{sv}av)` — id, propriedades, filhos.
+/// `id`/`properties` existem no fio; a leitura usa os filhos.
+#[derive(Debug, Type, Deserialize)]
+#[zbus(signature = "(ia{sv}av)")]
+struct MenuLayout {
+    #[allow(dead_code)]
+    id: i32,
+    #[allow(dead_code)]
+    properties: HashMap<String, OwnedVariant>,
+    children: Vec<OwnedVariant>,
+}
+
+/// Lê o menu do item: `AboutToShow(0)` e depois `GetLayout(0, -1, [])`,
+/// achatando a árvore na ordem de leitura (domicile `dbusmenu.ts:204-240`).
+/// Entrada invisível sai; separador não vira entrada clicável. `None` é
+/// falha de leitura (item morto ou menu quebrado): o item fica sem menu.
+fn read_menu(
+    connection: &Connection,
+    bus: &str,
+    path: &str,
+) -> Option<Vec<TrayMenuEntryRecord>> {
+    zbus::block_on(async {
+        let proxy = Proxy::new(connection, bus, path, DBUSMENU_INTERFACE).await?;
+        let changed: bool = proxy.call("AboutToShow", &(0i32,)).await?;
+        let (_revision, root): (u32, MenuLayout) = proxy
+            .call("GetLayout", &(0i32, -1i32, Vec::<String>::new()))
+            .await?;
+        let root = if changed {
+            // O aplicativo disse que mudou: releia (uma vez por ciclo).
+            proxy
+                .call::<_, _, (u32, MenuLayout)>(
+                    "GetLayout",
+                    &(0i32, -1i32, Vec::<String>::new()),
+                )
+                .await?
+                .1
+        } else {
+            root
+        };
+        let mut entries = Vec::new();
+        collect_entries(&root.children, &mut entries, 0);
+        Ok::<_, zbus::Error>(entries)
+    })
+    .ok()
+}
+
+const DBUSMENU_INTERFACE: &str = "com.canonical.dbusmenu";
+
+/// Teto de profundidade: menus reais não passam disso; um ciclo no item não
+/// pode travar o ciclo de serviços.
+const MENU_MAX_DEPTH: usize = 8;
+
+fn collect_entries(
+    children: &[OwnedVariant],
+    out: &mut Vec<TrayMenuEntryRecord>,
+    depth: usize,
+) {
+    if depth > MENU_MAX_DEPTH {
+        return;
+    }
+    for child in children {
+        if let Ok(value) = Variant::try_from(child) {
+            collect_entry(&value, out, depth);
+        }
+    }
+}
+
+fn collect_entry(value: &Variant<'_>, out: &mut Vec<TrayMenuEntryRecord>, depth: usize) {
+    let Variant::Structure(fields) = value else {
+        return;
+    };
+    let fields = fields.fields();
+    if fields.len() != 3 {
+        return;
+    }
+    let Variant::I32(id) = &fields[0] else {
+        return;
+    };
+    let Variant::Dict(properties) = &fields[1] else {
+        return;
+    };
+    let mut label = None;
+    let mut enabled = true;
+    let mut visible = true;
+    let mut separator = false;
+    let mut submenu = false;
+    for (key, value) in properties.iter() {
+        let Variant::Str(key) = key else {
+            continue;
+        };
+        match key.as_str() {
+            "label" => {
+                if let Variant::Str(text) = value {
+                    label = Some(text.as_str().to_owned());
+                }
+            }
+            "enabled" => {
+                if let Variant::Bool(flag) = value {
+                    enabled = *flag;
+                }
+            }
+            "visible" => {
+                if let Variant::Bool(flag) = value {
+                    visible = *flag;
+                }
+            }
+            "type" => {
+                if let Variant::Str(text) = value {
+                    separator = text.as_str() == "separator";
+                }
+            }
+            "children-display" => {
+                if let Variant::Str(text) = value {
+                    submenu = text.as_str() == "submenu";
+                }
+            }
+            _ => {}
+        }
+    }
+    if !visible {
+        return;
+    }
+    if !separator
+        && let Some(label) = label
+    {
+        out.push(TrayMenuEntryRecord {
+            id: id.to_string(),
+            label: unescape_label(&label),
+            enabled,
+        });
+    }
+    if submenu
+        && let Variant::Array(children) = &fields[2]
+    {
+        let owned: Vec<OwnedVariant> = children
+            .iter()
+            .filter_map(|child| child.try_to_owned().ok())
+            .collect();
+        collect_entries(&owned, out, depth + 1);
+    }
+}
+
+/// Inverso do `dbusmenuLabel` do domicile: `&&`/`__` escapam; `&` vira `_` e
+/// `_` de mnemônico sai do rótulo.
+fn unescape_label(label: &str) -> String {
+    let mut out = String::new();
+    let mut chars = label.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '&' => match chars.peek() {
+                Some('&') => {
+                    chars.next();
+                    out.push('&');
+                }
+                _ => out.push('_'),
+            },
+            '_' => {
+                if chars.peek() == Some(&'_') {
+                    chars.next();
+                    out.push('_');
+                }
+            }
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Conexão viva do watcher + handle dos itens + se o nome é nosso.
