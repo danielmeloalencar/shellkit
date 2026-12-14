@@ -68,23 +68,30 @@ O launcher:
 7. o daemon libera master e retorna a VT por libseat; `chvt` só cobre erro/Ctrl+C
    sem teardown libseat.
 
-### Coleta diagnóstica única do teardown
+### Validação física única do M4 (NVIDIA)
 
-Execute somente a candidata entregue para esta coleta, no console físico:
+Execute **uma única vez**, no console físico, com o binário release:
 
 ```bash
-SHELLKIT_SECONDS=5 \
+SHELLKITD_BIN="$HOME/.cache/shellkit/shellkit-target/release/shellkitd" \
 SHELLKIT_DRM_DEBUG=0x10 \
-SHELLKIT_TRACE_IOCTL=1 \
-RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace \
+SHELLKIT_SECONDS=60 \
 ./tools/test-tty-quick.sh
 ```
 
-O harness ativa o trace atomic do kernel, preserva `tty-*.dmesg.before.log` e
-`tty-*.dmesg.log`, registra `tty-*.drm-debug.txt` e restaura `drm.debug=0` no
-encerramento. Se não conseguir confirmar o debug ou preservar o dmesg inicial,
-ele para antes de trocar de VT. Esta run é diagnóstica, não gate de latência.
-Entregue também o `.log`, `.metrics.json` e `.ioctl.strace`; não repita a run.
+O harness rebuilda os bundles, confirma `drm.debug=0x10`, preserva
+`tty-*.dmesg.before.log` e `tty-*.dmesg.log`, registra `tty-*.drm-debug.txt` e
+restaura `drm.debug=0` no encerramento. Sem `SHELLKIT_TRACE_IOCTL`, a medição de
+latência não paga o custo do strace. Se a confirmação do debug ou o dmesg falhar,
+ele para antes de trocar de VT.
+
+Durante os 60 s: abra SuperTuxKart, mova/maximize nas duas saídas, confirme GPU
+do cliente por `dmabuf-imported` (não `shm-imported`/llvmpipe), troque para a VT
+de origem e volte à VT do teste, e confirme que o GNOME responde ao terminar.
+O `.log` informa as duas VT. Entregue `.log`, `.metrics.json`,
+`.shellkitd.exit`, ambos `.dmesg*.log` e `.drm-debug.txt`. **Não repita a run**;
+se falhar, o próprio dmesg deve conter o motivo do kernel e o caminho segue o
+ADR-0018 sem nova sonda.
 
 Se houver NVIDIA e `nvidia-drm.modeset` não estiver `Y`/`1`, ele **para antes de
 trocar de VT**. Não tente contornar essa verificação.

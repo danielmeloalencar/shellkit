@@ -33,3 +33,19 @@ O controle negativo executou uma leitura 1x1 por loader e produziu exatamente
 duas linhas `[no-readback-trace]`. O caminho normal executou 10 s com 520
 submits, `no-readback-runtime-FIM`, status 0 e zero leituras. A parte estática
 passou no mesmo comando. Não houve uso de `/tmp/opencode`.
+
+## Reexecução no binário release final (2026-12-14)
+
+Mesmo gate com `NO_READBACK_TRACE_BIN` apontando para
+`29410a421ab27b33ea66a8205a4edaf19cd765048310d1383697031f46dfd2fa`:
+
+```text
+  [OK]   controle negativo detectado (2 chamada(s))
+  [OK]   trace de 10 s sem glReadPixels (status=0, hits=0)
+[p1] no-readback-runtime-FIM submits=481 commits=0
+no-readback: VERDE (estático + runtime gleam/glow)
+```
+
+Logs: `no-readback-shellkitd-release-gate-20261214.log`,
+`no-readback-shellkitd-release-runtime-20261214.log` e
+`no-readback-shellkitd-release-selftest-20261214.log`.

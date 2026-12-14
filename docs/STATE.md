@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-14 (UTC) · Sessão: M4/VM Mesa executada: Shellkit escolheu virtio com render node, pipeline/teardown exit 0 e timestamps contaram perdas; `seq=0` persistiu e GET_SEQUENCE/WAIT_VBLANK retornaram EOPNOTSUPP. OQ-8 detalha prova seq-based pendente em Intel/AMD físico, sem nova VM. Decisão humana: validar NVIDIA agora com a alternativa por timestamps. Release `29410a42…2fa` pronto para UMA run `0x10`+dmesg. **M4 NÃO GO.**
+Atualizado: 2026-12-14 (UTC) · Sessão: M4/pronto para a validação NVIDIA única. Release `29410a421ab27b33ea66a8205a4edaf19cd765048310d1383697031f46dfd2fa`; no-readback estático+runtime também verde nesse binário (controle 2, normal 0, 481 submits). OQ-8 detalha a prova seq-based pendente em Intel/AMD físico: virtio entregou seq=0 e EOPNOTSUPP. Pipeline/teardown/perdas/drag implementados. **M4 NÃO GO até a run física; não repetir nem criar nova sonda Smithay.**
 
 ## Tarefa atual
 
@@ -105,6 +105,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 GATES OFFLINE FINAIS (2026-12-14, `0c19bce`):** release
+  `29410a42…2fa`; `cargo build --release`, fmt, clippy `-D warnings`, 39 testes
+  `shellkitd`, 49 testes DRM do Smithay, sdk-ci, ledger 0 falhas, série de patch
+  íntegra e no-readback estático+runtime no binário release (controle 2, normal
+  0, 481 submits). Evidência: `final-*-20261214.log`,
+  `no-readback-shellkitd-release-*.log`. **Nenhuma medição física com a versão
+  final; M4 NÃO GO.**
 - **M4 VM MESA EXECUTADA; SEQ-BASED PENDENTE INTEL/AMD FÍSICO (OQ-8, 2026-12-14):**
   Debian cloud com SHA-512 oficial, kernel completo e usuário em video/render/
   input. Shellkit escolheu virtio com render node (seleção corrigida, 39 testes),
@@ -694,19 +701,29 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    run `231814`, com os hashes corretos e declaração do dono em
    `docs/evidence/M4/handoff-physical-acceptance-20261211.txt`. Manter o repro
    `bash tools/evidence/move-proof.sh handoff` como regressão.
-1. **Próxima tarefa: run curta com `drm.debug=0x10` e dmesg preservado.** As runs
-   `064446`/`065207` já capturaram o request; falta a rejeição interna do kernel. Com
-   a autorização do dono, habilitar `drm.debug=0x10` pelo mecanismo já aceito, repetir
-   `SHELLKIT_SECONDS=5 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh`
-   e preservar as mensagens do kernel do intervalo da run. Procurar a mensagem atômica
-   exata antes de alterar qualquer propriedade, filtro, restore, scheduling ou master.
-2. **No-readback runtime concluído localmente:** controle negativo 2, caminho
-   normal 0 e 506 submits em `drm-dpms-restore-no-readback-20261212.log` e no log
-   runtime associado.
-3. Não executar TTY autonomamente; qualquer reteste físico fica com o dono.
-4. Manter ADR-0013, ADR-0016 e ADR-0017: nenhum patch novo no Servo,
-   geometria autoritativa no Rust e gate de commit→present reescopado por
-   decisão humana.
+1. **Única validação física do dono (60 s, release, `0x10`+dmesg):**
+   ```bash
+   SHELLKITD_BIN="$HOME/.cache/shellkit/shellkit-target/release/shellkitd" \
+   SHELLKIT_DRM_DEBUG=0x10 \
+   SHELLKIT_SECONDS=60 \
+   ./tools/test-tty-quick.sh
+   ```
+   Abrir SuperTuxKart; mover/maximizar nas duas saídas; confirmar GPU do cliente
+   (`dmabuf-imported`); trocar para a VT de origem e voltar; confirmar GNOME
+   responsivo ao terminar. Devolver `tty-*`: `.log`, `.metrics.json`,
+   `.shellkitd.exit`, `.dmesg.before.log`, `.dmesg.log` e `.drm-debug.txt`.
+2. **Critérios da run:** nenhum restore/drop-master `EINVAL`, exit 0 no
+   `.shellkitd.exit` e no launcher, page-flips nas duas saídas, pause/resume sem
+   tela preta, `frames_lost_source=vblank_timestamp_count` com número real, e
+   p95 commit→present ≤ 16,67 ms como alvo (gate ADR-0017 permanece 33,4 ms).
+   Se falhar: **PARAR**, escrever ADR de limitação com o dmesg e não tentar
+   outra run NVIDIA.
+3. Gates offline já verdes: fmt, clippy `-D warnings`, 39 testes `shellkitd`,
+   49 testes DRM do Smithay, sdk-ci, ledger 0 falhas, integridade da série e
+   no-readback estático+runtime no release. Não revalidar S6/handoff.
+4. Manter ADR-0013, ADR-0016, ADR-0017, ADR-0018, ADR-0019 e OQ-8: sem patch
+   novo no Servo, geometria autoritativa no Rust, nenhuma mudança de gate,
+   nenhum restore alheio e pendência Intel/AMD registrada.
 
 ## Decisões tomadas
 
