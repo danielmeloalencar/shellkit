@@ -591,3 +591,20 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `ObjectId::same_client_as` | wayland-backend@0.3.17 (registry do lock) | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-backend-0.3.17/src/server_api.rs | `pub fn same_client_as(&self, other: &Self) -> bool` — confirma que o `grab_start_data().focus` pertence ao mesmo cliente do surface que pediu o move (validação do domicile `xdg_shell.rs:484-487`) | 173 | grep + leitura da fonte do lock | 2026-12-11 |
 | `PointerId::Mouse as i32 == 0` | servo@b58f3fe6 | referecias/servo/components/script/dom/event/pointerevent.rs + mouseevent.rs | `enum PointerId { NonPointerDevice = -1, Mouse }` ⇒ discriminant de `Mouse` é **0** (confirmado compilando o enum com rustc 1.99.1; o comentário em `mouseevent.rs:370` diz -1, mas o valor é 0); todo pointerevent de mouse é construído com `PointerId::Mouse as i32` | 35-38 / 320-370 | leitura da fonte pinada + execução de rustc | 2026-12-11 |
 | `ShellEvent` de `windows.moveRequest` (`pointerId`) | shellkit@local | crates/shellkitd/src/main.rs | payload `{id, x, y, pointerId}` — `pointerId` deve ser o ID real do mouse no Servo (0), senão `setPointerCapture` retorna `Ok()` sem capturar (`element.rs:4697-4715`); `window-drag.ts` usa `press.pointerId ?? 1` | 1197-1201 | leitura do workspace + fonte pinada do Servo | 2026-12-11 |
+
+## S5 — serviços de sistema (zbus 6.6.0; fonte vendorizada da versão do Cargo.lock; verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `zbus::block_on` | zbus@6.6.0 | vendor/zbus/src/utils.rs | `pub fn block_on<F: std::future::Future>(future: F) -> F::Output` (feature `default-rt`, sem `tokio`) | 94 | grep -n + leitura da fonte vendorizada; Context7 `/z-galaxy/zbus` 6.6.0 (`upgrading-to-6.md`) | 2026-12-14 |
+| `Connection::system` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub async fn system() -> Result<Self>` | 1582 | grep -n + leitura | 2026-12-14 |
+| `Connection::session` | zbus@6.6.0 | vendor/zbus/src/connection/mod.rs | `pub async fn session() -> Result<Self>` | 1577 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::new` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub fn new(conn: &Connection) -> Self` | 192 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::destination` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub fn destination<D>(mut self, destination: D) -> Self` | 62 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::path` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub fn path<P>(mut self, path: P) -> Self` | 79 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::interface` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub fn interface<I>(mut self, interface: I) -> Self` | 96 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::cache_properties` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub fn cache_properties(mut self, cache: CacheProperties) -> Self` | 111 | grep -n + leitura | 2026-12-14 |
+| `proxy::Builder::build` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | `pub async fn build(self) -> Result<T>` | 158 | grep -n + leitura | 2026-12-14 |
+| `CacheProperties::No` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | variante `No` do enum `CacheProperties` (`Yes`, `No`, `Lazily` como default) | 18 | leitura da fonte vendorizada | 2026-12-14 |
+| `Proxy::get_property` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn get_property<T>(&self, property_name: &str) -> Result<T>` com `T: DeserializeOwned + Type` | 780 | grep -n + leitura | 2026-12-14 |
+| `Proxy::call` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn call<'m, M, B, R>(&self, method_name: M, body: &B) -> Result<R>` com `R: for<'d> DynamicDeserialize<'d>` | 848 | grep -n + leitura | 2026-12-14 |

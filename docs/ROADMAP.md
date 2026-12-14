@@ -15,7 +15,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
 | M4 | Sessão real (DRM, multi-saída) | M | **PULADO POR DECISÃO HUMANA — NÃO GO (ADR-0021)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms; gates inalterados. OQ-8 e OQ-9 ficam como pendências para retomada | 2026-12-14 |
-| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 iniciado: snapshots somente leitura dos serviços) | 2026-12-14 |
+| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 = GO: snapshot real de 9 serviços; ações/hooks, notificações, tray e portais pendentes) | 2026-12-14 |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
 | M8 | Exemplos e release candidate | M | NÃO INICIADO | |
@@ -155,7 +155,7 @@ Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
 
 ### M5 Serviços de sistema e integração
 
-- [ ] S5 (**EM ANDAMENTO**): snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries
+- [x] S5 = **GO (2026-12-14)**: snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries — 7 serviços com dados reais, 2 ausentes com `supported: false`; `docs/spikes/S5/REPORT.md` e `docs/evidence/S5/`. OQ-10 (backend de áudio) fica para a tarefa de ações.
 - [ ] Ações em cada serviço, hooks correspondentes e `supported: false` onde o hardware falta
 - [ ] Notificações (servidor próprio), tray (StatusNotifierItem e DBusMenu), tema, night light
 - [ ] Clipboard e arrastar e soltar entre apps, com gate próprio

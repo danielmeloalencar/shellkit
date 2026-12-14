@@ -1,0 +1,78 @@
+{
+  "network": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "connectivity": "full",
+      "state": 70,
+      "networking_enabled": true,
+      "wireless_enabled": true
+    }
+  },
+  "bluetooth": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "present": false
+    }
+  },
+  "power": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "on_battery": false,
+      "lid_is_closed": false,
+      "upower_version": "1.90.9",
+      "active_profile": "performance"
+    }
+  },
+  "brightness": {
+    "status": "unavailable",
+    "supported": false,
+    "reason": "no usable /sys/class/backlight device"
+  },
+  "session": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "handle_lid_switch": "suspend",
+      "block_inhibited": "handle-power-key:handle-suspend-key:handle-hibernate-key"
+    }
+  },
+  "notifications": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "owner": ":1.38",
+      "owned_by_shellkit": false
+    }
+  },
+  "tray": {
+    "status": "unavailable",
+    "supported": false,
+    "reason": "no org.freedesktop.StatusNotifierWatcher in this session"
+  },
+  "audio": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "server": "pipewire",
+      "version": "1.4.2",
+      "user_name": "daniel"
+    }
+  },
+  "apps": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "count": 162,
+      "sample": [
+        "About",
+        "Access Prompt",
+        "Accessibility",
+        "Advanced Network Configuration",
+        "Appearance"
+      ]
+    }
+  }
+}

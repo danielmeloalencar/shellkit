@@ -1,0 +1,548 @@
+//! Read-only system service snapshots.
+//!
+//! Scope and verdict criteria: `docs/spikes/S5/PLAN.md`.
+//! APIs used here are listed in `docs/API-LEDGER.md` (section S5) and were
+//! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
+
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+use serde::Serialize;
+use zbus::proxy::{Builder, CacheProperties};
+use zbus::{Connection, Proxy};
+
+/// `status` from SPEC 7.3: absent hardware is never an error to the caller.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ServiceStatus {
+    Loading,
+    Ready,
+    Unavailable,
+}
+
+/// One service's reading. `supported: false` comes with a reason, never a throw.
+#[derive(Debug, Clone, Serialize)]
+pub struct Service<T> {
+    pub status: ServiceStatus,
+    pub supported: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<T>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+impl<T> Service<T> {
+    fn ready(data: T) -> Self {
+        Self {
+            status: ServiceStatus::Ready,
+            supported: true,
+            data: Some(data),
+            reason: None,
+        }
+    }
+
+    fn unavailable(reason: impl Into<String>) -> Self {
+        Self {
+            status: ServiceStatus::Unavailable,
+            supported: false,
+            data: None,
+            reason: Some(reason.into()),
+        }
+    }
+}
+
+fn failed<T>(what: &str, error: impl std::fmt::Display) -> Service<T> {
+    Service::unavailable(format!("{what}: {error}"))
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct NetworkSnapshot {
+    /// NM connectivity state: unknown, none, portal, limited, full.
+    pub connectivity: &'static str,
+    pub state: u32,
+    pub networking_enabled: bool,
+    pub wireless_enabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BluetoothSnapshot {
+    /// `org.bluez` has a name owner on the system bus but is not activated here.
+    pub present: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PowerSnapshot {
+    pub on_battery: bool,
+    pub lid_is_closed: bool,
+    pub upower_version: String,
+    pub active_profile: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BrightnessSnapshot {
+    pub device: String,
+    pub kind: String,
+    pub level: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SessionSnapshot {
+    pub handle_lid_switch: String,
+    pub block_inhibited: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct NotificationSnapshot {
+    /// Current owner of `org.freedesktop.Notifications`, e.g. `:1.38`.
+    pub owner: String,
+    /// The compositor owns this name only in its own session (M5, not S5).
+    pub owned_by_shellkit: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TraySnapshot {
+    /// `org.freedesktop.StatusNotifierWatcher` is not running in this session.
+    pub watcher_present: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AudioSnapshot {
+    pub server: String,
+    pub version: Option<String>,
+    pub user_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AppsSnapshot {
+    pub count: usize,
+    pub sample: Vec<String>,
+}
+
+/// Every service, read in one pass. Serialize this directly for evidence.
+#[derive(Debug, Serialize)]
+pub struct Snapshot {
+    pub network: Service<NetworkSnapshot>,
+    pub bluetooth: Service<BluetoothSnapshot>,
+    pub power: Service<PowerSnapshot>,
+    pub brightness: Service<BrightnessSnapshot>,
+    pub session: Service<SessionSnapshot>,
+    pub notifications: Service<NotificationSnapshot>,
+    pub tray: Service<TraySnapshot>,
+    pub audio: Service<AudioSnapshot>,
+    pub apps: Service<AppsSnapshot>,
+}
+
+/// Build an uncached proxy: cached properties would freeze values from a
+/// service that does not emit `PropertiesChanged` (domicile decision, S5 plan).
+async fn uncached<'a>(
+    conn: &'a Connection,
+    destination: &'a str,
+    path: &'a str,
+    interface: &'a str,
+) -> zbus::Result<Proxy<'a>> {
+    Builder::new(conn)
+        .destination(destination)
+        .path(path)
+        .interface(interface)
+        .cache_properties(CacheProperties::No)
+        .build()
+        .await
+}
+
+/// Names currently on the bus. Checking a name here does not activate a service.
+async fn list_names(conn: &Connection) -> zbus::Result<Vec<String>> {
+    let dbus = uncached(
+        conn,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+    )
+    .await?;
+    dbus.call("ListNames", &()).await
+}
+
+/// Connectivity value from `NMConnectivityState` (domicile `connectivityOf`).
+pub fn connectivity_label(value: u32) -> &'static str {
+    match value {
+        0 => "unknown",
+        1 => "none",
+        2 => "portal",
+        3 => "limited",
+        4 => "full",
+        _ => "unknown",
+    }
+}
+
+async fn read_network(conn: &Result<Connection, zbus::Error>) -> Service<NetworkSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("system bus", error),
+    };
+    let proxy = match uncached(
+        conn,
+        "org.freedesktop.NetworkManager",
+        "/org/freedesktop/NetworkManager",
+        "org.freedesktop.NetworkManager",
+    )
+    .await
+    {
+        Ok(proxy) => proxy,
+        Err(error) => return failed("NetworkManager proxy", error),
+    };
+    let (connectivity, state, networking, wireless) = read_network_properties(&proxy).await;
+    match (connectivity, state, networking, wireless) {
+        (Ok(connectivity), Ok(state), Ok(networking), Ok(wireless)) => {
+            Service::ready(NetworkSnapshot {
+                connectivity: connectivity_label(connectivity),
+                state,
+                networking_enabled: networking,
+                wireless_enabled: wireless,
+            })
+        }
+        (Err(error), ..) => failed("Connectivity", error),
+        (_, Err(error), ..) => failed("State", error),
+        (_, _, Err(error), ..) => failed("NetworkingEnabled", error),
+        (_, _, _, Err(error)) => failed("WirelessEnabled", error),
+    }
+}
+
+/// Four property reads, kept in one place so error attribution stays explicit.
+async fn read_network_properties(
+    proxy: &Proxy<'_>,
+) -> (
+    zbus::Result<u32>,
+    zbus::Result<u32>,
+    zbus::Result<bool>,
+    zbus::Result<bool>,
+) {
+    (
+        proxy.get_property("Connectivity").await,
+        proxy.get_property("State").await,
+        proxy.get_property("NetworkingEnabled").await,
+        proxy.get_property("WirelessEnabled").await,
+    )
+}
+
+async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<BluetoothSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("system bus", error),
+    };
+    match list_names(conn).await {
+        Ok(names) => Service::ready(BluetoothSnapshot {
+            present: names.iter().any(|name| name == "org.bluez"),
+        }),
+        Err(error) => failed("ListNames", error),
+    }
+}
+
+async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("system bus", error),
+    };
+    let upower = match uncached(
+        conn,
+        "org.freedesktop.UPower",
+        "/org/freedesktop/UPower",
+        "org.freedesktop.UPower",
+    )
+    .await
+    {
+        Ok(proxy) => proxy,
+        Err(error) => return failed("UPower proxy", error),
+    };
+    let on_battery: bool = match upower.get_property("OnBattery").await {
+        Ok(value) => value,
+        Err(error) => return failed("OnBattery", error),
+    };
+    let lid_is_closed: bool = match upower.get_property("LidIsClosed").await {
+        Ok(value) => value,
+        Err(error) => return failed("LidIsClosed", error),
+    };
+    let version: String = match upower.get_property("DaemonVersion").await {
+        Ok(value) => value,
+        Err(error) => return failed("DaemonVersion", error),
+    };
+    let profiles = uncached(
+        conn,
+        "net.hadess.PowerProfiles",
+        "/net/hadess/PowerProfiles",
+        "net.hadess.PowerProfiles",
+    )
+    .await
+    .ok();
+    let active_profile = match profiles {
+        Some(proxy) => proxy.get_property("ActiveProfile").await.ok(),
+        None => None,
+    };
+    Service::ready(PowerSnapshot {
+        on_battery,
+        lid_is_closed,
+        upower_version: version,
+        active_profile,
+    })
+}
+
+/// One backlight device, with raw values kept for an honest level.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct BacklightDevice {
+    name: String,
+    kind: String,
+    raw: u64,
+    max: u64,
+}
+
+/// Preference from domicile's `read-backlight.ts:17`: firmware, platform, raw.
+const BACKLIGHT_KINDS: [&str; 3] = ["firmware", "platform", "raw"];
+
+/// Parse one device. Invalid or zero-max devices are skipped, as in domicile.
+fn read_backlight_device(dir: &Path) -> Option<BacklightDevice> {
+    let name = dir.file_name()?.to_str()?.to_owned();
+    let read = |file: &str| fs::read_to_string(dir.join(file)).ok()?.trim().parse::<u64>().ok();
+    let kind = fs::read_to_string(dir.join("type")).ok()?.trim().to_owned();
+    let max = read("max_brightness")?;
+    let raw = read("brightness")?;
+    if max == 0 || raw > max {
+        return None;
+    }
+    Some(BacklightDevice {
+        name,
+        kind,
+        raw,
+        max,
+    })
+}
+
+/// Pick the preferred kind, breaking ties by stable device name.
+fn pick_backlight(mut devices: Vec<BacklightDevice>) -> Option<BacklightDevice> {
+    devices.sort_by(|a, b| a.name.cmp(&b.name));
+    BACKLIGHT_KINDS
+        .iter()
+        .find_map(|kind| devices.iter().find(|device| device.kind == *kind).cloned())
+}
+
+fn read_brightness() -> Service<BrightnessSnapshot> {
+    const ROOT: &str = "/sys/class/backlight";
+    let entries = match fs::read_dir(ROOT) {
+        Ok(entries) => entries,
+        Err(error) => return failed("no backlight", error),
+    };
+    let devices: Vec<_> = entries
+        .filter_map(Result::ok)
+        .filter_map(|entry| read_backlight_device(&entry.path()))
+        .collect();
+    match pick_backlight(devices) {
+        Some(device) => Service::ready(BrightnessSnapshot {
+            device: device.name,
+            kind: device.kind,
+            level: device.raw as f64 / device.max as f64,
+        }),
+        None => Service::unavailable("no usable /sys/class/backlight device"),
+    }
+}
+
+async fn read_session(conn: &Result<Connection, zbus::Error>) -> Service<SessionSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("system bus", error),
+    };
+    let proxy = match uncached(
+        conn,
+        "org.freedesktop.login1",
+        "/org/freedesktop/login1",
+        "org.freedesktop.login1.Manager",
+    )
+    .await
+    {
+        Ok(proxy) => proxy,
+        Err(error) => return failed("logind proxy", error),
+    };
+    match (
+        proxy.get_property("HandleLidSwitch").await,
+        proxy.get_property("BlockInhibited").await,
+    ) {
+        (Ok(handle_lid_switch), Ok(block_inhibited)) => Service::ready(SessionSnapshot {
+            handle_lid_switch,
+            block_inhibited,
+        }),
+        (Err(error), _) => failed("HandleLidSwitch", error),
+        (_, Err(error)) => failed("BlockInhibited", error),
+    }
+}
+
+async fn read_notifications(conn: &Result<Connection, zbus::Error>) -> Service<NotificationSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("session bus", error),
+    };
+    let dbus = match uncached(
+        conn,
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+    )
+    .await
+    {
+        Ok(proxy) => proxy,
+        Err(error) => return failed("DBus proxy", error),
+    };
+    let owner: zbus::Result<String> = dbus
+        .call("GetNameOwner", &("org.freedesktop.Notifications",))
+        .await;
+    match owner {
+        Ok(owner) => Service::ready(NotificationSnapshot {
+            owner,
+            owned_by_shellkit: false,
+        }),
+        Err(error) => failed("GetNameOwner(Notifications)", error),
+    }
+}
+
+async fn read_tray(conn: &Result<Connection, zbus::Error>) -> Service<TraySnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("session bus", error),
+    };
+    match list_names(conn).await {
+        Ok(names) => {
+            let watcher_present = names
+                .iter()
+                .any(|name| name == "org.freedesktop.StatusNotifierWatcher");
+            if watcher_present {
+                Service::ready(TraySnapshot { watcher_present })
+            } else {
+                Service::unavailable("no org.freedesktop.StatusNotifierWatcher in this session")
+            }
+        }
+        Err(error) => failed("ListNames", error),
+    }
+}
+
+/// `pw-cli` is the available PipeWire CLI on this machine. `pactl` (domicile's
+/// choice) is not installed — see OQ-10. No library API is assumed here.
+fn read_audio() -> Service<AudioSnapshot> {
+    let output = match Command::new("pw-cli").args(["info", "0"]).output() {
+        Ok(output) => output,
+        Err(error) => return failed("pw-cli info 0", error),
+    };
+    if !output.status.success() {
+        return Service::unavailable("pw-cli info 0 failed");
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    if !text.contains("type: PipeWire:Interface:Core") {
+        return Service::unavailable("pw-cli did not report a PipeWire core");
+    }
+    // `pw-cli info` uses `: ` for the core fields and ` = ` for properties.
+    let field = |keys: &[&str]| -> Option<String> {
+        text.lines().find_map(|line| {
+            let line = line.trim();
+            keys.iter()
+                .find_map(|key| line.strip_prefix(key))
+                .map(|value| value.trim().trim_matches('"').to_owned())
+        })
+    };
+    Service::ready(AudioSnapshot {
+        server: "pipewire".to_owned(),
+        version: field(&["version:", "version ="]),
+        user_name: field(&["user-name:", "user-name ="]),
+    })
+}
+
+fn read_apps() -> Service<AppsSnapshot> {
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut dirs = vec![Path::new("/usr/share/applications").to_path_buf()];
+    if !home.is_empty() {
+        dirs.push(Path::new(&home).join(".local/share/applications"));
+    }
+    let mut names = Vec::new();
+    for dir in dirs {
+        let Ok(entries) = fs::read_dir(dir) else {
+            continue;
+        };
+        for entry in entries.filter_map(Result::ok) {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("desktop") {
+                continue;
+            }
+            let Ok(text) = fs::read_to_string(&path) else {
+                continue;
+            };
+            if let Some(name) = text.lines().find_map(|line| line.strip_prefix("Name=")) {
+                names.push(name.trim().to_owned());
+            }
+        }
+    }
+    names.sort();
+    names.dedup();
+    if names.is_empty() {
+        Service::unavailable("no XDG desktop entries found")
+    } else {
+        let count = names.len();
+        names.truncate(5);
+        Service::ready(AppsSnapshot {
+            count,
+            sample: names,
+        })
+    }
+}
+
+/// Read every service. One `zbus::block_on` drives both bus connections, as
+/// recommended by zbus 6 (Context7 `/z-galaxy/zbus`, upgrading-to-6).
+pub fn collect() -> Snapshot {
+    zbus::block_on(async {
+        let system = Connection::system().await;
+        let session = Connection::session().await;
+        Snapshot {
+            network: read_network(&system).await,
+            bluetooth: read_bluetooth(&system).await,
+            power: read_power(&system).await,
+            brightness: read_brightness(),
+            session: read_session(&system).await,
+            notifications: read_notifications(&session).await,
+            tray: read_tray(&session).await,
+            audio: read_audio(),
+            apps: read_apps(),
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn connectivity_values_are_mapped_without_inventing_states() {
+        assert_eq!(connectivity_label(0), "unknown");
+        assert_eq!(connectivity_label(4), "full");
+        assert_eq!(connectivity_label(99), "unknown");
+    }
+
+    #[test]
+    fn backlight_prefers_firmware_then_platform_then_raw() {
+        let device = |name: &str, kind: &str| BacklightDevice {
+            name: name.to_owned(),
+            kind: kind.to_owned(),
+            raw: 5,
+            max: 10,
+        };
+        let picked = pick_backlight(vec![
+            device("raw0", "raw"),
+            device("platform0", "platform"),
+            device("firmware0", "firmware"),
+        ]);
+        assert_eq!(picked.unwrap().name, "firmware0");
+        let picked = pick_backlight(vec![device("raw0", "raw"), device("platform0", "platform")]);
+        assert_eq!(picked.unwrap().kind, "platform");
+        assert!(pick_backlight(Vec::new()).is_none());
+    }
+
+    #[test]
+    fn absent_service_is_unavailable_not_an_error() {
+        let service: Service<()> = Service::unavailable("no device");
+        assert!(!service.supported);
+        assert_eq!(service.status, ServiceStatus::Unavailable);
+        assert!(service.data.is_none());
+    }
+}

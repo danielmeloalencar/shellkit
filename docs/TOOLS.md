@@ -250,6 +250,23 @@ Limitações observadas:
   retorno à VT original ou em `VT_DISALLOCATE` (`src/openvt.c:459-475`). Evidência:
   `docs/evidence/M4/openvt-exit-8-v2.7.1.txt`.
 
+## S5 — serviços de sistema (validados em 2026-12-14)
+
+- `cargo run -p shellkit-services --example s5-snapshot` · imprime o snapshot
+  agregado em JSON; exit 0 na máquina real, saída em
+  `docs/evidence/S5/snapshot-20261214.json`. Nenhum serviço é ativado e nenhum
+  método de escrita é chamado. `cargo test -p shellkit-services`: 3 testes.
+- `busctl --system get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Connectivity WirelessEnabled NetworkingEnabled State` · confirmou os tipos `u/b/b/u` antes de registrar as leituras no ledger; análogo para UPower (`b/b/s`), `net.hadess.PowerProfiles` (`s`) e logind (`s/s`).
+- `pw-cli info 0` · fonte real de áudio no S5 (`type: PipeWire:Interface:Core`,
+  `version:`, `user-name:`). `pactl` **não está instalado** nesta máquina
+  (`command -v pactl` não o lista; `ls /usr/bin/pactl` → inexistente), ao
+  contrário do domicile; ver OQ-10.
+- `cargo vendor --locked vendor` (raiz) materializa `zbus 6.6.0` da versão do
+  lock para consulta R9.5; as assinaturas usadas estão no `docs/API-LEDGER.md`,
+  seção S5. Context7: `/z-galaxy/zbus` 6.6.0 (`upgrading-to-6.md`, `faq.md`) —
+  a API blocking foi removida na 6.x; usar `zbus::block_on` e
+  `cache_properties(CacheProperties::No)`.
+
 Nota: o `mach` do Servo **não** foi usado nos builds: ele provisiona `.venv`
 dentro da árvore de referência (que é somente leitura). O build direto é
 `cargo build --locked` com `CARGO_TARGET_DIR` externo (ver `docs/PINS.md`,

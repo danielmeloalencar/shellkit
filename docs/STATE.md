@@ -1,12 +1,16 @@
 # STATE
 
-Atualizado: 2026-12-14 (UTC) · Sessão: M5/S5 EM ANDAMENTO (ADR-0021: M4 pulado por decisão humana, gates inalterados). Runs finais do M4 `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) segue pendente; OQ-9 (latência) foi respondida pelo pulo, sem fechar o gate. **M4 PULADO — NÃO GO; M5 iniciado pelo S5.**
+Atualizado: 2026-12-14 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). Spike S5 concluído com snapshot JSON real de 9 serviços; próxima tarefa é ações/hooks de serviço. Runs finais do M4 `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) segue pendente; OQ-9 (latência) foi respondida pelo pulo, sem fechar o gate. **M4 PULADO — NÃO GO; M5 iniciado pelo S5.**
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5: serviços legíveis).**
-Status: spike S5 não iniciado; primeira tarefa = plano do S5 e levantamento de
-fontes/serviços na máquina real, conforme a seção 8 do spec.
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO).**
+O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
+agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
+explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
+ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
+domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
+tarefa: ações de serviço e hooks do catálogo, com erro tipado.
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
@@ -105,6 +109,19 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **S5 = GO (2026-12-14):** `crates/shellkit-services` com snapshot imutável e
+  `status`/`supported` por serviço, `zbus 6.6.0` do lock vendorizado e 12 APIs
+  no ledger (seção S5), exemplo `s5-snapshot` e JSON real com SHA-256
+  `ea1b770e…569d3`: rede `connectivity=full/state=70`, UPower `1.90.9`, perfil
+  `performance`, logind `HandleLidSwitch=suspend`, notificações com owner
+  `:1.38` (GNOME), PipeWire `1.4.2`, 162 apps XDG; brilho e tray ausentes com
+  `supported=false`. Context7 `/z-galaxy/zbus` 6.6.0 consultado (blocking API
+  removida na 6.x; `cache_properties(No)`). Decisões do domicile reaproveitadas
+  só no mecanismo de sistema; diferença Chromium/Servo preservada. `pactl`
+  ausente ⇒ OQ-10 com `pw-cli` provisório. Gates: fmt, clippy `-D warnings`,
+  `cargo test --workspace` (0 falhas), ledger 0 falhas, no-readback estático,
+  `git diff --check`. Relatório: `docs/spikes/S5/REPORT.md`; evidência:
+  `docs/evidence/S5/`.
 - **M4 PULADO; M5 INICIADO (2026-12-14, ADR-0021):** decisão humana de
   formalizar o pulo do M4 sem alterar gates e iniciar o M5 pelo S5. ADR criado
   em `docs/adr/0021-pulo-do-m4-e-inicio-do-m5.md`; `docs/ROADMAP.md` marca
@@ -715,15 +732,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5/S5, passo 1 — plano e levantamento de fontes (R1/R9).**
-Criar `docs/spikes/S5/PLAN.md` com escopo, critérios de saída e orçamento;
-levantar em `Cargo.lock`/registry a versão e a fonte de `zbus` (e das demais
-crates de serviço) antes de escrever qualquer chamada de API, registrando em
-`docs/API-LEDGER.md`; inspecionar na máquina real quais serviços existem
-(NetworkManager, BlueZ, UPower, logind, PipeWire, backlight, notificações,
-tray) e capturar a saída bruta em `docs/evidence/S5/`. Não executar
-`./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar gates.
-O estado técnico do M4 está em
+**M5, tarefa seguinte — ações e hooks de serviço (após o S5 = GO).**
+Criar `docs/M5/PLAN.md` com escopo e critérios; estender `shellkit-protocol`
+com os tipos de snapshot e as RPCs tipadas de cada serviço, expor os hooks do
+catálogo (SPEC 7.2) em `@shellkit/core`/`@shellkit/react` sobre o mesmo
+snapshot do Rust, com `status`, `supported: false` e erro tipado nas ações;
+escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
+`useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
+Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
+gates. O estado técnico do M4 está em
 `docs/evidence/M4/final-physical-acceptance-20261214.md`.
 
 Critérios já avaliados nas runs `012802`/`012909`:
@@ -741,6 +758,9 @@ permanecem; nenhum gate foi reescrito.
 
 ## Decisões tomadas
 
+- **S5 = GO (2026-12-14, veredito por evidência):** zbus 6.6.0 e decisões de
+  mecanismo do domicile (sem nada de Chromium) fecham o spike de leitura;
+  áudio segue com `pw-cli` provisório em OQ-10 até decisão sobre o backend.
 - **ADR-0021 ACEITO (2026-12-14, humano):** M4 pulado sem alterar gates; M5
   iniciado pelo S5. OQ-9 respondida pelo pulo (gate não fechado) e OQ-8
   pendente para retomada (`docs/adr/0021-pulo-do-m4-e-inicio-do-m5.md`).
