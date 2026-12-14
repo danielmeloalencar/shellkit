@@ -2,6 +2,7 @@
 // Tudo aqui é substituível por componentes próprios (ver ../from-scratch).
 import { useEffect, useState } from "react";
 import {
+  copyToClipboard,
   Desktop,
   Dock,
   Launcher,
@@ -45,6 +46,13 @@ export default function App() {
       ))}
       <Panel>
         <button data-shellkit-open-apps onClick={() => setLauncherOpen(true)}>Apps</button>
+        <button
+          data-shellkit-copy
+          title="Copia texto pela seleção do Wayland — cole em um cliente (foot: Ctrl+Shift+V)"
+          onClick={() => void copyToClipboard(`shellkit clipboard OK ${new Date().toISOString()}`)}
+        >
+          copiar
+        </button>
         <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         <span style={{ flex: 1 }}>shellkit minimal</span>
         <Tray />

@@ -221,6 +221,10 @@ enum WebCommand {
     Placement(SurfacePlacement),
     Restart,
     RetainChild { app_id: String, child: Child },
+    /// M5 passo 7: a web copiou texto — o compositor vira fonte da seleção.
+    ClipboardCopy { text: String },
+    /// M5 passo 7: a web pediu para limpar a seleção.
+    ClipboardClear,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -594,6 +598,9 @@ struct Shell {
     /// principal só drena o canal e publica quando o snapshot muda.
     services: shellkit_services::Snapshot,
     service_rx: Receiver<shellkit_services::Snapshot>,
+    /// M5 passo 7: clipboard do shell (conteúdo próprio + MIME types vistos).
+    clipboard_content: Option<String>,
+    clipboard_mimetypes: Vec<String>,
     pending_events: Vec<shellkit_protocol::ShellEvent>,
     state_dirty: bool,
     emergency_visible: bool,
@@ -628,7 +635,10 @@ impl Shell {
             power: None,
             notifications: None,
             tray: None,
-            clipboard: None,
+            clipboard: Some(shellkit_protocol::domain::ClipboardState {
+                mimetypes: self.clipboard_mimetypes.clone(),
+                content: self.clipboard_content.clone(),
+            }),
             idle: None,
             input: None,
             shortcuts: None,
@@ -832,6 +842,17 @@ impl Shell {
                 WebCommand::RetainChild { app_id, child } => {
                     log!("[p1] apps.launch retido id={app_id} pid={}", child.id());
                     self.children.push(child);
+                }
+                WebCommand::ClipboardCopy { text } => {
+                    self.compositor.set_clipboard(text.clone());
+                    self.clipboard_content = Some(text);
+                    self.mark_dirty();
+                }
+                WebCommand::ClipboardClear => {
+                    self.compositor.clear_clipboard();
+                    self.clipboard_content = None;
+                    self.clipboard_mimetypes = Vec::new();
+                    self.mark_dirty();
                 }
             }
         }
@@ -1416,6 +1437,12 @@ impl Shell {
                         InteractiveKind::Resize,
                         Some(edges),
                     );
+                }
+                CompEvent::ClipboardChanged { mime_types } => {
+                    // Um cliente externo (foot…) copiou ou limpou: publicamos
+                    // os MIME types; conteúdo alheio não é lido sem opt-in.
+                    self.clipboard_mimetypes = mime_types;
+                    self.mark_dirty();
                 }
             }
         }
@@ -2897,7 +2924,6 @@ fn register_rpc(
         "theme.setScheme",
         "notifications.dismiss",
         "notifications.setDnd",
-        "clipboard.copy",
     ] {
         shell_state.register_method(
             method,
@@ -2909,6 +2935,47 @@ fn register_rpc(
             }),
         );
     }
+    // M5 passo 7: clipboard. `copy`/`clear` viram comandos aplicados no loop
+    // (o compositor vira fonte da seleção Wayland); `paste` devolve o que o
+    // snapshot publica — conteúdo próprio; seleção alheia é opt-in (passo
+    // de portais), e clientes colam da nossa seleção nativamente.
+    {
+        let commands = commands.clone();
+        shell_state.register_method(
+            "clipboard.copy",
+            Arc::new(move |_state, params| {
+                let text = params
+                    .get("text")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or_default()
+                    .to_string();
+                queue(&commands, WebCommand::ClipboardCopy { text });
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    {
+        let commands = commands.clone();
+        shell_state.register_method(
+            "clipboard.clear",
+            Arc::new(move |_state, _params| {
+                queue(&commands, WebCommand::ClipboardClear);
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    shell_state.register_method(
+        "clipboard.paste",
+        Arc::new(move |state, _params| {
+            let snapshot = state.snapshot();
+            let content = snapshot
+                .get("clipboard")
+                .and_then(|clipboard| clipboard.get("content"))
+                .cloned()
+                .unwrap_or(serde_json::Value::Null);
+            Ok(serde_json::json!({ "content": content }))
+        }),
+    );
     // M5 passo 6: clique no item de tray. `call_noreply` no item — um clique
     // nunca espera o aplicativo; sem token xdg-activation nesta fase.
     {
@@ -3319,6 +3386,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         published_this_frame: Vec::new(),
         services: initial_services,
         service_rx,
+        clipboard_content: None,
+        clipboard_mimetypes: Vec::new(),
         pending_events: Vec::new(),
         state_dirty: true,
         emergency_visible: false,

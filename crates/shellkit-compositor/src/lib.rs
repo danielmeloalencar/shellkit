@@ -18,7 +18,7 @@
 use std::io::Write;
 use std::os::fd::{AsFd, OwnedFd};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use smithay::backend::allocator::dmabuf::Dmabuf;
@@ -48,8 +48,10 @@ use smithay::wayland::dmabuf::{
 use smithay::wayland::output::{OutputHandler, OutputManagerState};
 use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
 use smithay::wayland::selection::data_device::{
-    DataDeviceHandler, DataDeviceState, WaylandDndGrabHandler,
+    clear_data_device_selection, set_data_device_selection, DataDeviceHandler, DataDeviceState,
+    WaylandDndGrabHandler,
 };
+use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::selection::SelectionHandler;
 use smithay::wayland::shell::xdg::{
     Configure, PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
@@ -89,6 +91,11 @@ pub enum Event {
         surface: WlSurface,
         serial: Serial,
         edges: xdg_toplevel::ResizeEdge,
+    },
+    /// M5 passo 7: a seleção de clipboard mudou (cliente externo copiou ou
+    /// limpou). Sem conteúdo — a leitura de seleção alheia é opt-in.
+    ClipboardChanged {
+        mime_types: Vec<String>,
     },
 }
 
@@ -189,6 +196,8 @@ pub struct State {
     toplevels: Vec<ToplevelRec>,
     dirty: Vec<(WlSurface, u64)>,
     events: Vec<Event>,
+    /// Texto copiado pela web (fonte da seleção do compositor).
+    pub clipboard: ClipboardData,
     commit_seq: u64,
     /// Despertador do shellkitd para composição reativa a commit (SPEC 6.3):
     /// um commit de janela no meio do intervalo é composto na hora, não no
@@ -297,8 +306,50 @@ impl XdgShellHandler for State {
     }
 }
 
+/// O texto copiado pela web, compartilhado entre `State` e o shellkitd
+/// (RPC `clipboard.paste` lê sem passar pelo protocolo Wayland).
+pub type ClipboardData = Arc<Mutex<Option<String>>>;
+
+/// MIME types que o shell publica na seleção.
+pub const CLIPBOARD_MIME_TYPES: [&str; 2] = ["text/plain;charset=utf-8", "text/plain"];
+
 impl SelectionHandler for State {
-    type SelectionUserData = ();
+    type SelectionUserData = ClipboardData;
+
+    fn new_selection(
+        &mut self,
+        ty: SelectionTarget,
+        source: Option<smithay::wayland::selection::SelectionSource>,
+        _seat: Seat<Self>,
+    ) {
+        if ty == SelectionTarget::Clipboard {
+            let mime_types = source.map(|source| source.mime_types()).unwrap_or_default();
+            self.events.push(Event::ClipboardChanged { mime_types });
+        }
+    }
+
+    /// Um cliente Wayland pediu a nossa seleção: escrevemos o texto copiado
+    /// pela web no fd dele (caminho contrário ao readback; nada de pixels).
+    fn send_selection(
+        &mut self,
+        _ty: SelectionTarget,
+        mime_type: String,
+        fd: OwnedFd,
+        _seat: Seat<Self>,
+        user_data: &Self::SelectionUserData,
+    ) {
+        if !mime_type.starts_with("text/plain") {
+            return; // o shell só publica texto
+        }
+        let guard = user_data.lock().expect("clipboard");
+        let Some(text) = guard.as_ref() else {
+            return;
+        };
+        let mut file = std::fs::File::from(fd);
+        if let Err(error) = file.write_all(text.as_bytes()) {
+            log!("[comp] clipboard: falha ao escrever seleção: {error}");
+        }
+    }
 }
 
 impl DataDeviceHandler for State {
@@ -466,6 +517,7 @@ impl Compositor {
             toplevels: Vec::new(),
             dirty: Vec::new(),
             events: Vec::new(),
+            clipboard: Arc::new(Mutex::new(None)),
             commit_seq: 0,
             commit_wake: Some(commit_count.clone()),
         };
@@ -491,6 +543,38 @@ impl Compositor {
     /// Commits de janela desde o início — o despertar da composição reativa.
     pub fn commit_count(&self) -> u64 {
         self.commit_count.load(Ordering::Relaxed)
+    }
+
+    /// M5 passo 7: a web copiou `text` — o compositor vira fonte da seleção
+    /// do Wayland (`set_data_device_selection`), e clientes reais (foot…)
+    /// podem colar. O texto fica no `ClipboardData` compartilhado.
+    pub fn set_clipboard(&self, text: String) {
+        let dh = self.display.handle();
+        let data = self.state.clipboard.clone();
+        *data.lock().expect("clipboard") = Some(text);
+        set_data_device_selection::<State>(
+            &dh,
+            &self.state.seat,
+            CLIPBOARD_MIME_TYPES.iter().map(|mime| mime.to_string()).collect(),
+            data,
+        );
+    }
+
+    /// M5 passo 7: limpar a seleção (a web pediu `clipboard.clear`).
+    pub fn clear_clipboard(&self) {
+        let dh = self.display.handle();
+        *self.state.clipboard.lock().expect("clipboard") = None;
+        clear_data_device_selection::<State>(&dh, &self.state.seat);
+    }
+
+    /// Texto atual copiado pela web (para o RPC `clipboard.paste`).
+    pub fn clipboard_text(&self) -> Option<String> {
+        self.state.clipboard.lock().expect("clipboard").clone()
+    }
+
+    /// Handle compartilhável do clipboard (para RPCs sem `&mut Shell`).
+    pub fn clipboard_data(&self) -> ClipboardData {
+        self.state.clipboard.clone()
     }
 
     /// fd do event loop Wayland (`wl_event_loop_get_fd`, via

@@ -683,6 +683,17 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `Variant::{Structure,Dict,Array}` (enum público) | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | variantes `Structure(Structure)`, `Dict(Dict)`, `Array(Array)`, `Str`, `Bool`, `I32`; `Structure::fields()`, `Dict::iter()`, `Array` iterável | 95 | grep -n + leitura | 2026-12-14 |
 | `Variant::try_to_owned` | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | `pub fn try_to_owned(&self) -> crate::Result<OwnedVariant>` — constrói filhos `av` no teste do menu | 269 | grep -n + leitura | 2026-12-14 |
 | `Proxy::call_noreply` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn call_noreply<'m, M, B>(&self, method_name: M, body: &B) -> Result<()>` (flag `NO_REPLY_EXPECTED`) — clique de tray nunca espera (decisão domicile) | 904 | grep -n + leitura | 2026-12-14 |
+
+## M5 passo 7 (clipboard) — seleção Wayland (smithay@57e69728; verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `SelectionHandler` (trait) | smithay@57e69728 | referecias/smithay/src/wayland/selection/mod.rs | `fn new_selection(&mut self, ty: SelectionTarget, source: Option<SelectionSource>, seat: Seat<Self>)` e `fn send_selection(&mut self, ty, mime_type: String, fd: OwnedFd, seat, user_data)` — o compositor escreve a seleção própria no fd | 37 | codegraph explore (fonte verbatim) | 2026-12-14 |
+| `SelectionTarget` | smithay@57e69728 | referecias/smithay/src/wayland/selection/mod.rs | enum `Primary`/`Clipboard` | 57 | codegraph explore | 2026-12-14 |
+| `set_data_device_selection` | smithay@57e69728 | referecias/smithay/src/wayland/selection/data_device/mod.rs | `pub fn set_data_device_selection<D>(dh: &DisplayHandle, seat: &Seat<D>, mime_types: Vec<String>, user_data: D::SelectionUserData)` — vira `OfferReplySource::Compositor` | 648 | codegraph explore (fonte verbatim) | 2026-12-14 |
+| `clear_data_device_selection` | smithay@57e69728 | referecias/smithay/src/wayland/selection/data_device/mod.rs | `pub fn clear_data_device_selection<D>(dh: &DisplayHandle, seat: &Seat<D>)` | 746 | sed na fonte da referência | 2026-12-14 |
+| `CompositorSelectionProvider` | smithay@57e69728 | referecias/smithay/src/wayland/selection/source.rs | struct `{ ty: SelectionTarget, mime_types: Vec<String>, user_data: U }` — seleção provida pelo compositor ("compositor UI elements") | 101 | codegraph explore | 2026-12-14 |
+| `SelectionSource::mime_types` | smithay@57e69728 | referecias/smithay/src/wayland/selection/source.rs | `pub fn mime_types(&self) -> Vec<String>` — publicado no evento `ClipboardChanged` | 25 | codegraph explore | 2026-12-14 |
 | `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
 | `zbus::Error::NameTaken` | zbus@6.6.0 | vendor/zbus/src/error.rs | variante sem dados; `request_name` falha com ela se o nome já tem dono | 95 | grep -n + leitura | 2026-12-14 |
 
