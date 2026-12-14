@@ -6768,6 +6768,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "shellkit-state"
+version = "0.1.0"
+dependencies = [
+ "shellkit-protocol",
+ "shellkit-services",
+]
+
+[[package]]
 name = "shellkit-web"
 version = "0.1.0"
 dependencies = [

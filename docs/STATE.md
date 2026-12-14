@@ -109,6 +109,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 2 CONCLUÍDO (2026-12-14): `crates/shellkit-state`.** Modelo puro
+  com `brightness`/`connectivity`/`audio`/`bridge`/`empty_snapshot`: só
+  preenche brilho (nível observado, `outputs` vazio), conectividade (`online`
+  em `full`/`limited`, `kind="unknown"`) e presença de áudio; wi-fi, ethernet,
+  Bluetooth (sem `powered`), energia (sem bateria), notificações e tray ficam
+  `None` — nenhum valor fabricado. Domínio que vira `unsupported` é limpo no
+  snapshot. 3 testes, `cargo test --workspace` 0 falhas, fmt, clippy `-D warnings`,
+  ledger 0 falhas (5 APIs próprias novas), no-readback estático, diff-check.
+  Evidência: `docs/evidence/M5/state-*`.
 - **PLANO M5 CRIADO (2026-12-14):** `docs/M5/PLAN.md` com critérios de saída,
   arquitetura (shellkit-state → shellkitd → protocol → SDK), restrições
   (domicile só mecanismo, sem Chromium; OQ-10 para áudio; R1/R9 para novas
@@ -737,12 +746,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 2 — `crates/shellkit-state` (plano em `docs/M5/PLAN.md`).**
-Criar o crate de modelo de domínio puro com as conversões do snapshot do S5
-para os tipos do `shellkit-protocol`, com `None` quando `supported == false` e
-testes sem GPU/D-Bus. Depois seguir os passos 3–8 do plano: ponte de serviços
-no `shellkitd`, RPCs com leituras ricas e ações tipadas, JS/MockDesktop,
-servidor de notificações e host de tray, portais/clipboard, gates e relatório.
+**M5 passo 3 — ponte de serviços no `shellkitd` (plano em `docs/M5/PLAN.md`).**
+Usar `shellkit_state::bridge` numa thread/tarefa própria de serviços: publicar
+o snapshot inicial no `ShellState` e emitir patches `state.set`/`state.remove`
+(ADR-0006) quando um domínio mudar, sem bloquear o loop principal. Prova
+nested com JSON e patches reais, evidência em `docs/evidence/M5/bridge-*`.
+Depois seguir os passos 4–8: RPCs com leituras ricas e ações tipadas,
+JS/MockDesktop, servidor de notificações e host de tray, portais/clipboard,
+gates e relatório.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

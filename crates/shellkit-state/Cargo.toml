@@ -1,0 +1,10 @@
+[package]
+name = "shellkit-state"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Pure domain model and service-to-protocol snapshot conversion"
+
+[dependencies]
+shellkit-protocol = { path = "../shellkit-protocol" }
+shellkit-services = { path = "../shellkit-services" }

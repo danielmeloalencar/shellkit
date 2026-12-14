@@ -608,3 +608,13 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `CacheProperties::No` | zbus@6.6.0 | vendor/zbus/src/proxy/builder.rs | variante `No` do enum `CacheProperties` (`Yes`, `No`, `Lazily` como default) | 18 | leitura da fonte vendorizada | 2026-12-14 |
 | `Proxy::get_property` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn get_property<T>(&self, property_name: &str) -> Result<T>` com `T: DeserializeOwned + Type` | 780 | grep -n + leitura | 2026-12-14 |
 | `Proxy::call` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn call<'m, M, B, R>(&self, method_name: M, body: &B) -> Result<R>` com `R: for<'d> DynamicDeserialize<'d>` | 848 | grep -n + leitura | 2026-12-14 |
+
+## M5 passo 2 — shellkit-state (conversões puras, verificado em 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `shellkit_state::brightness` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn brightness(service: &Service<BrightnessSnapshot>) -> Option<BrightnessState>` — `outputs` vazio, nunca inventado | 19 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::connectivity` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn connectivity(service: &Service<NetworkSnapshot>) -> Option<ConnectivityState>` — `online` só em `full`/`limited`, `kind="unknown"` | 30 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState>` — nós/streams vazios até o passo 4 | 40 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::bridge` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot)` — atribui sempre, limpando domínios que ficaram `unsupported` | 51 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::empty_snapshot` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn empty_snapshot() -> ShellSnapshot` — domínios de serviço `None`, sem valores fabricados | 63 | grep -n na fonte do workspace | 2026-12-14 |

@@ -100,9 +100,11 @@ novo estado — a web nunca mantém cópia autoritativa.
 ## Passos (commits pequenos, R4)
 
 1. [x] Plano + `docs/STATE.md` (este arquivo).
-2. [ ] `crates/shellkit-state`: modelo puro e conversões do snapshot do S5 para
-   os tipos do protocolo; `None` quando `supported == false`. Testes sem
-   GPU/D-Bus. Evidência: `docs/evidence/M5/state-*`.
+2. [x] `crates/shellkit-state`: modelo puro e conversões do snapshot do S5 para
+   os tipos do protocolo; `None` quando `supported == false`. Três testes sem
+   GPU/D-Bus (só preenche brilho, conectividade e presença de áudio; domínios
+   sem leitura completa ficam `None`). 5 APIs próprias no ledger. Evidência:
+   `docs/evidence/M5/state-*`.
 3. [ ] `shellkitd`: thread de serviços com snapshot inicial + patches no
    `ShellState`; prova nested com JSON e `state.set` reais. Evidência:
    `docs/evidence/M5/bridge-*`.
