@@ -2,7 +2,17 @@
 // componentes próprios do dev. ZERO componentes prontos do @shellkit/react
 // (o lint de imports prova). A lógica (estado, efeitos, Context) é livre.
 import { useEffect, useRef, useState } from "react";
-import { useWindows, useApps, useSession, useShell, useMoveDrag } from "@shellkit/react";
+import {
+  useWindows,
+  useApps,
+  useSession,
+  useShell,
+  useMoveDrag,
+  useConnectivity,
+  usePower,
+  useAudio,
+  useTray,
+} from "@shellkit/react";
 
 function EmergencyOverlay() {
   const shell = useShell();
@@ -91,6 +101,40 @@ function MyClock() {
   return <span>{now.toLocaleTimeString("pt-BR")}</span>;
 }
 
+// Serviços reais da ponte M5 (rede, energia, áudio, tray), escritos do zero:
+// o que não existe nesta máquina aparece como indisponível, nunca inventado.
+function MyServices() {
+  const connectivity = useConnectivity();
+  const power = usePower();
+  const audio = useAudio();
+  const tray = useTray();
+  const battery =
+    power.hasBattery && power.battery.percent !== null
+      ? ` · bateria ${Math.round(power.battery.percent * 100)}%`
+      : "";
+  return (
+    <span data-shellkit-services style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+      <span data-shellkit-connectivity>
+        {connectivity.supported ? (connectivity.online ? `online` : "offline") : "rede: —"}
+      </span>
+      <span data-shellkit-power>
+        {power.supported ? `${power.profile}${battery}` : "energia: —"}
+      </span>
+      <span data-shellkit-audio>{audio.supported ? `áudio ok` : "áudio: —"}</span>
+      {tray.items.map((item) => (
+        <button
+          key={item.id}
+          data-shellkit-tray-item={item.id}
+          title={item.title}
+          onClick={() => void tray.activate(item.id)}
+        >
+          {item.title}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 function MyBar() {
   const { windows, focus } = useWindows();
   const { user } = useSession();
@@ -106,6 +150,7 @@ function MyBar() {
           </button>
         ))}
         <span style={{ flex: 1 }} />
+        <MyServices />
         <span>{user?.name ?? "—"}</span>
         <MyClock />
       </div>

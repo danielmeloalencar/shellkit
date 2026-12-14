@@ -6,6 +6,8 @@ import {
   Dock,
   Launcher,
   Panel,
+  QuickSettings,
+  Tray,
   WindowWithFrame,
   useSession,
   useShell,
@@ -45,10 +47,14 @@ export default function App() {
         <button data-shellkit-open-apps onClick={() => setLauncherOpen(true)}>Apps</button>
         <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         <span style={{ flex: 1 }}>shellkit minimal</span>
+        <Tray />
         <span>
           {user?.name ?? "—"} · {state}
         </span>
       </Panel>
+      {/* Serviços reais da ponte M5 (rede, energia, áudio, tray…): o que não
+          existe nesta máquina aparece como indisponível, nunca inventado. */}
+      <QuickSettings />
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
       <EmergencyOverlay />
