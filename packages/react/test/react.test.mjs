@@ -580,3 +580,106 @@ test("useWindows com handshake pendente mantém recorte estável (React #185)", 
     "<span>janelas:0</span>",
   );
 });
+
+// Snapshot no formato EXATO que a ponte M5 publica nesta máquina (passo 4):
+// sem backlight, sem adaptador Wi-Fi, sem bateria; PipeWire presente.
+const realSessionState = {
+  ...state,
+  brightness: null,
+  connectivity: { online: true, level: "full", type: "unknown" },
+  wifi: { present: false, enabled: true, networks: [], active: null, saved: [] },
+  bluetooth: null,
+  audio: { present: true, nodes: [], streams: [] },
+  power: {
+    battery: {
+      present: false,
+      percent: null,
+      state: "unknown",
+      time_to_empty_min: null,
+      time_to_full_min: null,
+      ac_online: true,
+    },
+    profile: "performance",
+    profiles: [],
+  },
+  tray: null,
+};
+
+test("hooks refletem o snapshot real da ponte M5 sem inventar valores", () => {
+  let captured;
+  function Probe() {
+    captured = {
+      connectivity: useConnectivity(),
+      wifi: useWifi(),
+      power: usePower(),
+      audio: useAudio(),
+      brightness: useBrightness(),
+    };
+    return null;
+  }
+  renderToString(
+    createElement(MockDesktop, { state: realSessionState }, createElement(Probe)),
+  );
+  assert.equal(captured.connectivity.status, "ready");
+  assert.equal(captured.connectivity.online, true);
+  assert.equal(captured.connectivity.type, "unknown");
+  // Wi-Fi lido de verdade, mas sem adaptador: domínio indisponível, não falso.
+  assert.equal(captured.wifi.status, "unavailable");
+  assert.equal(captured.wifi.supported, false);
+  assert.equal(captured.wifi.present, false);
+  assert.equal(captured.wifi.enabled, true);
+  assert.deepEqual(captured.wifi.networks, []);
+  // Bateria desconhecida chega como ausente, nunca como 0%.
+  assert.equal(captured.power.status, "ready");
+  assert.equal(captured.power.supported, true);
+  assert.equal(captured.power.hasBattery, false);
+  assert.equal(captured.power.battery.percent, null);
+  assert.equal(captured.power.battery.ac_online, true);
+  assert.equal(captured.power.profile, "performance");
+  // Áudio detectado com nós vazios até a decisão do backend (OQ-10).
+  assert.equal(captured.audio.status, "ready");
+  assert.equal(captured.audio.present, true);
+  assert.deepEqual(captured.audio.nodes, []);
+  assert.deepEqual(captured.audio.streams, []);
+  // Backlight ausente: hook indisponível, valor null, sem lançar.
+  assert.equal(captured.brightness.status, "unavailable");
+  assert.equal(captured.brightness.supported, false);
+  assert.equal(captured.brightness.value, null);
+});
+
+test("ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado", async () => {
+  setDefaultShell(null);
+  const shell = createShell({
+    autoPoll: false,
+    fetchImpl: async (input, init) => {
+      const url = String(input);
+      const method = url.includes("/rpc/") ? url.split("/rpc/")[1] : "";
+      const result =
+        method === "shell.hello"
+          ? { protocol_version: "1.0.0", seq: 1, snapshot: realSessionState, token: "m5" }
+          : null;
+      if (result) {
+        return new Response(JSON.stringify({ ok: true, result }), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: { code: "unsupported", message: "escrita de serviço não implementada no M5" },
+        }),
+        { status: 200 },
+      );
+    },
+  });
+  setDefaultShell(shell);
+  await shell.ready();
+  const asUnsupported = (error) => {
+    assert.equal(error.code, "unsupported");
+    return true;
+  };
+  await assert.rejects(sdk.setPowerProfile("balanced"), asUnsupported);
+  await assert.rejects(sdk.setVolume("n", 0.5), asUnsupported);
+  await assert.rejects(sdk.connectWifi("MinhaRede", "segredo"), asUnsupported);
+  await assert.rejects(sdk.setBrightness(0.5), asUnsupported);
+  await assert.rejects(sdk.setDnd(true), asUnsupported);
+  setDefaultShell(null);
+});

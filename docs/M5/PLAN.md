@@ -126,9 +126,16 @@ novo estado — a web nunca mantém cópia autoritativa.
    Cada API nova verificada no ledger antes do código. Evidência:
    `docs/evidence/M5/rpc-*`, `rich-snapshot-20261214.json`,
    `bridge-rich-nested-20261214.log`, `dbus-types-20261214.txt`.
-5. [ ] JS: ligar hooks e `shellActions` aos novos campos; paridade no
-   `MockDesktop`; testes `node --test` e typecheck positivo/negativo via
-   `sdk-ci.sh`. Evidência: `docs/evidence/M5/sdk-*`.
+5. [x] JS: os hooks já liam os campos genéricos do contrato, então o passo
+   virou **paridade comprovada**: fixture `realSessionState` no formato EXATO
+   da ponte (sem backlight, sem Wi-Fi, sem bateria; áudio presente) prova que
+   `useWifi`/`usePower`/`useBrightness` ficam honestos (`present=false` ⇒
+   `unavailable`; bateria ausente ⇒ `hasBattery=false/percent=null`, nunca 0%);
+   e um shell que responde `unsupported` como o Rust prova que
+   `setPowerProfile`/`setVolume`/`connectWifi`/`setBrightness`/`setDnd`
+   rejeitam com erro tipado. 13/13 testes React; `sdk-ci.sh` VERDE (typechecks,
+   15 core, 13 React, builds, lint, render gate). Evidência:
+   `docs/evidence/M5/sdk-ci-20261214.log`, `react-tests-20261214.log`.
 6. [ ] Servidor de notificações (dono do nome) e host de tray
    (StatusNotifierItem + DBusMenu), com decisão sobre o conflito de nome.
    Evidência real em sessão própria: `docs/evidence/M5/notifications-tray-*`.

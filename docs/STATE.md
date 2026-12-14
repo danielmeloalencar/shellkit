@@ -109,6 +109,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 5 CONCLUÍDO (2026-12-14): paridade JS com o snapshot real.** Os
+  hooks já liam os campos genéricos do contrato; o passo provou paridade com
+  dois testes novos: (1) fixture `realSessionState` no formato EXATO da ponte
+  mostra `useWifi`/`useBrightness` indisponíveis com `present=false`,
+  `usePower` com bateria ausente (`hasBattery=false`, `percent=null`, nunca 0%)
+  e `useAudio` presente com nós vazios; (2) um shell que responde
+  `unsupported` como o Rust faz `setPowerProfile`/`setVolume`/
+  `connectWifi`/`setBrightness`/`setDnd` rejeitarem com erro tipado. 13/13
+  testes React; `sdk-ci.sh` VERDE completo (typechecks, 15 core + 13 React,
+  builds, lint, render gate). Nenhuma mudança de API pública do SDK.
+  Evidência: `docs/evidence/M5/sdk-ci-20261214.log`, `react-tests-20261214.log`.
 - **M5 PASSO 4 PARCIAL CONCLUÍDO (2026-12-14): leituras ricas + RPCs.**
   `shellkit-services` lê Wi-Fi (`GetDevices` + `Device.Wireless` +
   `AccessPoint`; SSID UTF-8, `secured` por `Flags & 1`/Wpa/Rsn — decisões
@@ -773,14 +784,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 5 — JS/MockDesktop sobre o snapshot de serviços (plano em `docs/M5/PLAN.md`).**
-Ligar os hooks existentes (`useNetwork`, `usePower`, `useBrightness`,
-`useAudio`, `useNotifications`, `useTray`) aos campos reais do snapshot; as
-ações já tipadas recebem `unsupported` do Rust e mapeiam para erro tipado no
-SDK. Atualizar o `MockDesktop` com o mesmo formato (paridade) e rodar
-`sdk-ci.sh` com typecheck positivo/negativo. Antes de qualquer escrita de
-áudio, OQ-10 precisa de decisão humana. Depois passos 6–8: notificações/tray,
-portais/clipboard, gates e relatório.
+**M5 passo 6 — servidor de notificações e host de tray (plano em `docs/M5/PLAN.md`).**
+Implementar o dono de `org.freedesktop.Notifications` e o host
+StatusNotifierWatcher/DBusMenu seguindo as decisões do domicile
+(`docs/architecture/NOTIFICATIONS.md`, `SYSTEM-TRAY.md`), com zbus 6.6.0 já
+verificado (novas APIs de serviço — `request_name`, emissão de sinais —
+exigem consulta à fonte do lock e entrada no ledger antes do código, R1/R9).
+Prova em sessão própria (não disputar o nome com o GNOME da máquina de dev);
+decidir o conflito de nome se surgir. Depois passos 7–8: portais/clipboard,
+gates e relatório do marco.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
