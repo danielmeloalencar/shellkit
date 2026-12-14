@@ -173,10 +173,18 @@ novo estado — a web nunca mantém cópia autoritativa.
    `TrayMenuEntry` no contrato. **A rota GetLayout sobre um item real de
    aplicativo segue NÃO TESTADA** (não há app de tray nesta máquina); o
    caminho `/NO_DBUSMENU` ⇒ menu vazio é coberto pelo teste de contrato, e a
-   conversão é coberta por teste de unidade. Clique (`Event`) e
-   `tray.activate` ficam para o próximo passo. Evidência:
-   `docs/evidence/M5/notifications-test-20261214.log`, `integration-*`,
-   `tray-*`, `menu-*`, `tray-sources-20261214.txt`.
+   conversão é coberta por teste de unidade.
+   **Ativação entregue.** `TrayWatcher::activate(connection, id, action)` com
+   `call_noreply` (`Activate`/`SecondaryActivate`/`ContextMenu` conforme
+   `action`, origem (0,0) — clientes Wayland não posicionam janelas; sem
+   token xdg-activation nesta fase) e mapa `id → (bus, path)` mantido pela
+   leitura. RPC `tray.activate` real no `shellkitd` (`id`, `action`;
+   `unsupported` quando não somos o host, `not_found` para item inexistente),
+   fora da lista `unsupported`. Teste de contrato: `Activate` no item de
+   teste conta (entrega assíncrona com teto de 2 s) e item inexistente erra.
+   Evidência: `docs/evidence/M5/notifications-test-20261214.log`,
+   `integration-*`, `tray-*`, `menu-*`, `activate-*`,
+   `tray-sources-20261214.txt`.
 7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.

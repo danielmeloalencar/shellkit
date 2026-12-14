@@ -682,6 +682,7 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `Variant::try_from(&OwnedVariant)` | zbus@6.6.0 | vendor/zbus/src/wire/owned_variant.rs | `impl<'o> TryFrom<&'o OwnedVariant> for Variant<'o>` (clona o conteúdo) — caminhada da árvore `(ia{sv}av)` | 270 | grep -n + leitura | 2026-12-14 |
 | `Variant::{Structure,Dict,Array}` (enum público) | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | variantes `Structure(Structure)`, `Dict(Dict)`, `Array(Array)`, `Str`, `Bool`, `I32`; `Structure::fields()`, `Dict::iter()`, `Array` iterável | 95 | grep -n + leitura | 2026-12-14 |
 | `Variant::try_to_owned` | zbus@6.6.0 | vendor/zbus/src/wire/variant.rs | `pub fn try_to_owned(&self) -> crate::Result<OwnedVariant>` — constrói filhos `av` no teste do menu | 269 | grep -n + leitura | 2026-12-14 |
+| `Proxy::call_noreply` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn call_noreply<'m, M, B>(&self, method_name: M, body: &B) -> Result<()>` (flag `NO_REPLY_EXPECTED`) — clique de tray nunca espera (decisão domicile) | 904 | grep -n + leitura | 2026-12-14 |
 | `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
 | `zbus::Error::NameTaken` | zbus@6.6.0 | vendor/zbus/src/error.rs | variante sem dados; `request_name` falha com ela se o nome já tem dono | 95 | grep -n + leitura | 2026-12-14 |
 

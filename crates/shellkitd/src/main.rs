@@ -2691,6 +2691,7 @@ fn register_rpc(
     commands: &Arc<Mutex<Vec<WebCommand>>>,
     catalog: &Arc<AppCatalog>,
     socket_name: &str,
+    tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>>,
 ) {
     fn queue(commands: &Arc<Mutex<Vec<WebCommand>>>, command: WebCommand) {
         commands.lock().expect("fila de comandos").push(command);
@@ -2896,7 +2897,6 @@ fn register_rpc(
         "theme.setScheme",
         "notifications.dismiss",
         "notifications.setDnd",
-        "tray.activate",
         "clipboard.copy",
     ] {
         shell_state.register_method(
@@ -2906,6 +2906,40 @@ fn register_rpc(
                     "unsupported",
                     "escrita de serviço não implementada no M5 passo 4 (OQ-10 e passos seguintes)",
                 ))
+            }),
+        );
+    }
+    // M5 passo 6: clique no item de tray. `call_noreply` no item — um clique
+    // nunca espera o aplicativo; sem token xdg-activation nesta fase.
+    {
+        let tray = tray.clone();
+        shell_state.register_method(
+            "tray.activate",
+            Arc::new(move |_state, params| {
+                let id = id_param(&params);
+                let action = params
+                    .get("action")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or("primary")
+                    .to_string();
+                let guard = tray.lock().expect("célula do tray");
+                let Some(service) = guard.as_ref() else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem host de tray nesta sessão",
+                    ));
+                };
+                if !service.owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "watcher de tray de outra sessão",
+                    ));
+                }
+                if service.activate(&id, &action).is_ok() {
+                    Ok(serde_json::json!({ "accepted": true }))
+                } else {
+                    Err(RpcErr::new("not_found", "item de tray inexistente"))
+                }
             }),
         );
     }
@@ -3063,6 +3097,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
     let catalog = Arc::new(AppCatalog::discover());
+    // M5 passo 6: o RPC `tray.activate` usa o serviço que a thread de
+    // serviços cria mais abaixo; a célula é preenchida pela thread.
+    let tray_cell: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
+        Arc::new(Mutex::new(None));
     log!("[p1] apps XDG descobertos={}", catalog.snapshot().all.len());
     // P1 não tem greeter/lock: a senha de session.authenticate é um placeholder
     // não usado (o segredo real chega no M6, com zeroize já implementado).
@@ -3071,7 +3109,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         ShellState::new_embedded(include_str!("welcome.html"), "p1-placeholder")
     };
-    register_rpc(&shell_state, &commands, &catalog, &socket_name);
+    register_rpc(
+        &shell_state,
+        &commands,
+        &catalog,
+        &socket_name,
+        tray_cell.clone(),
+    );
 
     let event_loop: calloop::EventLoop<'static, ()> =
         calloop::EventLoop::try_new().expect("calloop");
@@ -3187,6 +3231,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // já traga os domínios observados; atualizações seguem num thread próprio.
     let initial_services = shellkit_services::collect();
     let (service_tx, service_rx) = mpsc::channel();
+    let tray_for_thread = tray_cell.clone();
     std::thread::spawn(move || {
         // Servidor de notificações na sessão (M5 passo 6). Se o nome já tem
         // dono (GNOME em dev), `owned=false` e o domínio segue indisponível
@@ -3204,13 +3249,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let tray = match shellkit_services::start_tray_service() {
             Ok(service) => {
                 log!("[m5] tray watcher: owned={}", service.owned);
-                Some(service)
+                Some(Arc::new(service))
             }
             Err(error) => {
                 log!("[m5] tray watcher indisponível: {error}");
                 None
             }
         };
+        *tray_for_thread.lock().expect("célula do tray") = tray.clone();
         loop {
             let mut snapshot = shellkit_services::collect();
             if let Some(service) = &notifications {
@@ -3516,7 +3562,9 @@ mod rpc_service_tests {
         let state = ShellState::new("/tmp", "x");
         let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
         let catalog = Arc::new(AppCatalog::discover());
-        register_rpc(&state, &commands, &catalog, "shellkit-test");
+        let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
+            Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray);
         state.set_snapshot(serde_json::json!({
             "audio": { "present": true, "nodes": [], "streams": [] },
             "brightness": null,

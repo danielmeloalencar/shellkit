@@ -109,6 +109,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 6 (ATIVAÇÃO) — CLIQUE NO ITEM DE TRAY (2026-12-14).**
+  `TrayWatcher::activate` mantém mapa `id → (bus, path)` da leitura e clica
+  com `call_noreply` (`Activate`/`SecondaryActivate`/`ContextMenu` conforme
+  `action`; origem (0,0); sem token xdg-activation nesta fase — decisões
+  domicile). RPC `tray.activate` real no `shellkitd`: `unsupported` quando
+  não somos o host, `not_found` para item inexistente; saiu da lista
+  `unsupported`. Teste de contrato estendido: `Activate` no item de teste é
+  contado (entrega assíncrona com teto de 2 s, coerente com no-reply) e item
+  inexistente devolve `Err`. Gates: fmt, clippy (services + principal)
+  `-D warnings`, `cargo test --workspace` 0 falhas, ledger **394 ok/0
+  falhas**, no-readback estático, diff-check; nested exit 0 com
+  `tray watcher: owned=true`. Evidência: `docs/evidence/M5/activate-*`.
 - **M5 PASSO 6 (DBUSMENU) — LEITURA DE MENUS (2026-12-14).**
   `read_menu` no host de tray: `AboutToShow(0)` (relê uma vez se `true`) e
   `GetLayout(0, -1, [])` (layout `(ia{sv}av)`), caminhada manual da árvore com
@@ -845,13 +857,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 6 (restante) — ativação de itens do tray; depois portais/clipboard.**
-Implementar `tray.activate` (`Activate`/`SecondaryActivate`/`ContextMenu`
-com `call_noreply`, sem token xdg-activation nesta fase — decisão domicile)
-e registrar o clique de menu (`Event(id, "clicked", …)`) quando a web
-solicitar. Validar a rota `GetLayout` contra um item real (app com tray, por
-exemplo Telegram) numa sessão própria. Depois passos 7–8: portais/clipboard,
-gates e relatório do marco.
+**M5 passo 6 (restante) — validação do DBusMenu com item real; depois passos 7–8.**
+Validar a rota `GetLayout` contra um item real (app com tray, por exemplo
+Telegram) numa sessão própria — o caminho do menu está implementado mas sem
+item real nesta máquina. Depois passos 7–8: portais/clipboard, gates e
+relatório do marco.
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

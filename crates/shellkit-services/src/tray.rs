@@ -50,6 +50,8 @@ pub struct TrayMenuEntryRecord {
 #[derive(Clone, Debug, Default)]
 pub struct TrayWatcher {
     items: Arc<Mutex<HashMap<String, String>>>,
+    /// `Id` do item → (barramento, caminho), para o clique.
+    ids: Arc<Mutex<HashMap<String, (String, String)>>>,
 }
 
 /// Endereço de um item a partir de `RegisterStatusNotifierItem(service)` e do
@@ -62,6 +64,16 @@ fn address(service: &str, sender: &str) -> (String, String) {
         Some(at) => (service[..at].to_owned(), service[at..].to_owned()),
         // A spec e o KDE passam só o nome de barramento.
         None => (service.to_owned(), ITEM_PATH.to_owned()),
+    }
+}
+
+/// O método `org.kde.StatusNotifierItem` de cada clique (domicile
+/// `host/src/tray.rs:99-105`). Sem token xdg-activation nesta fase.
+fn click_method(action: &str) -> &'static str {
+    match action {
+        "secondary" => "SecondaryActivate",
+        "context" => "ContextMenu",
+        _ => "Activate",
     }
 }
 
@@ -93,7 +105,7 @@ impl TrayWatcher {
             if status == "Passive" {
                 continue;
             }
-            records.push(TrayItemRecord {
+            let record = TrayItemRecord {
                 id: text(&properties, "Id").unwrap_or_else(|| bus.clone()),
                 title: text(&properties, "Title").unwrap_or_default(),
                 status,
@@ -104,9 +116,36 @@ impl TrayWatcher {
                     Some(path) => read_menu(connection, &bus, &path).unwrap_or_default(),
                     None => Vec::new(),
                 },
-            });
+            };
+            self.ids
+                .lock()
+                .expect("ids do tray")
+                .insert(record.id.clone(), (bus, path));
+            records.push(record);
         }
         records
+    }
+
+    /// Clica no item `id`: `Activate` (padrão), `SecondaryActivate`
+    /// (`secondary`) ou `ContextMenu` (`context`), com `call_noreply` — um
+    /// clique nunca espera o aplicativo. Origem (0, 0): clientes Wayland não
+    /// posicionam janelas (decisão domicile). `Err` = item inexistente ou
+    /// falha D-Bus.
+    pub fn activate(
+        &self,
+        connection: &Connection,
+        id: &str,
+        action: &str,
+    ) -> zbus::Result<()> {
+        let Some((bus, path)) = self.ids.lock().expect("ids do tray").get(id).cloned() else {
+            return Err(zbus::Error::Failure(format!("item {id} inexistente")));
+        };
+        zbus::block_on(async {
+            let proxy = Proxy::new(connection, bus.as_str(), path.as_str(), ITEM_INTERFACE).await?;
+            proxy
+                .call_noreply(click_method(action), &(0i32, 0i32))
+                .await
+        })
     }
 }
 
@@ -373,6 +412,11 @@ impl TrayService {
     pub fn read_items(&self) -> Vec<TrayItemRecord> {
         self.watcher.read_items(&self._connection)
     }
+
+    /// Clica no item `id` (método conforme `action`); `Err` = inexistente.
+    pub fn activate(&self, id: &str, action: &str) -> zbus::Result<()> {
+        self.watcher.activate(&self._connection, id, action)
+    }
 }
 
 /// Bloqueia a thread chamadora: conecta na sessão, serve o watcher e toma os
@@ -413,8 +457,10 @@ mod tests {
         format!("org.shellkit.test.tray.{kind}p{}", std::process::id())
     }
 
-    /// Item mínimo de teste: só as propriedades que o host lê.
-    struct TestItem;
+    /// Item mínimo de teste: só as propriedades que o host lê + `Activate`.
+    struct TestItem {
+        activated: std::sync::Arc<std::sync::atomic::AtomicU32>,
+    }
 
     #[interface(name = "org.kde.StatusNotifierItem")]
     impl TestItem {
@@ -447,6 +493,11 @@ mod tests {
         fn item_is_menu(&self) -> bool {
             false
         }
+
+        fn activate(&self, _x: i32, _y: i32) {
+            use std::sync::atomic::Ordering;
+            self.activated.fetch_add(1, Ordering::Relaxed);
+        }
     }
 
     #[test]
@@ -456,6 +507,7 @@ mod tests {
         let watcher = TrayWatcher::default();
         let item_name = test_name("item.");
         let bogus = test_name("bogus.");
+        let counter = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
         let (watcher_connection, client, destination, item_connection) = zbus::block_on(async {
             let watcher_connection = zbus::connection::Builder::session()
                 .serve_at(WATCHER_PATH, watcher.clone())
@@ -470,7 +522,9 @@ mod tests {
                 .as_str()
                 .to_owned();
             let item_connection = zbus::connection::Builder::session()
-                .serve_at(ITEM_PATH, TestItem)
+                .serve_at(ITEM_PATH, TestItem {
+                    activated: counter.clone(),
+                })
                 .name(test_name("item."))
                 .build()
                 .await
@@ -499,6 +553,25 @@ mod tests {
         assert_eq!(items[0].title, "Item de teste");
         assert_eq!(items[0].status, "Active");
         assert_eq!(items[0].menu_path, None, "/NO_DBUSMENU não é menu");
+
+        // Clique: Activate chega ao item com `call_noreply` e não espera —
+        // a entrega é assíncrona, então o teste aguarda com teto de tempo.
+        watcher
+            .activate(&client, "teste", "primary")
+            .expect("Activate no item de teste");
+        let mut seen = 0u32;
+        for _ in 0..200 {
+            seen = counter.load(std::sync::atomic::Ordering::Relaxed);
+            if seen >= 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(seen, 1, "Activate contado pelo item");
+        assert!(
+            watcher.activate(&client, "inexistente", "primary").is_err(),
+            "item inexistente não clica"
+        );
 
         // Item registrado mas ilegível (barramento inexistente) é removido
         // na próxima leitura, sem panic.
