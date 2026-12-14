@@ -219,6 +219,10 @@ Limitações observadas:
 
 ## Diagnóstico do launcher TTY (validado em 2026-12-12)
 
+- `./tools/test-m4-final.sh` · entrypoint único da validação final NVIDIA: verifica
+  o SHA-256 do release `29410a42…2fa`, usa 60 s, força `drm.debug=0x10`, limpa
+  RUST_LOG/tracing e chama `test-tty-quick.sh`. `bash -n` verde; a TTY final
+  continua **NÃO EXECUTADA**. Não repita a run.
 - `SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh` · modo
   físico opcional que acopla `strace -tt -yy -v -s 256 -e trace=ioctl -p <pid>`
   somente à thread principal do `shellkitd` e grava `tty-*.ioctl.strace`. Validado
@@ -230,13 +234,12 @@ Limitações observadas:
   trace de ioctls da thread principal. O launcher registra o `RUST_LOG` recebido.
   Coletas validadas nas runs `150434`/`151607`; decodificação e a próxima run com
   o patch estão em `docs/evidence/M4/drm-immutable-restore-fix-20261212.md`.
-- **Preparado, TTY NÃO EXECUTADA:** `SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10
+- Diagnóstico histórico: `SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10
   SHELLKIT_TRACE_IOCTL=1 RUST_LOG=smithay::backend::drm::device=debug,smithay::backend::drm::device::atomic=trace
-  ./tools/test-tty-quick.sh`. O harness grava `tty-*.dmesg.before.log`,
-  `tty-*.dmesg.log` e `tty-*.drm-debug.txt`, confirma o valor efetivo e restaura
-  `drm.debug=0` no trap. `dmesg --help` e `setpriv --help` foram executados para
-  confirmar as opções; a escrita em sysfs, a captura root e a restauração física
-  continuam **NÃO EXECUTADAS** até a coleta do dono. Não é gate de latência.
+  ./tools/test-tty-quick.sh` foi preparado com dmesg e restauração de debug. A run
+  real `154509` terminou com `requested=0` e não produziu dmesg; não foi repetida.
+  A validação final usa `tools/test-m4-final.sh`, sem tracing, por ser também gate
+  de latência.
 - `CARGO_TARGET_DIR="$SMITHAY_TARGET_DIR" cargo test --manifest-path third_party/smithay/Cargo.toml -p smithay --lib --no-default-features --features backend_drm`
   · escopo DRM sem os erros preexistentes de XWayland; 49 testes verdes, incluindo
   master idempotente (2026-12-13). `cargo check ... -p smithay --lib` também passou.

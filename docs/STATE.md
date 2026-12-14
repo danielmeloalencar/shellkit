@@ -105,6 +105,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 ENTRYPOINT DE VALIDAÇÃO FINAL (2026-12-14):** `tools/test-m4-final.sh`
+  executa a run NVIDIA com um único comando: valida hash do release, força
+  `SHELLKIT_SECONDS=60`/`SHELLKIT_DRM_DEBUG=0x10`, remove tracing/RUST_LOG e
+  chama o launcher. `bash -n` e `git diff --check` verdes; evidência em
+  `docs/evidence/M4/final-validation-wrapper-20261214.md`. **TTY não executada.**
 - **M4 GATES OFFLINE FINAIS (2026-12-14, `0c19bce`):** release
   `29410a42…2fa`; `cargo build --release`, fmt, clippy `-D warnings`, 39 testes
   `shellkitd`, 49 testes DRM do Smithay, sdk-ci, ledger 0 falhas, série de patch
@@ -703,12 +708,10 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
    `bash tools/evidence/move-proof.sh handoff` como regressão.
 1. **Única validação física do dono (60 s, release, `0x10`+dmesg):**
    ```bash
-   SHELLKITD_BIN="$HOME/.cache/shellkit/shellkit-target/release/shellkitd" \
-   SHELLKIT_DRM_DEBUG=0x10 \
-   SHELLKIT_SECONDS=60 \
-   ./tools/test-tty-quick.sh
+   ./tools/test-m4-final.sh
    ```
-   Abrir SuperTuxKart; mover/maximizar nas duas saídas; confirmar GPU do cliente
+   O wrapper valida hash do release, força `0x10`, usa o binário release e
+   desativa tracing/RUST_LOG. Abrir SuperTuxKart; mover/maximizar nas duas saídas; confirmar GPU do cliente
    (`dmabuf-imported`); trocar para a VT de origem e voltar; confirmar GNOME
    responsivo ao terminar. Devolver `tty-*`: `.log`, `.metrics.json`,
    `.shellkitd.exit`, `.dmesg.before.log`, `.dmesg.log` e `.drm-debug.txt`.

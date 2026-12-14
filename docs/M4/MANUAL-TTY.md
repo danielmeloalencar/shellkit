@@ -70,16 +70,16 @@ O launcher:
 
 ### Validação física única do M4 (NVIDIA)
 
-Execute **uma única vez**, no console físico, com o binário release:
+Execute **uma única vez**, no console físico:
 
 ```bash
-SHELLKITD_BIN="$HOME/.cache/shellkit/shellkit-target/release/shellkitd" \
-SHELLKIT_DRM_DEBUG=0x10 \
-SHELLKIT_SECONDS=60 \
-./tools/test-tty-quick.sh
+./tools/test-m4-final.sh
 ```
 
-O harness rebuilda os bundles, confirma `drm.debug=0x10`, preserva
+O wrapper verifica o binário release e seu SHA-256, usa 60 s, força
+`drm.debug=0x10` e remove tracing/RUST_LOG para não contaminar a latência; não
+precisa de argumentos nem de `sudo` na linha de comando. O launcher rebuilda os
+bundles, confirma `drm.debug=0x10`, preserva
 `tty-*.dmesg.before.log` e `tty-*.dmesg.log`, registra `tty-*.drm-debug.txt` e
 restaura `drm.debug=0` no encerramento. Sem `SHELLKIT_TRACE_IOCTL`, a medição de
 latência não paga o custo do strace. Se a confirmação do debug ou o dmesg falhar,
