@@ -7,9 +7,10 @@
 //! assinaturas usadas estão no `docs/API-LEDGER.md`, seção passo 6.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 
+use serde::{Deserialize, Serialize};
 use zbus::object_server::SignalEmitter;
 use zbus::{interface, Connection, OwnedVariant};
 
@@ -21,26 +22,46 @@ pub const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
 const CAPABILITIES: [&str; 1] = ["body"];
 
 /// Uma notificação ativa, na forma que o snapshot publica para a web.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct NotificationRecord {
     pub id: u32,
     pub app_name: String,
     pub summary: String,
     pub body: String,
+    /// Pares `[chave, rótulo]` recebidos de `Notify`.
     pub actions: Vec<String>,
+    /// Criação em ms desde a época (Unix), medido de verdade no `Notify`.
+    pub time: u64,
 }
 
-/// Estado do servidor. `Default` começa sem notificações e ids a partir de 1.
 #[derive(Debug, Default)]
-pub struct NotificationsServer {
+struct NotificationsState {
     next_id: AtomicU32,
     active: Mutex<Vec<NotificationRecord>>,
+    /// Estado do próprio servidor (não há método D-Bus para "não perturbe");
+    /// o shell muda via RPC quando esse passo existir.
+    dnd: AtomicBool,
+}
+
+/// Handle compartilhável: o ObjectServer serve um clone e o `shellkitd` lê o
+/// MESMO estado por `Arc` (o clone compartilha, não duplica).
+#[derive(Clone, Debug, Default)]
+pub struct NotificationsServer {
+    state: Arc<NotificationsState>,
 }
 
 impl NotificationsServer {
     /// Notificações ativas agora (para publicar no snapshot da web).
     pub fn active(&self) -> Vec<NotificationRecord> {
-        self.active.lock().expect("lista de notificações").clone()
+        self.state.active.lock().expect("lista de notificações").clone()
+    }
+
+    pub fn dnd(&self) -> bool {
+        self.state.dnd.load(Ordering::Relaxed)
+    }
+
+    pub fn set_dnd(&self, value: bool) {
+        self.state.dnd.store(value, Ordering::Relaxed);
     }
 }
 
@@ -59,7 +80,7 @@ impl NotificationsServer {
         _hints: HashMap<String, OwnedVariant>,
         _expire_timeout: i32,
     ) -> zbus::fdo::Result<u32> {
-        let mut active = self.active.lock().expect("lista de notificações");
+        let mut active = self.state.active.lock().expect("lista de notificações");
         if replaces_id != 0
             && let Some(record) = active.iter_mut().find(|record| record.id == replaces_id)
         {
@@ -69,13 +90,18 @@ impl NotificationsServer {
             record.actions = actions;
             return Ok(replaces_id);
         }
-        let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let id = self.state.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let time = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|since| since.as_millis() as u64)
+            .unwrap_or(0);
         active.push(NotificationRecord {
             id,
             app_name: app_name.to_owned(),
             summary: summary.to_owned(),
             body: body.to_owned(),
             actions,
+            time,
         });
         Ok(id)
     }
@@ -88,7 +114,7 @@ impl NotificationsServer {
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> zbus::fdo::Result<()> {
         {
-            let mut active = self.active.lock().expect("lista de notificações");
+            let mut active = self.state.active.lock().expect("lista de notificações");
             let Some(index) = active.iter().position(|record| record.id == id) else {
                 return Err(zbus::fdo::Error::InvalidArgs(format!(
                     "id {id} inexistente"
@@ -129,12 +155,40 @@ impl NotificationsServer {
 
 /// Serve a interface e pede o nome na sessão dada. Chamar somente na sessão
 /// do shellkit: em outra sessão o dono atual permanece o que já existir.
-pub async fn serve(session: &Connection) -> zbus::Result<()> {
+/// Devolve se o nome foi obtido (`false` = já tinha dono, por exemplo o GNOME
+/// em uma sessão de desenvolvimento).
+pub async fn serve(session: &Connection, server: NotificationsServer) -> zbus::Result<bool> {
     session
         .object_server()
-        .at(NOTIFICATIONS_PATH, NotificationsServer::default())
+        .at(NOTIFICATIONS_PATH, server)
         .await?;
-    session.request_name(NOTIFICATIONS_NAME).await
+    match session.request_name(NOTIFICATIONS_NAME).await {
+        Ok(()) => Ok(true),
+        Err(zbus::Error::NameTaken) => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+/// Conexão viva do servidor + handle do estado + se o nome é nosso.
+pub struct NotificationsService {
+    _connection: Connection,
+    pub server: NotificationsServer,
+    pub owned: bool,
+}
+
+/// Bloqueia a thread chamadora: conecta na sessão, serve a interface e tenta
+/// o nome. Manter o `NotificationsService` vivo enquanto a sessão existir.
+pub fn start_notifications_service() -> zbus::Result<NotificationsService> {
+    zbus::block_on(async {
+        let connection = Connection::session().await?;
+        let server = NotificationsServer::default();
+        let owned = serve(&connection, server.clone()).await?;
+        Ok(NotificationsService {
+            _connection: connection,
+            server,
+            owned,
+        })
+    })
 }
 
 #[cfg(test)]

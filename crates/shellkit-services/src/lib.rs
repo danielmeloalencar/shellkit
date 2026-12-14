@@ -7,8 +7,8 @@
 pub mod notifications;
 
 pub use notifications::{
-    serve as serve_notifications, NotificationRecord, NotificationsServer, NOTIFICATIONS_NAME,
-    NOTIFICATIONS_PATH,
+    serve as serve_notifications, start_notifications_service, NotificationRecord,
+    NotificationsServer, NotificationsService, NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
 
 use std::fs;
@@ -151,6 +151,10 @@ pub struct NotificationSnapshot {
     pub owner: String,
     /// The compositor owns this name only in its own session (M5, not S5).
     pub owned_by_shellkit: bool,
+    /// Ativas no NOSSO servidor; vazio quando não somos o dono (a lista de
+    /// outra sessão nunca é publicada).
+    pub list: Vec<notifications::NotificationRecord>,
+    pub dnd: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -549,6 +553,8 @@ async fn read_notifications(conn: &Result<Connection, zbus::Error>) -> Service<N
         Ok(owner) => Service::ready(NotificationSnapshot {
             owner,
             owned_by_shellkit: false,
+            list: Vec::new(),
+            dnd: false,
         }),
         Err(error) => failed("GetNameOwner(Notifications)", error),
     }

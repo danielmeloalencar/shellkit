@@ -10,11 +10,13 @@
 use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
-    AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, PowerState,
-    SessionSnapshot, ShellSnapshot, WifiNetwork, WifiState,
+    AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, Notification,
+    NotificationAction, NotificationsState, PowerState, SessionSnapshot, ShellSnapshot,
+    WifiNetwork, WifiState,
 };
 use shellkit_services::{
-    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, PowerSnapshot, Service,
+    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NotificationSnapshot, PowerSnapshot,
+    Service,
 };
 
 /// Brightness: the S5 reading has a level, but no per-output mapping.
@@ -107,6 +109,46 @@ pub fn power(service: &Service<PowerSnapshot>) -> Option<PowerState> {
     })
 }
 
+/// Notificações: publicadas somente quando o servidor é NOSSO. A lista de
+/// outra sessão nunca chega à web; `dnd` é o estado do próprio servidor.
+pub fn notifications(service: &Service<NotificationSnapshot>) -> Option<NotificationsState> {
+    let data = service.data.as_ref()?;
+    if !data.owned_by_shellkit {
+        return None;
+    }
+    Some(NotificationsState {
+        list: data
+            .list
+            .iter()
+            .map(|record| Notification {
+                id: record.id,
+                app_name: record.app_name.clone(),
+                title: record.summary.clone(),
+                body: record.body.clone(),
+                icon: None,
+                // `actions` chega como pares [chave, rótulo]; item ímpar é
+                // ignorado em vez de virar ação sem rótulo.
+                actions: record
+                    .actions
+                    .chunks(2)
+                    .filter_map(|pair| {
+                        if pair.len() == 2 {
+                            Some(NotificationAction {
+                                id: pair[0].clone(),
+                                label: pair[1].clone(),
+                            })
+                        } else {
+                            None
+                        }
+                    })
+                    .collect(),
+                time: record.time,
+            })
+            .collect(),
+        dnd: data.dnd,
+    })
+}
+
 /// Copy the observed domains into the protocol snapshot. Every bridged field
 /// is assigned unconditionally: a domain that became unsupported is cleared,
 /// not left stale from an earlier snapshot.
@@ -116,9 +158,10 @@ pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) 
     base.wifi = wifi(&services.network);
     base.power = power(&services.power);
     base.audio = audio(&services.audio);
+    base.notifications = notifications(&services.notifications);
     // Still not bridged: `ethernet` (no devices), `bluetooth` (no `powered`),
-    // `notifications` (no list or DND), `tray` (unavailable), `theme`,
-    // `night_light`, `idle`, `clipboard`, `input`, `shortcuts`.
+    // `tray` (unavailable), `theme`, `night_light`, `idle`, `clipboard`,
+    // `input`, `shortcuts`.
 }
 
 /// A minimal, honest empty contract for tests and the initial handshake.
@@ -317,6 +360,42 @@ mod tests {
         assert!(!state.battery.present);
         assert_eq!(state.battery.percent, None);
         assert!(state.battery.ac_online); // from OnBattery=false, still known
+    }
+
+    #[test]
+    fn notificacoes_somente_quando_o_servidor_e_nosso() {
+        let record = |actions: Vec<String>| shellkit_services::NotificationRecord {
+            id: 7,
+            app_name: "app".to_owned(),
+            summary: "Título".to_owned(),
+            body: "Corpo".to_owned(),
+            actions,
+            time: 1_700_000_000_000,
+        };
+        let service = |owned: bool| Service {
+            status: shellkit_services::ServiceStatus::Ready,
+            supported: true,
+            data: Some(NotificationSnapshot {
+                owner: ":1.99".to_owned(),
+                owned_by_shellkit: owned,
+                list: vec![record(vec![
+                    "abrir".to_owned(),
+                    "Abrir".to_owned(),
+                    "sobrando".to_owned(),
+                ])],
+                dnd: false,
+            }),
+            reason: None,
+        };
+        let owned = notifications(&service(true)).expect("dono: publica");
+        assert_eq!(owned.list.len(), 1);
+        assert_eq!(owned.list[0].title, "Título");
+        assert_eq!(owned.list[0].time, 1_700_000_000_000);
+        // Par incompleto vira nada, não ação sem rótulo.
+        assert_eq!(owned.list[0].actions.len(), 1);
+        assert_eq!(owned.list[0].actions[0].id, "abrir");
+        // Nome de outra sessão: a web não vê lista alheia.
+        assert!(notifications(&service(false)).is_none());
     }
 
     #[test]

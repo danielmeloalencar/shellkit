@@ -3185,11 +3185,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // já traga os domínios observados; atualizações seguem num thread próprio.
     let initial_services = shellkit_services::collect();
     let (service_tx, service_rx) = mpsc::channel();
-    std::thread::spawn(move || loop {
-        if service_tx.send(shellkit_services::collect()).is_err() {
-            break; // canal fechado: o processo está saindo
+    std::thread::spawn(move || {
+        // Servidor de notificações na sessão (M5 passo 6). Se o nome já tem
+        // dono (GNOME em dev), `owned=false` e o domínio segue indisponível
+        // para a web — nunca publicamos a lista de outra sessão.
+        let notifications = match shellkit_services::start_notifications_service() {
+            Ok(service) => {
+                log!("[m5] notifications server: owned={}", service.owned);
+                Some(service)
+            }
+            Err(error) => {
+                log!("[m5] notifications server indisponível: {error}");
+                None
+            }
+        };
+        loop {
+            let mut snapshot = shellkit_services::collect();
+            if let Some(service) = &notifications {
+                if let Some(data) = snapshot.notifications.data.as_mut() {
+                    data.owned_by_shellkit = service.owned;
+                    data.list = service.server.active();
+                    data.dnd = service.server.dnd();
+                }
+            }
+            if service_tx.send(snapshot).is_err() {
+                break; // canal fechado: o processo está saindo
+            }
+            std::thread::sleep(Duration::from_secs(3));
         }
-        std::thread::sleep(Duration::from_secs(3));
     });
     let mut shell = Shell {
         backend,

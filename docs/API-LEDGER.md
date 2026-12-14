@@ -648,7 +648,19 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `zbus::fdo::Error` (variantes) | zbus@6.6.0 | vendor/zbus/src/fdo/error.rs | enum com `InvalidArgs(String)`; sem `InvalidId` — id inexistente em `CloseNotification` usa `InvalidArgs` | 66 | grep -n + leitura | 2026-12-14 |
 | `ConnectionBuilder::session` | zbus@6.6.0 | vendor/zbus/src/connection/builder.rs | `pub fn session() -> Self` (sem Result; erros ficam no `build`) | 136 | grep -n + leitura + erro E0308/E0107 corrigido no teste | 2026-12-14 |
 | `ConnectionBuilder::name` | zbus@6.6.0 | vendor/zbus/src/connection/builder.rs | `pub fn name<W>(mut self, well_known_name: W) -> Self` | 557 | grep -n + leitura + erro de nome com dígito inicial corrigido | 2026-12-14 |
+
+## M5 passo 6 (continuação) — integração no shellkitd (verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `shellkit_services::serve` | shellkit@local | crates/shellkit-services/src/notifications.rs | `pub async fn serve(session: &Connection, server: NotificationsServer) -> zbus::Result<bool>` — `false` quando o nome já tem dono (`Error::NameTaken`) | 160 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_services::start_notifications_service` | shellkit@local | crates/shellkit-services/src/notifications.rs | `pub fn start_notifications_service() -> zbus::Result<NotificationsService>` — bloqueia com `zbus::block_on` e mantém a conexão viva no guard | 181 | grep -n na fonte do workspace | 2026-12-14 |
+| `NotificationsService` | shellkit@local | crates/shellkit-services/src/notifications.rs | struct `{ _connection: Connection, server: NotificationsServer, owned: bool }` | 173 | grep -n na fonte do workspace | 2026-12-14 |
+| `NotificationsServer::{active,dnd,set_dnd}` | shellkit@local | crates/shellkit-services/src/notifications.rs | leitura/estado do servidor por `Arc` compartilhado entre ObjectServer e shellkitd | 55 | grep -n na fonte do workspace | 2026-12-14 |
+| `shellkit_state::notifications` | shellkit@local | crates/shellkit-state/src/lib.rs | `pub fn notifications(service: &Service<NotificationSnapshot>) -> Option<NotificationsState>` — publica somente com `owned_by_shellkit`; pares [chave,rótulo] de ações, ímpar ignorado | 114 | grep -n na fonte do workspace | 2026-12-14 |
+| thread de serviços (notificações) | shellkit@local | crates/shellkitd/src/main.rs | thread funde `collect()` com o estado do servidor (`owned_by_shellkit`, `list`, `dnd`) a cada ciclo; edição 2021, sem let-chains | 3152 | grep -n na fonte do workspace + run nested | 2026-12-14 |
 | `Proxy::new` | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn new<D, P, I>(conn, destination, path, interface) -> Result<Proxy<'a>>` | 579 | grep -n + leitura (domicile p2p.rs:88 como uso de referência) | 2026-12-14 |
+| `zbus::Error::NameTaken` | zbus@6.6.0 | vendor/zbus/src/error.rs | variante sem dados; `request_name` falha com ela se o nome já tem dono | 95 | grep -n + leitura | 2026-12-14 |
 
 ## M5 passo 3 — ponte de serviços no shellkitd (verificado em 2026-12-14)
 
