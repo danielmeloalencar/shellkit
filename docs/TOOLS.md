@@ -209,6 +209,13 @@ Limitações observadas:
 - `cargo clippy -p shellkit-compositor -p shellkit-web --lib -p shellkitd --bin shellkitd -- -D warnings`
   · escopo verde; `--all-targets` inclui harnesses congelados com warnings
   pré-existentes e não é o gate desta tarefa.
+- `tools/evidence/mesa-sequence-proof.sh` · harness da OQ-8 para Intel/AMD
+  físico; `bash -n` verde. Rebuilda os três bundles, usa `SIGSTOP` 120 ms/
+  `SIGCONT` e exige seq não zero, `drm_sequence_valid=true`,
+  `frames_lost_source=drm_sequence` e perdas reais. A variante executada na VM
+  virtio reprovou corretamente com `EOPNOTSUPP`; o hardware físico continua
+  **NÃO EXECUTADO**. Context7 consultado: `/qemu/qemu` (virtio-gpu, headless,
+  hostfwd) e `/canonical/cloud-init` (NoCloud por SMBIOS/HTTP).
 
 ## Diagnóstico do launcher TTY (validado em 2026-12-12)
 

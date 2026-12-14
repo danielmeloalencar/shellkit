@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/no-readback shellkitd VERDE estático+runtime (controle 2, normal 0, 520 submits/10 s; binário `b4d14d89…367c`). Teardown/pipeline/perdas/drag já implementados e verdes offline. Restam prova seq-based em Mesa, gates finais/clippy/release e UMA validação NVIDIA com `0x10`+dmesg. **M4 NÃO GO.**
+Atualizado: 2026-12-14 (UTC) · Sessão: M4/VM Mesa executada: Shellkit escolheu virtio com render node, pipeline/teardown exit 0 e timestamps contaram perdas; `seq=0` persistiu e GET_SEQUENCE/WAIT_VBLANK retornaram EOPNOTSUPP. OQ-8 detalha prova seq-based pendente em Intel/AMD físico, sem nova VM. Decisão humana: validar NVIDIA agora com a alternativa por timestamps. Release `29410a42…2fa` pronto para UMA run `0x10`+dmesg. **M4 NÃO GO.**
 
 ## Tarefa atual
 
@@ -16,8 +16,10 @@ produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
 alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
 testar pause/resume e retorno ao nosso VT. Teardown, pipeline e contrato de
 perdas, unificação do drag e no-readback runtime já estão verdes offline. A
-prova seq-based em Mesa também é obrigatória (ADR-0019). Não chamar TTY
-intermediária nem criar nova sonda Smithay.
+prova seq-based ficou pendente de Intel/AMD físico (OQ-8): virtio-gpu não
+oferece sequência (`EOPNOTSUPP`), então não será repetida. A validação NVIDIA
+usa a alternativa honesta por timestamps e continua sendo UMA única run, sem
+nova sonda Smithay.
 
 Estado físico já observado pelo dono:
 1. **Aprovado em `tty-20261211-034323.log`**: orientação, mouse, teclado, clique,
@@ -103,6 +105,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 VM MESA EXECUTADA; SEQ-BASED PENDENTE INTEL/AMD FÍSICO (OQ-8, 2026-12-14):**
+  Debian cloud com SHA-512 oficial, kernel completo e usuário em video/render/
+  input. Shellkit escolheu virtio com render node (seleção corrigida, 39 testes),
+  abriu Virtual-1@75 Hz, terminou 0 e executou teardown/pipeline. JSON: 298
+  submits/presents, `frames_lost=356`, fonte `vblank_timestamp_count`, seq=0 em
+  todos os eventos. `GET_SEQUENCE` e `WAIT_VBLANK` retornaram EOPNOTSUPP (95),
+  logo seq-based não foi aprovado nem será tentado em outra VM. Harness futuro:
+  `tools/evidence/mesa-sequence-proof.sh`. Evidência:
+  `docs/evidence/M4/mesa-vm-20261214.md`. Decisão humana: validar NVIDIA agora
+  com a alternativa por timestamps.
 - **M4 NO-READBACK SHELLKITD ESTÁTICO+RUNTIME VERDE (2026-12-13):** binário
   normal `b4d14d89…367c`; controle negativo com 2 leituras detectadas e caminho
   normal com 0 leituras/520 submits em 10 s, `no-readback-runtime-FIM` e status

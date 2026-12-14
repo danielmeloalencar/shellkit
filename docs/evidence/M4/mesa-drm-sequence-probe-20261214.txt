@@ -1,0 +1,14 @@
+$ gcc -Wall -Wextra -O2 -I/usr/include/drm /tmp/drm-sequence-probe.c -o /tmp/drm-sequence-probe -ldrm
+/tmp/drm-sequence-probe.c: In function ‘main’:
+/tmp/drm-sequence-probe.c:31:22: warning: implicit conversion from ‘enum drm_vblank_seq_type’ to ‘drmVBlankSeqType’ [-Wenum-conversion]
+   31 |     vbl.request.type = _DRM_VBLANK_RELATIVE;
+      |                      ^
+
+$ sudo timeout 5 /tmp/drm-sequence-probe
+GET_SEQUENCE crtc=36 rc=-1 errno=95(Operation not supported) sequence=0 sequence_ns=0
+WAIT_VBLANK rc=-1 errno=95(Operation not supported) sequence=0 time=0.000000
+
+Interpretação: o driver virtio-gpu desta VM não oferece contador de vblank nem por
+GET_SEQUENCE nem por WAIT_VBLANK. Não existe sequência real para alimentar
+frames_lost_source=drm_sequence nesse dispositivo. O resultado não foi alterado
+para seq>0 e a prova seq-based não foi marcada como aprovada.

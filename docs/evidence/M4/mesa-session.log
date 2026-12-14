@@ -1,0 +1,674 @@
+[p1] apps XDG descobertos=1
+[m4] libseat seat=seat0 active=true
+[m4] DRM primário node=card0 path=/dev/dri/card0
+[m4] render node path=/dev/dri/renderD128
+[m4] render node ACL concedido: u:1000:rw- em /dev/dri/renderD128 — clientes sem privilégio usam a GPU
+[m4] saída Virtual-1 id=0 pos=(0,0) modo=1920x1080@75Hz interval=13333333ns
+[m4] cursor XCursor theme=default sem default; usando seta fallback
+[p1] EGL compartilhado OK; texture=1
+[p1] dmabuf global v4 device=57984 formats=96
+[2026-12-14T03:07:38Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] socket wayland=shellkit-mesa
+[p1] load_status@94 HeadParsed
+[p1] load_status@281 Complete
+[p1] load Complete assets=/opt/shellkit/dist
+[DEBUG-m4tty] frame=1 stage=frame:in
+[DEBUG-m4tty] frame=1 stage=inputs:out
+[DEBUG-m4tty] frame=1 stage=web-commands:out
+[DEBUG-m4tty] frame=1 stage=compositor:out
+[DEBUG-m4tty] frame=1 stage=import:out
+[DEBUG-m4tty] frame=1 stage=pump:in
+[DEBUG-m4tty] frame=1 stage=pump:out
+[DEBUG-m4tty] frame=1 stage=paint-wait:out
+[DEBUG-m4tty] frame=1 stage=present:in
+[DEBUG-m4tty] present attempt=1 active=true outputs=1
+[DEBUG-m4tty] attempt=1 output=Virtual-1 next_buffer:in
+[DEBUG-m4tty] attempt=1 output=Virtual-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=1 output=Virtual-1 bind:out render:in
+[DEBUG-m4tty] attempt=1 output=Virtual-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=1 output=Virtual-1 queue_buffer:out
+[DEBUG-m4tty] frame=1 stage=present:out
+[DEBUG-m4tty] frame=2 stage=cursor:out
+[DEBUG-m4tty] frame=2 stage=callbacks:out
+[DEBUG-m4tty] frame=2 stage=sleep:in
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.151
+[DEBUG-m4tty] frame=2 stage=frame:out
+[DEBUG-m4tty] frame=2 stage=frame:in
+[DEBUG-m4tty] frame=2 stage=inputs:out
+[DEBUG-m4tty] frame=2 stage=web-commands:out
+[DEBUG-m4tty] frame=2 stage=compositor:out
+[DEBUG-m4tty] frame=2 stage=import:out
+[DEBUG-m4tty] frame=2 stage=pump:in
+[DEBUG-m4tty] frame=2 stage=pump:out
+[DEBUG-m4tty] frame=2 stage=paint-wait:out
+[DEBUG-m4tty] frame=2 stage=present:in
+[DEBUG-m4tty] present attempt=2 active=true outputs=1
+[DEBUG-m4tty] attempt=2 output=Virtual-1 next_buffer:in
+[DEBUG-m4tty] attempt=2 output=Virtual-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=2 output=Virtual-1 bind:out render:in
+[DEBUG-m4tty] attempt=2 output=Virtual-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=2 output=Virtual-1 queue_buffer:out
+[DEBUG-m4tty] frame=2 stage=present:out
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.155
+[DEBUG-m4tty] present attempt=3 active=true outputs=1
+[DEBUG-m4tty] attempt=3 output=Virtual-1 next_buffer:in
+[DEBUG-m4tty] attempt=3 output=Virtual-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=3 output=Virtual-1 bind:out render:in
+[DEBUG-m4tty] attempt=3 output=Virtual-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=3 output=Virtual-1 queue_buffer:out
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] present attempt=4 active=true outputs=1
+[DEBUG-m4tty] attempt=4 output=Virtual-1 next_buffer:in
+[DEBUG-m4tty] attempt=4 output=Virtual-1 next_buffer:out bind:in
+[DEBUG-m4tty] attempt=4 output=Virtual-1 bind:out render:in
+[DEBUG-m4tty] attempt=4 output=Virtual-1 render:out queue_buffer:in
+[DEBUG-m4tty] attempt=4 output=Virtual-1 queue_buffer:out
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.188
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.136
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.152
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.125
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.408
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.173
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.353
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.263
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.168
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.299
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.195
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.161
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.630
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.207
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.152
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.557
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.207
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.151
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.161
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.124
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.169
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.170
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.170
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.158
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.124
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.136
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.151
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.148
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.149
+[DEBUG-m4tty] present attempt=60 active=true outputs=1
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.150
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.157
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.126
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.153
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.350
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.237
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.120
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.142
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.136
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.170
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.127
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.142
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.122
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.138
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.120
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.161
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.185
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.161
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.153
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.161
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.157
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.183
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.171
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.173
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.162
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.181
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.163
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.160
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.267
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.231
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.420
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.222
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.164
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.166
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] present attempt=120 active=true outputs=1
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.166
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.167
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.156
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.169
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.173
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.158
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.166
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.154
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.163
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.157
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.170
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.168
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.154
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.163
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.173
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.169
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.166
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.185
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.165
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.192
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.308
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.126
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.160
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.147
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.122
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.138
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.124
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.321
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.214
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.124
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.151
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.125
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.125
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.123
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.122
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.152
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.324
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.220
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] present attempt=180 active=true outputs=1
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.521
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.205
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.138
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.581
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.212
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.434
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.223
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.121
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.126
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.138
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.562
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.190
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.159
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.129
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.164
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.121
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.138
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.142
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.527
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.185
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.148
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.149
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.127
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.321
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.188
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.324
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.229
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.122
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.111
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.118
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.147
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.306
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.217
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.336
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.190
+[DEBUG-m4tty] present attempt=240 active=true outputs=1
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.126
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.125
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.345
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.176
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.129
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.167
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.301
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.203
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.118
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.134
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.325
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.208
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.124
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.147
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.119
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.144
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.139
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.167
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.155
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.123
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.149
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.164
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.133
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.150
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.136
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.147
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.164
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.123
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.171
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.121
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.131
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.176
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.135
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.146
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.132
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.128
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.140
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.185
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.137
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.159
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.130
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.155
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.141
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.143
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.121
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.136
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.145
+[DEBUG-m4tty] DRM VBlank recebido output=Virtual-1
+[m4] page-flip output=Virtual-1 seq=0 clock=monotonic queue_to_flip_ms=0.127
+[p1] fim scriptado frames=298 janelas=0 restarts=0
+[metrics] Output 0: frames=298 lost=356 (vblank_timestamp_count) jitter_source=vblank_timestamps jitter(p50/p95/p99)=-3.27/1.28/4.23ms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1797217658732941631,"end_ns":1797217666738550664,"duration_s":8.005609033,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":298,"frames_presented":298,"frames_lost":356,"frames_lost_source":"vblank_timestamp_count","drm_sequence_valid":false,"jitter_source":"vblank_timestamps","jitter_ms":{"p50":-3.273556,"p95":1.280224,"p99":4.229924},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":297,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=298
+[m4] teardown concluído step=RemoveDrmSource
+[m4] master liberado antes da VT; restore de FB alheio desativado
+[m4] teardown concluído step=PauseDrmDevice
+[m4] teardown concluído step=ClearOutputs
+[m4] DRM destruído com notifier da libseat presente
+[m4] teardown concluído step=DropDrmDevice
+[m4] teardown concluído step=ReturnVt
+[m4] teardown concluído step=RemoveSessionSource

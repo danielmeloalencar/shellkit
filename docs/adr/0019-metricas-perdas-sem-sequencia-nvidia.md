@@ -51,3 +51,13 @@ substituído por zero para melhorar o resultado.
 - Wrap de `u32` usa aritmética modular real; zero nunca vira delta artificial 1.
 - A limitação NVIDIA e a validação Mesa ficam abertas até a evidência física;
   este ADR não fecha M4 por si só.
+
+## Atualização 2026-12-14 — VM virtio-gpu reprovada para seq-based
+
+A VM Debian/virtio-gpu executou o Shellkit e a alternativa por timestamps, mas
+todos os page-flips tiveram `seq=0`. `drmCrtcGetSequence` e `drmWaitVBlank`
+retornaram `EOPNOTSUPP (95)`. Logo, ela não satisfaz a prova seq-based prevista
+neste ADR. A pendência passa a exigir **Intel/AMD físico**, com driver e critérios
+de aceite detalhados na OQ-8 e harness `tools/evidence/mesa-sequence-proof.sh`.
+O humano decidiu validar NVIDIA agora com a alternativa por timestamps, sem
+aguardar esse hardware e sem declarar a prova seq-based concluída.

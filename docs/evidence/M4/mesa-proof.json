@@ -1,0 +1,42 @@
+{
+  "shellkitd_exit": 0,
+  "nonzero_sequence_events": 0,
+  "max_sequence": 0,
+  "outputs": [
+    {
+      "output_id": 0,
+      "frames_submitted": 298,
+      "frames_presented": 298,
+      "frames_lost": 356,
+      "frames_lost_source": "vblank_timestamp_count",
+      "drm_sequence_valid": false,
+      "jitter_source": "vblank_timestamps",
+      "jitter_ms": {
+        "p50": -3.273556,
+        "p95": 1.280224,
+        "p99": 4.229924
+      },
+      "input_to_present_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "commit_to_present_ms": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "drag_offset_px": {
+        "p50": null,
+        "p95": null,
+        "p99": null
+      },
+      "sample_counts": {
+        "jitter": 297,
+        "input_latency": 0,
+        "commit_latency": 0,
+        "drag_offset": 0
+      }
+    }
+  ]
+}
