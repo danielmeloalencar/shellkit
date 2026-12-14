@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-13 (UTC) · Sessão: M4/métricas de perdas (ADR-0019): `frames_lost_source=drm_sequence|vblank_timestamp_count|none`; seq real com wrap, alternativa por timestamps/refresh para `seq=0`, nested continua null. 38 testes shellkitd verdes. Restam no-readback runtime, drag único, prova seq-based em Mesa e validação NVIDIA única. **M4 NÃO GO.**
+Atualizado: 2026-12-13 (UTC) · Sessão: M4/drag unificado: shell-ui usa só `useMoveDrag`; stats preservadas e flag `__shellkitMoveControl` corrigida. Handoff/transform/control/resize/minimal verdes com offset 0; sdk-ci exit 0; move-proof e TTY rebuildam os 3 bundles. Restam no-readback runtime, prova seq-based Mesa e validação NVIDIA única. **M4 NÃO GO.**
 
 ## Tarefa atual
 
@@ -15,8 +15,8 @@ A run `154509` voltou ao GNOME normal/responsivo, mas tinha `requested=0` e não
 produziu dmesg. Não foi repetida. A decisão humana do ADR-0018 elimina restore
 alheio no exit e reserva UMA run de validação com `0x10`+dmesg, que também deve
 testar pause/resume e retorno ao nosso VT. Teardown, pipeline e contrato de
-perdas já estão implementados offline; antes dela restam no-readback runtime e
-unificação do drag. A prova seq-based em Mesa também é obrigatória (ADR-0019).
+perdas e unificação do drag já estão implementados offline; antes dela resta
+no-readback runtime. A prova seq-based em Mesa também é obrigatória (ADR-0019).
 Não chamar TTY intermediária nem criar nova sonda Smithay.
 
 Estado físico já observado pelo dono:
@@ -103,6 +103,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M4 DRAG UNIFICADO E BUNDLES REPRODUZÍVEIS (2026-12-13):** shell-ui usa só
+  `useMoveDrag`; instrumentação `__shellkitMoveStats` migrou para o hook e a flag
+  `__shellkitMoveControl` foi corrigida. move-proof/test-tty rebuildam os três
+  bundles; SHM do cliente usa temp_dir. Handoff p95 12,107 ms, transform 13,063
+  e control 18,283 (40 amostras, offset 0), resize e minimal verdes; sdk-ci exit
+  0. Falhas intermediárias de SHM/flag preservadas em
+  `docs/evidence/M4/drag-unified-20261213.md`. **Aceite físico de drag/maximize
+  continua na validação única.**
 - **M4 PERDAS COM FONTE EXPLÍCITA (ADR-0019, 2026-12-13):** coletor mantém
   lacuna seq-based e intervalos sem flip por timestamps desde o primeiro evento.
   `frames_lost_source` escolhe `drm_sequence`, `vblank_timestamp_count` ou `none`;

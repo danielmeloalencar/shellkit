@@ -1,0 +1,49 @@
+[p1] apps XDG descobertos=86
+[p1] EGL compartilhado OK; texture=1
+[2026-12-14T00:04:18Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
+[p1] socket wayland=shellkit-move-resize
+[p1] load_status@181 HeadParsed
+[p1] load_status@249 Complete
+[p1] load Complete assets=/home/daniel/shellkit/crates/shellkitd/shell-ui/dist
+[p1] spawn bin=/home/daniel/.cache/shellkit/shellkit-target/debug/examples/move-client args=["resize"] wayland=shellkit-move-resize
+[p1] resized 1280x800
+[comp] client-connected
+READY kind=Resize
+[comp] toplevel-new surface=ObjectId(wl_surface@7)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@7)
+[p1] título id=w1 title=Some("shellkit-move-client")
+[p1] appId id=w1 app_id=Some("shellkit-move-client")
+CONFIGURE serial=1 n=1
+COMMIT initial
+[comp] shm-imported surface=ObjectId(wl_surface@7) seq=2 tex=32 size=400x240
+[img] registered id=ExternalImageId(2) key=#1:91 480x320 label=w1 generation=1
+[p1] windows.setTitlebarHeight id=w1 height=40.38333333333333
+[img] unlock label=w1 id=2 epoch=0 n_unlock=1
+[p1] windows.setGeometry id=w1 rect=(100,100,400,280) configure=paced
+CONFIGURE serial=2 n=2
+HOLD_COMMIT serial=2 n=1 — buffer do cliente não é atualizado
+[img] registered id=ExternalImageId(2) key=#1:91 400x320 label=w1 generation=2
+[img] registered id=ExternalImageId(2) key=#1:91 400x280 label=w1 generation=3
+[img] unlock label=w1 id=2 epoch=0 n_unlock=2
+[img] unlock label=w1 id=2 epoch=0 n_unlock=3
+[p1] ponteiro-cliente id=w1 local=(200.00,119.62) botao=None
+ENTER x=200.00 y=119.61
+[p1] ponteiro-cliente id=w1 local=(200.00,119.62) botao=Some(true)
+BUTTON serial=4 button=272 state=Value(Pressed)
+RESIZE_REQUEST serial=4
+LEAVE
+[p1] handoff-aceito kind=Resize id=w1 serial=4 press=(300.00,260.00) current=(300.00,260.00) pointerId=0
+[p1] windows.focus id=Some("w1")
+[img] unlock label=w1 id=2 epoch=0 n_unlock=4
+[p1] windows.setGeometry id=w1 rect=(100,100,480,340) configure=paced
+CONFIGURE serial=3 n=3
+HOLD_COMMIT serial=3 n=2 — buffer do cliente não é atualizado
+[img] registered id=ExternalImageId(2) key=#1:91 480x280 label=w1 generation=4
+[img] registered id=ExternalImageId(2) key=#1:91 480x340 label=w1 generation=5
+[img] unlock label=w1 id=2 epoch=0 n_unlock=5
+[img] unlock label=w1 id=2 epoch=0 n_unlock=6
+[p1] grab-interativo-release route=Client { window_id: "w1", local: OutputPoint { x: 200.0, y: 119.61666666666666 }, focus_offset: OutputPoint { x: 100.0, y: 140.38333333333333 } }
+[move-proof] {"mode":"resize","handoff":"real-xdg-resize","resizeUnsupported":1,"stretchBeforeClientCommit":true,"rect":[100.0,100.0,480.0,340.0],"canvas":{"attrW":480,"attrH":340,"cssW":478,"cssH":297.6166666666667},"commits":{"before":0,"after":0},"configureBefore":{"sent":2,"acked":2,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"configureAfter":{"sent":3,"acked":3,"coalesced":0,"timeouts":0,"maxInFlight":1,"inFlight":0},"clientReleaseReturned":false}
+[move-proof] CONCLUÍDA mode=resize stretch sem commit do cliente
+Io error: Broken pipe (os error 32)

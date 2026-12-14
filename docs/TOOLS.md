@@ -196,6 +196,7 @@ Limitações observadas:
   `npm --prefix examples/from-scratch run build`. Sob `sudo`, os builds voltam
   ao uid/gid original com `setpriv --reuid --regid --init-groups`, sem criar
   dist root-owned. O launcher registra o SHA-256 do `shell.js` escolhido.
+  `tools/evidence/move-proof.sh` aplica o mesmo rebuild antes de cada modo.
   Validação nested executada: `SHELLKIT_SECONDS=3 ./tools/test-tty.sh minimal
   nested` — três builds e 167 submits em 3,007 s (`tty-20261213-132941`).
 - `SHELLKIT_HOLD_COMMIT=1` no cliente de prova · ack de configure sem novo

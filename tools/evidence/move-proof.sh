@@ -9,6 +9,13 @@ case "$mode" in
 esac
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Nunca medir um bundle antigo: a prova sempre rebuilda as três UIs primeiro.
+for project in \
+  "$root/crates/shellkitd/shell-ui" \
+  "$root/examples/minimal" \
+  "$root/examples/from-scratch"; do
+  npm --prefix "$project" run build || exit $?
+done
 target="$(cargo metadata --no-deps --format-version 1 | python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')" || exit $?
 out="$root/docs/evidence/MOVE"
 mkdir -p "$out"

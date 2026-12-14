@@ -307,7 +307,7 @@ fn main() {
     toplevel.set_app_id("shellkit-move-client".into());
     surface.commit();
 
-    let path = format!("/tmp/opencode/shellkit-move-client-{}", std::process::id());
+    let path = std::env::temp_dir().join(format!("shellkit-move-client-{}", std::process::id()));
     let file = std::fs::OpenOptions::new()
         .read(true)
         .write(true)

@@ -39,6 +39,36 @@ type PointerLike = {
 
 const controllers = new Map<string, (press: HandedPress) => void>();
 
+type MoveStats = {
+  seq: number;
+  transformWrites: number;
+  layoutWrites: number;
+  rpcSent: number;
+  handoffs: number;
+  captureErrors: number;
+  titlebarErrors: number;
+  rpcErrors: number;
+  resizeUnsupported: number;
+  last: null | { x: number; y: number; dx: number; dy: number; mode: Drag["mode"] };
+};
+
+/** Instrumentação única lida pelas provas DOM, sem alterar a lógica do drag. */
+function moveStats(): MoveStats {
+  const root = globalThis.window as unknown as { __shellkitMoveStats?: MoveStats };
+  return (root.__shellkitMoveStats ??= {
+    seq: 0,
+    transformWrites: 0,
+    layoutWrites: 0,
+    rpcSent: 0,
+    handoffs: 0,
+    captureErrors: 0,
+    titlebarErrors: 0,
+    rpcErrors: 0,
+    resizeUnsupported: 0,
+    last: null,
+  });
+}
+
 export function nextMoveRect(
   start: WindowGeometry,
   x: number,
@@ -84,6 +114,7 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
   useLayoutEffect(() => {
     const height = headerRef.current?.getBoundingClientRect().height ?? 0;
     void shell.rpc("windows.setTitlebarHeight", { id: w.id, height }).catch(() => {
+      moveStats().titlebarErrors += 1;
       // Sem a medida, o roteador usa altura 0; o drag ainda funciona.
     });
   }, [shell, w.id]);
@@ -116,6 +147,7 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       const key = `${press?.id}:${press?.x}:${press?.y}:${press?.pointerId}`;
       if (lastResize.current === key) return;
       lastResize.current = key;
+      moveStats().resizeUnsupported += 1;
       // Resize por pedido do cliente não é aplicado nesta camada.
     });
     return () => {
@@ -158,16 +190,18 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       ending: false,
       mode:
         explicitMode ??
-        (globalThis.window && "shellkitMoveControl" in globalThis.window &&
-        (globalThis.window as unknown as { shellkitMoveControl: boolean }).shellkitMoveControl
+        (globalThis.window && "__shellkitMoveControl" in globalThis.window &&
+        (globalThis.window as unknown as { __shellkitMoveControl: boolean }).__shellkitMoveControl
           ? "control"
           : "transform"),
     };
     dragRef.current = next;
     setDrag(next);
+    if (next.mode === "handoff") moveStats().handoffs += 1;
     try {
       frameRef.current?.setPointerCapture(pointerId);
     } catch {
+      moveStats().captureErrors += 1;
       // Servo devolve Ok sem captura quando não há ponteiro ativo.
     }
     // Rede dupla: `pointermove` em `window` mantém o arraste mesmo se a
@@ -189,21 +223,29 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     if (!current || current.ending) return;
     const latest = nextMoveRect(current.start, x, y, current.startX, current.startY);
     current.latest = latest;
+    const dx = x - current.startX;
+    const dy = y - current.startY;
+    const stats = moveStats();
+    stats.seq += 1;
+    stats.last = { x, y, dx, dy, mode: current.mode };
 
     // Visual local síncrono: pointermove altera apenas a composição da moldura.
     // Não há RPC nem atualização de React neste caminho.
     if (current.mode === "transform") {
       if (frameRef.current) {
-        frameRef.current.style.transform = `translate3d(${x - current.startX}px, ${y - current.startY}px, 0)`;
+        frameRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
       }
+      stats.transformWrites += 1;
     } else if (current.mode === "control" && frameRef.current) {
       frameRef.current.style.left = `${latest.x}px`;
       frameRef.current.style.top = `${latest.y}px`;
+      stats.layoutWrites += 2;
     }
 
     // Handoff: o Rust já moveu a geometria neste motion; a web apenas lê o
     // snapshot. Nem transform local, nem RPC — não há atraso a compensar.
     if (current.mode === "handoff") return;
+    stats.rpcSent += 1;
 
     // Modelo Rust/HIT: polling leve, uma RPC por frame ao invés de uma por evento.
     // O release sempre commita a posição final imediatamente.
@@ -211,7 +253,9 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
     const dragRecord = current as Drag & { rpcAt?: number; rpcTimer?: number };
     if (now - (dragRecord.rpcAt ?? 0) >= 16) {
       dragRecord.rpcAt = now;
-      void setGeometry(w.id, latest).catch(() => {});
+      void setGeometry(w.id, latest).catch(() => {
+        stats.rpcErrors += 1;
+      });
     }
   }
 
@@ -228,7 +272,9 @@ export function useMoveDrag(w: WindowSnapshot): MoveDrag {
       setDrag(null);
       return;
     }
-    void setGeometry(w.id, final).catch(() => {});
+    void setGeometry(w.id, final).catch(() => {
+      moveStats().rpcErrors += 1;
+    });
     current.ending = true;
     if (current.mode === "control") {
       dragRef.current = null;
