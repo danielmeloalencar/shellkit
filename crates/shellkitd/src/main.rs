@@ -3811,6 +3811,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // liberaria o nome do backend.
         *portal_for_thread.lock().expect("célula de portal") =
             portal.as_ref().map(|service| service.queue.clone());
+        let mut last_scheme: Option<String> = None;
         loop {
             let mut snapshot = shellkit_services::collect();
             if let Some(service) = &notifications {
@@ -3829,6 +3830,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         "[m5] tray merge: serviço sem leitura (status={:?})",
                         snapshot.tray.status
                     );
+                }
+            }
+            // T2: o portal Settings reflete o tema realmente lido; mudança
+            // emite SettingChanged só das chaves que se moveram. Tema
+            // indisponível ⇒ esquema None (nenhuma chave servida).
+            if let Some(service) = &portal {
+                let scheme = snapshot
+                    .theme
+                    .data
+                    .as_ref()
+                    .map(|data| data.scheme.clone());
+                if scheme != last_scheme {
+                    match shellkit_services::update_settings(&service.settings, scheme.clone()) {
+                        Ok(()) => log!("[m5] settings portal: scheme={scheme:?}"),
+                        Err(error) => log!("[m5] settings portal: {error}"),
+                    }
+                    last_scheme = scheme;
                 }
             }
             if service_tx.send(snapshot).is_err() {

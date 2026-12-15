@@ -6,6 +6,7 @@
 
 pub mod notifications;
 pub mod portals;
+pub mod settings_portal;
 pub mod tray;
 
 pub use notifications::{
@@ -17,6 +18,7 @@ pub use portals::{
     start_portal_service, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest, FileFilter,
     PortalQueue, PortalRequest, PortalService, BACKEND_NAME, OBJECT_PATH,
 };
+pub use settings_portal::{update_settings, update_settings_async, SettingsPortal};
 
 /// Posse estrita de nome well-known (padrão do bloco de portais, ADR-0023):
 /// `DO_NOT_QUEUE` (nunca toma o nome de ninguém) e somente `PrimaryOwner`

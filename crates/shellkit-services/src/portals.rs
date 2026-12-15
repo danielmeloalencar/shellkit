@@ -330,25 +330,35 @@ impl FileChooser {
 }
 
 /// Conexão viva + fila + se o nome do backend é nosso. Manter vivo enquanto
-/// a sessão existir (mesmo padrão do `NotificationsService`).
+/// a sessão existir (mesmo padrão do `NotificationsService`). O Settings
+/// (T2) é servido na MESMA conexão/nome — um backend, várias interfaces.
 pub struct PortalService {
     _connection: Connection,
     pub queue: Arc<PortalQueue>,
     pub owned: bool,
+    /// Handle do Settings para aplicar o tema lido e emitir
+    /// `SettingChanged` (a thread de serviços do shellkitd alimenta).
+    pub settings: zbus::object_server::InterfaceRef<crate::SettingsPortal>,
 }
 
-/// Bloqueia a thread chamadora: conecta na sessão, registra o FileChooser em
-/// `OBJECT_PATH` e pede o nome do backend. `owned=false` = nome já tem dono
-/// (outro backend de portal): no-op honesto, nunca disputa.
+/// Bloqueia a thread chamadora: conecta na sessão, registra o FileChooser e
+/// o Settings em `OBJECT_PATH` e pede o nome do backend. `owned=false` =
+/// nome já tem dono (outro backend de portal): no-op honesto, nunca disputa.
 pub fn start_portal_service() -> zbus::Result<PortalService> {
     zbus::block_on(async {
         let connection = Connection::session().await?;
         let queue = Arc::new(PortalQueue::default());
-        connection
-            .object_server()
+        let server = connection.object_server();
+        server
             .at(OBJECT_PATH, FileChooser {
                 queue: queue.clone(),
             })
+            .await?;
+        server
+            .at(OBJECT_PATH, crate::SettingsPortal::default())
+            .await?;
+        let settings = server
+            .interface::<_, crate::SettingsPortal>(OBJECT_PATH)
             .await?;
         // Posse estrita compartilhada (helper do crate): `DO_NOT_QUEUE`,
         // só `PrimaryOwner` é dono — nunca disputa nome.
@@ -358,6 +368,7 @@ pub fn start_portal_service() -> zbus::Result<PortalService> {
             _connection: connection,
             queue,
             owned,
+            settings,
         })
     })
 }
