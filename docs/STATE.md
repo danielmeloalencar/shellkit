@@ -55,8 +55,12 @@ _do_catalogo` (seam real: registra o RPC e inspeciona a fila de WebCommand) e
 workspace tests, clippy do escopo CI, fmt, ledger 409 ok/0 falhas,
 no-readback e diff-check verdes. Evidências `clipboard-web-contract-*`.
 
-**Não houve ainda novo teste físico do dono após os dois fixes** — próxima ação
-é reconstruir o binário, abrir a sessão aninhada e pedir a validação em foot.
+**Aceite físico APROVADO pelo dono: "agora funcionou. Aprovado"** — sessão
+aninhada com binário `e46bc048…`: 3× `[m5] clipboard.copy aplicado bytes=46`
+e `[comp] clipboard: seleção entregue mime=text/plain;charset=utf-8 bytes=46`
+(`clipboard-physical-approval-20261214.txt`). Clipboard do passo 7 FECHADO.
+Observação honesta: o caminho inverso (seleção de cliente externo lida pela
+web) continua opt-in/não implementado — não foi testado nem afirmado aqui.
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate

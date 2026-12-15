@@ -185,8 +185,12 @@ novo estado — a web nunca mantém cópia autoritativa.
    Evidência: `docs/evidence/M5/notifications-test-20261214.log`,
    `integration-*`, `tray-*`, `menu-*`, `activate-*`,
    `tray-sources-20261214.txt`.
-7. [ ] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
+7. [~] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
+   - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**
+     (`clipboard-physical-approval-20261214.txt`; commits 8649164/bff91f1).
+     Caminho inverso (ler seleção alheia na web) segue opt-in, fora do aceite.
+   - Restante: tema/night light, portais e arrastar e soltar.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 
 ## Riscos e mitigções

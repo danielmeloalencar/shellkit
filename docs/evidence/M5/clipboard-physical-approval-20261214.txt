@@ -1,0 +1,37 @@
+ACEITE FÍSICO DO CLIPBOARD — M5 passo 7 (2026-12-14)
+
+Veredito do dono (palavras exatas): "agora funcionou. Aprovado"
+
+Contexto: o mesmo teste que falhou antes ("nao cola nada em nenhum app") foi
+repetido após os dois fixes:
+1. `8649164` — foco do data device ligado ao foco de teclado
+   (`focus_changed` → `set_data_device_focus`).
+2. `bff91f1` — botão do exemplo usa `useClipboard()` (handle do ShellProvider)
+   e o handler Rust lê a chave `content` do payload JS.
+
+Comando executado (sessão aninhada, permissão do dono para testar na tela):
+  SHELLKIT_SOCKET=shellkit-clip \
+    /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd nested \
+    --desktop examples/minimal/dist
+Binário: SHA-256 e46bc048875b1bc06a67d8866fdf3e84... (build com os dois fixes)
+Log bruto: docs/evidence/M5/clipboard-final-nested-20261214.log
+
+Trechos do log (linhas exatas):
+  4:[p1] socket wayland=shellkit-clip
+  10:[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+  16:[m5] clipboard.copy aplicado bytes=46 (conteúdo não logado)
+  19:[m5] clipboard.copy aplicado bytes=46 (conteúdo não logado)
+  22:[m5] clipboard.copy aplicado bytes=46 (conteúdo não logado)
+  27:[comp] client-connected
+  33:[p1] título id=w1 title=Some("KWrite")
+  34:[p1] appId id=w1 app_id=Some("org.kde.kwrite")
+  708:[comp] clipboard: seleção entregue mime=text/plain;charset=utf-8 bytes=46
+
+Contagens: `clipboard.copy aplicado` = 3; `seleção entregue` = 1; nenhum
+`shell padrão não configurado` nesta execução (o erro ocorria antes do fix).
+
+Sessão anterior (b1b1b3b) como prova do estado quebrado: Kate → foot funcionava
+(cópia cliente a cliente) mas o botão do desktop não gerava nenhum RPC.
+
+Gates antes do aceite: sdk-ci, cargo test --workspace, clippy do escopo CI,
+fmt, ledger 409 ok/0 falhas, no-readback e git diff --check — todos verdes.
