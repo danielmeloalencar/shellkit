@@ -1026,7 +1026,16 @@ impl Shell {
                     }
                     return;
                 }
-                let route = self.router.pointer_button(point, code, pressed);
+                let mut route = self.router.pointer_button(point, code, pressed);
+                if self.compositor.pointer.is_grabbed() && self.compositor.state.dnd_active {
+                    // Durante um grab de DnD o alvo é o hit-test do release,
+                    // não o pin do press (o router pinoca o press do botão
+                    // "arrastar"): sem isto o release do arraste do desktop
+                    // roteia para a web, emite leave e cancela o drop com
+                    // alvo=None (evidência: dnd run 20261215, alvo=false com
+                    // motion focado em w1 no motion anterior).
+                    route = self.router.pointer_motion_hit(point);
+                }
                 self.dispatch_pointer(route, point, Some(pressed));
             }
         }
