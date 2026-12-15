@@ -132,11 +132,22 @@ export function QuickSettings(props: PresetProps) {
       { key: "connectivity" },
       connectivity.online ? `online · ${connectivity.type ?? "rede"}` : "offline",
     ),
-    wifi.supported
+    wifi.present
       ? createElement(
           "button",
-          { key: "wifi", onClick: () => void wifi.setEnabled(!wifi.enabled) },
+          {
+            key: "wifi",
+            "data-shellkit-wifi-enabled": true,
+            onClick: () => void wifi.setEnabled(!wifi.enabled),
+          },
           `Wi-Fi ${wifi.enabled ? "ligado" : "desligado"}`,
+        )
+      : null,
+    wifi.present
+      ? createElement(
+          "button",
+          { key: "wifi-scan", "data-shellkit-wifi-scan": true, onClick: () => void wifi.scan() },
+          "Buscar redes",
         )
       : null,
     bluetooth.supported

@@ -323,6 +323,24 @@ test("componentes §4 são finos, opcionais e renderizam inclusive com asChild",
   assert.match(slotted, /data-shellkit-quick-settings/);
 });
 
+test("quick settings só mostra ações Wi-Fi com dispositivo presente", () => {
+  const present = renderToString(
+    createElement(MockDesktop, { state }, createElement(sdk.QuickSettings)),
+  );
+  assert.match(present, /data-shellkit-wifi-enabled/);
+  assert.match(present, /data-shellkit-wifi-scan/);
+
+  const absent = renderToString(
+    createElement(
+      MockDesktop,
+      { state: { ...state, wifi: { ...state.wifi, present: false } } },
+      createElement(sdk.QuickSettings),
+    ),
+  );
+  assert.doesNotMatch(absent, /data-shellkit-wifi-enabled/);
+  assert.doesNotMatch(absent, /data-shellkit-wifi-scan/);
+});
+
 test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {
   assert.equal(requiredHooks.length, 23);
   const seen = {};

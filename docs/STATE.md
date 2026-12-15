@@ -1,42 +1,37 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **bloco notificações COMPLETO** —
-servidor com nome próprio provado em barramento isolado, UI React real e
-`notify`/`dismiss`/`invoke`/`clear`/`setDnd` ponta a ponta. A prova encontrou
-e corrigiu o contrato de `NotificationClosed`: agora é `uu` (`id`,`reason`),
-com reason 2 na dispensa/limpeza e reason 3 no `CloseNotification`;
-`GetCapabilities` anuncia `actions`. O GNOME da sessão hospedeira manteve o
-nome (`:1.38`) e não foi disputado. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO**
-(faltam quick settings completos e ações de serviço restantes; áudio OQ-10).
+Atualizado: 2026-12-15 (UTC) · Sessão: **bloco quick settings Wi-Fi ENTREGUE;
+scan físico PARCIAL por ausência de hardware**. `network.setWifiEnabled`
+grava o NetworkManager real (prova idempotente `true→true` + releitura) e
+`network.scan` implementa `RequestScan(a{sv})`, com `not_found` honesto porque
+Devices/1..3 são tipos 32/1/13, nenhum tipo 2. O preset mostra toggle/scan só
+com `wifi.present`. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (connect/
+disconnect e demais ações de serviço/quick settings; áudio OQ-10).
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO.** Portais T1–T5 e
-notificações estão fechados. O `examples/minimal` agora monta a
-`NotificationCenter`; `tools/evidence/notification-proof.sh` executa o
-`shellkitd` sob `dbus-run-session`, inscreve listeners externos antes do
-`Notify`, clica nos botões reais do DOM e exige `ActionInvoked(id,"ok")` e
-`NotificationClosed(id,reason=2)`. Evidência principal:
-`docs/evidence/M5/notifications-integrated-20261215.md`; logs brutos
-`notification-proof-*.log`, red/green do contrato e hashes junto dela.
-A prova integrada via DOM foi complementada por **aceite manual APROVADO do
-dono** com `notify-send` no `foot` real (duas notificações publicadas e
-removidas; `notification-manual-approval-20261215.txt`); PNG automatizado ficou
-NÃO EXECUTADO no build sem `dev-screenshot`. O bloco de portais anterior
-permanece fechado com KWrite Flatpak (`portal-t5-proofs-20261215.md`).
-Pendências do M5: quick settings completos; ações reais de rede/Bluetooth/
-brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10.
-Dívidas de cliente: GTK4 congela (TextEditor) e renderização deslocada;
-gedit nativo — follow-up separado, não bloqueia portais.
+**M5 — Serviços de sistema e integração — EM ANDAMENTO.** Portais T1–T5,
+notificações e o primeiro bloco de quick settings Wi-Fi estão entregues.
+Notificações têm prova DOM + **aceite manual APROVADO com `notify-send` no
+`foot`** e o contrato `NotificationClosed=uu` corrigido. Rede tem red/green do
+RPC contra o daemon real e 14 testes React para os controles condicionados ao
+hardware. Evidências: `docs/evidence/M5/notifications-integrated-20261215.md`,
+`notification-manual-approval-20261215.txt` e
+`docs/evidence/M5/network-actions-20261215.md`.
+Pendências do M5: `network.connect`/`disconnect`, demais ações reais de
+Bluetooth/brilho/energia onde houver dispositivo; scan físico Wi-Fi depende de
+placa; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela
+(TextEditor) e renderização deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Iniciar o fechamento dos **quick settings e ações de rede**: auditar os
-controles do preset contra o catálogo, consultar o NetworkManager na fonte
-viva e implementar `network.setWifiEnabled`/`network.scan` com erros tipados,
-seguidos de prova real antes de `network.connect`. Não alterar o estado da
-rede da máquina sem aprovação explícita do dono. Áudio permanece fora até a
-OQ-10; power.setProfile continua pendente do PPD recuperar o nome no bus.
+Continuar os quick settings de rede com **`network.disconnect` e
+`network.connect`**: consultar as assinaturas vivas do NetworkManager,
+implementar os caminhos tipados e `not_found` sem dispositivo, e provar em
+hardware somente com aprovação explícita antes de ativar/desativar uma conexão
+real. Sem placa, o bloco deve terminar PARCIAL, sem alegar conexão física.
+Áudio permanece fora até a OQ-10; power.setProfile continua pendente do PPD
+recuperar o nome no bus.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -262,6 +257,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 QUICK SETTINGS WI-FI — AÇÕES ENTREGUES; SCAN FÍSICO PARCIAL
+  (2026-12-15).** `network.setWifiEnabled` grava `WirelessEnabled` no daemon
+  real e foi provado idempotente (`true→true` + releitura), sem transição de
+  rádio. `network.scan` procura DeviceType=2 e chama `RequestScan({})`; sem
+  placa responde `not_found` (tipos reais 32/1/13), nunca `requested` falso.
+  `QuickSettings` ganhou “Buscar redes” e só mostra ações com `wifi.present`.
+  Red `unsupported` → green no RPC real; 14 testes React; workspace 0 falhas
+  (49 shellkitd/27 services), clippy escopo, SDK 19+14, ledger 477/0, fmt,
+  no-readback estático e diff-check verdes. Evidência:
+  `docs/evidence/M5/network-actions-20261215.md`. Scan físico NÃO EXECUTADO
+  por ausência de hardware; connect/disconnect seguem pendentes.
 - **M5 NOTIFICAÇÕES COM NOME PRÓPRIO + UI REAL — PROVA INTEGRADA CONCLUÍDA
   (2026-12-15).** `dbus-run-session` isola o bus sem disputar o GNOME;
   `shellkitd` obtém `org.freedesktop.Notifications` (`owned=true`) e publica o

@@ -364,3 +364,22 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   confirmado antes por `busctl --user introspect ... GetNameOwner`; uma chamada
   inicial incorreta a `NameOwner` falhou e está preservada no log, seguida da
   correção.
+
+## M5 — quick settings / NetworkManager (validados em 2026-12-15)
+
+- `busctl --system introspect org.freedesktop.NetworkManager
+  /org/freedesktop/NetworkManager org.freedesktop.NetworkManager` · confirmou
+  `WirelessEnabled` como `b` gravável no daemon 1.52.1. Saída:
+  `docs/evidence/M5/network-nm-root-introspection-20261215.log`.
+- `busctl --system call org.freedesktop.NetworkManager
+  /org/freedesktop/NetworkManager org.freedesktop.NetworkManager GetDevices` ·
+  devolveu Devices/1..3; `get-property ... Device DeviceType` leu 32, 1 e 13,
+  nenhum Wi-Fi (`DeviceType=2`). Não executar RequestScan sem esse dispositivo.
+- `cargo test -p shellkitd --bin shellkitd
+  rpc_service_tests::network_wifi_acoes_no_networkmanager_real -- --exact
+  --nocapture` · prova real do RPC: reescreve o valor atual (idempotente) e
+  exige `not_found` no scan sem placa. RED antes do handler e GREEN depois,
+  logs `network-actions-{red,green}-20261215.log`.
+- Context7 `/websites/networkmanager_dev_api` · documentação D-Bus de
+  `WirelessEnabled` e `Device.Wireless.RequestScan`; o retorno do RPC scan é
+  `requested`, não conclusão (essa depende de `LastScan`).

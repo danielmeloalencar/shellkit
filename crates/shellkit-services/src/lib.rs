@@ -432,6 +432,81 @@ async fn read_wifi(
     })
 }
 
+/// Falha de uma ação de rede. `NoWirelessDevice` é separado para o RPC
+/// responder `not_found` em vez de transformar hardware ausente em sucesso.
+#[derive(Debug)]
+pub enum NetworkActionError {
+    Unavailable(String),
+    NoWirelessDevice,
+    Rejected(String),
+}
+
+/// Grava o rádio lógico no NetworkManager do sistema. A propriedade existe
+/// mesmo sem placa Wi-Fi; escrever o valor atual é uma prova idempotente.
+pub async fn set_wifi_enabled(enabled: bool) -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let root = uncached(&conn, NM, NM_ROOT, NM)
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    root.set_property("WirelessEnabled", enabled)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+async fn first_wifi_device(
+    conn: &Connection,
+) -> Result<Option<OwnedObjectPath>, NetworkActionError> {
+    let root = uncached(conn, NM, NM_ROOT, NM)
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let devices: Vec<OwnedObjectPath> = root
+        .call("GetDevices", &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    for path in devices {
+        let device = uncached(conn, NM, path.as_str(), NM_DEVICE)
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let device_type: u32 = device
+            .get_property("DeviceType")
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        if device_type == NM_DEVICE_TYPE_WIFI {
+            return Ok(Some(path));
+        }
+    }
+    Ok(None)
+}
+
+/// Solicita uma varredura ao primeiro dispositivo Wi-Fi real. O retorno só
+/// confirma que `RequestScan` foi aceito; conclusão é sinalizada por LastScan.
+pub async fn request_wifi_scan() -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let Some(device) = first_wifi_device(&conn).await? else {
+        return Err(NetworkActionError::NoWirelessDevice);
+    };
+    let wireless = uncached(&conn, NM, device.as_str(), NM_WIRELESS)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let options = std::collections::HashMap::<String, zbus::OwnedVariant>::new();
+    wireless
+        .call("RequestScan", &(options,))
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+pub fn set_wifi_enabled_blocking(enabled: bool) -> Result<(), NetworkActionError> {
+    zbus::block_on(set_wifi_enabled(enabled))
+}
+
+pub fn request_wifi_scan_blocking() -> Result<(), NetworkActionError> {
+    zbus::block_on(request_wifi_scan())
+}
+
 /// UPower device state (`org.freedesktop.UPower.Device.State`).
 pub fn battery_state_label(value: u32) -> &'static str {
     match value {

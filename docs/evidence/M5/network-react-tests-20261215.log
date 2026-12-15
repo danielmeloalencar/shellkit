@@ -1,0 +1,26 @@
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (20.177941ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.055561ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.569731ms)
+✔ nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala (0.19182ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (2.581441ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (4.572523ms)
+✔ quick settings só mostra ações Wi-Fi com dispositivo presente (0.84486ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.197921ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (8.208434ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (1.228021ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.26924ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.20626ms)
+✔ hooks refletem o snapshot real da ponte M5 sem inventar valores (0.811811ms)
+✔ ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado (0.69ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.729927

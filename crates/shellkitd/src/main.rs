@@ -3106,6 +3106,17 @@ fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
+fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
+    use shellkit_services::NetworkActionError;
+    match error {
+        NetworkActionError::Unavailable(message) => RpcErr::new("unsupported", message),
+        NetworkActionError::NoWirelessDevice => {
+            RpcErr::new("not_found", "nenhum dispositivo Wi-Fi encontrado")
+        }
+        NetworkActionError::Rejected(message) => RpcErr::new("internal", message),
+    }
+}
+
 /// Célula compartilhada com a thread de serviços: (handle do servidor de
 /// notificações, se o nome da sessão é nosso).
 type NotificationsCell = Arc<Mutex<Option<(shellkit_services::NotificationsServer, bool)>>>;
@@ -3337,8 +3348,6 @@ fn register_rpc(
     for method in [
         "network.connect",
         "network.disconnect",
-        "network.scan",
-        "network.setWifiEnabled",
         "bluetooth.power",
         "bluetooth.scan",
         "bluetooth.pair",
@@ -3361,6 +3370,31 @@ fn register_rpc(
             }),
         );
     }
+    // Quick settings de rede: a propriedade global não exige placa; scan
+    // exige um DeviceType=2 real. `requested` não afirma que LastScan mudou.
+    shell_state.register_method(
+        "network.setWifiEnabled",
+        Arc::new(move |_state, params| {
+            let Some(enabled) = params.get("enabled").and_then(|value| value.as_bool()) else {
+                return Err(RpcErr::new(
+                    "invalid_params",
+                    "network.setWifiEnabled exige enabled booleano",
+                ));
+            };
+            shellkit_services::set_wifi_enabled_blocking(enabled)
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] WirelessEnabled={enabled} aplicado");
+            Ok(serde_json::json!({ "enabled": enabled }))
+        }),
+    );
+    shell_state.register_method(
+        "network.scan",
+        Arc::new(move |_state, _params| {
+            shellkit_services::request_wifi_scan_blocking().map_err(network_action_rpc_error)?;
+            log!("[m5] RequestScan aceito pelo NetworkManager");
+            Ok(serde_json::json!({ "requested": true }))
+        }),
+    );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
     // perfil de energia. Notificações só agem no servidor NOSSO (`owned`);
     // o servidor de outra sessão (ex. GNOME) devolve `unsupported` honesto.
@@ -4634,6 +4668,53 @@ mod rpc_service_tests {
             .dispatch("notifications.dismiss", serde_json::json!({"id": id}))
             .expect_err("clear removeu o id");
         assert_eq!(error.error.code, "not_found");
+    }
+
+    /// Ações Wi-Fi contra o NetworkManager REAL do sistema. A escrita usa o
+    /// valor já ativo (idempotente); scan só é aceito quando o daemon o
+    /// recebe, e a ausência de dispositivo deve ser `not_found`, nunca sucesso.
+    #[test]
+    fn network_wifi_acoes_no_networkmanager_real() {
+        let Some(network) = shellkit_services::collect().network.data else {
+            eprintln!("SKIP: NetworkManager indisponível no barramento do sistema");
+            return;
+        };
+        let state = state_with_services();
+        let error = state
+            .dispatch("network.setWifiEnabled", serde_json::json!({}))
+            .expect_err("enabled ausente");
+        assert_eq!(error.error.code, "invalid_params");
+
+        let enabled = network.wireless_enabled;
+        let result = state
+            .dispatch(
+                "network.setWifiEnabled",
+                serde_json::json!({"enabled": enabled}),
+            )
+            .expect("set idempotente de WirelessEnabled");
+        assert_eq!(result["enabled"], enabled);
+        let after = shellkit_services::collect()
+            .network
+            .data
+            .expect("rede continua legível");
+        assert_eq!(after.wireless_enabled, enabled);
+        eprintln!("WirelessEnabled idempotente confirmado: {enabled}");
+
+        let no_device = network
+            .wifi
+            .as_ref()
+            .map(|wifi| !wifi.present)
+            .unwrap_or(true);
+        match state.dispatch("network.scan", serde_json::json!({})) {
+            Ok(result) => {
+                assert_eq!(result["requested"], true);
+                eprintln!("RequestScan aceito pelo NetworkManager");
+            }
+            Err(error) if no_device && error.error.code == "not_found" => {
+                eprintln!("RequestScan sem dispositivo: not_found honesto");
+            }
+            Err(error) => panic!("network.scan falhou: {error:?}"),
+        }
     }
 
     /// `power.setProfile` contra o power-profiles-daemon REAL desta sessão:
