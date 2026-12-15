@@ -19,8 +19,10 @@ notificações estão fechados. O `examples/minimal` agora monta a
 `NotificationClosed(id,reason=2)`. Evidência principal:
 `docs/evidence/M5/notifications-integrated-20261215.md`; logs brutos
 `notification-proof-*.log`, red/green do contrato e hashes junto dela.
-A prova é integrada via DOM, não aceite visual humano; PNG ficou NÃO
-EXECUTADO no build sem `dev-screenshot`. O bloco de portais anterior
+A prova integrada via DOM foi complementada por **aceite manual APROVADO do
+dono** com `notify-send` no `foot` real (duas notificações publicadas e
+removidas; `notification-manual-approval-20261215.txt`); PNG automatizado ficou
+NÃO EXECUTADO no build sem `dev-screenshot`. O bloco de portais anterior
 permanece fechado com KWrite Flatpak (`portal-t5-proofs-20261215.md`).
 Pendências do M5: quick settings completos; ações reais de rede/Bluetooth/
 brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10.
@@ -274,7 +276,9 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   escopo verde, SDK 19 core + 13 React, ledger 472 ok/0 falhas, fmt oficial e
   cliente verde, no-readback estático verde (runtime NÃO EXECUTADO), diff-check
   limpo. Evidência: `docs/evidence/M5/notifications-integrated-20261215.md`.
-  Prova via DOM, não aceite visual humano; PNG NÃO EXECUTADO sem dev-screenshot.
+  Prova via DOM + aceite manual APROVADO com `notify-send` no `foot`
+  (`notification-manual-approval-20261215.txt`); PNG automatizado NÃO
+  EXECUTADO sem dev-screenshot.
 - **M5 PASSO 7 (PORTAIS — INTEGRAÇÃO + DIÁLOGO WEB, ADR-0023) ENTREGUE COM
   PROVA FÍSICA END-TO-END (2026-12-15).** O backend FileChooser agora está
   integrado ao `shellkitd`: a thread de serviços sobe `start_portal_service`

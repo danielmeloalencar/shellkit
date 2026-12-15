@@ -207,8 +207,9 @@ novo estado — a web nunca mantém cópia autoritativa.
    o contrato do sinal: `NotificationClosed` é `uu`, não `u`; reason 3 no
    `CloseNotification` também tem teste. `GetCapabilities` agora anuncia
    `actions`. Evidência: `notifications-integrated-20261215.md` e
-   `notification-proof-*.log`. A prova é DOM integrada, não aceite visual
-   humano; captura PNG ficou NÃO EXECUTADA no build sem `dev-screenshot`.
+   `notification-proof-*.log`. A prova DOM foi complementada por aceite manual
+   APROVADO com `notify-send` no `foot` (`notification-manual-approval-*`);
+   captura PNG automatizada ficou NÃO EXECUTADA sem `dev-screenshot`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

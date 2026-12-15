@@ -158,3 +158,14 @@ Saídas brutas nos arquivos indicados:
 Diagnóstico separado: `notification-rustfmt-scope-20261215.log` registra drift
 de formatação em código já existente de `notifications.rs` com o rustfmt atual;
 o gate oficial continua verde e nenhum arquivo alheio foi reformatado.
+
+## 6. Aceite manual posterior com notify-send no foot — APROVADO
+
+Depois dos gates, uma instância nested foi aberta com `SHELLKIT_SPAWN=foot`
+sob o mesmo modelo de bus privado. O dono executou `notify-send` dentro do
+`foot` e aprovou literalmente: **"aprovado, prossiga com a prossiga task"**.
+`notification-manual-20261215.log` registra `owned=true`, o toplevel real
+`appId=foot`, duas notificações `app_name=notify-send` publicadas e depois
+removidas da lista. A instância terminou exit 0 e o GNOME manteve `:1.38`.
+Aceite e recorte: `notification-manual-approval-20261215.txt` e
+`notification-manual-20261215.log`.

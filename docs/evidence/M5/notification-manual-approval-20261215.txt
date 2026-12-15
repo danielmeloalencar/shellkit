@@ -1,0 +1,18 @@
+Aceite manual de notificações — 2026-12-15
+
+O agente abriu shellkitd nested com dbus-run-session, SHELLKIT_SPAWN=foot e
+org.freedesktop.Notifications pertencendo ao Shellkit (owned=true). O dono
+executou notify-send dentro do foot, no mesmo barramento privado.
+
+Resposta literal do dono: "aprovado, prossiga com a prossiga task".
+
+O log recortado notification-manual-20261215.log preserva:
+- spawn real do foot e toplevel appId=foot;
+- owned=true e notifications publicado;
+- id=1 app_name=notify-send summary=" OI ";
+- remoção do id=1;
+- id=2 app_name=notify-send summary="Ola, meu nome eh Daniel";
+- remoção do id=2.
+
+A instância terminou com exit 0. No barramento do GNOME, GetNameOwner para
+org.freedesktop.Notifications permaneceu s ":1.38".
