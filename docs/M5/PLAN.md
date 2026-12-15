@@ -197,7 +197,7 @@ novo estado — a web nunca mantém cópia autoritativa.
    SetProfile — introspecção viva na evidência); end-to-end **NÃO
    EXECUTADO** (o daemon perdeu o nome do bus na máquina; SKIP honesto no
    teste). Evidência: `service-actions-20261215.md`.
-7. [~] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
+7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**
      (`clipboard-physical-approval-20261214.txt`; commits 8649164/bff91f1).
@@ -230,7 +230,13 @@ novo estado — a web nunca mantém cópia autoritativa.
      caminho vazio ⇒ 2, Cancelar ⇒ 1. Posse estrita de nome compartilhada
      (`request_owned_name`) endurece notifications/tray também. Filtros do
      spec e withdraw à web ficam para bloco seguinte; roteamento = OQ-12.
-   - Restante: Settings/captura — exige bloco próprio.
+   - **Portais — bloco 2 (ADRs 0023/0024) COMPLETO (T1–T5):** Settings/captura,
+      filtros/withdraw e roteamento foram entregues e provados via frontend
+      real. Firefox (host) e **KWrite Flatpak** abriram o diálogo; o arquivo
+      escolhido abriu no KWrite e o dono aprovou. Evidências:
+      `docs/evidence/M5/portal-t5-proofs-20261215.md` e
+      `portal-t5-flatpak-findings.md`. Interativo/PickColor/Screencast,
+      `choices` e PermissionStore ficam fora, com recusa honesta.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 
 ## Riscos e mitigções
@@ -263,14 +269,14 @@ ext-image-capture-source; feature `staging` necessária no cliente).
 
 Tarefas (em ordem):
 
-- [ ] **T1 — FileChooser: filtros do spec + withdraw.** Parse de `filters`
+- [x] **T1 — FileChooser: filtros do spec + withdraw.** Parse de `filters`
   `a(sa(us))` e `current_filter` `(sa(us))` (assinaturas validadas no
   frontend 1.20.3, `file-chooser.c:328-365`); requisição publicada carrega
   os filtros; resposta pode incluir `current_filter` selecionado
   (`file-chooser.c:100-107` repassa ao app); `withdraw` (`Request.Close`)
   notifica a web (evento `portal.withdraw {id}`) para fechar o diálogo.
   Diálogo demo no minimal com seletor de filtro. Testes no bus real.
-- [ ] **T2 — Settings backend.** `org.freedesktop.impl.portal.Settings`
+- [x] **T2 — Settings backend.** `org.freedesktop.impl.portal.Settings`
   v2 (Read/ReadOne/ReadAll + sinal `SettingChanged`; modelo do domicile):
   `org.freedesktop.appearance` (`color-scheme` u32 1=dark/2=light vindo da
   leitura real de tema; `accent-color` (ddd) do accent lido) e
@@ -278,11 +284,11 @@ Tarefas (em ordem):
   para GTK3). Chaves não lidas (contrast, reduced-motion, ícones, cursor,
   fontes) ⇒ erro para o frontend tentar o próximo backend (nada inventado).
   Alimentado pelo snapshot de tema da thread de serviços; mudança ⇒ sinal.
-- [ ] **T3 — Roteamento (ADR-0024).** `tools/portal-routing.sh
+- [x] **T3 — Roteamento (ADR-0024).** `tools/portal-routing.sh
   enable|disable|status`; `shellkit.portal` + `portals.conf`;
   `XDG_CURRENT_DESKTOP=shellkit` no `spawn_app`. OQ-12 já registrado como
   RESOLVIDO.
-- [ ] **T4 — Captura (Screenshot, não-interativo).** Mecanismo do SPEC:
+- [x] **T4 — Captura (Screenshot, não-interativo).** Mecanismo do SPEC:
   `ext-image-copy-capture-v1` (Smithay pinado tem o módulo; verificado).
   Compositor: `ImageCaptureSourceState` + `OutputCaptureSourceState` +
   `ImageCopyCaptureState`; `frame` enfileira; o loop principal preenche o
@@ -293,12 +299,13 @@ Tarefas (em ordem):
   Backend D-Bus `impl.portal.Screenshot.Screenshot` não-interativo ⇒
   `{uri}`; interativo/PickColor/Screencast ficam registrados para depois.
   Gate com cliente Wayland real (padrão `dnd_grab.rs`).
-- [ ] **T5 — Provas físicas + gates + relatório.** Roteamento ligado:
-  `busctl call org.freedesktop.portal.FileChooser OpenFile` (frontend!) ⇒
-  diálogo ⇒ resposta; Settings Read via frontend; Screenshot via frontend
-  (binário com `dev-screenshot`). Critério Flatpak: flatpak não instalado —
-  decisão do dono sobre instalar (pacote+runtime+app) ou prova parcial
-  honesta com app host. Gates do passo 5 + ledger + STATE/ROADMAP.
+- [x] **T5 — Provas físicas + gates + relatório.** Com o roteamento ligado,
+  `portal_frontend_proof` exercitou OpenFile/filtros/withdraw, Settings e
+  Screenshot pelo frontend real; Firefox (host) comprovou escolha/cancel e o
+  **KWrite Flatpak** abriu o arquivo escolhido, fechando o critério com
+  aceite do dono. TextEditor (GTK4) congela antes do portal e gedit usa
+  diálogo nativo: dívidas registradas, não bloqueantes. Gates do passo 5 +
+  ledger + STATE/ROADMAP; roteamento desligado ao final.
 
 Fora deste bloco (registrado, nada inventado): FileChooser `choices`
 (combo de opções do app), Screenshot interativo/PickColor, Screencast

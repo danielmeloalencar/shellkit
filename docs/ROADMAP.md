@@ -15,7 +15,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
 | M4 | Sessão real (DRM, multi-saída) | M | **PULADO POR DECISÃO HUMANA — NÃO GO (ADR-0021)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms; gates inalterados. OQ-8 e OQ-9 ficam como pendências para retomada | 2026-12-14 |
-| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 = GO: snapshot real de 9 serviços; clipboard aprovado; DnD app↔app + desktop→app texto via ADR-0022; ações de serviço notificações+power e backend de portais FileChooser com diálogo web entregues (ADR-0023) e aprovados fisicamente end-to-end via busctl; roteamento (OQ-12) e Settings/captura pendentes) | 2026-12-15 |
+| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 = GO: snapshot real de 9 serviços; clipboard aprovado; DnD app↔app + desktop→app texto via ADR-0022; ações notificações+power; **bloco portais 2 COMPLETO**: FileChooser filtros/withdraw, Settings, captura via image_copy_capture, roteamento ADR-0024 (OQ-12 resolvido) — tudo provado via frontend real, **critério "app Flatpak abre o diálogo" FECHADO com org.kde.kwrite** + aceite do dono; dívidas: GTK4/TextEditor congela e gedit nativo, notificações em sessão com nome nosso) | 2026-12-15 |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
 | M8 | Exemplos e release candidate | M | NÃO INICIADO | |
@@ -159,7 +159,9 @@ Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
 - [ ] Ações em cada serviço, hooks correspondentes e `supported: false` onde o hardware falta
 - [ ] Notificações (servidor próprio), tray (StatusNotifierItem e DBusMenu), tema, night light
 - [x] Clipboard e arrastar e soltar entre apps, com gate próprio — **clipboard aprovado pelo dono** (2026-12-14); **DnD app↔app + desktop→app (texto) APROVADO FISICAMENTE pelo dono** (2026-12-15, ADR-0022; `dnd_grab.rs` 3 testes; KWrite↔Kate + botão "arrastar"→KWrite; app→desktop = OQ-11)
-- [ ] Backend de portais (FileChooser, Settings, captura)
+- [x] Backend de portais (FileChooser com filtros/withdraw, Settings e captura
+    não-interativa), roteamento ADR-0024 e provas via frontend real; app Flatpak
+    `org.kde.kwrite` abriu o arquivo escolhido (T1–T5, 2026-12-15)
 - [ ] Cada serviço da tabela do spec exposto por hook do catálogo (SPEC 7.3), com ação de
     escrita testada em hardware/VM (connect Wi-Fi real, pair real, set brilho real)
 

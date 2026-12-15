@@ -1,0 +1,135 @@
+== @shellkit/core: typecheck, testes e gate negativo ==
+
+> @shellkit/core@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (35.207589ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (1.045711ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (1.038131ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (1.28209ms)
+✔ sem shell padrão configurado o erro é claro (0.664031ms)
+✔ copyToClipboard envia content+mimetype (contrato lido pelo Rust) (0.72553ms)
+✔ startDrag envia text (contrato lido pelo Rust, ADR-0022) (0.419391ms)
+✔ estado inicial é loading, imutável e com identidade estável (8.205174ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.87446ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.69843ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.336271ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.18283ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.22789ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.22524ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.15872ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.29024ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.500361ms)
+✔ pollEvents ignora duplicata já entregue pelo push e só processa o evento novo (30.819327ms)
+✔ createShell inicia poll após hello e reidrata por handshake numa lacuna real (5.980424ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 200.47371
+
+> @shellkit/core@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(12,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.
+src/__typecheck__/bad.ts(15,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(19,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/__typecheck__/bad.ts(25,25): error TS2339: Property 'naoExiste' does not exist on type 'ShellEvent'.
+[OK] gate negativo rejeitou tipos inválidos: packages/core
+== @shellkit/react: typecheck, paridade, testes e gate negativo ==
+
+> @shellkit/react@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (22.929212ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.215311ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.841272ms)
+✔ nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala (0.15292ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (2.659431ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (4.848653ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.342911ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (8.981825ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (1.49991ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.33316ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.22818ms)
+✔ hooks refletem o snapshot real da ponte M5 sem inventar valores (0.43772ms)
+✔ ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado (0.742591ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.037576
+
+> @shellkit/react@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(8,17): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(10,29): error TS2345: Argument of type 'string' is not assignable to parameter of type 'WindowGeometry'.
+src/__typecheck__/bad.ts(13,15): error TS2345: Argument of type 'AppEntry[]' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(15,24): error TS2345: Argument of type '{}' is not assignable to parameter of type 'WindowSurfaceProps'.
+  Property 'id' is missing in type '{}' but required in type 'WindowSurfaceProps'.
+[OK] gate negativo rejeitou tipos inválidos: packages/react
+== Examples: builds de produção ==
+
+> shellkit-example-minimal@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  252.96 kB │ gzip: 78.94 kB
+✓ built in 645ms
+
+> shellkit-example-from-scratch@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.29 kB │ gzip: 77.00 kB
+✓ built in 667ms
+
+> shellkitd-integration-ui@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.61 kB │ gzip: 77.41 kB
+✓ built in 639ms
+[OK] examples/minimal: index clássico + shell.js IIFE, sem mock
+[OK] examples/from-scratch: index clássico + shell.js IIFE, sem mock
+[OK] crates/shellkitd/shell-ui: index clássico + shell.js IIFE, sem mock
+sdk-bundle-gate: VERDE
+== Imports públicos e renderização real dos examples ==
+== (a) examples importam só @shellkit/react (+ react/react-dom) ==
+  [OK] nenhum import interno/fora do catálogo
+== (b) from-scratch: zero componentes prontos ==
+  [OK] from-scratch só com funções/hooks + componentes próprios
+
+sdk-import-lint: VERDE
+[sdk-render] minimal OK (preset com componentes prontos)
+[sdk-render] from-scratch OK (zero componentes prontos)
+sdk-render-gate: VERDE
+== Higiene do diff ==
+sdk-ci: VERDE

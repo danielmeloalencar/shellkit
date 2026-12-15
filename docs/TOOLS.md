@@ -304,6 +304,30 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - `pgrep -f '^/usr/libexec/xdg-desktop-portal$'` · casa só o frontend
   (âncoras; o comm truncado `xdg-desktop-por` não serve para `pgrep -x`).
 
+## M5 passo 7 — prova via frontend real (T5, validado em 2026-12-15)
+
+- `cargo run -p shellkit-services --example portal_frontend_proof --
+  open [--filters] [--self-close] | screenshot | settings | close <path>`
+  chama `org.freedesktop.portal.Desktop` da sessão (não o backend direto).
+  `open`/`screenshot` assinam o sinal `Response` do Request ANTES da
+  chamada e esperam o operador; `--self-close` fecha o Request após 1.5 s
+  pelo próprio chamador (o frontend exige "matched caller"; terceiros
+  recebem `AccessDenied`) e o diálogo web fecha sozinho (withdraw).
+  Binário direto (sem overhead do cargo):
+  `$CARGO_TARGET_DIR/debug/examples/portal_frontend_proof` — o target
+  único do repo é `/home/daniel/.cache/shellkit/shellkit-target`.
+  Assinaturas vivas: `OpenFile ssa{sv}→o`, `Screenshot sa{sv}→o`,
+  `ReadOne ss→v` (introspecção `busctl --user introspect
+  org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop`).
+- `flatpak install --user -y flathub org.kde.kwrite` · app Flatpak Qt usado
+  para fechar o critério de saída do M5: Ctrl+O ⇒ nosso diálogo via portal;
+  o arquivo escolhido abriu no KWrite (`portal-t5-nested4.log`). O aviso de
+  `XDG_DATA_DIRS` do pós-install só afeta a visibilidade em menus, não
+  `flatpak run` nem o portal. `org.gnome.TextEditor` (GTK4) foi instalado
+  para a mesma prova, mas congela antes da chamada ao portal — dívida de
+  integração registrada em `portal-t5-flatpak-findings.md`, não um caminho
+  de prova do portal.
+
 ## M5 passo 7 — portais: prova física via busctl (validado em 2026-12-15)
 
 - `busctl --user --timeout=180 call org.freedesktop.impl.portal.desktop.shellkit /org/freedesktop/portal/desktop org.freedesktop.impl.portal.FileChooser OpenFile osssa{sv} /org/freedesktop/portal/desktop/request/manual/N org.example.Test "" "Abrir arquivo de teste" 0` ·

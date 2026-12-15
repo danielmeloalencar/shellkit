@@ -1,0 +1,5 @@
+request: /org/freedesktop/portal/desktop/request/1_6129/shellkit_proof_1205172
+opere o diálogo no shellkit (ou Ctrl+C / close em outro terminal)
+response=0
+  uris = OwnedVariant(Array(Array { elements: [Str("file:///tmp/a.txt")], signature: Array(Static { child: Str }) }))
+  current_filter = OwnedVariant(Structure(Structure { fields: [Str("Textos"), Array(Array { elements: [Structure(Structure { fields: [U32(0), Str("*.txt")], signature: Structure(Dynamic { fields: [U32, Str] }) }), Structure(Structure { fields: [U32(1), Str("text/plain")], signature: Structure(Dynamic { fields: [U32, Str] }) })], signature: Array(Dynamic { child: Structure(Dynamic { fields: [U32, Str] }) }) })], signature: Structure(Dynamic { fields: [Str, Array(Dynamic { child: Structure(Dynamic { fields: [U32, Str] }) })] }) }))

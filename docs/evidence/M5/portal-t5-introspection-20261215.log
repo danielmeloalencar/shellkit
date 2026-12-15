@@ -1,0 +1,15 @@
+NAME                               TYPE      SIGNATURE RESULT/VALUE FLAGS
+.OpenFile                          method    ssa{sv}   o            -
+.SaveFile                          method    ssa{sv}   o            -
+.SaveFiles                         method    ssa{sv}   o            -
+.version                           property  u         4            emits-change
+NAME                            TYPE      SIGNATURE RESULT/VALUE FLAGS
+.Read                           method    ss        v            deprecated
+.ReadAll                        method    as        a{sa{sv}}    -
+.ReadOne                        method    ss        v            -
+.version                        property  u         2            emits-change
+.SettingChanged                 signal    ssv       -            -
+NAME                              TYPE      SIGNATURE RESULT/VALUE FLAGS
+.PickColor                        method    sa{sv}    o            -
+.Screenshot                       method    sa{sv}    o            -
+.version                          property  u         2            emits-change

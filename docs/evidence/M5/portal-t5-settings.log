@@ -1,0 +1,3 @@
+appearance.color-scheme = OwnedVariant(U32(1))
+interface.color-scheme = OwnedVariant(Str("prefer-dark"))
+ReadAll(appearance) = {"org.freedesktop.appearance": {"color-scheme": OwnedVariant(U32(1)), "contrast": OwnedVariant(U32(0)), "accent-color": OwnedVariant(Structure(Structure { fields: [F64(0.2078431397676468), F64(0.5176470875740051), F64(0.8941176533699036)], signature: Structure(Dynamic { fields: [F64, F64, F64] }) }))}}

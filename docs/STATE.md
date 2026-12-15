@@ -1,31 +1,47 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **bloco portais 2 iniciado** — dono
-aprovou "os dois no mesmo bloco" (completar FileChooser + Settings/captura)
-e **OQ-12 RESOLVIDO: roteamento em dev aprovado (ADR-0024)**. Plano do
-bloco em `docs/M5/PLAN.md` (T1–T5); fontes consultadas antes (R9):
-xdg-desktop-portal 1.20.3 na tag exata, domicile, Smithay pinado
-(`image_copy_capture`/`image_capture_source` existem), wayland-protocols
-0.32.13 (feature `staging`). **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
+Atualizado: 2026-12-15 (UTC) · Sessão: **bloco portais 2 COMPLETO** —
+FileChooser filtros/withdraw (T1), Settings (T2), roteamento ADR-0024
+(T3, OQ-12 resolvido), captura via `image_copy_capture` (T4) e provas
+físicas via frontend real (T5). **Critério de saída do M5 "um app Flatpak
+abre o diálogo de arquivo" FECHADO** com `org.kde.kwrite` (Flatpak Qt) +
+aceite do dono. Roteamento desligado ao final (sessão GNOME restaurada).
+Dívidas registradas: GTK4/TextEditor congela no Ctrl+O (bug de integração
+do compositor, anterior ao portal) e gedit usa diálogo nativo (não exercita
+o portal). **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (faltam ações de
+serviço, notificações em sessão com nome nosso e quick settings completos).
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (bloco portais 2:
-T1 filtros/withdraw do FileChooser → T2 Settings → T3 roteamento →
-T4 captura → T5 provas físicas).**
-O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
-agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
-explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
-ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
-domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo).
-FileChooser backend + diálogo web entregues com prova física via busctl
-(ADR-0023, commits `971bab5`…`eeeeb85`). **Roteamento aprovado (ADR-0024):**
-`portals.conf` por interface + `shellkit.portal` + ferramenta
-enable/disable; sem fallback na chamada do frontend (verificado na fonte)
-⇒ desligar ao parar de testar. **Flatpak não instalado na máquina** —
-instalação para a prova do critério de saída fica para decisão do dono no
-momento da prova. Áudio segue OQ-10; teste físico das ações de notificação
-depende de o nome ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (passo 7 fechado;
+restam ações de serviço, quick settings e os critérios de sessão real).**
+Portais entregues e provados end-to-end via frontend real
+(`org.freedesktop.portal.Desktop`): FileChooser com filtros do spec
+(`filters`/`current_filter` roundtrip), cancel e withdraw (diálogo web
+fecha sozinho); Settings (`color-scheme` do tema real + fallback por chave
+mergeado com GNOME); Screenshot não-interativo (PNG da mesa via
+`image_copy_capture` + `dev-screenshot`); roteamento por `portals.conf`
+(ADR-0024, ferramenta enable/disable). Provas com Firefox (host) e
+**KWrite (Flatpak)** — critério Flatpak fechado. Evidência:
+`docs/evidence/M5/portal-t5-proofs-20261215.md` e
+`portal-t5-flatpak-findings.md`. Commits do bloco: `4d1f669` (decisões) →
+`02b730d` (T1) → `01a4fe8` (T2) → `2bb3f7e` (T3) → `b365c87` (T4a) →
+`9920f34` (T4b+c); o fechamento T5 inclui a ferramenta de frontend,
+as provas físicas, os gates e esta documentação.
+Pendências do M5: notificações físicas exigem o nome nosso (em dev o GNOME
+é dono ⇒ `unsupported` honesto); quick settings completos; áudio OQ-10.
+Dívidas de cliente: GTK4 congela (TextEditor) e renderização deslocada;
+gedit nativo — follow-up separado, não bloqueia portais.
+
+## Próxima ação exata
+
+Iniciar o bloco de **notificações em sessão com nome próprio**: executar o
+`shellkitd` sem disputar o nome do GNOME, publicar `notifications` na ponte e
+provar `notify`/`dismiss`/`invoke`/`clear`/`setDnd` ponta a ponta, com sinais
+`NotificationClosed`/`ActionInvoked` observados por um cliente real. O teste
+de contrato já existe; falta a prova integrada com o nome nosso e a UI real.
+Depois desse bloco, fechar os quick settings e as ações de serviço restantes;
+áudio continua condicionado à OQ-10.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 

@@ -1,0 +1,775 @@
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:11:
+ pub mod tray;
+
+ pub use notifications::{
+[31m-    serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
+(B[m[31m-    start_notifications_service, NotificationRecord, NotificationsServer, NotificationsService,
+(B[m[31m-    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
+(B[m[32m+    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH, NotificationRecord, NotificationsServer,
+(B[m[32m+    NotificationsService, serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
+(B[m[32m+    start_notifications_service,
+(B[m };
+ pub use portals::{
+[31m-    start_portal_service, start_portal_service_with_capture, CaptureRequest, FileAnswer,
+(B[m[31m-    FileChooser, FileChooserMode, FileChooserRequest, FileFilter, PortalQueue, PortalRequest,
+(B[m[31m-    PortalService, BACKEND_NAME, OBJECT_PATH,
+(B[m[32m+    BACKEND_NAME, CaptureRequest, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest,
+(B[m[32m+    FileFilter, OBJECT_PATH, PortalQueue, PortalRequest, PortalService, start_portal_service,
+(B[m[32m+    start_portal_service_with_capture,
+(B[m };
+ pub use screenshot::Screenshot;
+[31m-pub use settings_portal::{update_settings, update_settings_async, SettingsPortal};
+(B[m[32m+pub use settings_portal::{SettingsPortal, update_settings, update_settings_async};
+(B[m
+ /// Posse estrita de nome well-known (padrão do bloco de portais, ADR-0023):
+ /// `DO_NOT_QUEUE` (nunca toma o nome de ninguém) e somente `PrimaryOwner`
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:40:
+     }
+ }
+ pub use tray::{
+[31m-    start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,
+(B[m[31m-    WATCHER_NAME,
+(B[m[32m+    TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher, WATCHER_NAME, start_tray_service,
+(B[m };
+
+ use std::fs;
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:326:
+         Ok(conn) => conn,
+         Err(error) => return failed("system bus", error),
+     };
+[31m-    let proxy = match uncached(
+(B[m[31m-        conn,
+(B[m[31m-        NM,
+(B[m[31m-        NM_ROOT,
+(B[m[31m-        NM,
+(B[m[31m-    )
+(B[m[31m-    .await
+(B[m[31m-    {
+(B[m[32m+    let proxy = match uncached(conn, NM, NM_ROOT, NM).await {
+(B[m         Ok(proxy) => proxy,
+         Err(error) => return failed("NetworkManager proxy", error),
+     };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:375:
+
+ /// Wi-Fi device and access points, following domicile's NetworkManager
+ /// reading (`networkmanager-wifi.ts:243-347`). No scan or write is issued.
+[31m-async fn read_wifi(
+(B[m[31m-    conn: &Connection,
+(B[m[31m-    root: &Proxy<'_>,
+(B[m[31m-    enabled: bool,
+(B[m[31m-) -> Option<WifiReading> {
+(B[m[32m+async fn read_wifi(conn: &Connection, root: &Proxy<'_>, enabled: bool) -> Option<WifiReading> {
+(B[m     let devices: Vec<OwnedObjectPath> = root.call("GetDevices", &()).await.ok()?;
+     let mut wifi_device: Option<OwnedObjectPath> = None;
+     for path in devices {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:398:
+             active: None,
+         });
+     };
+[31m-    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS).await.ok()?;
+(B[m[32m+    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS)
+(B[m[32m+        .await
+(B[m[32m+        .ok()?;
+(B[m     let points: Vec<OwnedObjectPath> = wireless.get_property("AccessPoints").await.ok()?;
+     let active_ap: OwnedObjectPath = wireless.get_property("ActiveAccessPoint").await.ok()?;
+     let mut networks = Vec::new();
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:610:
+ /// Parse one device. Invalid or zero-max devices are skipped, as in domicile.
+ fn read_backlight_device(dir: &Path) -> Option<BacklightDevice> {
+     let name = dir.file_name()?.to_str()?.to_owned();
+[31m-    let read = |file: &str| fs::read_to_string(dir.join(file)).ok()?.trim().parse::<u64>().ok();
+(B[m[32m+    let read = |file: &str| {
+(B[m[32m+        fs::read_to_string(dir.join(file))
+(B[m[32m+            .ok()?
+(B[m[32m+            .trim()
+(B[m[32m+            .parse::<u64>()
+(B[m[32m+            .ok()
+(B[m[32m+    };
+(B[m     let kind = fs::read_to_string(dir.join("type")).ok()?.trim().to_owned();
+     let max = read("max_brightness")?;
+     let raw = read("brightness")?;
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/lib.rs:730:
+     }
+ }
+
+[31m-async fn read_notifications(conn: &Result<Connection, zbus::Error>) -> Service<NotificationSnapshot> {
+(B[m[32m+async fn read_notifications(
+(B[m[32m+    conn: &Result<Connection, zbus::Error>,
+(B[m[32m+) -> Service<NotificationSnapshot> {
+(B[m     let conn = match conn {
+         Ok(conn) => conn,
+         Err(error) => return failed("session bus", error),
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:12:
+
+ use serde::{Deserialize, Serialize};
+ use zbus::object_server::SignalEmitter;
+[31m-use zbus::{interface, Connection, OwnedVariant};
+(B[m[32m+use zbus::{Connection, OwnedVariant, interface};
+(B[m
+ pub const NOTIFICATIONS_NAME: &str = "org.freedesktop.Notifications";
+ pub const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:57:
+ impl NotificationsServer {
+     /// Notificações ativas agora (para publicar no snapshot da web).
+     pub fn active(&self) -> Vec<NotificationRecord> {
+[31m-        self.state.active.lock().expect("lista de notificações").clone()
+(B[m[32m+        self.state
+(B[m[32m+            .active
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("lista de notificações")
+(B[m[32m+            .clone()
+(B[m     }
+
+     pub fn dnd(&self) -> bool {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:102:
+     /// Emite `NotificationClosed(id)` no bus da sessão. Sem conexão
+     /// (testes só-de-estado) é no-op com sucesso.
+     pub async fn emit_closed(&self, id: u32) -> zbus::Result<()> {
+[31m-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+(B[m[32m+        let Some(connection) = self
+(B[m[32m+            .state
+(B[m[32m+            .connection
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("slot de conexão")
+(B[m[32m+            .clone()
+(B[m         else {
+             return Ok(());
+         };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:121:
+     /// aperta o botão e o servidor avisa o app; a notificação NÃO é
+     /// removida (o spec do freedesktop mantém a viva até `Close`).
+     pub async fn emit_action(&self, id: u32, action: &str) -> zbus::Result<()> {
+[31m-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+(B[m[32m+        let Some(connection) = self
+(B[m[32m+            .state
+(B[m[32m+            .connection
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("slot de conexão")
+(B[m[32m+            .clone()
+(B[m         else {
+             return Ok(());
+         };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:226:
+     }
+
+     #[zbus(signal)]
+[31m-    async fn notification_closed(
+(B[m[31m-        signal_emitter: &SignalEmitter<'_>,
+(B[m[31m-        id: u32,
+(B[m[31m-    ) -> zbus::Result<()>;
+(B[m[32m+    async fn notification_closed(signal_emitter: &SignalEmitter<'_>, id: u32) -> zbus::Result<()>;
+(B[m
+     #[zbus(signal)]
+     async fn action_invoked(
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:373:
+                 .expect("notify replace");
+             assert_eq!(replaced, 1);
+
+[31m-            let closed: zbus::Result<()> = proxy
+(B[m[31m-                .call("CloseNotification", &(1u32,))
+(B[m[31m-                .await;
+(B[m[32m+            let closed: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
+(B[m             assert!(closed.is_ok(), "close real deve ter sucesso");
+
+             let missing: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:431:
+                 .expect("conexão do servidor");
+             // `serve_at` registra o objeto; a conexão viva é ligada depois
+             // (mesmo estado compartilhado por Arc).
+[31m-            *server.state.connection.lock().expect("slot de conexão") =
+(B[m[31m-                Some(connection.clone());
+(B[m[32m+            *server.state.connection.lock().expect("slot de conexão") = Some(connection.clone());
+(B[m             let listener = Connection::session().await.expect("conexão do listener");
+             let destination = connection.unique_name().expect("nome único").clone();
+[31m-            let proxy = Proxy::new(&listener, destination, NOTIFICATIONS_PATH, NOTIFICATIONS_NAME)
+(B[m[31m-                .await
+(B[m[31m-                .expect("proxy do listener");
+(B[m[32m+            let proxy = Proxy::new(
+(B[m[32m+                &listener,
+(B[m[32m+                destination,
+(B[m[32m+                NOTIFICATIONS_PATH,
+(B[m[32m+                NOTIFICATIONS_NAME,
+(B[m[32m+            )
+(B[m[32m+            .await
+(B[m[32m+            .expect("proxy do listener");
+(B[m             let mut closed = proxy
+                 .receive_signal("NotificationClosed")
+                 .await
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:449:
+             let id = server.push("app", "T", "B", Vec::new());
+             server.remove(id).expect("remove");
+             server.emit_closed(id).await.expect("emit closed");
+[31m-            server.emit_action(id, "default").await.expect("emit action");
+(B[m[32m+            server
+(B[m[32m+                .emit_action(id, "default")
+(B[m[32m+                .await
+(B[m[32m+                .expect("emit action");
+(B[m             let signal = closed.next().await.expect("sinal NotificationClosed");
+             let (closed_id,): (u32,) = signal.body().deserialize().expect("body closed");
+             assert_eq!(closed_id, id);
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:456:
+             let signal = invoked.next().await.expect("sinal ActionInvoked");
+[31m-            let (invoked_id, key): (u32, String) = signal.body().deserialize().expect("body action");
+(B[m[32m+            let (invoked_id, key): (u32, String) =
+(B[m[32m+                signal.body().deserialize().expect("body action");
+(B[m             assert_eq!((invoked_id, key.as_str()), (id, "default"));
+         });
+     }
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:23:
+ use std::sync::atomic::{AtomicU32, Ordering};
+ use std::sync::{Arc, Mutex};
+
+[31m-use futures_channel::oneshot::{channel, Receiver};
+(B[m[32m+use futures_channel::oneshot::{Receiver, channel};
+(B[m use zbus::object_server::ObjectServer;
+ use zbus::{Connection, OwnedObjectPath, OwnedVariant, Variant};
+
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:156:
+         }
+         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+         let (sender, receiver) = channel();
+[31m-        self.pending.lock().expect("fila de portais").insert(id, sender);
+(B[m[32m+        self.pending
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("fila de portais")
+(B[m[32m+            .insert(id, sender);
+(B[m         eprintln!(
+             "[shellkit-services] portal: file-chooser pedido id={id} app={app_id} modo={mode:?} título={title:?} filtros={}",
+             filters.len()
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:203:
+
+     /// Ids aguardando resposta (gate e depuração).
+     pub fn pending_ids(&self) -> Vec<u32> {
+[31m-        self.pending.lock().expect("fila de portais").keys().copied().collect()
+(B[m[32m+        self.pending
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("fila de portais")
+(B[m[32m+            .keys()
+(B[m[32m+            .copied()
+(B[m[32m+            .collect()
+(B[m     }
+ }
+
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:242:
+         title: String,
+         options: HashMap<String, OwnedVariant>,
+     ) -> (u32, HashMap<String, OwnedVariant>) {
+[31m-        self.choose(server, handle, app_id, FileChooserMode::Open, &title, &options)
+(B[m[31m-            .await
+(B[m[32m+        self.choose(
+(B[m[32m+            server,
+(B[m[32m+            handle,
+(B[m[32m+            app_id,
+(B[m[32m+            FileChooserMode::Open,
+(B[m[32m+            &title,
+(B[m[32m+            &options,
+(B[m[32m+        )
+(B[m[32m+        .await
+(B[m     }
+
+     #[allow(clippy::too_many_arguments)]
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:256:
+         title: String,
+         options: HashMap<String, OwnedVariant>,
+     ) -> (u32, HashMap<String, OwnedVariant>) {
+[31m-        self.choose(server, handle, app_id, FileChooserMode::Save, &title, &options)
+(B[m[31m-            .await
+(B[m[32m+        self.choose(
+(B[m[32m+            server,
+(B[m[32m+            handle,
+(B[m[32m+            app_id,
+(B[m[32m+            FileChooserMode::Save,
+(B[m[32m+            &title,
+(B[m[32m+            &options,
+(B[m[32m+        )
+(B[m[32m+        .await
+(B[m     }
+
+     #[allow(clippy::too_many_arguments)]
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:270:
+         title: String,
+         options: HashMap<String, OwnedVariant>,
+     ) -> (u32, HashMap<String, OwnedVariant>) {
+[31m-        self.choose(server, handle, app_id, FileChooserMode::SaveFiles, &title, &options)
+(B[m[31m-            .await
+(B[m[32m+        self.choose(
+(B[m[32m+            server,
+(B[m[32m+            handle,
+(B[m[32m+            app_id,
+(B[m[32m+            FileChooserMode::SaveFiles,
+(B[m[32m+            &title,
+(B[m[32m+            &options,
+(B[m[32m+        )
+(B[m[32m+        .await
+(B[m     }
+ }
+
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:286:
+         options: &HashMap<String, OwnedVariant>,
+     ) -> (u32, HashMap<String, OwnedVariant>) {
+         let (filters, current_filter) = parse_filters(options);
+[31m-        let Some((id, answered)) =
+(B[m[31m-            self.queue.submit(&app_id, mode, title, filters, current_filter)
+(B[m[32m+        let Some((id, answered)) = self
+(B[m[32m+            .queue
+(B[m[32m+            .submit(&app_id, mode, title, filters, current_filter)
+(B[m         else {
+             // Ninguém escutando: recusa na hora (domicile queue.rs:257-260).
+             return (2, HashMap::new());
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:368:
+         let queue = Arc::new(PortalQueue::default());
+         let server = connection.object_server();
+         server
+[31m-            .at(OBJECT_PATH, FileChooser {
+(B[m[31m-                queue: queue.clone(),
+(B[m[31m-            })
+(B[m[32m+            .at(
+(B[m[32m+                OBJECT_PATH,
+(B[m[32m+                FileChooser {
+(B[m[32m+                    queue: queue.clone(),
+(B[m[32m+                },
+(B[m[32m+            )
+(B[m             .await?;
+         server
+             .at(OBJECT_PATH, crate::SettingsPortal::default())
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:407:
+             let queue = Arc::new(PortalQueue::default());
+             queue.set_listening(listening);
+             let connection = zbus::connection::Builder::session()
+[31m-                .serve_at(OBJECT_PATH, FileChooser {
+(B[m[31m-                    queue: queue.clone(),
+(B[m[31m-                })
+(B[m[32m+                .serve_at(
+(B[m[32m+                    OBJECT_PATH,
+(B[m[32m+                    FileChooser {
+(B[m[32m+                        queue: queue.clone(),
+(B[m[32m+                    },
+(B[m[32m+                )
+(B[m                 .build()
+                 .await
+                 .expect("conexão do backend");
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:495:
+     #[test]
+     fn escolha_do_shell_responde_com_uris_file() {
+         let (connection, queue) = served(true);
+[31m-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/1".to_owned(), HashMap::new());
+(B[m[32m+        let call = calling(
+(B[m[32m+            connection
+(B[m[32m+                .unique_name()
+(B[m[32m+                .expect("nome único")
+(B[m[32m+                .as_str()
+(B[m[32m+                .to_owned(),
+(B[m[32m+            "/org/freedesktop/portal/desktop/request/test/1".to_owned(),
+(B[m[32m+            HashMap::new(),
+(B[m[32m+        );
+(B[m         let id = wait_pending(&queue);
+         assert!(queue.answer(id, FileAnswer::Chosen(vec!["/tmp/a.txt".to_owned()], None)));
+         let (response, results) = call.join().expect("chamada");
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:510:
+     fn close_da_aplicacao_cancela_com_resposta_2() {
+         let (connection, queue) = served(true);
+         let handle = "/org/freedesktop/portal/desktop/request/test/2";
+[31m-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), handle.to_owned(), HashMap::new());
+(B[m[32m+        let call = calling(
+(B[m[32m+            connection
+(B[m[32m+                .unique_name()
+(B[m[32m+                .expect("nome único")
+(B[m[32m+                .as_str()
+(B[m[32m+                .to_owned(),
+(B[m[32m+            handle.to_owned(),
+(B[m[32m+            HashMap::new(),
+(B[m[32m+        );
+(B[m         wait_pending(&queue);
+         zbus::block_on(async {
+             let client = Connection::session().await.expect("conexão do cliente");
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:534:
+     fn sem_escuta_recusa_na_hora_com_resposta_2() {
+         let (connection, _queue) = served(false);
+         let (response, results) = calling(
+[31m-            connection.unique_name().expect("nome único").as_str().to_owned(),
+(B[m[32m+            connection
+(B[m[32m+                .unique_name()
+(B[m[32m+                .expect("nome único")
+(B[m[32m+                .as_str()
+(B[m[32m+                .to_owned(),
+(B[m             "/org/freedesktop/portal/desktop/request/test/3".to_owned(),
+             HashMap::new(),
+         )
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:547:
+     #[test]
+     fn caminhos_relativos_sao_recusados() {
+         let (connection, queue) = served(true);
+[31m-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/4".to_owned(), HashMap::new());
+(B[m[32m+        let call = calling(
+(B[m[32m+            connection
+(B[m[32m+                .unique_name()
+(B[m[32m+                .expect("nome único")
+(B[m[32m+                .as_str()
+(B[m[32m+                .to_owned(),
+(B[m[32m+            "/org/freedesktop/portal/desktop/request/test/4".to_owned(),
+(B[m[32m+            HashMap::new(),
+(B[m[32m+        );
+(B[m         let id = wait_pending(&queue);
+[31m-        assert!(queue.answer(id, FileAnswer::Chosen(vec!["relativo.txt".to_owned()], None)));
+(B[m[32m+        assert!(queue.answer(
+(B[m[32m+            id,
+(B[m[32m+            FileAnswer::Chosen(vec!["relativo.txt".to_owned()], None)
+(B[m[32m+        ));
+(B[m         let (response, _) = call.join().expect("chamada");
+         assert_eq!(response, 2);
+     }
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:571:
+                 None,
+             )
+             .expect("escuta ativa");
+[31m-        let published = rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento");
+(B[m[32m+        let published = rx
+(B[m[32m+            .recv_timeout(std::time::Duration::from_secs(2))
+(B[m[32m+            .expect("evento");
+(B[m         assert_eq!(published.id, id);
+         assert_eq!(published.app_id, "org.example.App");
+         assert_eq!(published.mode, FileChooserMode::Save);
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:591:
+             tx.send(request).expect("publicado");
+         })));
+         let call = calling(
+[31m-            connection.unique_name().expect("nome único").as_str().to_owned(),
+(B[m[32m+            connection
+(B[m[32m+                .unique_name()
+(B[m[32m+                .expect("nome único")
+(B[m[32m+                .as_str()
+(B[m[32m+                .to_owned(),
+(B[m             "/org/freedesktop/portal/desktop/request/test/5".to_owned(),
+             options_com_filtros(),
+         );
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:598:
+[31m-        let published = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("evento");
+(B[m[32m+        let published = rx
+(B[m[32m+            .recv_timeout(std::time::Duration::from_secs(5))
+(B[m[32m+            .expect("evento");
+(B[m         assert_eq!(published.filters.len(), 2);
+         assert_eq!(published.filters[0].name, "Textos");
+         assert_eq!(
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:631:
+             .submit("app", FileChooserMode::Open, "Abrir", Vec::new(), None)
+             .expect("escuta ativa");
+         queue.withdraw(id);
+[31m-        assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento"), id);
+(B[m[32m+        assert_eq!(
+(B[m[32m+            rx.recv_timeout(std::time::Duration::from_secs(2))
+(B[m[32m+                .expect("evento"),
+(B[m[32m+            id
+(B[m[32m+        );
+(B[m         assert!(matches!(
+[31m-            answered.try_recv().expect("sem cancelamento").expect("resposta"),
+(B[m[32m+            answered
+(B[m[32m+                .try_recv()
+(B[m[32m+                .expect("sem cancelamento")
+(B[m[32m+                .expect("resposta"),
+(B[m             FileAnswer::Withdrawn
+         ));
+         // Segundo Close: nada pendente ⇒ sem evento duplicado.
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:640:
+         queue.withdraw(id);
+[31m-        assert!(rx.recv_timeout(std::time::Duration::from_millis(100)).is_err());
+(B[m[32m+        assert!(
+(B[m[32m+            rx.recv_timeout(std::time::Duration::from_millis(100))
+(B[m[32m+                .is_err()
+(B[m[32m+        );
+(B[m     }
+
+     /// Parse direto das options construídas (sem bus): isola construção
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/portals.rs:686:
+         drop(holder);
+     }
+ }
+[32m+
+(B[mDiff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:15:
+ use std::sync::atomic::{AtomicU32, Ordering};
+ use std::sync::{Arc, Mutex};
+
+[31m-use futures_channel::oneshot::{channel, Sender};
+(B[m[32m+use futures_channel::oneshot::{Sender, channel};
+(B[m use zbus::object_server::ObjectServer;
+[31m-use zbus::{interface, OwnedObjectPath, OwnedVariant, Variant};
+(B[m[32m+use zbus::{OwnedObjectPath, OwnedVariant, Variant, interface};
+(B[m
+ use crate::portals::CaptureRequest;
+
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:68:
+         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+         let (reply_tx, reply_rx) = channel::<Result<PathBuf, String>>();
+         let (cancel_tx, cancel_rx) = channel::<()>();
+[31m-        self.pending.lock().expect("screenshot").insert(id, cancel_tx);
+(B[m[32m+        self.pending
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("screenshot")
+(B[m[32m+            .insert(id, cancel_tx);
+(B[m         let _ = server
+             .at(
+                 handle.clone(),
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:165:
+                 proxy
+                     .call(
+                         "Screenshot",
+[31m-                        &(handle, "org.example.App".to_string(), String::new(), options),
+(B[m[32m+                        &(
+(B[m[32m+                            handle,
+(B[m[32m+                            "org.example.App".to_string(),
+(B[m[32m+                            String::new(),
+(B[m[32m+                            options,
+(B[m[32m+                        ),
+(B[m                     )
+                     .await
+                     .expect("screenshot respondido")
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:178:
+     #[test]
+     fn screenshot_com_seam_responde_uri() {
+         let (tx, rx) = std::sync::mpsc::channel::<CaptureRequest>();
+[31m-        let png = std::env::temp_dir().join(format!("shellkit-shot-test-{}.png", std::process::id()));
+(B[m[32m+        let png =
+(B[m[32m+            std::env::temp_dir().join(format!("shellkit-shot-test-{}.png", std::process::id()));
+(B[m         std::fs::write(&png, b"png-fake-do-teste").expect("arquivo de teste");
+         let png_thread = png.clone();
+         let capture = std::thread::spawn(move || {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:195:
+         capture.join().expect("thread de captura");
+         assert_eq!(response, 0);
+         let uri = String::try_from(results["uri"].try_clone().expect("clone")).expect("uri");
+[31m-        assert_eq!(uri, url::Url::from_file_path(&png).expect("url").to_string());
+(B[m[32m+        assert_eq!(
+(B[m[32m+            uri,
+(B[m[32m+            url::Url::from_file_path(&png).expect("url").to_string()
+(B[m[32m+        );
+(B[m         let _ = std::fs::remove_file(&png);
+     }
+
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/screenshot.rs:274:
+         assert!(rx.try_recv().is_err(), "interativo não pode enviar pedido");
+     }
+ }
+[32m+
+(B[mDiff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:20:
+ use std::sync::Mutex;
+
+ use zbus::object_server::SignalEmitter;
+[31m-use zbus::{interface, OwnedVariant, Variant};
+(B[m[32m+use zbus::{OwnedVariant, Variant, interface};
+(B[m
+ /// Namespace padrão que os toolkits leem para o esquema de cores.
+ const APPEARANCE: &str = "org.freedesktop.appearance";
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:65:
+         _ => (0u32, "default"),
+     };
+     vec![
+[32m+        (APPEARANCE, COLOR_SCHEME, OwnedVariant::from(portal_value)),
+(B[m         (
+[31m-            APPEARANCE,
+(B[m[31m-            COLOR_SCHEME,
+(B[m[31m-            OwnedVariant::from(portal_value),
+(B[m[31m-        ),
+(B[m[31m-        (
+(B[m             INTERFACE,
+             COLOR_SCHEME,
+[31m-            OwnedVariant::try_from(Variant::from(gtk_value))
+(B[m[31m-                .expect("string não carrega fds"),
+(B[m[32m+            OwnedVariant::try_from(Variant::from(gtk_value)).expect("string não carrega fds"),
+(B[m         ),
+     ]
+ }
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:104:
+     }
+
+     /// Todas as configurações dos namespaces pedidos (prefixo pontilhado).
+[31m-    fn read_all(
+(B[m[31m-        &self,
+(B[m[31m-        namespaces: Vec<String>,
+(B[m[31m-    ) -> HashMap<String, HashMap<String, OwnedVariant>> {
+(B[m[32m+    fn read_all(&self, namespaces: Vec<String>) -> HashMap<String, HashMap<String, OwnedVariant>> {
+(B[m         let scheme = self.scheme.lock().expect("settings portal").clone();
+         let mut read: HashMap<String, HashMap<String, OwnedVariant>> = HashMap::new();
+         for (namespace, key, value) in values(scheme.as_deref()) {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:255:
+         let interface = settings.read_all(vec![INTERFACE.to_owned()]);
+         assert_eq!(interface.len(), 1);
+         assert_eq!(
+[31m-            String::try_from(interface[INTERFACE][COLOR_SCHEME].try_clone().expect("clone")),
+(B[m[32m+            String::try_from(
+(B[m[32m+                interface[INTERFACE][COLOR_SCHEME]
+(B[m[32m+                    .try_clone()
+(B[m[32m+                    .expect("clone")
+(B[m[32m+            ),
+(B[m             Ok("prefer-dark".to_owned())
+         );
+     }
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:282:
+         use futures_util::StreamExt;
+         zbus::block_on(async {
+             let connection = zbus::connection::Builder::session()
+[31m-                .serve_at(
+(B[m[31m-                    crate::portals::OBJECT_PATH,
+(B[m[31m-                    SettingsPortal::default(),
+(B[m[31m-                )
+(B[m[32m+                .serve_at(crate::portals::OBJECT_PATH, SettingsPortal::default())
+(B[m                 .build()
+                 .await
+                 .expect("conexão do backend");
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:305:
+             )
+             .await
+             .expect("proxy");
+[31m-            assert_eq!(proxy.get_property::<u32>("version").await.expect("version"), 2);
+(B[m[32m+            assert_eq!(
+(B[m[32m+                proxy.get_property::<u32>("version").await.expect("version"),
+(B[m[32m+                2
+(B[m[32m+            );
+(B[m
+             let mut signals = proxy
+                 .receive_signal("SettingChanged")
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/settings_portal.rs:351:
+         });
+     }
+ }
+[32m+
+(B[mDiff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:14:
+ use zbus::message::Header;
+ use zbus::object_server::SignalEmitter;
+ use zbus::zvariant::Type;
+[31m-use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant};
+(B[m[32m+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant, interface};
+(B[m
+ pub const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
+ pub const WATCHER_PATH: &str = "/StatusNotifierWatcher";
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:94:
+             let properties = match get_all(connection, &bus, &path) {
+                 Ok(properties) => properties,
+                 Err(_) => {
+[31m-                    self.items
+(B[m[31m-                        .lock()
+(B[m[31m-                        .expect("itens do tray")
+(B[m[31m-                        .remove(&bus);
+(B[m[32m+                    self.items.lock().expect("itens do tray").remove(&bus);
+(B[m                     continue;
+                 }
+             };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:131:
+     /// clique nunca espera o aplicativo. Origem (0, 0): clientes Wayland não
+     /// posicionam janelas (decisão domicile). `Err` = item inexistente ou
+     /// falha D-Bus.
+[31m-    pub fn activate(
+(B[m[31m-        &self,
+(B[m[31m-        connection: &Connection,
+(B[m[31m-        id: &str,
+(B[m[31m-        action: &str,
+(B[m[31m-    ) -> zbus::Result<()> {
+(B[m[32m+    pub fn activate(&self, connection: &Connection, id: &str, action: &str) -> zbus::Result<()> {
+(B[m         let Some((bus, path)) = self.ids.lock().expect("ids do tray").get(id).cloned() else {
+             return Err(zbus::Error::Failure(format!("item {id} inexistente")));
+         };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:158:
+             return;
+         };
+         let (bus, path) = address(service, sender.as_str());
+[31m-        self.items
+(B[m[31m-            .lock()
+(B[m[31m-            .expect("itens do tray")
+(B[m[31m-            .insert(bus, path);
+(B[m[32m+        self.items.lock().expect("itens do tray").insert(bus, path);
+(B[m     }
+
+     /// Ignora outros hosts: este compositor é o único tray da sessão.
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:248:
+ /// achatando a árvore na ordem de leitura (domicile `dbusmenu.ts:204-240`).
+ /// Entrada invisível sai; separador não vira entrada clicável. `None` é
+ /// falha de leitura (item morto ou menu quebrado): o item fica sem menu.
+[31m-fn read_menu(
+(B[m[31m-    connection: &Connection,
+(B[m[31m-    bus: &str,
+(B[m[31m-    path: &str,
+(B[m[31m-) -> Option<Vec<TrayMenuEntryRecord>> {
+(B[m[32m+fn read_menu(connection: &Connection, bus: &str, path: &str) -> Option<Vec<TrayMenuEntryRecord>> {
+(B[m     zbus::block_on(async {
+         let proxy = Proxy::new(connection, bus, path, DBUSMENU_INTERFACE).await?;
+         let changed: bool = proxy.call("AboutToShow", &(0i32,)).await?;
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:262:
+         let root = if changed {
+             // O aplicativo disse que mudou: releia (uma vez por ciclo).
+             proxy
+[31m-                .call::<_, _, (u32, MenuLayout)>(
+(B[m[31m-                    "GetLayout",
+(B[m[31m-                    &(0i32, -1i32, Vec::<String>::new()),
+(B[m[31m-                )
+(B[m[32m+                .call::<_, _, (u32, MenuLayout)>("GetLayout", &(0i32, -1i32, Vec::<String>::new()))
+(B[m                 .await?
+                 .1
+         } else {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:284:
+ /// pode travar o ciclo de serviços.
+ const MENU_MAX_DEPTH: usize = 8;
+
+[31m-fn collect_entries(
+(B[m[31m-    children: &[OwnedVariant],
+(B[m[31m-    out: &mut Vec<TrayMenuEntryRecord>,
+(B[m[31m-    depth: usize,
+(B[m[31m-) {
+(B[m[32m+fn collect_entries(children: &[OwnedVariant], out: &mut Vec<TrayMenuEntryRecord>, depth: usize) {
+(B[m     if depth > MENU_MAX_DEPTH {
+         return;
+     }
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:354:
+     if !visible {
+         return;
+     }
+[31m-    if !separator
+(B[m[31m-        && let Some(label) = label
+(B[m[31m-    {
+(B[m[32m+    if !separator && let Some(label) = label {
+(B[m         out.push(TrayMenuEntryRecord {
+             id: id.to_string(),
+             label: unescape_label(&label),
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:363:
+             enabled,
+         });
+     }
+[31m-    if submenu
+(B[m[31m-        && let Variant::Array(children) = &fields[2]
+(B[m[31m-    {
+(B[m[32m+    if submenu && let Variant::Array(children) = &fields[2] {
+(B[m         let owned: Vec<OwnedVariant> = children
+             .iter()
+             .filter_map(|child| child.try_to_owned().ok())
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:520:
+                 .as_str()
+                 .to_owned();
+             let item_connection = zbus::connection::Builder::session()
+[31m-                .serve_at(ITEM_PATH, TestItem {
+(B[m[31m-                    activated: counter.clone(),
+(B[m[31m-                })
+(B[m[32m+                .serve_at(
+(B[m[32m+                    ITEM_PATH,
+(B[m[32m+                    TestItem {
+(B[m[32m+                        activated: counter.clone(),
+(B[m[32m+                    },
+(B[m[32m+                )
+(B[m                 .name(test_name("item."))
+                 .build()
+                 .await
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/tray.rs:541:
+             assert!(registered.is_ok(), "registro do item");
+         });
+
+[31m-        assert!(watcher
+(B[m[31m-            .registered()
+(B[m[31m-            .iter()
+(B[m[31m-            .any(|(bus, path)| bus == &item_name && path == ITEM_PATH));
+(B[m[32m+        assert!(
+(B[m[32m+            watcher
+(B[m[32m+                .registered()
+(B[m[32m+                .iter()
+(B[m[32m+                .any(|(bus, path)| bus == &item_name && path == ITEM_PATH)
+(B[m[32m+        );
+(B[m         let items = watcher.read_items(&client);
+         assert_eq!(items.len(), 1, "um item legível");
+         assert_eq!(items[0].id, "teste");
+
+cargo fmt --check -p shellkit-services: exit=1 (diagnóstico; arquivos pré-existentes fora do diff)
