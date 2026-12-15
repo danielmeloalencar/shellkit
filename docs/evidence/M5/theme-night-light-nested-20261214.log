@@ -1,0 +1,15 @@
+[p1] apps XDG descobertos=87
+[p1] EGL compartilhado OK; texture=1
+[2026-12-15T02:35:49Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
+[p1] socket wayland=shellkit-theme
+[m5] initial service snapshot: {"brightness":null,"connectivity":{"online":true,"level":"full","type":"unknown"},"audio":{"present":true,"nodes":[],"streams":[]},"power":{"battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profile":"performance","profiles":[]},"wifi":{"present":false,"enabled":true,"networks":[],"active":null,"saved":[]}}
+[m5] notifications server: owned=false
+[m5] tray watcher: owned=true
+[p1] load_status@338 HeadParsed
+[p1] load_status@411 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] modo interativo: Ctrl+Shift+Q encerra (nested também aceita fechar a janela)
+[p1] resized 1280x800
+[m5] services changed: {"network":{"status":"ready","supported":true,"data":{"connectivity":"full","state":70,"networking_enabled":true,"wireless_enabled":true,"wifi":{"present":false,"enabled":true,"networks":[],"active":null}}},"bluetooth":{"status":"ready","supported":true,"data":{"present":false}},"power":{"status":"ready","supported":true,"data":{"on_battery":false,"lid_is_closed":false,"upower_version":"1.90.9","active_profile":"performance","battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profiles":[]}},"brightness":{"status":"unavailable","supported":false,"reason":"no usable /sys/class/backlight device"},"night_light":{"status":"ready","supported":true,"data":{"active":false,"temperature":6500}},"theme":{"status":"ready","supported":true,"data":{"scheme":"dark","follow_system":false,"accent":"blue"}},"session":{"status":"ready","supported":true,"data":{"handle_lid_switch":"suspend","block_inhibited":"handle-power-key:handle-suspend-key:handle-hibernate-key"}},"notifications":{"status":"ready","supported":true,"data":{"owner":":1.38","owned_by_shellkit":false,"list":[],"dnd":false}},"tray":{"status":"ready","supported":true,"data":{"watcher_present":true,"owned_by_shellkit":true,"items":[]}},"audio":{"status":"ready","supported":true,"data":{"server":"pipewire","version":"1.4.2","user_name":"daniel"}},"apps":{"status":"ready","supported":true,"data":{"count":163,"sample":["About","Access Prompt","Accessibility","Advanced Network Configuration","Appearance"]}}}
+[m5] state.replace service domains: {"brightness":false,"night_light":true,"theme":true,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}

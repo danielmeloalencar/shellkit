@@ -72,8 +72,14 @@ com razão. `shellkit-state` publica `NightLightState` e `ThemeState` na ponte;
 Escrita de tema segue `unsupported` (ADR-0014). Testes: `theme_scheme_*` e
 `night_light_e_tema_publicam_leitura_real_e_limpam_quando_ausentes`; gates
 verdes (workspace, clippy, fmt, ledger 409 ok/0 falhas, no-readback, sdk-ci,
-diff-check). Próxima ação: verificar os domínios no snapshot de uma sessão
-aninhada e seguir com portais/DnD (passo 7 restante).
+diff-check). **Verificado em sessão aninhada** (binário `61831453…`,
+`theme-night-light-nested-20261214.log`): `night_light` ready com
+`active=false, temperature=6500` e `theme` ready com `scheme=dark,
+follow_system=false, accent=blue`, ambos batendo com as fontes lidas;
+`state.replace` marca `night_light=true, theme=true`. Sem teste físico do dono
+(domínios somente leitura). Restam no passo 7: **portais** (FileChooser/
+Settings/captura — exigem ADR/OQ e sessão D-Bus isolada, pois o GNOME já é
+dono dos portais nesta máquina) e **arrastar e soltar** (gate próprio).
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
@@ -920,16 +926,15 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 7 (imediato) — validação FÍSICA do clipboard pelo dono.**
-Reconstruir `shellkitd`, abrir `SHELLKIT_SOCKET=shellkit-clip ... nested
---desktop examples/minimal/dist`, clicar "copiar" no painel, colar em foot
-(Ctrl+Shift+V) e conferir nos logs `[m5] clipboard.copy aplicado` e
-`[comp] clipboard: seleção entregue`. O teste automatizado provou o mecanismo,
-mas o veredito do dono ainda não foi dado após o fix.
+**M5 passo 7 (restante) — portais e arrastar e soltar.** Clipboard aprovado
+pelo dono e theme/night light verificados; próximo é portais (backend de
+FileChooser/Settings/captura) — exige ADR/OQ antes de agir (quem possui os
+nomes de portal, como provar em sessão isolada; GNOME já é dono aqui) — ou
+arrastar e soltar no compositor, com gate próprio e cliente Wayland real
+(padrão do teste de clipboard). Escolher um por vez.
 
 Depois: validar a rota `GetLayout` contra um item de tray real (app com tray,
-por exemplo Telegram) — implementada, mas sem item real nesta máquina;
-concluir o restante do passo 7 (portais/theme/night-light/drag-and-drop) e o
+por exemplo Telegram) — implementada, mas sem item real nesta máquina; e o
 passo 8 (gates finais + `docs/M5/REPORT.md` com veredito).
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.

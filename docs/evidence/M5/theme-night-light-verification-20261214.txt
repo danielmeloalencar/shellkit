@@ -1,0 +1,32 @@
+VERIFICAÇÃO EM SESSÃO ANINHADA — domínios theme/night_light (2026-12-14)
+
+Comando:
+  SHELLKIT_SOCKET=shellkit-theme \
+    /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd nested \
+    --desktop examples/minimal/dist
+
+Binário: SHA-256 6183145314ac7dd8167fde2b710921b1... (build do commit 5e7b296)
+Log bruto: docs/evidence/M5/theme-night-light-nested-20261214.log
+Sessão encerrada com SIGTERM limpo (exit 143 no wrapper; sem panic no log).
+
+Trechos brutos do log:
+  11:[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+  14:[m5] initial service snapshot: ... "night_light":{"status":"ready",
+      "supported":true,"data":{"active":false,"temperature":6500}}
+      ... "theme":{"status":"ready","supported":true,
+      "data":{"scheme":"dark","follow_system":false,"accent":"blue"}}
+  15:[m5] state.replace service domains: {"brightness":false,
+      "night_light":true,"theme":true,"connectivity":true,"wifi":true,
+      "power":true,"audio":true,"notifications":false,"tray":true}
+
+Conferência com as fontes (theme-night-light-sources-20261214.txt):
+- `Temperature` = 6500 e `NightLightActive` = false no gsd-color ⇒ leitura
+  publicada bate com a introspecção; nenhum valor inventado.
+- `color-scheme` = 'prefer-dark' e `accent-color` = 'blue' no gsettings ⇒
+  scheme "dark", follow_system false, accent "blue".
+- `schedule` = None: o agendamento do gsd-color não foi lido — não é chute.
+- `brightness` = false: não há /sys/class/backlight nesta máquina; domínio
+  honestamente indisponível.
+
+Não houve teste físico do dono para estes domínios: são somente leitura e a
+verificação é o snapshot acima. Escrita de tema continua `unsupported`.
