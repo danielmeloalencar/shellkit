@@ -27,11 +27,21 @@ pub const BACKEND_NAME: &str = "org.freedesktop.impl.portal.desktop.shellkit";
 pub const OBJECT_PATH: &str = "/org/freedesktop/portal/desktop";
 
 /// Modo de escolha de arquivos (`FileChooserMode` do spec do portal).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum FileChooserMode {
     Open,
     Save,
     SaveFiles,
+}
+
+/// Requisição de FileChooser publicada para o shell (diálogo web, ADR-0023).
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct FileChooserRequest {
+    pub id: u32,
+    pub app_id: String,
+    pub mode: FileChooserMode,
+    pub title: String,
 }
 
 /// Resposta do shell a uma requisição de FileChooser.
@@ -55,12 +65,20 @@ pub struct PortalQueue {
     next_id: AtomicU32,
     pending: Mutex<HashMap<u32, futures_channel::oneshot::Sender<FileAnswer>>>,
     listening: Mutex<bool>,
+    /// Listener único (padrão `Queue::listen` do domicile): recebe cada
+    /// requisição publicada para a web desenhar o diálogo.
+    listener: Mutex<Option<Box<dyn Fn(FileChooserRequest) + Send + Sync>>>,
 }
 
 impl PortalQueue {
     /// Se há shell escutando diálogos (o `shellkitd` marca).
     pub fn set_listening(&self, value: bool) {
         *self.listening.lock().expect("fila de portais") = value;
+    }
+
+    /// Liga o listener de publicação (um único; o segundo substitui).
+    pub fn set_listener(&self, listener: Option<Box<dyn Fn(FileChooserRequest) + Send + Sync>>) {
+        *self.listener.lock().expect("fila de portais") = listener;
     }
 
     /// Entra na fila; `None` = ninguém escutando (recusa honesta).
@@ -79,6 +97,14 @@ impl PortalQueue {
         eprintln!(
             "[shellkit-services] portal: file-chooser pedido id={id} app={app_id} modo={mode:?} título={title:?}"
         );
+        if let Some(listener) = self.listener.lock().expect("fila de portais").as_ref() {
+            listener(FileChooserRequest {
+                id,
+                app_id: app_id.to_owned(),
+                mode,
+                title: title.to_owned(),
+            });
+        }
         Some((id, receiver))
     }
 
@@ -241,21 +267,9 @@ pub fn start_portal_service() -> zbus::Result<PortalService> {
                 queue: queue.clone(),
             })
             .await?;
-        // `DO_NOT_QUEUE` explícito: o default do zbus é
-        // `ALLOW_REPLACEMENT | REPLACE_EXISTING | DO_NOT_QUEUE`
-        // (vendor/zbus/src/fdo/dbus.rs:91-94) e tomaria o nome de quem
-        // tiver. Com `DO_NOT_QUEUE`, nome ocupado responde `Exists`
-        // (0x03) — nunca `PrimaryOwner` — e a única forma de `owned` é
-        // `PrimaryOwner` (dono real). Não dispimos ninguém.
-        let reply = connection
-            .request_name_with_flags(BACKEND_NAME, zbus::fdo::RequestNameFlags::DO_NOT_QUEUE)
-            .await;
-        let owned = match reply {
-            Ok(zbus::fdo::RequestNameReply::PrimaryOwner) => true,
-            Ok(_) => false,
-            Err(zbus::Error::NameTaken) => false,
-            Err(error) => return Err(error),
-        };
+        // Posse estrita compartilhada (helper do crate): `DO_NOT_QUEUE`,
+        // só `PrimaryOwner` é dono — nunca disputa nome.
+        let owned = crate::request_owned_name(&connection, BACKEND_NAME).await?;
         eprintln!("[shellkit-services] portal backend: owned={owned}");
         Ok(PortalService {
             _connection: connection,
@@ -392,6 +406,24 @@ mod tests {
         assert!(queue.answer(id, FileAnswer::Chosen(vec!["relativo.txt".to_owned()])));
         let (response, _) = call.join().expect("chamada");
         assert_eq!(response, 2);
+    }
+
+    #[test]
+    fn listener_recebe_a_requisicao_publicada() {
+        let queue = PortalQueue::default();
+        queue.set_listening(true);
+        let (tx, rx) = std::sync::mpsc::channel();
+        queue.set_listener(Some(Box::new(move |request| {
+            tx.send(request).expect("publicado");
+        })));
+        let (id, _answer) = queue
+            .submit("org.example.App", FileChooserMode::Save, "Salvar")
+            .expect("escuta ativa");
+        let published = rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento");
+        assert_eq!(published.id, id);
+        assert_eq!(published.app_id, "org.example.App");
+        assert_eq!(published.mode, FileChooserMode::Save);
+        assert_eq!(published.title, "Salvar");
     }
 
     #[test]

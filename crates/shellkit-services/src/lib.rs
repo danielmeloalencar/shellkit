@@ -14,9 +14,26 @@ pub use notifications::{
     NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
 pub use portals::{
-    start_portal_service, FileAnswer, FileChooser, FileChooserMode, PortalQueue, PortalRequest,
-    PortalService, BACKEND_NAME, OBJECT_PATH,
+    start_portal_service, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest,
+    PortalQueue, PortalRequest, PortalService, BACKEND_NAME, OBJECT_PATH,
 };
+
+/// Posse estrita de nome well-known (padrão do bloco de portais, ADR-0023):
+/// `DO_NOT_QUEUE` (nunca toma o nome de ninguém) e somente `PrimaryOwner`
+/// significa `owned=true`. O default do zbus é permissivo
+/// (`ALLOW_REPLACEMENT|REPLACE_EXISTING|DO_NOT_QUEUE`, vendor
+/// fdo/dbus.rs:91-94) e respostas `InQueue`/`Exists` NÃO são posse.
+pub async fn request_owned_name(conn: &Connection, name: &str) -> zbus::Result<bool> {
+    let reply = conn
+        .request_name_with_flags(name, zbus::fdo::RequestNameFlags::DO_NOT_QUEUE)
+        .await;
+    match reply {
+        Ok(zbus::fdo::RequestNameReply::PrimaryOwner) => Ok(true),
+        Ok(_) => Ok(false),
+        Err(zbus::Error::NameTaken) => Ok(false),
+        Err(error) => Err(error),
+    }
+}
 pub use tray::{
     start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,
     WATCHER_NAME,
@@ -907,5 +924,18 @@ mod tests {
         assert_eq!(unknown.scheme, "auto");
         assert!(unknown.follow_system);
         assert!(unknown.accent.is_none());
+    }
+
+    /// Posse estrita de nome: livre ⇒ `PrimaryOwner`; com dono alheio ⇒
+    /// `Exists` (falso), nunca tomado (padrão do bloco de portais).
+    #[test]
+    fn posse_estrita_de_nome_nao_disputa() {
+        zbus::block_on(async {
+            let a = Connection::session().await.expect("conexão a");
+            let name = format!("org.shellkit.test.owned.p{}", std::process::id());
+            assert!(request_owned_name(&a, &name).await.expect("a possui"));
+            let b = Connection::session().await.expect("conexão b");
+            assert!(!request_owned_name(&b, &name).await.expect("b não possui"));
+        });
     }
 }

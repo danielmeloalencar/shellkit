@@ -431,15 +431,13 @@ pub fn start_tray_service() -> zbus::Result<TrayService> {
             .object_server()
             .at(WATCHER_PATH, watcher.clone())
             .await?;
-        let owned = match connection.request_name(WATCHER_NAME).await {
-            Ok(()) => true,
-            Err(zbus::Error::NameTaken) => false,
-            Err(error) => return Err(error),
-        };
+        let owned = crate::request_owned_name(&connection, WATCHER_NAME).await?;
         // O nome de host é best-effort: sem ele alguns itens não registram.
-        let _ = connection
-            .request_name(format!("org.kde.StatusNotifierHost-{}", std::process::id()))
-            .await;
+        let _ = crate::request_owned_name(
+            &connection,
+            &format!("org.kde.StatusNotifierHost-{}", std::process::id()),
+        )
+        .await;
         Ok(TrayService {
             _connection: connection,
             watcher,

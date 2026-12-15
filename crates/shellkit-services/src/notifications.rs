@@ -250,11 +250,10 @@ pub async fn serve(session: &Connection, server: NotificationsServer) -> zbus::R
         .object_server()
         .at(NOTIFICATIONS_PATH, server)
         .await?;
-    match session.request_name(NOTIFICATIONS_NAME).await {
-        Ok(()) => Ok(true),
-        Err(zbus::Error::NameTaken) => Ok(false),
-        Err(error) => Err(error),
-    }
+    // Posse estrita compartilhada (helper do crate): `DO_NOT_QUEUE` e só
+    // `PrimaryOwner` é dono — nunca toma o nome do GNOME (o default do zbus
+    // seria permissivo, vendor fdo/dbus.rs:91-94).
+    crate::request_owned_name(session, NOTIFICATIONS_NAME).await
 }
 
 /// Conexão viva do servidor + handle do estado + se o nome é nosso.
