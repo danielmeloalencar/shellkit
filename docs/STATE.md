@@ -1,16 +1,17 @@
 # STATE
 
-Atualizado: 2026-12-14 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). Spike S5 concluído com snapshot JSON real de 9 serviços; próxima tarefa é ações/hooks de serviço. Runs finais do M4 `012802`/`012909`: teardown limpo, exit 0, sem `EINVAL`, GPU do cliente por dmabuf e aceite visual do dono; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms. Nenhum gate foi alterado e nenhuma run foi repetida. OQ-8 (seq-based Intel/AMD) segue pendente; OQ-9 (latência) foi respondida pelo pulo, sem fechar o gate. **M4 PULADO — NÃO GO; M5 iniciado pelo S5.**
+Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). **Drag-and-drop (passo 7): correções app↔app + arraste desktop→app (texto) entregues com gate próprio e ADR-0022; teste físico do dono pendente (Fase A e B).** Runs nested da sessão anterior (`dnd-*nested-20261215.log`) mostram `dropped validated=true` com ponteiro real e kwrite; OQ-8 (seq-based Intel/AMD) e OQ-11 (drop de apps para o desktop) seguem pendentes. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO).**
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do passo 7 quase completo).**
 O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
 agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
 explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
 ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
 domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
-tarefa: ações de serviço e hooks do catálogo, com erro tipado.
+tarefa: ações de serviço e hooks do catálogo, com erro tipado; portais
+(FileChooser/Settings/captura) exigem ADR/OQ e sessão D-Bus isolada.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -92,6 +93,45 @@ residual de instrumentação. Gates verdes (workspace, clippy, fmt, ledger
 423 ok/0 falhas, no-readback, sdk-ci, diff-check). Restam no passo 7:
 **portais** (FileChooser/Settings/captura — exigem ADR/OQ e sessão D-Bus
 isolada, pois o GNOME já é dono dos portais nesta máquina).
+
+**Passo 7 (DnD correções + desktop→app) implementado em 2026-12-15 (ADR-0022,
+decisão humana: "fase B no mesmo trabalho, só texto").** Análise: o domicile
+**não** resolve desktop↔app (`KNOWN-GAPS.md:85-90`; o `DeskDragHandler` dele é
+código Chromium/aura, fora do `wl_data_device`) — design próprio sobre o
+Smithay pinado, com a trait pública `Source`. Entregue:
+
+1. **Correções app↔app:** `DndGrabHandler::cancelled` reseta `dnd_active`
+   (antes ficava preso em grab cancelado); release sobre o WebView durante
+   `dnd_active` agora é encaminhado ao Smithay (antes o grab ficava pendurado
+   e o próximo drop saía na posição errada); `dnd_active` só é marcado após o
+   grab instalar de fato; instrumentação `[DEBUG-dnd]` removida (logs
+   permanentes `[comp] dnd: ...`). O trabalho de roteamento não commitado da
+   sessão anterior (`dnd_active`, `pointer_motion_hit`, motion-over-WebView)
+   entrou no commit `b02dbe8`.
+2. **Desktop→app (texto):** `DesktopTextSource` (fonte `Source` do próprio
+   compositor) + `Compositor::start_server_drag` (grab `DnDGrab` com
+   `GrabStartData` sintetizado, focus `None`); RPC `dnd.startDrag` payload
+   `{ text }` (chave espelhada por `dnd_start_text`); capacidade de catálogo
+   `startDrag(text)` (emenda ao ADR-0014: sai da lista [P] só como função
+   imperativa, sem hook — ação sem estado reativo); botão esquerdo
+   fisicamente pressionado é validado no loop (nunca grab zumbi); botão demo
+   "arrastar" no `examples/minimal`.
+3. **Gate:** `dnd_grab.rs` agora com 3 testes verdes (cliente↔cliente,
+   cancelamento com `wl_data_source.cancelled`, arraste sintetizado do
+   desktop com conteúdo no fd e release encerrando o grab); testes serializados
+   (mutex) porque `WAYLAND_DISPLAY` é global do processo.
+4. **App→desktop (entregar drop à web): FORA** — OQ-11 (drop sem alvo cancela,
+   honesto).
+5. Gates: fmt-gate VERDE, clippy escopo limpo (avisos só em examples
+   congelados de shellkit-web, fora do diff), workspace 0 falhas (43 shellkitd
+   + 3 dnd_grab), ledger **435 ok/0 falhas**, no-readback estático VERDE,
+   sdk-ci VERDE, core 19 testes. Evidência: `docs/evidence/M5/dnd-adr0022-*`
+   e os diagnostics nested da sessão anterior (`dnd-route/routing2/smithay/
+   test2/diag/physical-nested-20261215.log`, com `dropped validated=true` e
+   kwrite aberto — ponteiro real na janela nested, não injeção automatizada).
+6. **Pendente: teste físico do dono** (Fase A: arrastar texto entre apps, ex.
+   kwrite→foot; Fase B: botão "arrastar" do minimal → foot → colar). Nested
+   não injeta input automatizado; o dono opera o ponteiro na janela.
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate

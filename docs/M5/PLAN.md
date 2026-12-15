@@ -200,6 +200,11 @@ novo estado — a web nunca mantém cópia autoritativa.
      instala o `DnDGrab` do Smithay (padrão anvil); gate próprio com dois
      clientes Wayland reais (`dnd_grab.rs`: `start_drag` → `enter` → conteúdo
      no fd no drop). Sem catálogo JS (ADR-0014). Sem teste físico com apps.
+     **2026-12-15 (ADR-0022, decisão humana):** correções app↔app
+     (`cancelled` reseta `dnd_active`; release sobre o WebView chega ao
+     Smithay) + arraste desktop→app só texto (`startDrag(text)`, fonte
+     `Source` do compositor, RPC `dnd.startDrag`); gate com 3 testes;
+     app→desktop = OQ-11.
    - Restante: portais (FileChooser/Settings/captura) — exige ADR/OQ.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 

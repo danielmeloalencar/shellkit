@@ -1,0 +1,25 @@
+warning: unused import: `script_bindings::error::Fallible`
+28 | use script_bindings::error::Fallible;
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_compositor-b5e88eb8adad53f6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/clipboard_selection.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/clipboard_selection-32742b1917fdf4ec)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dnd_grab.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/dnd_grab-df01c9c41c914eb9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_protocol-f0347ae7795a5835)
+test export_bindings_rpcerror ... ok
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_services-9e3b9d464f7a2a1b)
+test tests::absent_service_is_unavailable_not_an_error ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_state-50db520b78c7b163)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_web-626cab1004d52cba)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkitd-c7a22efa3ac0ed26)
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
