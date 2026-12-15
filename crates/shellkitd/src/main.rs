@@ -2498,6 +2498,59 @@ impl Shell {
         }
     }
 
+    /// Prova física de connect/disconnect. SSID e senha vêm do ambiente e
+    /// nunca entram em log: só os marcadores de aceite e confirmação são
+    /// publicados. O estado final só é afirmado quando o snapshot muda.
+    fn run_wifi_connect_proof(&mut self) -> Result<(), String> {
+        let ssid = std::env::var("SHELLKIT_WIFI_SSID")
+            .map_err(|_| "SHELLKIT_WIFI_SSID não definido".to_string())?;
+        let password = std::env::var("SHELLKIT_WIFI_PASSWORD")
+            .map_err(|_| "SHELLKIT_WIFI_PASSWORD não definido".to_string())?;
+        let state = self.shell_state.clone();
+        let connected = state
+            .dispatch(
+                "wifi.connect",
+                serde_json::json!({"ssid": ssid, "password": password}),
+            )
+            .map_err(|error| format!("wifi.connect recusou: {}", error.error.code))?;
+        if connected["accepted"] != true {
+            return Err("wifi.connect não confirmou aceite".to_string());
+        }
+        log!("[wifi-proof] connect aceito pelo NetworkManager (credencial não logada)");
+
+        let deadline = Instant::now() + Duration::from_secs(30);
+        loop {
+            if self.shell_state.snapshot()["wifi"]["active"] == serde_json::json!(ssid) {
+                break;
+            }
+            if Instant::now() >= deadline {
+                return Err("wifi.connect: snapshot não confirmou rede ativa".to_string());
+            }
+            self.frame_once();
+        }
+        log!("[wifi-proof] rede ativa confirmada no snapshot");
+
+        let disconnected = state
+            .dispatch("wifi.disconnect", serde_json::json!({}))
+            .map_err(|error| format!("wifi.disconnect recusou: {}", error.error.code))?;
+        if disconnected["accepted"] != true {
+            return Err("wifi.disconnect não confirmou aceite".to_string());
+        }
+        log!("[wifi-proof] disconnect aceito pelo NetworkManager");
+        let deadline = Instant::now() + Duration::from_secs(30);
+        loop {
+            if self.shell_state.snapshot()["wifi"]["active"].is_null() {
+                break;
+            }
+            if Instant::now() >= deadline {
+                return Err("wifi.disconnect: snapshot não confirmou desconexão".to_string());
+            }
+            self.frame_once();
+        }
+        log!("[wifi-proof] CONCLUÍDA: connect→snapshot ativo→disconnect→snapshot nulo");
+        Ok(())
+    }
+
     /// Prova integrada do M5: um processo externo chama `Notify` no servidor
     /// cujo nome pertence ao shellkit; a UI React real recebe o snapshot e seus
     /// botões executam invoke/dismiss/clear/setDnd. Dois listeners externos
@@ -4406,6 +4459,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if std::env::var("SHELLKIT_PROOF").is_ok_and(|name| name == "notifications") {
         shell.run_notification_proof()?;
+        return Ok(());
+    }
+    if std::env::var("SHELLKIT_PROOF").is_ok_and(|name| name == "wifi-connect") {
+        shell.run_wifi_connect_proof()?;
         return Ok(());
     }
     if std::env::var_os("SHELLKIT_PROOF").is_some() {

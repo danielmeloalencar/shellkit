@@ -546,7 +546,11 @@ pub async fn disconnect_wifi() -> Result<(), NetworkActionError> {
     if active.as_str() == "/" {
         return Err(NetworkActionError::NoActiveConnection);
     }
-    wireless
+    // `Disconnect` pertence a Device, não a Device.Wireless.
+    let device_proxy = uncached(&conn, NM, device.as_str(), NM_DEVICE)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    device_proxy
         .call("Disconnect", &())
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))

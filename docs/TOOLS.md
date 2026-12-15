@@ -392,3 +392,9 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   `wifi.connect`/`wifi.disconnect` sem mudar a rede: SSID inválido,
   senha em SSID inexistente e disconnect sem rede ativa retornam erros tipados
   (`wifi-connect-contract-20261215.log`). Nenhum segredo é logado.
+- `SHELLKIT_PROOF=wifi-connect` com `SHELLKIT_WIFI_SSID` e
+  `SHELLKIT_WIFI_PASSWORD` no ambiente executa a prova física em modo nested:
+  dispara o RPC, espera `wifi.active` no snapshot, desconecta e espera `null`.
+  Só os marcadores `[wifi-proof]` são logados; a senha não é escrita em
+  arquivo (`wifi-connect-physical-20261215.log`). Aprovação do dono
+  registrada na conversa e no relatório, não no log.

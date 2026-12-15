@@ -170,5 +170,22 @@ ativa — todos `invalid_params`/`not_found` honestos
 (`wifi-connect-contract-20261215.log`). Os testes do SDK confirmam
 `wifi.connect`/`wifi.disconnect` (20 core) e os botões do preset (14 React).
 
-**Conexão/desconexão física: NÃO EXECUTADA.** Não foi fornecido SSID/senha nem
-autorização para alterar a conexão ativa da máquina.
+**Conexão/desconexão física: PROVADA.** O dono escolheu
+`sertaonet-fibra-EDMILSON_5G` e forneceu a senha; o modo
+`SHELLKIT_PROOF=wifi-connect` a passou direto ao RPC por variável de ambiente.
+Marcadores:
+
+```
+[wifi-proof] connect aceito pelo NetworkManager (credencial não logada)
+[wifi-proof] rede ativa confirmada no snapshot
+[wifi-proof] disconnect aceito pelo NetworkManager
+[wifi-proof] CONCLUÍDA: connect→snapshot ativo→disconnect→snapshot nulo
+```
+
+A primeira tentativa falhou no disconnect porque `Disconnect` estava sendo
+chamado na interface `Device.Wireless`; foi corrigido para `Device`. Depois do
+aceite, `ActiveAccessPoint=/` e `PrimaryConnectionType=802-3-ethernet`
+(`wifi-connect-after-state-20261215.log`). O NetworkManager criou o perfil
+salvo 4; o shellkit não escreveu a senha em arquivo nem log — a busca literal
+nos logs não encontrou ocorrências. Evidência:
+`wifi-connect-physical-20261215.log`.

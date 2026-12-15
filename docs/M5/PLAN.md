@@ -219,8 +219,8 @@ novo estado — a web nunca mantém cópia autoritativa.
    estados. Follow-up com placa: APs obsoletos ignorados, `Strength=u8`
    corrigido, contrato JS→Rust alinhado a `wifi.*` e **RequestScan físico
    ACEITO**. feedback visual aprovado; `wifi.connect`/`disconnect` implementados com perfil
-    salvo ou AP protegido por senha efêmera (sem log); prova física pendente de
-    credencial. Evidência:
+    salvo ou AP protegido por senha efêmera (sem log); prova física PROVADA com
+    `connect→snapshot ativo→disconnect→snapshot nulo`. Evidência:
    `network-actions-20261215.md` (seção 5), `network-stale-ap-*.log` e
    `network-wifi-rpc-contract-green-20261215.log`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e

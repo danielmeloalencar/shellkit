@@ -1,0 +1,14 @@
+Estado do sistema após a prova física (sem credenciais):
+
+$ busctl --system get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager/Devices/4 org.freedesktop.NetworkManager.Device.Wireless ActiveAccessPoint
+o "/"
+
+$ busctl --system get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager PrimaryConnectionType
+s "802-3-ethernet"
+
+$ busctl --system call org.freedesktop.NetworkManager /org/freedesktop/NetworkManager/Settings org.freedesktop.NetworkManager.Settings ListConnections
+ao 4 "/org/freedesktop/NetworkManager/Settings/1" "/org/freedesktop/NetworkManager/Settings/2" "/org/freedesktop/NetworkManager/Settings/3" "/org/freedesktop/NetworkManager/Settings/4"
+
+O NetworkManager criou o perfil 4 para a rede usada na prova. O shellkit não
+escreveu senha em código, arquivo nem log; a busca literal da senha nos logs da
+prova não encontrou ocorrências.
