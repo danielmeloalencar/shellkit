@@ -35,6 +35,59 @@ function EmergencyOverlay() {
   );
 }
 
+// ADR-0023: diálogo de FileChooser alimentado pelo evento `portal.request`
+// (backend real do xdg-desktop-portal). A escolha/cancel volta por RPC
+// tipado `portal.answer` ao Rust, que responde ao daemon.
+function PortalDialog() {
+  const shell = useShell();
+  const [request, setRequest] = useState(null);
+  const [path, setPath] = useState("");
+  useEffect(
+    () =>
+      shell.onDomain("portal.request", (payload) => {
+        setRequest(payload);
+        setPath("");
+      }),
+    [shell],
+  );
+  if (!request) return null;
+  return (
+    <div data-shellkit-portal-dialog style={{ position: "fixed", inset: 0, zIndex: 40000, display: "grid", placeItems: "center", background: "#00000066" }}>
+      <div style={{ display: "grid", gap: 12, padding: 20, background: "#1e293b", color: "#fff", borderRadius: 8, minWidth: 360 }}>
+        <strong>Escolher arquivo — {request.appId}</strong>
+        <span>{request.title} ({request.mode})</span>
+        <input
+          data-shellkit-portal-path
+          value={path}
+          onChange={(event) => setPath(event.target.value)}
+          placeholder="/tmp/a.txt"
+          style={{ padding: 8 }}
+        />
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            data-shellkit-portal-open
+            onClick={() => {
+              void shell.rpc("portal.answer", { id: request.id, paths: [path] }).catch(() => {});
+              setRequest(null);
+            }}
+          >
+            Abrir
+          </button>
+          <button
+            data-shellkit-portal-cancel
+            onClick={() => {
+              void shell.rpc("portal.answer", { id: request.id, cancel: true }).catch(() => {});
+              setRequest(null);
+            }}
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const shell = useShell();
   const { windows } = useWindows();
@@ -98,6 +151,7 @@ export default function App() {
       <QuickSettings />
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
+      <PortalDialog />
       <EmergencyOverlay />
     </Desktop>
   );
