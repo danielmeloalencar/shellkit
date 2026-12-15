@@ -285,3 +285,13 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - `cargo test -p shellkit-services notifications` · listener real no bus da
   sessão para `NotificationClosed`/`ActionInvoked` (`StreamExt` de
   `futures-util`, dev-dependency já no lock).
+
+## M5 passo 7 — portais: prova física via busctl (validado em 2026-12-15)
+
+- `busctl --user --timeout=180 call org.freedesktop.impl.portal.desktop.shellkit /org/freedesktop/portal/desktop org.freedesktop.impl.portal.FileChooser OpenFile osssa{sv} /org/freedesktop/portal/desktop/request/manual/N org.example.Test "" "Abrir arquivo de teste" 0` ·
+  chama `impl.portal.FileChooser.OpenFile` no backend do shellkit (nested)
+  e bloqueia até a resposta do diálogo web. Assinatura é UM argumento
+  (`osssa{sv}` = handle/app_id/parent_window/title/options; `0` = dict
+  vazio). Escolha ⇒ `ua{sv} 0 1 "uris" as 1 "file:///tmp/a.txt"`;
+  caminho vazio ⇒ `ua{sv} 2 0`; Cancelar ⇒ `ua{sv} 1 0`. Evidência:
+  `docs/evidence/M5/portal-e2e-20261215.md`.

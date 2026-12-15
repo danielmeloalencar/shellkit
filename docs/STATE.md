@@ -5,19 +5,18 @@ Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mud
 ## Tarefa atual
 
 **M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do
-passo 7 aprovado fisicamente; ações de serviço e backend de portais
-entregues).**
+passo 7 aprovado fisicamente; ações de serviço, backend e diálogo de
+portais entregues com prova física end-to-end).**
 O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
 agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
 explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
 ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
 domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
-tarefa: **diálogo web de FileChooser + RPC `portal.answer`** (publicar
-requisições da fila como evento; responder por RPC tipado) e o
-endurecimento `DO_NOT_QUEUE`+`PrimaryOwner` em notifications/tray; depois
-portais restantes (Settings/captura). Áudio segue OQ-10; roteamento de
-portais segue OQ-12; teste físico das ações de notificação depende de o nome
-ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
+tarefa: **portais restantes (Settings/captura)** no mesmo modelo de backend
+(ADR-0023); o critério "app Flatpak abre o diálogo" exige o roteamento
+OQ-12 (decisão do dono). Áudio segue OQ-10; teste físico das ações de
+notificação depende de o nome ser nosso (aqui o GNOME é o dono ⇒
+`unsupported` honesto).
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -243,6 +242,29 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 7 (PORTAIS — INTEGRAÇÃO + DIÁLOGO WEB, ADR-0023) ENTREGUE COM
+  PROVA FÍSICA END-TO-END (2026-12-15).** O backend FileChooser agora está
+  integrado ao `shellkitd`: a thread de serviços sobe `start_portal_service`
+  (nome próprio com `DO_NOT_QUEUE` via helper `request_owned_name`, que
+  endurece também notifications/tray), publica cada requisição como evento
+  `portal.request` (listener da fila, `push_event` thread-safe) e responde
+  por RPC `portal.answer` (`{id, paths}` ⇒ escolha; `{id, cancel}` ⇒ 1;
+  sem backend ⇒ `unsupported`; id inexistente ⇒ `not_found`; paths vazio ⇒
+  `invalid_params`). O `examples/minimal` ganhou o diálogo demo
+  (`PortalDialog`: título/app/modo + campo de caminho + Abrir/Cancelar).
+  **Prova física no bus real (dono opera a janela nested):** `busctl
+  OpenFile` ao backend ⇒ diálogo aparece ⇒ dono digita `/tmp/a.txt` e clica
+  Abrir ⇒ `ua{sv} 0 1 "uris" as 1 "file:///tmp/a.txt"` (2×); caminho vazio
+  ⇒ `ua{sv} 2 0` (rejeição honesta); Cancelar ⇒ `ua{sv} 1 0`. Bug achado na
+  prova: o serviço de portal era descartado (só a fila ia para a célula) e o
+  nome se perdia — fix `637204e`. Uma instância caiu num assert do Servo
+  (`painter.rs:445`, referência congelada) durante resize — fora do bloco.
+  Gates: services 15 testes, shellkitd 47, sdk-ci VERDE, fmt VERDE, ledger
+  451 ok/0 falhas. **Honesto:** o critério "app Flatpak abre o diálogo"
+  segue NÃO EXECUTADO (exige roteamento OQ-12); filtros do spec e withdraw
+  para a web ficam para bloco seguinte. Evidência:
+  `docs/evidence/M5/portal-e2e-20261215.md`. Commits `971bab5`, `26c9a2b`,
+  `637204e`, `f5aaa16`.
 - **M5 PASSO 7 (PORTAIS — BACKEND FILECHOOSER, ADR-0023) ENTREGUE
   (2026-12-15).** Domicile consultado antes (regra do dono) e o modelo
   reaproveitado: o shell é o **backend** do xdg-desktop-portal real — possui
