@@ -7,7 +7,7 @@ description = "Binário do shellkit (SPEC 4.2): modos nested (P1) e, no M4, sess
 
 [dependencies]
 shellkit-web = { path = "../shellkit-web" }
-shellkit-compositor = { path = "../shellkit-compositor" }
+shellkit-compositor = { path = "../shellkit-compositor", features = ["backend_drm"] }
 shellkit-protocol = { path = "../shellkit-protocol" }
 shellkit-services = { path = "../shellkit-services" }
 shellkit-state = { path = "../shellkit-state" }
@@ -31,6 +31,11 @@ winit = "0.31.0-beta.4"
 cursor-icon = "1.2"
 xcursor = "0.3.12"
 freedesktop-desktop-entry = { version = "0.8.4", default-features = false }
+# Cliente de captura (T4, SPEC 8: image_copy_capture): o shellkitd conecta
+# ao próprio socket como cliente Wayland. Versões já no lock (dev-deps do
+# shellkit-compositor); `staging` traz os protocolos ext de captura.
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 
 [features]
 # Restrição 3 (SPEC 2): capturas só sob esta feature (verificação de

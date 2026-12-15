@@ -11,7 +11,13 @@ smithay = { path = "../../third_party/smithay", default-features = false, featur
 # `SourceMetadata.dnd_actions` é `SmallVec` na API pública do Smithay (ADR-0022).
 smallvec = "1.11"
 
+[features]
+# Repasse do backend_drm do Smithay: o campo `dma` de `BufferConstraints`
+# (image_copy_capture) só existe com a feature; o shellkitd a liga.
+backend_drm = ["smithay/backend_drm"]
+
 [dev-dependencies]
 # Cliente Wayland real para o teste de seleção (mesmas versões do shellkit-web).
 wayland-client = "0.31"
-wayland-protocols = { version = "0.32", features = ["client"] }
+# `staging`: protocolos ext-image-copy-capture/ext-image-capture-source (T4).
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }

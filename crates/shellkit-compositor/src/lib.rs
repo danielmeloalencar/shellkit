@@ -35,11 +35,19 @@ use smithay::input::{Seat, SeatHandler, SeatState};
 use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::backend::{ClientData, ClientId, DisconnectReason};
-use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_surface::WlSurface};
+use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_shm, wl_surface::WlSurface};
 use smithay::reexports::wayland_server::{
     Client, Display, DisplayHandle, ListeningSocket, Resource,
 };
 use smithay::utils::{IsAlive, Logical, Physical, Point, Rectangle, Serial, Size, SERIAL_COUNTER};
+use smithay::wayland::image_capture_source::{
+    ImageCaptureSource, ImageCaptureSourceHandler, OutputCaptureSourceHandler,
+    OutputCaptureSourceState,
+};
+use smithay::wayland::image_copy_capture::{
+    BufferConstraints, Frame, FrameRef, ImageCopyCaptureHandler, ImageCopyCaptureState, Session,
+    SessionRef,
+};
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
     with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
@@ -222,10 +230,85 @@ pub struct State {
     /// um commit de janela no meio do intervalo é composto na hora, não no
     /// próximo frame alinhado.
     commit_wake: Option<Arc<AtomicU64>>,
+    /// Captura de tela (T4, SPEC 8: `ext-image-copy-capture-v1`): fontes,
+    /// sessões e frames pendentes. O preenchimento do buffer é do
+    /// shellkitd (a cena vive no FBO do Servo); o compositor só negocia e
+    /// enfileira — `Compositor::take_pending_captures`.
+    output_capture_source: OutputCaptureSourceState,
+    image_copy_capture: ImageCopyCaptureState,
+    /// Sessões vivas: o `Session` owned DEVE ser guardado — o Drop dele
+    /// encerra a sessão (stopped + constraints limpas; fonte pinada
+    /// `image_copy_capture/mod.rs`, `impl Drop for Session`).
+    capture_sessions: Vec<Session>,
+    pending_captures: Vec<(SessionRef, Frame)>,
 }
 
 impl BufferHandler for State {
     fn buffer_destroyed(&mut self, _buffer: &wl_buffer::WlBuffer) {}
+}
+
+impl ImageCaptureSourceHandler for State {}
+
+impl OutputCaptureSourceHandler for State {
+    fn output_capture_source_state(&mut self) -> &mut OutputCaptureSourceState {
+        &mut self.output_capture_source
+    }
+
+    fn output_source_created(&mut self, source: ImageCaptureSource, output: &Output) {
+        source.user_data().insert_if_missing(|| output.downgrade());
+    }
+}
+
+impl ImageCopyCaptureHandler for State {
+    fn image_copy_capture_state(&mut self) -> &mut ImageCopyCaptureState {
+        &mut self.image_copy_capture
+    }
+
+    /// Só SHM nesta fase (sem `dma`: o nested não tem render node DRM
+    /// próprio; a captura de sessão TTY fica para bloco futuro). Tamanho =
+    /// mode corrente da saída; formatos que o preenchimento converte.
+    fn capture_constraints(&mut self, source: &ImageCaptureSource) -> Option<BufferConstraints> {
+        let output = source
+            .user_data()
+            .get::<smithay::output::WeakOutput>()?
+            .upgrade()?;
+        let mode = output.current_mode()?;
+        // Escala 1, sem transform: o mode físico já é o tamanho do buffer.
+        let size =
+            Size::<i32, smithay::utils::Buffer>::from((mode.size.w, mode.size.h));
+        Some(BufferConstraints {
+            size,
+            shm: vec![wl_shm::Format::Abgr8888, wl_shm::Format::Xrgb8888],
+            #[cfg(feature = "backend_drm")]
+            dma: None,
+        })
+    }
+
+    /// O manager já enviou as constraints antes de chamar aqui; guardar o
+    /// owned `Session` mantém a sessão viva (Drop = stopped).
+    fn new_session(&mut self, session: Session) {
+        self.capture_sessions.push(session);
+    }
+
+    /// O frame fica pendente; o shellkitd drena e preenche com a cena
+    /// (FBO do Servo) no próprio loop — sem readback fora de
+    /// `dev-screenshot` (restrição 3).
+    fn frame(&mut self, session: &SessionRef, frame: Frame) {
+        self.pending_captures.push((session.clone(), frame));
+        if let Some(wake) = &self.commit_wake {
+            wake.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    fn frame_aborted(&mut self, frame: FrameRef) {
+        self.pending_captures.retain(|(_, pending)| *pending != frame);
+    }
+
+    fn session_destroyed(&mut self, session: SessionRef) {
+        self.pending_captures
+            .retain(|(pending, _)| *pending != session);
+        self.capture_sessions.retain(|owned| *owned != session);
+    }
 }
 
 impl XdgShellHandler for State {
@@ -626,7 +709,10 @@ impl Compositor {
             Display::new().map_err(|err| format!("Display::new: {err}"))?;
         let dh = display.handle();
         let compositor_state = CompositorState::new::<State>(&dh);
-        let shm_state = ShmState::new::<State>(&dh, vec![]);
+        // Abgr8888 além dos obrigatórios (Argb8888/Xrgb8888): a captura
+        // (T4) anuncia este formato — bytes R,G,B,A na memória, a mesma
+        // ordem do RgbaImage do Servo (preenchimento sem swizzle).
+        let shm_state = ShmState::new::<State>(&dh, vec![wl_shm::Format::Abgr8888]);
         let mut seat_state = SeatState::new();
         let seat = seat_state.new_wl_seat(&dh, seat_name);
         let mut dmabuf_state = DmabufState::new();
@@ -639,6 +725,8 @@ impl Compositor {
         let data_device_state = DataDeviceState::new::<State>(&dh);
         let xdg_shell_state = XdgShellState::new::<State>(&dh);
         let output_manager_state = OutputManagerState::new();
+        let output_capture_source = OutputCaptureSourceState::new::<State>(&dh);
+        let image_copy_capture = ImageCopyCaptureState::new::<State>(&dh);
         let mode = Mode {
             size: Size::<i32, Physical>::from(output_size),
             refresh: 60_000,
@@ -679,6 +767,10 @@ impl Compositor {
             dnd_active: false,
             commit_seq: 0,
             commit_wake: Some(commit_count.clone()),
+            output_capture_source,
+            image_copy_capture,
+            capture_sessions: Vec::new(),
+            pending_captures: Vec::new(),
         };
         // Repetição nativa do cliente enquanto a tecla está pressionada
         // (modelo Wayland; valores usuais 500 ms / 30 cps — correção S6 run13).
@@ -702,6 +794,13 @@ impl Compositor {
     /// Commits de janela desde o início — o despertar da composição reativa.
     pub fn commit_count(&self) -> u64 {
         self.commit_count.load(Ordering::Relaxed)
+    }
+
+    /// T4: frames de captura pendentes (o shellkitd preenche e completa
+    /// com `success`/`fail`). Limpa sessões mortas do protocolo.
+    pub fn take_pending_captures(&mut self) -> Vec<(SessionRef, Frame)> {
+        self.state.image_copy_capture.cleanup();
+        std::mem::take(&mut self.state.pending_captures)
     }
 
     /// M5 passo 7: a web copiou `text` — o compositor vira fonte da seleção
