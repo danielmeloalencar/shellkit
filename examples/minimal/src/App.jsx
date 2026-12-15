@@ -41,6 +41,17 @@ export default function App() {
   const { state, user } = useSession();
   const clipboard = useClipboard();
   const [launcherOpen, setLauncherOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    // Feedback real do arraste (eventos push do Rust, ADR-0022): o selo
+    // mostra que o grab está ativo e quando termina.
+    const offStarted = shell.onDomain("dnd.started", () => setDragging(true));
+    const offFinished = shell.onDomain("dnd.finished", () => setDragging(false));
+    return () => {
+      offStarted();
+      offFinished();
+    };
+  }, [shell]);
   return (
     <Desktop>
       {windows.map((w) => (
@@ -70,6 +81,11 @@ export default function App() {
         >
           arrastar
         </button>
+        {dragging ? (
+          <span data-shellkit-dnd-badge style={{ color: "#6ee7b7" }}>
+            arrastando — solte sobre um app
+          </span>
+        ) : null}
         <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         <span style={{ flex: 1 }}>shellkit minimal</span>
         <Tray />

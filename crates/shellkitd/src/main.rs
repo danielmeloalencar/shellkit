@@ -1179,6 +1179,16 @@ impl Shell {
                 if button == Some(true) {
                     self.focus_target(Some(&window_id));
                 }
+                // DIAGNÓSTICO DnD (remover após a run): prova que o foco do
+                // enter/motion chega ao Smithay com a superfície do cliente.
+                if self.compositor.state.dnd_active {
+                    log!(
+                        "[m5-dnd] motion focus id={window_id} surface={:?} local=({:.0},{:.0})",
+                        surface.id(),
+                        local.x,
+                        local.y
+                    );
+                }
                 let serial = self.next_input_serial();
                 self.compositor.pointer.motion(
                     &mut self.compositor.state,
@@ -1512,6 +1522,26 @@ impl Shell {
                     // os MIME types; conteúdo alheio não é lido sem opt-in.
                     self.clipboard_mimetypes = mime_types;
                     self.mark_dirty();
+                }
+                CompEvent::DndStarted => {
+                    let event = self
+                        .shell_state
+                        .push_event("dnd.started", serde_json::json!({ "active": true }));
+                    self.pending_events.push(event);
+                    log!("[m5] dnd: started");
+                }
+                CompEvent::DndFinished {
+                    validated,
+                    had_target,
+                } => {
+                    let event = self.shell_state.push_event(
+                        "dnd.finished",
+                        serde_json::json!({ "validated": validated, "target": had_target }),
+                    );
+                    self.pending_events.push(event);
+                    log!(
+                        "[m5] dnd: finished validated={validated} target={had_target} (conteúdo não logado)"
+                    );
                 }
             }
         }

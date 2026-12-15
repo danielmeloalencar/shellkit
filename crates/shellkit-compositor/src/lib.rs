@@ -100,6 +100,16 @@ pub enum Event {
     ClipboardChanged {
         mime_types: Vec<String>,
     },
+    /// M5 passo 7 / ADR-0022: um arraste (de cliente Wayland ou do desktop)
+    /// está ativo — a web mostra feedback (selo) enquanto dura.
+    DndStarted,
+    /// O arraste terminou: `validated` = oferta aceita pelo alvo;
+    /// `had_target` = havia superfície sob o ponteiro (sem alvo, o drop é
+    /// cancelado honestamente — OQ-11).
+    DndFinished {
+        validated: bool,
+        had_target: bool,
+    },
 }
 
 const MAX_CONFIGURES_IN_FLIGHT: usize = 3;
@@ -417,12 +427,16 @@ impl DataDeviceHandler for State {
 impl DndGrabHandler for State {
     fn dropped(
         &mut self,
-        _target: Option<smithay::input::dnd::DndTarget<'_, Self>>,
+        target: Option<smithay::input::dnd::DndTarget<'_, Self>>,
         validated: bool,
         _seat: Seat<Self>,
         _location: smithay::utils::Point<f64, smithay::utils::Logical>,
     ) {
-        log!("[comp] dnd: drop validated={validated}");
+        log!("[comp] dnd: drop validated={validated} alvo={}", target.is_some());
+        self.events.push(Event::DndFinished {
+            validated,
+            had_target: target.is_some(),
+        });
         self.dnd_active = false;
     }
 
@@ -435,6 +449,10 @@ impl DndGrabHandler for State {
         _location: smithay::utils::Point<f64, smithay::utils::Logical>,
     ) {
         log!("[comp] dnd: cancelado");
+        self.events.push(Event::DndFinished {
+            validated: false,
+            had_target: false,
+        });
         self.dnd_active = false;
     }
 }
@@ -464,6 +482,7 @@ impl WaylandDndGrabHandler for State {
                             Focus::Keep,
                         );
                         self.dnd_active = true;
+                        self.events.push(Event::DndStarted);
                         log!("[comp] dnd: grab de cliente instalado serial={serial:?}");
                         return;
                     }
@@ -478,6 +497,7 @@ impl WaylandDndGrabHandler for State {
                             serial,
                         );
                         self.dnd_active = true;
+                        self.events.push(Event::DndStarted);
                         log!("[comp] dnd: grab de toque instalado serial={serial:?}");
                         return;
                     }
@@ -738,6 +758,7 @@ impl Compositor {
             Focus::Keep,
         );
         self.state.dnd_active = true;
+        self.state.events.push(Event::DndStarted);
         log!("[comp] dnd: desktop→app iniciado bytes={}", text.len());
         true
     }
