@@ -220,7 +220,13 @@ novo estado — a web nunca mantém cópia autoritativa.
    - **Ações de serviço (notificações + power): entregues** — ver passo 6
      (2026-12-15); hooks do catálogo já liam os campos do contrato e os
      testes de paridade do passo 5 cobrem o `unsupported` tipado.
-   - Restante: portais (FileChooser/Settings/captura) — exige ADR/OQ.
+   - **Portais (ADR-0023): backend FileChooser entregue** (2026-12-15) —
+     modelo do domicile: o shell é o backend do xdg-desktop-portal real
+     (nome `org.freedesktop.impl.portal.desktop.shellkit`, nunca o frontend);
+     fila + `OpenFile`/`SaveFile`/`SaveFiles` + `Request.Close` + respostas
+     0/1/2; gate com 5 testes no bus real. Diálogo web + RPC `portal.answer`
+     = bloco seguinte; roteamento = OQ-12.
+   - Restante: Settings/captura e portais de diálogo (web) — exige OQ/bloco.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 
 ## Riscos e mitigções

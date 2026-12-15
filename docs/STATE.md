@@ -5,15 +5,19 @@ Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mud
 ## Tarefa atual
 
 **M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do
-passo 7 aprovado fisicamente; ações de serviço entregues).**
+passo 7 aprovado fisicamente; ações de serviço e backend de portais
+entregues).**
 O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
 agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
 explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
 ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
 domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
-tarefa: portais (FileChooser/Settings/captura — exigem ADR/OQ e sessão D-Bus
-isolada); áudio segue OQ-10; teste físico das ações de notificação depende
-de o nome ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
+tarefa: **diálogo web de FileChooser + RPC `portal.answer`** (publicar
+requisições da fila como evento; responder por RPC tipado) e o
+endurecimento `DO_NOT_QUEUE`+`PrimaryOwner` em notifications/tray; depois
+portais restantes (Settings/captura). Áudio segue OQ-10; roteamento de
+portais segue OQ-12; teste físico das ações de notificação depende de o nome
+ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -239,6 +243,30 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 7 (PORTAIS — BACKEND FILECHOOSER, ADR-0023) ENTREGUE
+  (2026-12-15).** Domicile consultado antes (regra do dono) e o modelo
+  reaproveitado: o shell é o **backend** do xdg-desktop-portal real — possui
+  `org.freedesktop.impl.portal.desktop.shellkit`, **nunca** o nome do
+  frontend `org.freedesktop.portal.Desktop` (resolve o conflito com o GNOME
+  em dev sem bus isolado). Entregue em `crates/shellkit-services/src/portals.rs`:
+  fila de requisições (oneshot; `submit/answer/withdraw/set_listening`),
+  backend `impl.portal.FileChooser` (`OpenFile`/`SaveFile`/`SaveFiles`,
+  assinatura do domicile) com `Request.Close` por handle, respostas 0/1/2
+  (escolha → `uris` `file://` via `Url::from_file_path`; relativo ⇒ 2),
+  recusa na hora sem escuta e `start_portal_service` com `DO_NOT_QUEUE`
+  (só `PrimaryOwner` ⇒ `owned`). Gate com 5 testes no bus real (nomes
+  próprios): 13/13 verdes. **Descoberta registrada:** os flags default de
+  nome do zbus são permissivos (`ALLOW_REPLACEMENT|REPLACE_EXISTING|
+  DO_NOT_QUEUE`, vendor fdo/dbus.rs:91-94) e respostas de sucesso
+  `InQueue`/`Exists` não são dono — `notifications`/`tray` usam o default
+  (comportamento empírico já correto nesta máquina; endurecimento fica
+  registrado para o bloco seguinte). Gates: fmt VERDE, workspace 0 falhas,
+  clippy limpo no escopo, ledger +8, no-readback/diff-check. **Honesto:**
+  roteamento = OQ-12 (sem ele o backend não recebe chamadas em dev — no-op
+  honesto); diálogo web + RPC `portal.answer` = bloco seguinte; filtros do
+  spec ficam com o diálogo; critério "Flatpak abre o diálogo" NÃO EXECUTADO.
+  Evidência: `docs/evidence/M5/portal-backend-20261215.md`. Commits `c146540`
+  (ADR/OQ) e `907bdf3` (mecanismo).
 - **M5 PASSO 7 (AÇÕES DE SERVIÇO: notificações + perfil de energia)
   ENTREGUE (2026-12-15).** Domicile consultado antes (regra do dono):
   notificações = o compositor É o servidor `org.freedesktop.Notifications`,
