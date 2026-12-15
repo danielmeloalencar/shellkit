@@ -2831,12 +2831,17 @@ fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
+/// Célula compartilhada com a thread de serviços: (handle do servidor de
+/// notificações, se o nome da sessão é nosso).
+type NotificationsCell = Arc<Mutex<Option<(shellkit_services::NotificationsServer, bool)>>>;
+
 fn register_rpc(
     shell_state: &Arc<ShellState>,
     commands: &Arc<Mutex<Vec<WebCommand>>>,
     catalog: &Arc<AppCatalog>,
     socket_name: &str,
     tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>>,
+    notifications: NotificationsCell,
 ) {
     fn queue(commands: &Arc<Mutex<Vec<WebCommand>>>, command: WebCommand) {
         commands.lock().expect("fila de comandos").push(command);
@@ -3036,12 +3041,9 @@ fn register_rpc(
         "audio.setVolume",
         "audio.mute",
         "audio.setDefault",
-        "power.setProfile",
         "brightness.set",
         "nightLight.set",
         "theme.setScheme",
-        "notifications.dismiss",
-        "notifications.setDnd",
     ] {
         shell_state.register_method(
             method,
@@ -3050,6 +3052,226 @@ fn register_rpc(
                     "unsupported",
                     "escrita de serviço não implementada no M5 passo 4 (OQ-10 e passos seguintes)",
                 ))
+            }),
+        );
+    }
+    // M5 passo 7 (ações de serviço): ações do servidor de notificações e
+    // perfil de energia. Notificações só agem no servidor NOSSO (`owned`);
+    // o servidor de outra sessão (ex. GNOME) devolve `unsupported` honesto.
+    // A mudança de estado é síncrona; a emissão de `NotificationClosed`/
+    // `ActionInvoked` roda em thread spawnada (nunca bloqueia o loop).
+    // Estratégia do domicile: o shell aperta, o servidor avisa o app
+    // (`ActionInvoked` não remove a notificação).
+    {
+        let notifications = notifications.clone();
+        shell_state.register_method(
+            "notifications.notify",
+            Arc::new(move |_state, params| {
+                let Some((server, owned)) =
+                    notifications.lock().expect("célula de notificações").clone()
+                else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem servidor de notificações nesta sessão",
+                    ));
+                };
+                if !owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "servidor de notificações de outra sessão",
+                    ));
+                }
+                let title = params
+                    .get("title")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or_default()
+                    .to_owned();
+                let body = params
+                    .get("body")
+                    .and_then(|value| value.as_str())
+                    .unwrap_or_default()
+                    .to_owned();
+                // O catálogo envia `{id, label}[]`; o servidor guarda pares
+                // `[chave, rótulo]` (a ponte chunk(2) os reconverte).
+                let actions = params
+                    .get("actions")
+                    .and_then(|value| value.as_array())
+                    .map(|entries| {
+                        let mut pairs = Vec::new();
+                        for entry in entries {
+                            if let Some(key) = entry.get("id").and_then(|value| value.as_str()) {
+                                pairs.push(key.to_owned());
+                                pairs.push(
+                                    entry
+                                        .get("label")
+                                        .and_then(|value| value.as_str())
+                                        .unwrap_or(key)
+                                        .to_owned(),
+                                );
+                            }
+                        }
+                        pairs
+                    })
+                    .unwrap_or_default();
+                let id = server.push("shellkit", &title, &body, actions);
+                log!("[m5] notify aplicado id={id}");
+                Ok(serde_json::json!({ "id": id }))
+            }),
+        );
+    }
+    {
+        let notifications = notifications.clone();
+        shell_state.register_method(
+            "notifications.dismiss",
+            Arc::new(move |_state, params| {
+                let Some(id) = params.get("id").and_then(|value| value.as_u64()) else {
+                    return Err(RpcErr::new("invalid_params", "id ausente"));
+                };
+                let Some((server, owned)) =
+                    notifications.lock().expect("célula de notificações").clone()
+                else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem servidor de notificações nesta sessão",
+                    ));
+                };
+                if !owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "servidor de notificações de outra sessão",
+                    ));
+                }
+                let id = id as u32;
+                server
+                    .remove(id)
+                    .map_err(|_| RpcErr::new("not_found", "notificação inexistente"))?;
+                shellkit_services::spawn_emit_closed(server, id);
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    {
+        let notifications = notifications.clone();
+        shell_state.register_method(
+            "notifications.invoke",
+            Arc::new(move |_state, params| {
+                let Some(id) = params.get("id").and_then(|value| value.as_u64()) else {
+                    return Err(RpcErr::new("invalid_params", "id ausente"));
+                };
+                let Some(action) = params.get("action").and_then(|value| value.as_str()) else {
+                    return Err(RpcErr::new("invalid_params", "action ausente"));
+                };
+                let Some((server, owned)) =
+                    notifications.lock().expect("célula de notificações").clone()
+                else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem servidor de notificações nesta sessão",
+                    ));
+                };
+                if !owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "servidor de notificações de outra sessão",
+                    ));
+                }
+                let id = id as u32;
+                if !server.has(id) {
+                    return Err(RpcErr::new("not_found", "notificação inexistente"));
+                }
+                shellkit_services::spawn_emit_action(server, id, action.to_owned());
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    {
+        let notifications = notifications.clone();
+        shell_state.register_method(
+            "notifications.clear",
+            Arc::new(move |_state, _params| {
+                let Some((server, owned)) =
+                    notifications.lock().expect("célula de notificações").clone()
+                else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem servidor de notificações nesta sessão",
+                    ));
+                };
+                if !owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "servidor de notificações de outra sessão",
+                    ));
+                }
+                let ids = server.remove_all();
+                let cleared = ids.len();
+                for id in ids {
+                    shellkit_services::spawn_emit_closed(server.clone(), id);
+                }
+                Ok(serde_json::json!({ "cleared": cleared }))
+            }),
+        );
+    }
+    {
+        let notifications = notifications.clone();
+        shell_state.register_method(
+            "notifications.setDnd",
+            Arc::new(move |_state, params| {
+                let Some(dnd) = params.get("dnd").and_then(|value| value.as_bool()) else {
+                    return Err(RpcErr::new("invalid_params", "dnd ausente"));
+                };
+                let Some((server, owned)) =
+                    notifications.lock().expect("célula de notificações").clone()
+                else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem servidor de notificações nesta sessão",
+                    ));
+                };
+                if !owned {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "servidor de notificações de outra sessão",
+                    ));
+                }
+                // Estado do próprio servidor (não há método D-Bus para isso);
+                // o snapshot o publica no próximo ciclo.
+                server.set_dnd(dnd);
+                log!("[m5] dnd={dnd} (servidor próprio)");
+                Ok(serde_json::json!({ "dnd": dnd }))
+            }),
+        );
+    }
+    {
+        // power-profiles-daemon: nesta máquina o UPower 1.90.9 NÃO tem
+        // SetProfile/GetProfiles (introspecção 2026-12-15); o perfil vive em
+        // `net.hadess.PowerProfiles.ActiveProfile` (writable), a mesma fonte
+        // que a leitura do S5. O daemon é a fonte de verdade: perfil
+        // desconhecido ele recusa. `block_on` numa ação de usuário (rara,
+        // 1–2 idas e voltas) mantém o erro tipado honesto: `accepted` só
+        // depois que o daemon aceita.
+        shell_state.register_method(
+            "power.setProfile",
+            Arc::new(|_state, params| {
+                let Some(profile) = params.get("profile").and_then(|value| value.as_str()) else {
+                    return Err(RpcErr::new("invalid_params", "profile ausente"));
+                };
+                match shellkit_services::set_power_profile_blocking(profile) {
+                    Ok(()) => {
+                        log!("[m5] power.setProfile aplicado profile={profile}");
+                        Ok(serde_json::json!({ "accepted": true }))
+                    }
+                    Err(shellkit_services::PowerProfileError::Refused(message)) => Err(RpcErr::new(
+                        "not_found",
+                        format!("power-profiles-daemon recusou o perfil: {message}"),
+                    )),
+                    Err(shellkit_services::PowerProfileError::Unavailable(message)) => Err(
+                        RpcErr::new(
+                            "unsupported",
+                            format!("power-profiles-daemon indisponível: {message}"),
+                        ),
+                    ),
+                }
             }),
         );
     }
@@ -3297,6 +3519,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // serviços cria mais abaixo; a célula é preenchida pela thread.
     let tray_cell: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
         Arc::new(Mutex::new(None));
+    // M5 passo 7: as ações de notificação (RPCs abaixo) usam o servidor que a
+    // thread de serviços cria mais abaixo; a célula é preenchida pela thread.
+    let notifications_cell: NotificationsCell = Arc::new(Mutex::new(None));
     log!("[p1] apps XDG descobertos={}", catalog.snapshot().all.len());
     // P1 não tem greeter/lock: a senha de session.authenticate é um placeholder
     // não usado (o segredo real chega no M6, com zeroize já implementado).
@@ -3311,6 +3536,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &catalog,
         &socket_name,
         tray_cell.clone(),
+        notifications_cell.clone(),
     );
 
     let event_loop: calloop::EventLoop<'static, ()> =
@@ -3428,6 +3654,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let initial_services = shellkit_services::collect();
     let (service_tx, service_rx) = mpsc::channel();
     let tray_for_thread = tray_cell.clone();
+    let notifications_for_thread = notifications_cell.clone();
     std::thread::spawn(move || {
         // Servidor de notificações na sessão (M5 passo 6). Se o nome já tem
         // dono (GNOME em dev), `owned=false` e o domínio segue indisponível
@@ -3442,6 +3669,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 None
             }
         };
+        // As ações de notificação (RPCs) usam o MESMO estado por Arc; a
+        // célula também diz se o nome é nosso (`owned`).
+        *notifications_for_thread.lock().expect("célula de notificações") = notifications
+            .as_ref()
+            .map(|service| (service.server.clone(), service.owned));
         let tray = match shellkit_services::start_tray_service() {
             Ok(service) => {
                 log!("[m5] tray watcher: owned={}", service.owned);
@@ -3752,7 +3984,7 @@ mod cli_tests {
 
 #[cfg(test)]
 mod rpc_service_tests {
-    use super::{register_rpc, AppCatalog, WebCommand};
+    use super::{register_rpc, AppCatalog, NotificationsCell, WebCommand};
     use shellkit_web::shell_protocol::ShellState;
     use std::sync::{Arc, Mutex};
 
@@ -3762,7 +3994,8 @@ mod rpc_service_tests {
         let catalog = Arc::new(AppCatalog::discover());
         let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
             Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray);
+        let notifications: NotificationsCell = Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications);
         state.set_snapshot(serde_json::json!({
             "audio": { "present": true, "nodes": [], "streams": [] },
             "brightness": null,
@@ -3772,6 +4005,19 @@ mod rpc_service_tests {
 
     fn state_with_services() -> Arc<ShellState> {
         state_with_commands().0
+    }
+
+    /// Estado com a célula de notificações exposta para o teste injetar um
+    /// servidor próprio (sem bus: as emissões viram no-op).
+    fn state_with_notifications() -> (Arc<ShellState>, NotificationsCell) {
+        let state = ShellState::new("/tmp", "x");
+        let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
+        let catalog = Arc::new(AppCatalog::discover());
+        let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
+            Arc::new(Mutex::new(None));
+        let notifications: NotificationsCell = Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications.clone());
+        (state, notifications)
     }
 
     #[test]
@@ -3831,17 +4077,120 @@ mod rpc_service_tests {
     #[test]
     fn acoes_de_escrita_rejeitam_com_unsupported() {
         let state = state_with_services();
+        // `notifications.setDnd` e `power.setProfile` saíram desta lista no
+        // passo 7: têm handler próprio (testes abaixo).
         for method in [
             "brightness.set",
             "audio.setVolume",
             "network.connect",
             "bluetooth.pair",
-            "notifications.setDnd",
         ] {
             let error = state
                 .dispatch(method, serde_json::json!({}))
                 .expect_err("ação de escrita deve recusar");
             assert_eq!(error.error.code, "unsupported");
         }
+    }
+
+    /// Sem servidor na célula (nested de dev: GNOME é o dono do nome), as
+    /// cinco ações de notificação recusam com `unsupported` honesto.
+    #[test]
+    fn acoes_de_notificacao_sem_servidor_rejeitam_unsupported() {
+        let (state, _cell) = state_with_notifications();
+        for method in [
+            "notifications.notify",
+            "notifications.dismiss",
+            "notifications.invoke",
+            "notifications.clear",
+            "notifications.setDnd",
+        ] {
+            let error = state
+                .dispatch(
+                    method,
+                    serde_json::json!({"id": 1, "action": "x", "dnd": true, "title": "t"}),
+                )
+                .expect_err("sem servidor deve recusar");
+            assert_eq!(error.error.code, "unsupported", "{method}");
+        }
+    }
+
+    /// Com servidor próprio injetado (mesmo estado que o bus usa): notify
+    /// cria, invoke exige id vivo, dismiss/clear removem e setDnd grava o
+    /// flag. Emissões são no-op sem conexão (cobertas no teste de sessão real
+    /// do crate de serviços).
+    #[test]
+    fn acoes_de_notificacao_no_servidor_proprio() {
+        let (state, cell) = state_with_notifications();
+        let server = shellkit_services::NotificationsServer::default();
+        *cell.lock().expect("célula de notificações") = Some((server.clone(), true));
+
+        let result = state
+            .dispatch(
+                "notifications.notify",
+                serde_json::json!({"title": "T", "body": "B", "actions": [{"id": "ok", "label": "OK"}]}),
+            )
+            .expect("notify");
+        let id = result["id"].as_u64().expect("id criado");
+        assert_eq!(server.active()[0].actions, vec!["ok", "OK"]);
+
+        let result = state
+            .dispatch("notifications.invoke", serde_json::json!({"id": id, "action": "ok"}))
+            .expect("invoke");
+        assert_eq!(result["accepted"], true);
+        let error = state
+            .dispatch("notifications.invoke", serde_json::json!({"id": 99, "action": "ok"}))
+            .expect_err("id inexistente");
+        assert_eq!(error.error.code, "not_found");
+
+        let result = state
+            .dispatch("notifications.setDnd", serde_json::json!({"dnd": true}))
+            .expect("setDnd");
+        assert_eq!(result["dnd"], true);
+        assert!(server.dnd());
+
+        let result = state
+            .dispatch("notifications.clear", serde_json::json!({}))
+            .expect("clear");
+        assert_eq!(result["cleared"], 1);
+        assert!(server.active().is_empty());
+        let error = state
+            .dispatch("notifications.dismiss", serde_json::json!({"id": id}))
+            .expect_err("clear removeu o id");
+        assert_eq!(error.error.code, "not_found");
+    }
+
+    /// `power.setProfile` contra o power-profiles-daemon REAL desta sessão:
+    /// seta o perfil já ativo (idempotente — não altera o sistema) e exige
+    /// erro tipado para perfil inexistente. Sem daemon na sessão, o teste
+    /// declara SKIP (log) e não reivindica prova.
+    #[test]
+    fn power_set_profile_aplica_no_daemon_quando_presente() {
+        let current = match shellkit_services::active_power_profile_blocking() {
+            Ok(Some(profile)) => profile,
+            Ok(None) => {
+                eprintln!("SKIP: net.hadess.PowerProfiles ausente na sessão");
+                return;
+            }
+            Err(error) => {
+                eprintln!("SKIP: power-profiles-daemon indisponível: {error:?}");
+                return;
+            }
+        };
+        let state = state_with_services();
+        let result = state
+            .dispatch("power.setProfile", serde_json::json!({"profile": current}))
+            .expect("set idempotente do perfil ativo");
+        assert_eq!(result["accepted"], true);
+        let error = state
+            .dispatch(
+                "power.setProfile",
+                serde_json::json!({"profile": "perfil-que-nao-existe"}),
+            )
+            .expect_err("perfil inexistente deve recusar");
+        assert!(
+            error.error.code == "not_found" || error.error.code == "unsupported",
+            "código inesperado: {}",
+            error.error.code
+        );
     }
 }
