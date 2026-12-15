@@ -1,35 +1,37 @@
 # STATE
 
 Atualizado: 2026-12-15 (UTC) · Sessão: **bloco quick settings Wi-Fi ENTREGUE;
-scan físico PARCIAL por ausência de hardware**. `network.setWifiEnabled`
-grava o NetworkManager real (prova idempotente `true→true` + releitura) e
-`network.scan` implementa `RequestScan(a{sv})`, com `not_found` honesto porque
-Devices/1..3 são tipos 32/1/13, nenhum tipo 2. O preset mostra toggle/scan só
-com `wifi.present`. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (connect/
-disconnect e demais ações de serviço/quick settings; áudio OQ-10).
+scan físico PROVADO após follow-up com placa**. `wifi.setEnabled` grava o
+NetworkManager real (`true→true` + releitura) e `wifi.scan` teve `RequestScan`
+aceito pelo daemon. O follow-up corrigiu APs obsoletos derrubando o domínio,
+`AccessPoint.Strength` (`u8`, não `u32`) e o contrato JS→Rust `wifi.*`. O preset
+mostra toggle/scan só com `wifi.present`; Bluetooth está `present=true`.
+`wifi.connect`/`disconnect` estão implementados (perfil salvo ou AP com
+senha; senha nunca logada), mas a prova física depende de SSID/senha e
+aprovação explícita. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de
+serviço/quick settings; áudio OQ-10).
 
 ## Tarefa atual
 
 **M5 — Serviços de sistema e integração — EM ANDAMENTO.** Portais T1–T5,
-notificações e o primeiro bloco de quick settings Wi-Fi estão entregues.
-Notificações têm prova DOM + **aceite manual APROVADO com `notify-send` no
-`foot`** e o contrato `NotificationClosed=uu` corrigido. Rede tem red/green do
-RPC contra o daemon real e 14 testes React para os controles condicionados ao
-hardware. Evidências: `docs/evidence/M5/notifications-integrated-20261215.md`,
+notificações e quick settings Wi-Fi estão entregues. Notificações têm prova
+DOM + aceite manual com `notify-send` no `foot`. Rede tem 3 APs legíveis, escrita idempotente, `RequestScan` real, feedback
+visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
+14 React. Evidências:
+`docs/evidence/M5/notifications-integrated-20261215.md`,
 `notification-manual-approval-20261215.txt` e
-`docs/evidence/M5/network-actions-20261215.md`.
-Pendências do M5: `network.connect`/`disconnect`, demais ações reais de
-Bluetooth/brilho/energia onde houver dispositivo; scan físico Wi-Fi depende de
-placa; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela
-(TextEditor) e renderização deslocada; gedit nativo — follow-up separado.
+`docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware).
+Pendências do M5: prova física de `wifi.connect`/`disconnect` com SSID/senha,
+demais ações reais de Bluetooth/brilho/energia onde houver dispositivo; áudio
+continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Continuar os quick settings de rede com **`network.disconnect` e
-`network.connect`**: consultar as assinaturas vivas do NetworkManager,
-implementar os caminhos tipados e `not_found` sem dispositivo, e provar em
-hardware somente com aprovação explícita antes de ativar/desativar uma conexão
-real. Sem placa, o bloco deve terminar PARCIAL, sem alegar conexão física.
+Obter do dono um SSID visível e sua senha (ou autorização para usar um perfil
+salvo, que hoje não existe) e executar a prova física de **`wifi.connect`
+seguida de `wifi.disconnect`** na instância nested. Até lá, o bloco é PARCIAL:
+somente contrato e erros tipados foram provados, sem alterar a conexão.
 Áudio permanece fora até a OQ-10; power.setProfile continua pendente do PPD
 recuperar o nome no bus.
 
@@ -257,17 +259,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
-- **M5 QUICK SETTINGS WI-FI — AÇÕES ENTREGUES; SCAN FÍSICO PARCIAL
-  (2026-12-15).** `network.setWifiEnabled` grava `WirelessEnabled` no daemon
+- **M5 QUICK SETTINGS WI-FI — AÇÕES ENTREGUES; SCAN FÍSICO PROVADO
+  (2026-12-15).** `wifi.setEnabled` grava `WirelessEnabled` no daemon
   real e foi provado idempotente (`true→true` + releitura), sem transição de
-  rádio. `network.scan` procura DeviceType=2 e chama `RequestScan({})`; sem
+  rádio. `wifi.scan` procura DeviceType=2 e chama `RequestScan({})`; sem
   placa responde `not_found` (tipos reais 32/1/13), nunca `requested` falso.
   `QuickSettings` ganhou “Buscar redes” e só mostra ações com `wifi.present`.
   Red `unsupported` → green no RPC real; 14 testes React; workspace 0 falhas
   (49 shellkitd/27 services), clippy escopo, SDK 19+14, ledger 477/0, fmt,
   no-readback estático e diff-check verdes. Evidência:
-  `docs/evidence/M5/network-actions-20261215.md`. Scan físico NÃO EXECUTADO
-  por ausência de hardware; connect/disconnect seguem pendentes.
+  `docs/evidence/M5/network-actions-20261215.md`. Follow-up com placa: 3 APs
+  legíveis após ignorar objetos obsoletos e corrigir `Strength=u8`; contrato
+  JS→Rust alinhado a `wifi.*`; `RequestScan` real aceito (20 core/14 React).
+  Feedback visual de toggle/lista/erros **APROVADO** pelo dono com sessão
+  manual exit 0 (`wifi-ui-approval-20261215.txt`). `wifi.connect`/`disconnect`
+  implementados com perfil salvo ou senha efêmera e contrato green; prova física
+  pendente de credencial.
 - **M5 NOTIFICAÇÕES COM NOME PRÓPRIO + UI REAL — PROVA INTEGRADA CONCLUÍDA
   (2026-12-15).** `dbus-run-session` isola o bus sem disputar o GNOME;
   `shellkitd` obtém `org.freedesktop.Notifications` (`owned=true`) e publica o

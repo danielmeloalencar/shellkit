@@ -327,8 +327,14 @@ test("quick settings só mostra ações Wi-Fi com dispositivo presente", () => {
   const present = renderToString(
     createElement(MockDesktop, { state }, createElement(sdk.QuickSettings)),
   );
-  assert.match(present, /data-shellkit-wifi-enabled/);
+  assert.match(present, /data-shellkit-wifi-enabled="true"/);
+  assert.match(present, /data-shellkit-wifi-transition=""/);
+  assert.match(present, /Wi-Fi ligado/);
   assert.match(present, /data-shellkit-wifi-scan/);
+  assert.match(present, /data-shellkit-wifi-networks/);
+  assert.match(present, /display:none/);
+  assert.match(present, /data-shellkit-wifi-network="MinhaRede"/);
+  assert.match(present, /data-shellkit-wifi-disconnect/);
 
   const absent = renderToString(
     createElement(
@@ -339,6 +345,7 @@ test("quick settings só mostra ações Wi-Fi com dispositivo presente", () => {
   );
   assert.doesNotMatch(absent, /data-shellkit-wifi-enabled/);
   assert.doesNotMatch(absent, /data-shellkit-wifi-scan/);
+  assert.doesNotMatch(absent, /data-shellkit-wifi-networks/);
 });
 
 test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {

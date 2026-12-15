@@ -121,7 +121,7 @@ novo estado — a web nunca mantém cópia autoritativa.
    rejeitando com `unsupported` tipado (testes em `rpc_service_tests`).
    **Fora deste passo, por decisão registrada:** nós/streams de áudio e
    escrita de áudio (OQ-10), lista de notificações (passo 6), perfis salvos
-   de Wi-Fi (acompanha `network.connect`), Ethernet (sem leitura ainda) e
+   de Wi-Fi (acompanha `wifi.connect`), Ethernet (sem leitura ainda) e
    Bluetooth `powered` (passo do host de tray/BlueZ ObjectManager).
    Cada API nova verificada no ledger antes do código. Evidência:
    `docs/evidence/M5/rpc-*`, `rich-snapshot-20261214.json`,
@@ -211,14 +211,18 @@ novo estado — a web nunca mantém cópia autoritativa.
    APROVADO com `notify-send` no `foot` (`notification-manual-approval-*`);
    captura PNG automatizada ficou NÃO EXECUTADA sem `dev-screenshot`.
    **Quick settings — ações Wi-Fi (2026-12-15):** RPC
-   `network.setWifiEnabled` grava `WirelessEnabled` no NetworkManager real e
-   `network.scan` chama `RequestScan(a{sv})` quando há DeviceType=2. Escrita
+   `wifi.setEnabled` grava `WirelessEnabled` no NetworkManager real e
+   `wifi.scan` chama `RequestScan(a{sv})` quando há DeviceType=2. Escrita
    idempotente `true→true` confirmada por nova leitura; ausência de placa ⇒
    `not_found`, sem sucesso inventado. `requested=true` não afirma LastScan.
    O preset só mostra toggle/scan com `wifi.present`; teste React cobre os dois
-   estados. **Scan físico NÃO EXECUTADO** (Devices/1..3 = tipos 32/1/13);
-   `network.connect` continua pendente. Evidência:
-   `network-actions-20261215.md` e `network-actions-{red,green}-20261215.log`.
+   estados. Follow-up com placa: APs obsoletos ignorados, `Strength=u8`
+   corrigido, contrato JS→Rust alinhado a `wifi.*` e **RequestScan físico
+   ACEITO**. feedback visual aprovado; `wifi.connect`/`disconnect` implementados com perfil
+    salvo ou AP protegido por senha efêmera (sem log); prova física pendente de
+    credencial. Evidência:
+   `network-actions-20261215.md` (seção 5), `network-stale-ap-*.log` e
+   `network-wifi-rpc-contract-green-20261215.log`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

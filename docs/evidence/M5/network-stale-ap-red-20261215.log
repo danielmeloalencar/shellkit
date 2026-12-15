@@ -1,0 +1,19 @@
+   Compiling shellkit-services v0.1.0 (/home/daniel/shellkit/crates/shellkit-services)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_services-0becbbf2589e742a)
+
+running 1 test
+
+thread 'tests::wifi_leitura_tolera_pontos_de_acesso_obsoletos' (22266) panicked at crates/shellkit-services/src/lib.rs:989:13:
+domínio Wi-Fi caiu por ponto de acesso obsoleto
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::wifi_leitura_tolera_pontos_de_acesso_obsoletos ... FAILED
+
+failures:
+
+failures:
+    tests::wifi_leitura_tolera_pontos_de_acesso_obsoletos
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p shellkit-services --lib`

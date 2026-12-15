@@ -383,3 +383,12 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - Context7 `/websites/networkmanager_dev_api` · documentação D-Bus de
   `WirelessEnabled` e `Device.Wireless.RequestScan`; o retorno do RPC scan é
   `requested`, não conclusão (essa depende de `LastScan`).
+- `busctl --system introspect org.freedesktop.NetworkManager
+  /org/freedesktop/NetworkManager/Settings org.freedesktop.NetworkManager.Settings`
+  · lista `ListConnections`; `GetSettings` em cada
+  `/.../Settings/<id>` mostrou apenas cabeado, loopback e bridge — nenhum perfil
+  Wi-Fi salvo (`network-settings-introspection-20261215.log`).
+- `cargo test -p shellkitd --bin shellkitd wifi_ -- --nocapture` · contrato de
+  `wifi.connect`/`wifi.disconnect` sem mudar a rede: SSID inválido,
+  senha em SSID inexistente e disconnect sem rede ativa retornam erros tipados
+  (`wifi-connect-contract-20261215.log`). Nenhum segredo é logado.

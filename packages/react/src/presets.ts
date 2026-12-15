@@ -7,6 +7,7 @@ import {
   cloneElement,
   createElement,
   isValidElement,
+  useEffect,
   useState,
   type CSSProperties,
   type ReactElement,
@@ -121,6 +122,83 @@ export function QuickSettings(props: PresetProps) {
   const audio = useAudio();
   const power = usePower();
   const nightLight = useNightLight();
+  const [wifiListOpen, setWifiListOpen] = useState(false);
+  const [wifiBusy, setWifiBusy] = useState<
+    "toggle" | "scan" | "connect" | "disconnect" | null
+  >(null);
+  const [wifiError, setWifiError] = useState<string | null>(null);
+  const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
+  const [wifiJoining, setWifiJoining] = useState<string | null>(null);
+  const [wifiLeaving, setWifiLeaving] = useState(false);
+  // `wifiTarget` é apenas uma transição visual: o valor publicado continua
+  // sendo o do snapshot autoritativo. A transição termina quando ele confirma.
+  useEffect(() => {
+    if (wifiTarget === null) return;
+    if (wifi.enabled === wifiTarget) {
+      setWifiTarget(null);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      setWifiTarget(null);
+      setWifiError("O NetworkManager não confirmou a mudança do rádio");
+    }, 8000);
+    return () => clearTimeout(timeout);
+  }, [wifi.enabled, wifiTarget]);
+  useEffect(() => {
+    if (wifiJoining === null) return;
+    if (wifi.active === wifiJoining) {
+      setWifiJoining(null);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      setWifiJoining(null);
+      setWifiError("A rede não confirmou conexão no snapshot");
+    }, 12000);
+    return () => clearTimeout(timeout);
+  }, [wifi.active, wifiJoining]);
+  useEffect(() => {
+    if (!wifiLeaving) return;
+    if (wifi.active === null) {
+      setWifiLeaving(false);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      setWifiLeaving(false);
+      setWifiError("A desconexão não foi confirmada no snapshot");
+    }, 12000);
+    return () => clearTimeout(timeout);
+  }, [wifi.active, wifiLeaving]);
+  const runWifi = (
+    kind: "toggle" | "scan" | "connect" | "disconnect",
+    action: () => Promise<unknown>,
+    onFailure?: () => void,
+  ) => {
+    setWifiBusy(kind);
+    setWifiError(null);
+    void action()
+      .catch((error: unknown) => {
+        setWifiError(error instanceof Error ? error.message : String(error));
+        onFailure?.();
+      })
+      .finally(() => setWifiBusy(null));
+  };
+  const toggleWifi = () => {
+    const target = !wifi.enabled;
+    setWifiTarget(target);
+    runWifi("toggle", () => wifi.setEnabled(target), () => setWifiTarget(null));
+  };
+  const scanWifi = () => {
+    setWifiListOpen(true);
+    runWifi("scan", () => wifi.scan());
+  };
+  const joinWifi = (ssid: string) => {
+    setWifiJoining(ssid);
+    runWifi("connect", () => wifi.connect(ssid), () => setWifiJoining(null));
+  };
+  const leaveWifi = () => {
+    setWifiLeaving(true);
+    runWifi("disconnect", () => wifi.disconnect(), () => setWifiLeaving(false));
+  };
   const output =
     audio.nodes.find((node) => node.kind === "output" && node.default) ??
     audio.nodes.find((node) => node.kind === "output") ??
@@ -137,17 +215,38 @@ export function QuickSettings(props: PresetProps) {
           "button",
           {
             key: "wifi",
-            "data-shellkit-wifi-enabled": true,
-            onClick: () => void wifi.setEnabled(!wifi.enabled),
+            "data-shellkit-wifi-enabled": String(wifi.enabled),
+            "data-shellkit-wifi-transition": wifiTarget === null ? "" : String(wifiTarget),
+            "aria-pressed": wifi.enabled,
+            disabled:
+              wifiBusy !== null ||
+              wifiTarget !== null ||
+              wifiJoining !== null ||
+              wifiLeaving,
+            onClick: toggleWifi,
           },
-          `Wi-Fi ${wifi.enabled ? "ligado" : "desligado"}`,
+          wifiTarget !== null
+            ? wifiTarget
+              ? "Ligando Wi-Fi…"
+              : "Desligando Wi-Fi…"
+            : `Wi-Fi ${wifi.enabled ? "ligado" : "desligado"}`,
         )
       : null,
     wifi.present
       ? createElement(
           "button",
-          { key: "wifi-scan", "data-shellkit-wifi-scan": true, onClick: () => void wifi.scan() },
-          "Buscar redes",
+          {
+            key: "wifi-scan",
+            "data-shellkit-wifi-scan": true,
+            disabled:
+              !wifi.enabled ||
+              wifiBusy !== null ||
+              wifiTarget !== null ||
+              wifiJoining !== null ||
+              wifiLeaving,
+            onClick: scanWifi,
+          },
+          wifiBusy === "scan" ? "Buscando…" : "Buscar redes",
         )
       : null,
     bluetooth.supported
@@ -186,6 +285,90 @@ export function QuickSettings(props: PresetProps) {
               }),
           },
           `Night light ${nightLight.enabled ? "ligado" : "desligado"}`,
+        )
+      : null,
+    wifi.present
+      ? createElement(
+          "section",
+          {
+            key: "wifi-networks",
+            hidden: !wifiListOpen,
+            "data-shellkit-wifi-networks": true,
+            style: {
+              display: wifiListOpen ? "flex" : "none",
+              flexDirection: "column",
+              gap: 4,
+            },
+          },
+          createElement("strong", { key: "title" }, "Redes Wi-Fi"),
+          wifi.active
+            ? createElement(
+                "button",
+                {
+                  key: "disconnect",
+                  "data-shellkit-wifi-disconnect": true,
+                  disabled:
+                    wifiBusy !== null ||
+                    wifiTarget !== null ||
+                    wifiJoining !== null ||
+                    wifiLeaving,
+                  onClick: leaveWifi,
+                },
+                wifiLeaving ? "Desconectando…" : `Desconectar ${wifi.active}`,
+              )
+            : null,
+          wifi.networks.length === 0
+            ? createElement(
+                "span",
+                { key: "empty" },
+                wifiBusy === "scan" || wifiTarget !== null
+                  ? "Atualizando redes…"
+                  : "Nenhuma rede visível",
+              )
+            : createElement(
+                "ul",
+                { key: "list", style: { margin: 0, paddingLeft: 18 } },
+                wifi.networks.map((network, index) =>
+                  createElement(
+                    "li",
+                    {
+                      key: `${network.ssid}-${index}`,
+                      "data-shellkit-wifi-network": network.ssid,
+                      style: { display: "flex", gap: 8, alignItems: "center" },
+                    },
+                    createElement(
+                      "span",
+                      { key: "name" },
+                      `${network.ssid} · ${network.signal}%${network.active ? " · ativa" : ""}${
+                        network.security && network.security !== "open" ? " · protegida" : ""
+                      }`,
+                    ),
+                    network.active
+                      ? null
+                      : createElement(
+                          "button",
+                          {
+                            key: "connect",
+                            "data-shellkit-wifi-connect": network.ssid,
+                            disabled:
+                              wifiBusy !== null ||
+                              wifiTarget !== null ||
+                              wifiJoining !== null ||
+                              wifiLeaving,
+                            onClick: () => joinWifi(network.ssid),
+                          },
+                          wifiJoining === network.ssid ? "Conectando…" : "Conectar",
+                        ),
+                  ),
+                ),
+              ),
+        )
+      : null,
+    wifiError
+      ? createElement(
+          "span",
+          { key: "wifi-error", role: "alert", "data-shellkit-wifi-error": true },
+          wifiError,
         )
       : null,
     power.hasBattery && batteryPercent !== null

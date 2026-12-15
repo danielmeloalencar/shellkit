@@ -1,0 +1,12 @@
+Aceite manual do feedback dos quick settings Wi-Fi — 2026-12-15
+
+O dono relatou: "aprovado. Siga para a proxima etapa", depois de validar:
+- toggle de Wi-Fi com estados "Desligando/Ligando Wi-Fi…" até a confirmação
+  do snapshot;
+- "Buscar redes" abrindo a lista com SSIDs e sinal;
+- mensagens de erro e botões desativados durante transições.
+
+A sessão nested terminou exit 0. O recorte
+`network-ui-feedback-manual-20261215.log` registra
+`WirelessEnabled=false aplicado e relido` e `RequestScan aceito pelo
+NetworkManager`, sem erros de RPC.

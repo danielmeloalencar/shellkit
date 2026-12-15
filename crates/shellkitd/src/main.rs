@@ -3106,12 +3106,35 @@ fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
+fn publish_wifi_enabled(state: &ShellState, enabled: bool) {
+    let mut snapshot = state.snapshot();
+    let Some(wifi) = snapshot.get_mut("wifi").and_then(|value| value.as_object_mut()) else {
+        return; // sem domínio não criamos hardware nem estado otimista
+    };
+    wifi.insert("enabled".to_string(), serde_json::json!(enabled));
+    state.set_snapshot(snapshot);
+    state.push_event(
+        "state.set",
+        serde_json::json!({"op": "set", "path": ["wifi", "enabled"], "value": enabled}),
+    );
+}
+
 fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
     use shellkit_services::NetworkActionError;
     match error {
         NetworkActionError::Unavailable(message) => RpcErr::new("unsupported", message),
         NetworkActionError::NoWirelessDevice => {
             RpcErr::new("not_found", "nenhum dispositivo Wi-Fi encontrado")
+        }
+        NetworkActionError::NoActiveConnection => {
+            RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
+        }
+        NetworkActionError::NoSavedProfile(ssid) => RpcErr::new(
+            "not_found",
+            format!("nenhum perfil salvo nem rede visível para {ssid}"),
+        ),
+        NetworkActionError::PasswordRequired(ssid) => {
+            RpcErr::new("invalid_params", format!("a rede {ssid} exige senha"))
         }
         NetworkActionError::Rejected(message) => RpcErr::new("internal", message),
     }
@@ -3346,8 +3369,7 @@ fn register_rpc(
         }),
     );
     for method in [
-        "network.connect",
-        "network.disconnect",
+        "wifi.forget",
         "bluetooth.power",
         "bluetooth.scan",
         "bluetooth.pair",
@@ -3373,26 +3395,58 @@ fn register_rpc(
     // Quick settings de rede: a propriedade global não exige placa; scan
     // exige um DeviceType=2 real. `requested` não afirma que LastScan mudou.
     shell_state.register_method(
-        "network.setWifiEnabled",
-        Arc::new(move |_state, params| {
+        "wifi.setEnabled",
+        Arc::new(move |state, params| {
             let Some(enabled) = params.get("enabled").and_then(|value| value.as_bool()) else {
                 return Err(RpcErr::new(
                     "invalid_params",
-                    "network.setWifiEnabled exige enabled booleano",
+                    "wifi.setEnabled exige enabled booleano",
                 ));
             };
-            shellkit_services::set_wifi_enabled_blocking(enabled)
+            let applied = shellkit_services::set_wifi_enabled_blocking(enabled)
                 .map_err(network_action_rpc_error)?;
-            log!("[m5] WirelessEnabled={enabled} aplicado");
-            Ok(serde_json::json!({ "enabled": enabled }))
+            log!("[m5] WirelessEnabled={applied} aplicado e relido");
+            publish_wifi_enabled(state, applied);
+            Ok(serde_json::json!({ "enabled": applied }))
         }),
     );
     shell_state.register_method(
-        "network.scan",
+        "wifi.scan",
         Arc::new(move |_state, _params| {
             shellkit_services::request_wifi_scan_blocking().map_err(network_action_rpc_error)?;
             log!("[m5] RequestScan aceito pelo NetworkManager");
             Ok(serde_json::json!({ "requested": true }))
+        }),
+    );
+    shell_state.register_method(
+        "wifi.disconnect",
+        Arc::new(move |_state, _params| {
+            shellkit_services::disconnect_wifi_blocking().map_err(network_action_rpc_error)?;
+            log!("[m5] Wi-Fi desconectado pelo dispositivo real");
+            Ok(serde_json::json!({ "accepted": true }))
+        }),
+    );
+    shell_state.register_method(
+        "wifi.connect",
+        Arc::new(move |_state, params| {
+            let Some(ssid) = params.get("ssid").and_then(|value| value.as_str()) else {
+                return Err(RpcErr::new("invalid_params", "wifi.connect exige ssid"));
+            };
+            if ssid.trim().is_empty() {
+                return Err(RpcErr::new("invalid_params", "ssid não pode ser vazio"));
+            }
+            // A senha segue apenas na chamada D-Bus: nunca é logada.
+            let password = params
+                .get("password")
+                .and_then(|value| value.as_str())
+                .filter(|password| !password.is_empty());
+            let active = shellkit_services::connect_wifi_blocking(ssid, password)
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] conexão Wi-Fi aceita pelo NetworkManager");
+            Ok(serde_json::json!({
+                "accepted": true,
+                "active": active.as_str(),
+            }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4588,12 +4642,12 @@ mod rpc_service_tests {
     #[test]
     fn acoes_de_escrita_rejeitam_com_unsupported() {
         let state = state_with_services();
-        // `notifications.setDnd` e `power.setProfile` saíram desta lista no
-        // passo 7: têm handler próprio (testes abaixo).
+        // notificações, power e ações Wi-Fi de toggle/scan/connect/disconnect
+        // saíram desta lista: têm handler próprio (testes abaixo).
         for method in [
             "brightness.set",
             "audio.setVolume",
-            "network.connect",
+            "wifi.forget",
             "bluetooth.pair",
         ] {
             let error = state
@@ -4681,18 +4735,37 @@ mod rpc_service_tests {
         };
         let state = state_with_services();
         let error = state
-            .dispatch("network.setWifiEnabled", serde_json::json!({}))
+            .dispatch("wifi.setEnabled", serde_json::json!({}))
             .expect_err("enabled ausente");
         assert_eq!(error.error.code, "invalid_params");
 
         let enabled = network.wireless_enabled;
+        state.set_snapshot(serde_json::json!({
+            "wifi": {
+                "present": true,
+                "enabled": !enabled,
+                "networks": [],
+                "active": null,
+                "saved": [],
+            }
+        }));
         let result = state
             .dispatch(
-                "network.setWifiEnabled",
+                "wifi.setEnabled",
                 serde_json::json!({"enabled": enabled}),
             )
             .expect("set idempotente de WirelessEnabled");
         assert_eq!(result["enabled"], enabled);
+        assert_eq!(state.snapshot()["wifi"]["enabled"], enabled);
+        assert!(
+            state.events_since(0).iter().any(|event| {
+                event.kind == "state.set"
+                    && event.payload["op"] == "set"
+                    && event.payload["path"] == serde_json::json!(["wifi", "enabled"])
+                    && event.payload["value"] == serde_json::json!(enabled)
+            }),
+            "a UI deve receber state.set imediato com o valor relido"
+        );
         let after = shellkit_services::collect()
             .network
             .data
@@ -4705,7 +4778,7 @@ mod rpc_service_tests {
             .as_ref()
             .map(|wifi| !wifi.present)
             .unwrap_or(true);
-        match state.dispatch("network.scan", serde_json::json!({})) {
+        match state.dispatch("wifi.scan", serde_json::json!({})) {
             Ok(result) => {
                 assert_eq!(result["requested"], true);
                 eprintln!("RequestScan aceito pelo NetworkManager");
@@ -4713,7 +4786,52 @@ mod rpc_service_tests {
             Err(error) if no_device && error.error.code == "not_found" => {
                 eprintln!("RequestScan sem dispositivo: not_found honesto");
             }
-            Err(error) => panic!("network.scan falhou: {error:?}"),
+            Err(error) => panic!("wifi.scan falhou: {error:?}"),
+        }
+    }
+
+    /// Contrato de connect/disconnect sem mudar o estado da rede: parâmetros
+    /// inválidos, SSID inexistente mesmo com senha (sem criar perfil) e
+    /// desconexão sem rede ativa devem ser erros tipados, não sucesso falso.
+    #[test]
+    fn wifi_connect_disconnect_contrato_sem_mudar_rede() {
+        let state = state_with_services();
+        let error = state
+            .dispatch("wifi.connect", serde_json::json!({}))
+            .expect_err("ssid ausente");
+        assert_eq!(error.error.code, "invalid_params");
+
+        let error = state
+            .dispatch(
+                "wifi.connect",
+                serde_json::json!({
+                    "ssid": "__shellkit_rede_inexistente__",
+                    "password": "segredo-de-prova"
+                }),
+            )
+            .expect_err("rede inexistente não deve ser criada");
+        assert_eq!(error.error.code, "not_found");
+
+        let error = state
+            .dispatch(
+                "wifi.connect",
+                serde_json::json!({"ssid": "__shellkit_rede_inexistente__"}),
+            )
+            .expect_err("perfil salvo inexistente");
+        assert_eq!(error.error.code, "not_found");
+
+        let wifi = shellkit_services::collect()
+            .network
+            .data
+            .and_then(|network| network.wifi);
+        if wifi.is_some_and(|wifi| wifi.active.is_some()) {
+            eprintln!("SKIP: há rede ativa; não desconectar sem aprovação");
+        } else {
+            let error = state
+                .dispatch("wifi.disconnect", serde_json::json!({}))
+                .expect_err("sem conexão ativa");
+            assert_eq!(error.error.code, "not_found");
+            eprintln!("Disconnect sem rede ativa: not_found honesto");
         }
     }
 

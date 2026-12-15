@@ -1,0 +1,14 @@
+NAME                                    TYPE      SIGNATURE       RESULT/VALUE                                                                                                                             FLAGS
+.AddConnection                          method    a{sa{sv}}       o                                                                                                                                        -
+.AddConnection2                         method    a{sa{sv}}ua{sv} oa{sv}                                                                                                                                   -
+.AddConnectionUnsaved                   method    a{sa{sv}}       o                                                                                                                                        -
+.GetConnectionByUuid                    method    s               o                                                                                                                                        -
+.ListConnections                        method    -               ao                                                                                                                                       -
+.LoadConnections                        method    as              bas                                                                                                                                      -
+.ReloadConnections                      method    -               b                                                                                                                                        -
+.SaveHostname                           method    s               -                                                                                                                                        -
+.CanModify                              property  b               true                                                                                                                                     emits-change
+.Connections                            property  ao              3 "/org/freedesktop/NetworkManager/Settings/1" "/org/freedesktop/NetworkManager/Settings/2" "/org/freedesktop/NetworkManager/Settings/3" emits-change
+.Hostname                               property  s               "daniel-pc"                                                                                                                              emits-change
+.ConnectionRemoved                      signal    o               -                                                                                                                                        -
+.NewConnection                          signal    o               -                                                                                                                                        -

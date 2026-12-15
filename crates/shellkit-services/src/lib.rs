@@ -44,19 +44,23 @@ pub use tray::{
     WATCHER_NAME,
 };
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
 
 use serde::Serialize;
 use zbus::proxy::{Builder, CacheProperties};
-use zbus::{Connection, OwnedObjectPath, Proxy};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant};
 
 const NM: &str = "org.freedesktop.NetworkManager";
 const NM_ROOT: &str = "/org/freedesktop/NetworkManager";
 const NM_DEVICE: &str = "org.freedesktop.NetworkManager.Device";
 const NM_WIRELESS: &str = "org.freedesktop.NetworkManager.Device.Wireless";
 const NM_AP: &str = "org.freedesktop.NetworkManager.AccessPoint";
+const NM_SETTINGS: &str = "org.freedesktop.NetworkManager.Settings";
+const NM_SETTINGS_PATH: &str = "/org/freedesktop/NetworkManager/Settings";
+const NM_SETTINGS_CONNECTION: &str = "org.freedesktop.NetworkManager.Settings.Connection";
 /// `NM_DEVICE_TYPE_WIFI` (domicile `networkmanager-wifi.ts:39`).
 const NM_DEVICE_TYPE_WIFI: u32 = 2;
 const UPOWER: &str = "org.freedesktop.UPower";
@@ -403,12 +407,21 @@ async fn read_wifi(
     let active_ap: OwnedObjectPath = wireless.get_property("ActiveAccessPoint").await.ok()?;
     let mut networks = Vec::new();
     for point in points {
-        let proxy = uncached(conn, NM, point.as_str(), NM_AP).await.ok()?;
-        let ssid: Vec<u8> = proxy.get_property("Ssid").await.ok()?;
-        let strength: u32 = proxy.get_property("Strength").await.ok()?;
-        let flags: u32 = proxy.get_property("Flags").await.ok()?;
-        let wpa: u32 = proxy.get_property("WpaFlags").await.ok()?;
-        let rsn: u32 = proxy.get_property("RsnFlags").await.ok()?;
+        // NetworkManager pode remover o AP entre a lista e cada Get. O objeto
+        // obsoleto é ignorado; os demais continuam publicados (prova real com
+        // AccessPoint/11 e /12 desaparecendo, 2026-12-15).
+        let Ok(proxy) = uncached(conn, NM, point.as_str(), NM_AP).await else {
+            continue;
+        };
+        let (Ok(ssid), Ok(strength), Ok(flags), Ok(wpa), Ok(rsn)) = (
+            proxy.get_property::<Vec<u8>>("Ssid").await,
+            proxy.get_property::<u8>("Strength").await,
+            proxy.get_property::<u32>("Flags").await,
+            proxy.get_property::<u32>("WpaFlags").await,
+            proxy.get_property::<u32>("RsnFlags").await,
+        ) else {
+            continue;
+        };
         let name = String::from_utf8_lossy(&ssid).into_owned();
         if name.is_empty() {
             continue; // hidden network: no honest name to publish
@@ -416,7 +429,7 @@ async fn read_wifi(
         networks.push(WifiNetworkReading {
             active: point == active_ap,
             ssid: name,
-            signal: strength.min(100) as u8,
+            signal: strength.min(100),
             secured: (flags & 1) != 0 || wpa != 0 || rsn != 0,
         });
     }
@@ -438,12 +451,15 @@ async fn read_wifi(
 pub enum NetworkActionError {
     Unavailable(String),
     NoWirelessDevice,
+    NoActiveConnection,
+    NoSavedProfile(String),
+    PasswordRequired(String),
     Rejected(String),
 }
 
 /// Grava o rádio lógico no NetworkManager do sistema. A propriedade existe
 /// mesmo sem placa Wi-Fi; escrever o valor atual é uma prova idempotente.
-pub async fn set_wifi_enabled(enabled: bool) -> Result<(), NetworkActionError> {
+pub async fn set_wifi_enabled(enabled: bool) -> Result<bool, NetworkActionError> {
     let conn = Connection::system()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
@@ -451,6 +467,11 @@ pub async fn set_wifi_enabled(enabled: bool) -> Result<(), NetworkActionError> {
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
     root.set_property("WirelessEnabled", enabled)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    // O valor publicado é o que o daemon tem após a escrita, nunca um
+    // otimismo da UI ou a suposição de que o pedido foi aplicado.
+    root.get_property("WirelessEnabled")
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))
 }
@@ -499,12 +520,178 @@ pub async fn request_wifi_scan() -> Result<(), NetworkActionError> {
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))
 }
 
-pub fn set_wifi_enabled_blocking(enabled: bool) -> Result<(), NetworkActionError> {
+pub fn set_wifi_enabled_blocking(enabled: bool) -> Result<bool, NetworkActionError> {
     zbus::block_on(set_wifi_enabled(enabled))
 }
 
 pub fn request_wifi_scan_blocking() -> Result<(), NetworkActionError> {
     zbus::block_on(request_wifi_scan())
+}
+
+/// Sai da rede Wi-Fi atual pelo método `Disconnect` do dispositivo real.
+pub async fn disconnect_wifi() -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let Some(device) = first_wifi_device(&conn).await? else {
+        return Err(NetworkActionError::NoWirelessDevice);
+    };
+    let wireless = uncached(&conn, NM, device.as_str(), NM_WIRELESS)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let active: OwnedObjectPath = wireless
+        .get_property("ActiveAccessPoint")
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    if active.as_str() == "/" {
+        return Err(NetworkActionError::NoActiveConnection);
+    }
+    wireless
+        .call("Disconnect", &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+async fn wifi_access_point(
+    conn: &Connection,
+    device: &OwnedObjectPath,
+    ssid: &str,
+) -> Result<Option<(OwnedObjectPath, bool)>, NetworkActionError> {
+    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let points: Vec<OwnedObjectPath> = wireless
+        .get_property("AccessPoints")
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    for point in points {
+        let proxy = uncached(conn, NM, point.as_str(), NM_AP)
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let bytes = Vec::<u8>::try_from(
+            proxy
+                .get_property::<zbus::OwnedVariant>("Ssid")
+                .await
+                .map_err(|error| NetworkActionError::Rejected(error.to_string()))?,
+        )
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        if String::from_utf8_lossy(&bytes) != ssid {
+            continue;
+        }
+        let flags: u32 = proxy
+            .get_property("Flags")
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let wpa: u32 = proxy
+            .get_property("WpaFlags")
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let rsn: u32 = proxy
+            .get_property("RsnFlags")
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        return Ok(Some((point, (flags & 1) != 0 || wpa != 0 || rsn != 0)));
+    }
+    Ok(None)
+}
+
+/// Ativa um perfil salvo; se não houver, usa AddAndActivateConnection com o
+/// AP real. A senha existe apenas nesta chamada D-Bus: nunca é logada.
+pub async fn connect_wifi(
+    ssid: &str,
+    password: Option<&str>,
+) -> Result<OwnedObjectPath, NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let Some(device) = first_wifi_device(&conn).await? else {
+        return Err(NetworkActionError::NoWirelessDevice);
+    };
+    let settings = uncached(&conn, NM, NM_SETTINGS_PATH, NM_SETTINGS)
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let profiles: Vec<OwnedObjectPath> = settings
+        .call("ListConnections", &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    for profile in profiles {
+        let connection = uncached(&conn, NM, profile.as_str(), NM_SETTINGS_CONNECTION)
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let raw: HashMap<String, HashMap<String, zbus::OwnedVariant>> = connection
+            .call("GetSettings", &())
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        let Some(wireless) = raw.get("802-11-wireless") else {
+            continue;
+        };
+        let Some(ssid_variant) = wireless.get("ssid") else {
+            continue;
+        };
+        let actual = Vec::<u8>::try_from(ssid_variant.clone())
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        if String::from_utf8_lossy(&actual) != ssid {
+            continue;
+        }
+        if let Some(mode) = wireless.get("mode") {
+            let value = String::try_from(mode.clone())
+                .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+            if value == "ap" {
+                continue; // hotspot servido por esta máquina, não uma rede a usar
+            }
+        }
+        let root = uncached(&conn, NM, NM_ROOT, NM)
+            .await
+            .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+        let none = zbus::ObjectPath::from_static_str("/")
+            .expect("caminho / é válido")
+            .to_owned();
+        let active: OwnedObjectPath = root
+            .call("ActivateConnection", &(profile, device, none))
+            .await
+            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+        return Ok(active);
+    }
+    let Some((access_point, secured)) = wifi_access_point(&conn, &device, ssid).await? else {
+        return Err(NetworkActionError::NoSavedProfile(ssid.to_owned()));
+    };
+    if secured && password.is_none_or(|value| value.is_empty()) {
+        return Err(NetworkActionError::PasswordRequired(ssid.to_owned()));
+    }
+    let mut settings: HashMap<String, HashMap<String, OwnedVariant>> = HashMap::new();
+    if secured {
+        let mut security = HashMap::new();
+        security.insert(
+            "key-mgmt".to_string(),
+            OwnedVariant::try_from(Variant::from("wpa-psk"))
+                .expect("variante de string sem fds"),
+        );
+        security.insert(
+            "psk".to_string(),
+            OwnedVariant::try_from(Variant::from(password.unwrap_or_default()))
+                .expect("variante de string sem fds"),
+        );
+        settings.insert("802-11-wireless-security".to_string(), security);
+    }
+    let root = uncached(&conn, NM, NM_ROOT, NM)
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let (active, _profile): (OwnedObjectPath, OwnedObjectPath) = root
+        .call("AddAndActivateConnection", &(settings, device, access_point))
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    Ok(active)
+}
+
+pub fn disconnect_wifi_blocking() -> Result<(), NetworkActionError> {
+    zbus::block_on(disconnect_wifi())
+}
+
+pub fn connect_wifi_blocking(
+    ssid: &str,
+    password: Option<&str>,
+) -> Result<OwnedObjectPath, NetworkActionError> {
+    zbus::block_on(connect_wifi(ssid, password))
 }
 
 /// UPower device state (`org.freedesktop.UPower.Device.State`).
@@ -975,6 +1162,25 @@ mod tests {
         let picked = pick_backlight(vec![device("raw0", "raw"), device("platform0", "platform")]);
         assert_eq!(picked.unwrap().kind, "platform");
         assert!(pick_backlight(Vec::new()).is_none());
+    }
+
+    /// APs podem sumir entre AccessPoints e a leitura das propriedades. Um
+    /// objeto obsoleto deve ser ignorado, nunca derrubar o domínio Wi-Fi.
+    #[test]
+    fn wifi_leitura_tolera_pontos_de_acesso_obsoletos() {
+        let Some(network) = collect().network.data else {
+            eprintln!("SKIP: NetworkManager indisponível");
+            return;
+        };
+        let Some(wifi) = network.wifi else {
+            panic!("domínio Wi-Fi caiu por ponto de acesso obsoleto");
+        };
+        if !wifi.present {
+            eprintln!("SKIP: sem dispositivo Wi-Fi nesta máquina");
+            return;
+        }
+        assert!(!wifi.networks.is_empty(), "APs legíveis devem permanecer");
+        eprintln!("Wi-Fi presente; {} APs legíveis", wifi.networks.len());
     }
 
     #[test]

@@ -24,6 +24,9 @@ import {
   getBluetoothDevices,
   getWifiNetworks,
   connectWifi,
+  disconnectWifi,
+  setWifiEnabled,
+  scanWifi,
   getBrightness,
   registerShortcut,
   getRegisteredShortcuts,
@@ -153,6 +156,27 @@ test("has* honestos e domínios ausentes devolvem vazio/null, nunca lançam", as
   const nets = await getWifiNetworks();
   assert.equal(nets[0].ssid, "MinhaRede");
   await connectWifi("MinhaRede", "segredo");
+});
+
+test("ações Wi-Fi usam os métodos RPC registrados pelo shellkitd", async () => {
+  const { calls } = mockShell();
+  await getDefaultShell().ready();
+  await setWifiEnabled(false);
+  await scanWifi();
+  await connectWifi("MinhaRede");
+  await disconnectWifi();
+  assert.deepEqual(
+    calls.filter((c) => c.method.startsWith("wifi.")).map((c) => ({
+      method: c.method,
+      params: c.params,
+    })),
+    [
+      { method: "wifi.setEnabled", params: { enabled: false } },
+      { method: "wifi.scan", params: {} },
+      { method: "wifi.connect", params: { ssid: "MinhaRede" } },
+      { method: "wifi.disconnect", params: {} },
+    ],
+  );
 });
 
 test("registerShortcut registra no Rust e dispara por shortcut.fired", async () => {
