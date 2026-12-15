@@ -249,6 +249,61 @@ novo estado — a web nunca mantém cópia autoritativa.
 - **Toolchain/zbus:** versão 6.x removeu a API blocking; usar `zbus::block_on`
   uma vez e proxies sem cache (já validado no S5).
 
+## Bloco portais 2 (2026-12-15, decisão do dono: "os dois no mesmo bloco")
+
+Escopo aprovado nesta sessão: **completar FileChooser (filtros + withdraw)
+e entregar Settings/captura**, mais o **roteamento OQ-12 aprovado**
+(ADR-0024). Commits separados por assunto (R4). Fontes consultadas antes
+(R9): domicile @ `ec602506` (`platform/portals/settings/src/lib.rs`,
+`platform/portals/screenshot/src/lib.rs`), xdg-desktop-portal **1.20.3**
+(tag exata instalada; `docs/evidence/M5/portal-routing-sources-20261215.md`),
+Smithay pinado (`wayland/image_copy_capture`, `wayland/image_capture_source`),
+wayland-protocols 0.32.13 do lock (XMLs staging ext-image-copy-capture /
+ext-image-capture-source; feature `staging` necessária no cliente).
+
+Tarefas (em ordem):
+
+- [ ] **T1 — FileChooser: filtros do spec + withdraw.** Parse de `filters`
+  `a(sa(us))` e `current_filter` `(sa(us))` (assinaturas validadas no
+  frontend 1.20.3, `file-chooser.c:328-365`); requisição publicada carrega
+  os filtros; resposta pode incluir `current_filter` selecionado
+  (`file-chooser.c:100-107` repassa ao app); `withdraw` (`Request.Close`)
+  notifica a web (evento `portal.withdraw {id}`) para fechar o diálogo.
+  Diálogo demo no minimal com seletor de filtro. Testes no bus real.
+- [ ] **T2 — Settings backend.** `org.freedesktop.impl.portal.Settings`
+  v2 (Read/ReadOne/ReadAll + sinal `SettingChanged`; modelo do domicile):
+  `org.freedesktop.appearance` (`color-scheme` u32 1=dark/2=light vindo da
+  leitura real de tema; `accent-color` (ddd) do accent lido) e
+  `org.gnome.desktop.interface` (`color-scheme` "prefer-dark"/"prefer-light"
+  para GTK3). Chaves não lidas (contrast, reduced-motion, ícones, cursor,
+  fontes) ⇒ erro para o frontend tentar o próximo backend (nada inventado).
+  Alimentado pelo snapshot de tema da thread de serviços; mudança ⇒ sinal.
+- [ ] **T3 — Roteamento (ADR-0024).** `tools/portal-routing.sh
+  enable|disable|status`; `shellkit.portal` + `portals.conf`;
+  `XDG_CURRENT_DESKTOP=shellkit` no `spawn_app`. OQ-12 já registrado como
+  RESOLVIDO.
+- [ ] **T4 — Captura (Screenshot, não-interativo).** Mecanismo do SPEC:
+  `ext-image-copy-capture-v1` (Smithay pinado tem o módulo; verificado).
+  Compositor: `ImageCaptureSourceState` + `OutputCaptureSourceState` +
+  `ImageCopyCaptureState`; `frame` enfileira; o loop principal preenche o
+  buffer com o FBO do Servo (a cena inteira da rota A) via `read_to_image`
+  **sob `dev-screenshot`** (restrição 3; sem a feature ⇒ `frame.fail`
+  honesto). Cliente de captura em thread própria (wayland-client para o
+  próprio socket; `staging` feature) aloca shm, espera `ready`, grava PNG.
+  Backend D-Bus `impl.portal.Screenshot.Screenshot` não-interativo ⇒
+  `{uri}`; interativo/PickColor/Screencast ficam registrados para depois.
+  Gate com cliente Wayland real (padrão `dnd_grab.rs`).
+- [ ] **T5 — Provas físicas + gates + relatório.** Roteamento ligado:
+  `busctl call org.freedesktop.portal.FileChooser OpenFile` (frontend!) ⇒
+  diálogo ⇒ resposta; Settings Read via frontend; Screenshot via frontend
+  (binário com `dev-screenshot`). Critério Flatpak: flatpak não instalado —
+  decisão do dono sobre instalar (pacote+runtime+app) ou prova parcial
+  honesta com app host. Gates do passo 5 + ledger + STATE/ROADMAP.
+
+Fora deste bloco (registrado, nada inventado): FileChooser `choices`
+(combo de opções do app), Screenshot interativo/PickColor, Screencast
+(PipeWire), permissões/PermissionStore do Screenshot.
+
 ## Saída
 
 Relatório `docs/M5/REPORT.md` com o que passou e o que ficou pendente, gates

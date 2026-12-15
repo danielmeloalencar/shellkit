@@ -1,22 +1,31 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). **Drag-and-drop (passo 7): correções app↔app + arraste desktop→app (texto) com gate próprio, ADR-0022 e teste físico do dono APROVADO (KWrite↔Kate + "arrastar"→KWrite).** Runs nested da sessão anterior (`dnd-*nested-20261215.log`) mostram `dropped validated=true` com ponteiro real e kwrite; OQ-8 (seq-based Intel/AMD) e OQ-11 (drop de apps para o desktop) seguem pendentes. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
+Atualizado: 2026-12-15 (UTC) · Sessão: **bloco portais 2 iniciado** — dono
+aprovou "os dois no mesmo bloco" (completar FileChooser + Settings/captura)
+e **OQ-12 RESOLVIDO: roteamento em dev aprovado (ADR-0024)**. Plano do
+bloco em `docs/M5/PLAN.md` (T1–T5); fontes consultadas antes (R9):
+xdg-desktop-portal 1.20.3 na tag exata, domicile, Smithay pinado
+(`image_copy_capture`/`image_capture_source` existem), wayland-protocols
+0.32.13 (feature `staging`). **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do
-passo 7 aprovado fisicamente; ações de serviço, backend e diálogo de
-portais entregues com prova física end-to-end).**
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (bloco portais 2:
+T1 filtros/withdraw do FileChooser → T2 Settings → T3 roteamento →
+T4 captura → T5 provas físicas).**
 O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
 agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
 explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
 ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
-domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
-tarefa: **portais restantes (Settings/captura)** no mesmo modelo de backend
-(ADR-0023); o critério "app Flatpak abre o diálogo" exige o roteamento
-OQ-12 (decisão do dono). Áudio segue OQ-10; teste físico das ações de
-notificação depende de o nome ser nosso (aqui o GNOME é o dono ⇒
-`unsupported` honesto).
+domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo).
+FileChooser backend + diálogo web entregues com prova física via busctl
+(ADR-0023, commits `971bab5`…`eeeeb85`). **Roteamento aprovado (ADR-0024):**
+`portals.conf` por interface + `shellkit.portal` + ferramenta
+enable/disable; sem fallback na chamada do frontend (verificado na fonte)
+⇒ desligar ao parar de testar. **Flatpak não instalado na máquina** —
+instalação para a prova do critério de saída fica para decisão do dono no
+momento da prova. Áudio segue OQ-10; teste físico das ações de notificação
+depende de o nome ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -1061,11 +1070,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 7 (restante) — portais.** Clipboard aprovado pelo dono, theme/
-night light verificados e arrastar e soltar com gate próprio verde; resta
-portais (backend de FileChooser/Settings/captura). Exige ADR/OQ antes de
-agir: quem possui os nomes de portal nesta máquina (GNOME já é dono) e como
-provar em sessão D-Bus isolada sem tocar a sessão do usuário.
+**Bloco portais 2 — T1: filtros do spec + withdraw no FileChooser.**
+Parse de `filters` `a(sa(us))`/`current_filter` `(sa(us))` em
+`crates/shellkit-services/src/portals.rs` (assinaturas confirmadas no
+frontend 1.20.3, `file-chooser.c:328-365`); publicar os filtros no evento
+`portal.request`; `portal.answer` aceita o filtro selecionado e os results
+incluem `current_filter` (`file-chooser.c:100-107`); `Request.Close` ⇒
+evento `portal.withdraw {id}` para a web fechar o diálogo; diálogo demo no
+minimal com seletor. Testes no bus real + gates. Depois T2 (Settings),
+T3 (roteamento, ADR-0024), T4 (captura via `image_copy_capture` sob
+`dev-screenshot`), T5 (provas físicas via frontend + decisão Flatpak).
+Plano completo: `docs/M5/PLAN.md`, seção "Bloco portais 2".
 
 Depois: validar a rota `GetLayout` contra um item de tray real (app com tray,
 por exemplo Telegram) — implementada, mas sem item real nesta máquina; e o
