@@ -12,6 +12,35 @@ ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
 domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
 tarefa: ações de serviço e hooks do catálogo, com erro tipado.
 
+## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
+
+O dono reportou "nao cola nada em nenhum app" na sessão aninhada
+(`clipboard-nested-manual-20261214.log`: foot conectou e virou janela, mas nada
+colava). Causa raiz: `SeatHandler::focus_changed` do `shellkit-compositor` era
+vazio; o Smithay só entrega a seleção ao cliente com *clipboard focus*
+(`seat_data.rs:142-171`), e esse foco só é atualizado por
+`set_data_device_focus`. O foco de teclado chegava (instrumentação
+`[DEBUG-clip2]` com `focused=true`, removida), mas a oferta nunca era enviada.
+Fix: `focus_changed` agora mapeia a superfície focada ao `Client` e chama
+`set_data_device_focus` (padrão do anvil `anvil/src/state.rs:312-320`);
+`State` passou a guardar o `DisplayHandle`.
+
+Loop de feedback: `crates/shellkit-compositor/tests/clipboard_selection.rs`
+conecta um cliente Wayland real (seat, data device, toplevel xdg), cobre as
+duas ordens (copiar antes e depois do foco), verifica MIME types e lê o
+conteúdo escrito no fd via `receive`. Vermelho antes do fix com a mensagem
+"BUG DO DONO: o app focado não recebeu nenhuma oferta" (5,01 s);
+verde depois (0,01 s). Evidências em `docs/evidence/M5/clipboard-focus-*`.
+Gates: workspace tests, clippy do escopo CI, fmt, ledger 408 ok/0 falhas,
+no-readback, sdk-ci e diff-check verdes. `clippy --workspace --all-targets`
+continua falhando em examples pré-existentes de shellkit-web (fora do diff).
+APIs novas registradas no ledger: `set_data_device_focus`, `DisplayHandle::get_client`
+e APIs do cliente de prova. Logs permanentes sem conteúdo (só bytes):
+`[m5] clipboard.copy aplicado` e `[comp] clipboard: seleção entregue`.
+
+**Não houve ainda novo teste físico do dono após o fix** — próxima ação é
+reconstruir o binário, abrir a sessão aninhada e pedir a validação em foot.
+
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
 commit→present (p95 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms). O modo
@@ -857,11 +886,17 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 6 (restante) — validação do DBusMenu com item real; depois passos 7–8.**
-Validar a rota `GetLayout` contra um item real (app com tray, por exemplo
-Telegram) numa sessão própria — o caminho do menu está implementado mas sem
-item real nesta máquina. Depois passos 7–8: portais/clipboard, gates e
-relatório do marco.
+**M5 passo 7 (imediato) — validação FÍSICA do clipboard pelo dono.**
+Reconstruir `shellkitd`, abrir `SHELLKIT_SOCKET=shellkit-clip ... nested
+--desktop examples/minimal/dist`, clicar "copiar" no painel, colar em foot
+(Ctrl+Shift+V) e conferir nos logs `[m5] clipboard.copy aplicado` e
+`[comp] clipboard: seleção entregue`. O teste automatizado provou o mecanismo,
+mas o veredito do dono ainda não foi dado após o fix.
+
+Depois: validar a rota `GetLayout` contra um item de tray real (app com tray,
+por exemplo Telegram) — implementada, mas sem item real nesta máquina;
+concluir o restante do passo 7 (portais/theme/night-light/drag-and-drop) e o
+passo 8 (gates finais + `docs/M5/REPORT.md` com veredito).
 Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
 `useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
 Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar

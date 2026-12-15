@@ -844,6 +844,7 @@ impl Shell {
                     self.children.push(child);
                 }
                 WebCommand::ClipboardCopy { text } => {
+                    log!("[m5] clipboard.copy aplicado bytes={} (conteúdo não logado)", text.len());
                     self.compositor.set_clipboard(text.clone());
                     self.clipboard_content = Some(text);
                     self.mark_dirty();

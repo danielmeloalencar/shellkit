@@ -1,0 +1,2044 @@
+[p1] apps XDG descobertos=86
+[p1] EGL compartilhado OK; texture=1
+[2026-12-14T22:18:00Z ERROR servo_base::threadboost::linux_sysfs] Failed to determine non-little cpu cores: No such file or directory (os error 2)
+[p1] dmabuf global v4 device=57984 formats=672
+[p1] socket wayland=shellkit-clip
+[m5] initial service snapshot: {"brightness":null,"connectivity":{"online":true,"level":"full","type":"unknown"},"audio":{"present":true,"nodes":[],"streams":[]},"power":{"battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profile":"performance","profiles":[]},"wifi":{"present":false,"enabled":true,"networks":[],"active":null,"saved":[]}}
+[m5] notifications server: owned=false
+[m5] tray watcher: owned=true
+[p1] load_status@237 HeadParsed
+[p1] load_status@308 Complete
+[p1] load Complete assets=/home/daniel/shellkit/examples/minimal/dist
+[p1] modo interativo: Ctrl+Shift+Q encerra (nested também aceita fechar a janela)
+[p1] resized 1280x800
+[m5] services changed: {"network":{"status":"ready","supported":true,"data":{"connectivity":"full","state":70,"networking_enabled":true,"wireless_enabled":true,"wifi":{"present":false,"enabled":true,"networks":[],"active":null}}},"bluetooth":{"status":"ready","supported":true,"data":{"present":false}},"power":{"status":"ready","supported":true,"data":{"on_battery":false,"lid_is_closed":false,"upower_version":"1.90.9","active_profile":"performance","battery":{"present":false,"percent":null,"state":"unknown","time_to_empty_min":null,"time_to_full_min":null,"ac_online":true},"profiles":[]}},"brightness":{"status":"unavailable","supported":false,"reason":"no usable /sys/class/backlight device"},"session":{"status":"ready","supported":true,"data":{"handle_lid_switch":"suspend","block_inhibited":"handle-power-key:handle-suspend-key:handle-hibernate-key"}},"notifications":{"status":"ready","supported":true,"data":{"owner":":1.38","owned_by_shellkit":false,"list":[],"dnd":false}},"tray":{"status":"ready","supported":true,"data":{"watcher_present":true,"owned_by_shellkit":true,"items":[]}},"audio":{"status":"ready","supported":true,"data":{"server":"pipewire","version":"1.4.2","user_name":"daniel"}},"apps":{"status":"ready","supported":true,"data":{"count":162,"sample":["About","Access Prompt","Accessibility","Advanced Network Configuration","Appearance"]}}}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] apps.launch retido id=foot pid=458131
+[comp] client-connected
+warn: wayland.c:1717: compositor does not implement the primary selection interface
+warn: wayland.c:1720: compositor does not implement XDG activation, bell.urgent will fall back to coloring the window margins red
+warn: wayland.c:1726: compositor does not implement fractional scaling
+warn: wayland.c:1729: compositor does not implement server-side cursors, falling back to client-side cursors
+warn: wayland.c:1734: compositor does not implement the XDG toplevel icon protocol
+warn: wayland.c:1739: text input interface not implemented by compositor; IME will be disabled
+warn: wayland.c:2003: no decoration manager available - using CSDs unconditionally
+[comp] toplevel-new surface=ObjectId(wl_surface@3)
+[p1] janela-nova id=w1 surface=ObjectId(wl_surface@3)
+[p1] appId id=w1 app_id=Some("foot")
+[p1] título id=w1 title=Some("foot")
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=2 tex=27 size=480x286
+[img] registered id=ExternalImageId(2) key=#1:91 480x320 label=w1 generation=1
+[p1] windows.setTitlebarHeight id=w1 height=30.983333333333334
+[img] unlock label=w1 id=2 epoch=0 n_unlock=1
+[p1] ponteiro-cliente id=w1 local=(479.45,197.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(477.45,195.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(475.59,195.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(473.71,193.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(471.85,193.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(467.96,192.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(463.96,190.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(462.02,190.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(458.13,190.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(456.13,186.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(454.19,186.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(450.30,186.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(446.41,186.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(444.55,184.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(442.55,182.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(438.55,180.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(434.55,180.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(432.61,180.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(430.95,180.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(427.06,176.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(425.17,174.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(421.39,174.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(419.39,172.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(417.52,172.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(415.66,170.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(411.66,170.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(409.66,166.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(407.71,166.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(405.84,164.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(403.84,162.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(401.98,162.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(400.11,160.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(398.24,160.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(394.35,158.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(392.35,156.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(390.35,154.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(388.48,154.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(388.48,153.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(386.82,153.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(384.96,151.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(383.09,151.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(381.22,149.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.22,147.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(375.22,145.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.56,145.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.70,143.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.70,141.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.81,139.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.81,137.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.92,137.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.92,135.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.92,133.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.05,133.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(356.11,129.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(354.17,129.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.30,128.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(352.30,126.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(350.64,126.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(348.78,124.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.78,122.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.78,120.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.95,118.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.95,116.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.50,114.89) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.57,112.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.86,111.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(332.15,109.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(330.29,109.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.42,107.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(326.42,105.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.71,103.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.00,102.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.00,100.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.34,100.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.34,99.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.96,99.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.08,97.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.08,95.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.08,93.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(314.69,93.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(314.69,92.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.04,92.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.54,90.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.20,89.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.20,87.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.83,86.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.75,85.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.38,85.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.38,83.92) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.38,82.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.34,81.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.34,80.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.31,80.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.31,79.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.31,78.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.01,78.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.01,76.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.01,75.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.62,75.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.62,74.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.51,73.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.51,71.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.51,70.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.20,70.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.20,69.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.20,68.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.98,67.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.98,66.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.98,65.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.59,65.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.59,63.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.21,63.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.21,62.50) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=3 tex=27 size=480x286
+[p1] publish id=w1 seq=3 epoch=1 kind=shm
+[img] lock label=w1 id=3 epoch=1 tex=27
+[img] unlock label=w1 id=3 epoch=1 n_unlock=2
+[p1] ponteiro-cliente id=w1 local=(295.21,60.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.21,59.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.21,58.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.21,57.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,56.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,55.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,54.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,53.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,52.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,51.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.21,50.89) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,50.89) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,49.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,48.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,47.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,46.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,45.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,44.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,43.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,42.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,41.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,40.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,39.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,38.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,37.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,36.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,35.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,34.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,33.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,32.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,31.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.97,30.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,29.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,28.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,27.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,26.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,25.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,24.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,23.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,22.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,21.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,20.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,19.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,18.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,17.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,16.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,15.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,14.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,13.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,12.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,11.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,10.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,9.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,8.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,7.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,6.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.97,5.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.97,5.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.97,4.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.97,3.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.97,2.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.97,1.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.97,0.03) botao=None
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] windows.focus id=Some("w1")
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] windows.setGeometry id=w1 rect=(42,40,480,320) configure=move-only:none
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=4 tex=27 size=480x286
+[p1] publish id=w1 seq=4 epoch=2 kind=shm
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=3 epoch=2 tex=27
+[img] unlock label=w1 id=3 epoch=2 n_unlock=3
+[img] release label=w1 seq=3 n_release=1
+[img] unlock label=w1 id=3 epoch=2 n_unlock=4
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=5
+[p1] windows.setGeometry id=w1 rect=(45,40,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(48,42,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] windows.setGeometry id=w1 rect=(56,45,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=6
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=7
+[p1] windows.setGeometry id=w1 rect=(69,55,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=8
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=9
+[p1] windows.setGeometry id=w1 rect=(82,61,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=10
+[p1] windows.setGeometry id=w1 rect=(85,63,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=11
+[p1] windows.setGeometry id=w1 rect=(90,65,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=12
+[p1] windows.setGeometry id=w1 rect=(93,67,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=13
+[p1] windows.setGeometry id=w1 rect=(101,70,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=14
+[p1] windows.setGeometry id=w1 rect=(122,82,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=15
+[p1] windows.setGeometry id=w1 rect=(140,94,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=16
+[p1] windows.setGeometry id=w1 rect=(151,102,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=17
+[p1] windows.setGeometry id=w1 rect=(160,107,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=18
+[p1] windows.setGeometry id=w1 rect=(168,113,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=19
+[p1] windows.setGeometry id=w1 rect=(170,114,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=20
+[p1] windows.setGeometry id=w1 rect=(171,114,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=21
+[p1] windows.setGeometry id=w1 rect=(173,116,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=4 epoch=2 tex=27
+[img] unlock label=w1 id=4 epoch=2 n_unlock=22
+[p1] windows.setGeometry id=w1 rect=(173,116,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(173,116,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=5 tex=27 size=480x286
+[p1] publish id=w1 seq=5 epoch=3 kind=shm
+[img] lock label=w1 id=5 epoch=3 tex=27
+[img] unlock label=w1 id=5 epoch=3 n_unlock=23
+[img] release label=w1 seq=4 n_release=2
+[p1] windows.focus id=Some("w1")
+[p1] windows.setGeometry id=w1 rect=(174,116,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=6 tex=27 size=480x286
+[p1] publish id=w1 seq=6 epoch=4 kind=shm
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=24
+[img] release label=w1 seq=5 n_release=3
+[p1] windows.setGeometry id=w1 rect=(174,116,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(183,126,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] windows.setGeometry id=w1 rect=(223,152,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=25
+[p1] windows.setGeometry id=w1 rect=(281,171,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=26
+[p1] windows.setGeometry id=w1 rect=(328,181,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=27
+[p1] windows.setGeometry id=w1 rect=(473,197,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=28
+[p1] windows.setGeometry id=w1 rect=(553,203,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=29
+[p1] windows.setGeometry id=w1 rect=(635,207,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=30
+[p1] windows.setGeometry id=w1 rect=(710,209,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=31
+[p1] windows.setGeometry id=w1 rect=(737,210,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=32
+[p1] windows.setGeometry id=w1 rect=(739,210,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=33
+[p1] windows.setGeometry id=w1 rect=(737,210,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=34
+[p1] windows.setGeometry id=w1 rect=(736,211,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=35
+[p1] windows.setGeometry id=w1 rect=(733,211,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=36
+[p1] windows.setGeometry id=w1 rect=(724,211,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=37
+[p1] windows.setGeometry id=w1 rect=(663,208,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=38
+[p1] windows.setGeometry id=w1 rect=(589,206,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=39
+[p1] windows.setGeometry id=w1 rect=(518,206,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=40
+[p1] windows.setGeometry id=w1 rect=(439,206,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=41
+[p1] windows.setGeometry id=w1 rect=(401,206,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=42
+[p1] windows.setGeometry id=w1 rect=(348,204,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=43
+[p1] windows.setGeometry id=w1 rect=(297,204,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=44
+[p1] windows.setGeometry id=w1 rect=(223,204,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=45
+[p1] windows.setGeometry id=w1 rect=(200,204,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=46
+[p1] windows.setGeometry id=w1 rect=(188,204,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=47
+[p1] windows.setGeometry id=w1 rect=(157,201,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=48
+[p1] windows.setGeometry id=w1 rect=(134,200,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=49
+[p1] windows.setGeometry id=w1 rect=(121,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=50
+[p1] windows.setGeometry id=w1 rect=(119,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=6 epoch=4 tex=27
+[img] unlock label=w1 id=6 epoch=4 n_unlock=51
+[p1] windows.setGeometry id=w1 rect=(119,198,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(119,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(215.98,0.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.98,1.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.98,2.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.98,3.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.98,4.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.09,5.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,5.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,6.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,7.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,8.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,9.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,10.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,11.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,12.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,13.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,14.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,15.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,16.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,17.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,18.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,19.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,20.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,21.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,22.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,23.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,24.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,25.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,26.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,27.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,28.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,29.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,30.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,31.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,32.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,33.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,33.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,34.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,35.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,36.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,37.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,38.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,39.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,40.92) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,41.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,41.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.19,40.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.16,40.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.18,40.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.18,39.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.45,39.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.71,39.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.71,38.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.02,38.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.02,38.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.02,38.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.02,37.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.27,37.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.27,35.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.66,35.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.68,35.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.68,35.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.70,35.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.71,35.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.57,35.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.57,35.00) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(232.57,34.55) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=7 tex=27 size=480x286
+[p1] publish id=w1 seq=7 epoch=5 kind=shm
+[img] lock label=w1 id=7 epoch=5 tex=27
+[img] unlock label=w1 id=7 epoch=5 n_unlock=52
+[img] release label=w1 seq=6 n_release=4
+[p1] ponteiro-cliente id=w1 local=(232.57,34.55) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(232.57,34.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.68,34.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.68,33.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.68,32.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.68,32.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.68,31.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.65,31.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.63,31.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.97,31.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.97,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.98,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.29,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.71,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.03,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.23,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.29,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.32,30.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.32,29.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.32,29.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.32,29.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.32,29.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.32,28.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.32,28.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.32,27.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.30,27.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.29,27.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.29,27.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.29,27.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.29,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.29,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.29,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.29,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.29,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.32,26.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.32,25.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.32,25.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.32,25.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.32,24.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.32,24.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.32,24.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.32,24.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.32,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(201.30,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.30,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.30,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.30,22.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(198.08,22.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(196.88,22.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(196.13,22.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(195.41,22.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(195.41,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.39,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(193.61,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.07,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.97,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(195.99,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(196.99,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(198.24,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.52,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.52,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(201.52,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.52,21.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.52,20.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.52,19.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.79,19.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.79,19.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.79,18.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.79,18.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.79,18.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.79,18.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.79,17.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.79,17.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.79,17.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.79,16.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.79,16.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.79,15.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.72,15.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.66,15.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.66,14.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.66,14.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.66,14.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.64,14.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.64,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.64,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.54,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.54,12.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.53,12.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.50,12.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.50,11.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.50,11.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.50,11.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.50,11.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.50,11.40) botao=Some(true)
+warn: render.c:3079: [p1] ponteiro-cliente id=w1 local=(232.25,11.40) botao=None
+compositor is not releasing buffers immediately; expect lower rendering performance
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(232.25,10.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.24,10.70) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=8 tex=27 size=480x286
+[p1] publish id=w1 seq=8 epoch=6 kind=shm
+[img] lock label=w1 id=8 epoch=6 tex=27
+[img] unlock label=w1 id=8 epoch=6 n_unlock=53
+[img] release label=w1 seq=7 n_release=5
+[p1] ponteiro-cliente id=w1 local=(234.23,10.70) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=9 tex=27 size=480x286
+[p1] publish id=w1 seq=9 epoch=7 kind=shm
+[img] lock label=w1 id=9 epoch=7 tex=27
+[img] unlock label=w1 id=9 epoch=7 n_unlock=54
+[img] release label=w1 seq=8 n_release=6
+[p1] ponteiro-cliente id=w1 local=(235.07,10.70) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=10 tex=27 size=480x286
+[p1] publish id=w1 seq=10 epoch=8 kind=shm
+[img] lock label=w1 id=10 epoch=8 tex=27
+[img] unlock label=w1 id=10 epoch=8 n_unlock=55
+[img] release label=w1 seq=9 n_release=7
+[p1] ponteiro-cliente id=w1 local=(235.07,10.70) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(235.07,10.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.07,9.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.07,9.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.92,9.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.92,7.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.92,6.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.98,6.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.04,6.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.04,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.14,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.69,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.14,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.38,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.43,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.59,5.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.59,5.98) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=11 tex=27 size=480x286
+[p1] publish id=w1 seq=11 epoch=9 kind=shm
+[img] lock label=w1 id=11 epoch=9 tex=27
+[img] unlock label=w1 id=11 epoch=9 n_unlock=56
+[img] release label=w1 seq=10 n_release=8
+[p1] ponteiro-cliente id=w1 local=(227.59,5.98) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(227.59,6.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.38,6.50) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=12 tex=27 size=480x286
+[p1] publish id=w1 seq=12 epoch=10 kind=shm
+[img] lock label=w1 id=12 epoch=10 tex=27
+[img] unlock label=w1 id=12 epoch=10 n_unlock=57
+[img] release label=w1 seq=11 n_release=9
+[p1] ponteiro-cliente id=w1 local=(228.38,7.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.15,7.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.15,8.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.15,8.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.15,9.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.15,9.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.15,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.38,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.61,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.61,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.61,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.61,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.60,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(238.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(239.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(241.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(242.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.59,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.56,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.28,11.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.28,10.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.28,9.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.28,8.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.50,8.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.50,7.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.50,7.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.50,6.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.50,5.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.50,4.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.50,4.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.50,2.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.50,1.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.50,0.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.61,0.59) botao=None
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=13 tex=27 size=480x286
+[p1] publish id=w1 seq=13 epoch=11 kind=shm
+[img] lock label=w1 id=13 epoch=11 tex=27
+[img] unlock label=w1 id=13 epoch=11 n_unlock=58
+[img] release label=w1 seq=12 n_release=10
+[p1] windows.focus id=Some("w1")
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=14 tex=27 size=480x286
+[p1] publish id=w1 seq=14 epoch=12 kind=shm
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=59
+[img] release label=w1 seq=13 n_release=11
+[p1] windows.setGeometry id=w1 rect=(121,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=60
+[p1] windows.setGeometry id=w1 rect=(123,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=61
+[p1] windows.setGeometry id=w1 rect=(125,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=62
+[p1] windows.setGeometry id=w1 rect=(127,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=63
+[p1] windows.setGeometry id=w1 rect=(128,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=64
+[p1] windows.setGeometry id=w1 rect=(130,198,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=65
+[p1] windows.setGeometry id=w1 rect=(131,197,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=66
+[p1] windows.setGeometry id=w1 rect=(133,195,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=67
+[p1] windows.setGeometry id=w1 rect=(134,195,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=68
+[p1] windows.setGeometry id=w1 rect=(134,194,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=69
+[p1] windows.setGeometry id=w1 rect=(135,194,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=70
+[p1] windows.setGeometry id=w1 rect=(138,193,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(135,193,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=14 epoch=12 tex=27
+[img] unlock label=w1 id=14 epoch=12 n_unlock=71
+[p1] ponteiro-cliente id=w1 local=(264.56,0.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.56,1.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.56,1.09) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(264.56,2.06) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=15 tex=27 size=480x286
+[p1] publish id=w1 seq=15 epoch=13 kind=shm
+[img] lock label=w1 id=15 epoch=13 tex=27
+[img] unlock label=w1 id=15 epoch=13 n_unlock=72
+[img] release label=w1 seq=14 n_release=12
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=16 tex=27 size=480x286
+[p1] publish id=w1 seq=16 epoch=14 kind=shm
+[img] lock label=w1 id=16 epoch=14 tex=27
+[img] unlock label=w1 id=16 epoch=14 n_unlock=73
+[img] release label=w1 seq=15 n_release=13
+[p1] ponteiro-cliente id=w1 local=(264.56,2.06) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(264.56,2.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.07,2.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.07,3.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.05,3.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.05,4.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.05,5.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.08,5.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.08,6.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.08,7.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.08,8.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.08,8.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.08,9.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.12,9.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.12,10.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.12,12.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.91,12.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.72,12.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.72,13.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.72,14.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.53,14.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.38,14.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.38,14.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(254.38,14.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(254.38,14.94) botao=Some(true)
+[p1] ponteiro-cliente id=w1 local=(253.42,14.94) botao=None
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(253.42,15.68) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=17 tex=27 size=480x286
+[p1] publish id=w1 seq=17 epoch=15 kind=shm
+[img] lock label=w1 id=17 epoch=15 tex=27
+[img] unlock label=w1 id=17 epoch=15 n_unlock=74
+[img] release label=w1 seq=16 n_release=14
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=18 tex=27 size=480x286
+[p1] publish id=w1 seq=18 epoch=16 kind=shm
+[img] lock label=w1 id=18 epoch=16 tex=27
+[img] unlock label=w1 id=18 epoch=16 n_unlock=75
+[img] release label=w1 seq=17 n_release=15
+[p1] ponteiro-cliente id=w1 local=(253.42,15.68) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(252.88,15.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.88,14.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.88,13.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.86,13.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.86,12.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.86,11.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.86,11.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.86,10.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.86,8.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.59,8.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.59,7.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.59,7.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.59,6.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.59,4.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.57,3.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.57,2.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.53,1.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.53,0.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.53,0.78) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=19 tex=27 size=480x286
+[p1] publish id=w1 seq=19 epoch=17 kind=shm
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] windows.focus id=Some("w1")
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=19 epoch=17 tex=27
+[img] unlock label=w1 id=19 epoch=17 n_unlock=76
+[img] release label=w1 seq=18 n_release=16
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=20 tex=27 size=480x286
+[p1] publish id=w1 seq=20 epoch=18 kind=shm
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=77
+[img] release label=w1 seq=19 n_release=17
+[p1] windows.setGeometry id=w1 rect=(131,193,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=78
+[p1] windows.setGeometry id=w1 rect=(126,193,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=79
+[p1] windows.setGeometry id=w1 rect=(119,192,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=80
+[p1] windows.setGeometry id=w1 rect=(111,191,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=81
+[p1] windows.setGeometry id=w1 rect=(107,191,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=82
+[p1] windows.setGeometry id=w1 rect=(103,190,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=83
+[p1] windows.setGeometry id=w1 rect=(99,190,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=20 epoch=18 tex=27
+[img] unlock label=w1 id=20 epoch=18 n_unlock=84
+[p1] windows.setGeometry id=w1 rect=(99,190,480,320) configure=move-only:none
+[p1] windows.setGeometry id=w1 rect=(99,190,480,320) configure=move-only:none
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(224.42,0.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.42,0.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.42,1.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.42,2.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.18,2.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.18,3.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.18,3.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.18,5.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.18,6.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.16,6.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.16,7.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.16,7.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.16,8.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.14,9.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.12,10.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.12,11.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.12,11.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.12,12.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.12,12.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.12,13.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.12,13.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.12,14.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.85,14.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.85,15.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.85,15.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.85,15.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.85,16.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.85,16.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.85,16.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.85,17.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.83,17.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.72,17.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.72,16.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.94,16.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.94,15.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.94,15.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.94,15.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.94,14.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.94,14.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.94,14.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.94,14.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.94,13.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.18,13.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.18,12.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.18,12.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.18,12.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.18,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.20,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.21,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.21,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.21,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.21,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.21,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.23,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.25,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.24,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.23,10.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.23,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.24,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.24,11.19) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=21 tex=27 size=480x286
+[p1] publish id=w1 seq=21 epoch=19 kind=shm
+[img] lock label=w1 id=21 epoch=19 tex=27
+[img] unlock label=w1 id=21 epoch=19 n_unlock=85
+[img] release label=w1 seq=20 n_release=18
+[p1] ponteiro-cliente id=w1 local=(233.24,11.19) botao=Some(false)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=22 tex=27 size=480x286
+[p1] publish id=w1 seq=22 epoch=20 kind=shm
+[img] lock label=w1 id=22 epoch=20 tex=27
+[img] unlock label=w1 id=22 epoch=20 n_unlock=86
+[img] release label=w1 seq=21 n_release=19
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=23 tex=27 size=480x286
+[p1] publish id=w1 seq=23 epoch=21 kind=shm
+[img] lock label=w1 id=23 epoch=21 tex=27
+[img] unlock label=w1 id=23 epoch=21 n_unlock=87
+[img] release label=w1 seq=22 n_release=20
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=24 tex=27 size=480x286
+[p1] publish id=w1 seq=24 epoch=22 kind=shm
+[img] lock label=w1 id=24 epoch=22 tex=27
+[img] unlock label=w1 id=24 epoch=22 n_unlock=88
+[img] release label=w1 seq=23 n_release=21
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=25 tex=27 size=480x286
+[p1] publish id=w1 seq=25 epoch=23 kind=shm
+[img] lock label=w1 id=25 epoch=23 tex=27
+[img] unlock label=w1 id=25 epoch=23 n_unlock=89
+[img] release label=w1 seq=24 n_release=22
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=26 tex=27 size=480x286
+[p1] publish id=w1 seq=26 epoch=24 kind=shm
+[img] lock label=w1 id=26 epoch=24 tex=27
+[img] unlock label=w1 id=26 epoch=24 n_unlock=90
+[img] release label=w1 seq=25 n_release=23
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=27 tex=27 size=480x286
+[p1] publish id=w1 seq=27 epoch=25 kind=shm
+[img] lock label=w1 id=27 epoch=25 tex=27
+[img] unlock label=w1 id=27 epoch=25 n_unlock=91
+[img] release label=w1 seq=26 n_release=24
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=28 tex=27 size=480x286
+[p1] publish id=w1 seq=28 epoch=26 kind=shm
+[img] lock label=w1 id=28 epoch=26 tex=27
+[img] unlock label=w1 id=28 epoch=26 n_unlock=92
+[img] release label=w1 seq=27 n_release=25
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=29 tex=27 size=480x286
+[p1] publish id=w1 seq=29 epoch=27 kind=shm
+[img] lock label=w1 id=29 epoch=27 tex=27
+[img] unlock label=w1 id=29 epoch=27 n_unlock=93
+[img] release label=w1 seq=28 n_release=26
+[p1] ponteiro-cliente id=w1 local=(234.15,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.99,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.97,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.95,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.95,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(238.92,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(239.89,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.89,11.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.89,9.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(242.11,9.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.11,9.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.11,8.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.11,8.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.11,8.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.11,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.39,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.61,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.63,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.65,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.65,6.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.65,6.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.65,6.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.65,6.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.65,5.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(253.76,5.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(254.78,5.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.78,5.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.78,5.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.78,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.78,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.71,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(259.38,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.11,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.11,4.96) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(259.56,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.66,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.66,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.66,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.66,4.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.66,6.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(254.28,6.23) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=30 tex=27 size=480x286
+[p1] publish id=w1 seq=30 epoch=28 kind=shm
+[img] lock label=w1 id=30 epoch=28 tex=27
+[img] unlock label=w1 id=30 epoch=28 n_unlock=94
+[img] release label=w1 seq=29 n_release=27
+[p1] ponteiro-cliente id=w1 local=(253.25,6.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.25,6.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.77,7.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.28,7.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.28,7.69) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=31 tex=27 size=480x286
+[p1] publish id=w1 seq=31 epoch=29 kind=shm
+[img] lock label=w1 id=31 epoch=29 tex=27
+[img] unlock label=w1 id=31 epoch=29 n_unlock=95
+[img] release label=w1 seq=30 n_release=28
+[p1] ponteiro-cliente id=w1 local=(247.25,7.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.25,9.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.59,9.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.21,9.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.18,9.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.18,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(241.52,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.13,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(239.02,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.99,10.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.99,11.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.38,11.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.57,11.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.54,11.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.51,11.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.29,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.79,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.40,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.37,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.34,12.59) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=32 tex=27 size=480x286
+[p1] publish id=w1 seq=32 epoch=30 kind=shm
+[img] lock label=w1 id=32 epoch=30 tex=27
+[img] unlock label=w1 id=32 epoch=30 n_unlock=96
+[img] release label=w1 seq=31 n_release=29
+[p1] ponteiro-cliente id=w1 local=(223.32,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.05,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.75,12.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.75,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.36,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.98,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.96,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.96,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.96,13.61) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=33 tex=27 size=480x286
+[p1] publish id=w1 seq=33 epoch=31 kind=shm
+[img] lock label=w1 id=33 epoch=31 tex=27
+[img] unlock label=w1 id=33 epoch=31 n_unlock=97
+[img] release label=w1 seq=32 n_release=30
+[p1] ponteiro-cliente id=w1 local=(213.96,13.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.96,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.96,14.60) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=34 tex=27 size=480x286
+[p1] publish id=w1 seq=34 epoch=32 kind=shm
+[img] lock label=w1 id=34 epoch=32 tex=27
+[img] unlock label=w1 id=34 epoch=32 n_unlock=98
+[img] release label=w1 seq=33 n_release=31
+[p1] ponteiro-cliente id=w1 local=(211.96,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.26,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.80,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.35,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.46,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.46,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.46,14.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.46,15.57) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=35 tex=27 size=480x286
+[p1] publish id=w1 seq=35 epoch=33 kind=shm
+[img] lock label=w1 id=35 epoch=33 tex=27
+[img] unlock label=w1 id=35 epoch=33 n_unlock=99
+[img] release label=w1 seq=34 n_release=32
+[p1] ponteiro-cliente id=w1 local=(208.11,15.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.00,15.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.02,14.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.03,14.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.03,14.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.03,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.69,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.96,13.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.96,12.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.36,12.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.46,12.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.06,10.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.65,10.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.65,9.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.93,9.45) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=36 tex=27 size=480x286
+[p1] publish id=w1 seq=36 epoch=34 kind=shm
+[img] lock label=w1 id=36 epoch=34 tex=27
+[img] unlock label=w1 id=36 epoch=34 n_unlock=100
+[img] release label=w1 seq=35 n_release=33
+[p1] ponteiro-cliente id=w1 local=(223.31,9.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.31,8.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.97,8.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.23,8.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.25,8.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.25,6.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.55,6.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.55,5.73) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=37 tex=27 size=480x286
+[p1] publish id=w1 seq=37 epoch=35 kind=shm
+[img] lock label=w1 id=37 epoch=35 tex=27
+[img] unlock label=w1 id=37 epoch=35 n_unlock=101
+[img] release label=w1 seq=36 n_release=34
+[p1] ponteiro-cliente id=w1 local=(230.55,5.73) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=38 tex=27 size=480x286
+[p1] publish id=w1 seq=38 epoch=36 kind=shm
+[img] lock label=w1 id=38 epoch=36 tex=27
+[img] unlock label=w1 id=38 epoch=36 n_unlock=102
+[img] release label=w1 seq=37 n_release=35
+[p1] ponteiro-cliente id=w1 local=(229.73,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.84,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.84,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.84,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.87,5.73) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=39 tex=27 size=480x286
+[p1] publish id=w1 seq=39 epoch=37 kind=shm
+[img] lock label=w1 id=39 epoch=37 tex=27
+[img] unlock label=w1 id=39 epoch=37 n_unlock=103
+[img] release label=w1 seq=38 n_release=36
+[p1] ponteiro-cliente id=w1 local=(224.90,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.90,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.90,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.04,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.29,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.30,5.73) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=40 tex=27 size=480x286
+[p1] publish id=w1 seq=40 epoch=38 kind=shm
+[img] lock label=w1 id=40 epoch=38 tex=27
+[img] unlock label=w1 id=40 epoch=38 n_unlock=104
+[img] release label=w1 seq=39 n_release=37
+[p1] ponteiro-cliente id=w1 local=(219.35,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.47,5.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.81,6.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.81,6.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.90,6.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.90,6.87) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(216.01,6.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.12,6.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.12,6.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.12,5.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.74,5.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.74,4.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.43,4.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(209.92,2.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.34,1.15) botao=None
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=41 tex=27 size=480x286
+[p1] publish id=w1 seq=41 epoch=39 kind=shm
+[img] lock label=w1 id=41 epoch=39 tex=27
+[img] unlock label=w1 id=41 epoch=39 n_unlock=105
+[img] release label=w1 seq=40 n_release=38
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[p1] ponteiro-cliente id=w1 local=(221.53,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.19,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.49,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.52,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.55,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.55,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.55,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.57,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.60,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.60,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.62,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.64,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.89,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.15,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.17,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(238.20,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(239.23,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.25,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(241.25,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(242.25,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.25,0.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(253.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(254.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.25,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(259.28,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.31,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.31,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.59,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.89,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.89,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(265.89,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.92,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(267.95,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.26,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(270.53,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(271.81,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(273.18,2.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.19,2.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.46,2.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.96,4.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(278.08,4.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.08,4.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.08,5.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.09,5.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.11,5.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.11,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.36,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.58,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.58,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.58,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.58,6.24) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=42 tex=27 size=480x286
+[p1] publish id=w1 seq=42 epoch=40 kind=shm
+[img] lock label=w1 id=42 epoch=40 tex=27
+[img] unlock label=w1 id=42 epoch=40 n_unlock=106
+[img] release label=w1 seq=41 n_release=39
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=43 tex=27 size=480x286
+[p1] publish id=w1 seq=43 epoch=41 kind=shm
+[img] lock label=w1 id=43 epoch=41 tex=27
+[img] unlock label=w1 id=43 epoch=41 n_unlock=107
+[img] release label=w1 seq=42 n_release=40
+[p1] ponteiro-cliente id=w1 local=(285.58,6.24) botao=Some(false)
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=44 tex=27 size=480x286
+[p1] publish id=w1 seq=44 epoch=42 kind=shm
+[img] lock label=w1 id=44 epoch=42 tex=27
+[img] unlock label=w1 id=44 epoch=42 n_unlock=108
+[img] release label=w1 seq=43 n_release=41
+[p1] ponteiro-cliente id=w1 local=(284.81,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,6.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,6.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,7.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,7.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,8.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.39,9.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,9.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,11.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,12.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,13.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,14.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,15.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,16.22) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=45 tex=27 size=480x286
+[p1] publish id=w1 seq=45 epoch=43 kind=shm
+[img] lock label=w1 id=45 epoch=43 tex=27
+[img] unlock label=w1 id=45 epoch=43 n_unlock=109
+[img] release label=w1 seq=44 n_release=42
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=46 tex=27 size=480x286
+[p1] publish id=w1 seq=46 epoch=44 kind=shm
+[img] lock label=w1 id=46 epoch=44 tex=27
+[img] unlock label=w1 id=46 epoch=44 n_unlock=110
+[img] release label=w1 seq=45 n_release=43
+[p1] ponteiro-cliente id=w1 local=(283.39,16.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.39,17.25) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=47 tex=27 size=480x286
+[p1] publish id=w1 seq=47 epoch=45 kind=shm
+[img] lock label=w1 id=47 epoch=45 tex=27
+[img] unlock label=w1 id=47 epoch=45 n_unlock=111
+[img] release label=w1 seq=46 n_release=44
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=48 tex=27 size=480x286
+[p1] publish id=w1 seq=48 epoch=46 kind=shm
+[img] lock label=w1 id=48 epoch=46 tex=27
+[img] unlock label=w1 id=48 epoch=46 n_unlock=112
+[img] release label=w1 seq=47 n_release=45
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=49 tex=27 size=480x286
+[p1] publish id=w1 seq=49 epoch=47 kind=shm
+[img] lock label=w1 id=49 epoch=47 tex=27
+[img] unlock label=w1 id=49 epoch=47 n_unlock=113
+[img] release label=w1 seq=48 n_release=46
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=50 tex=27 size=480x286
+[p1] publish id=w1 seq=50 epoch=48 kind=shm
+[img] lock label=w1 id=50 epoch=48 tex=27
+[img] unlock label=w1 id=50 epoch=48 n_unlock=114
+[img] release label=w1 seq=49 n_release=47
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=51 tex=27 size=480x286
+[p1] publish id=w1 seq=51 epoch=49 kind=shm
+[img] lock label=w1 id=51 epoch=49 tex=27
+[img] unlock label=w1 id=51 epoch=49 n_unlock=115
+[img] release label=w1 seq=50 n_release=48
+warn: wayland.c:2405: compositor does not implement the XDG system bell protocol
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=52 tex=27 size=480x286
+[p1] publish id=w1 seq=52 epoch=50 kind=shm
+[img] lock label=w1 id=52 epoch=50 tex=27
+[img] unlock label=w1 id=52 epoch=50 n_unlock=116
+[img] release label=w1 seq=51 n_release=49
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=53 tex=27 size=480x286
+[p1] publish id=w1 seq=53 epoch=51 kind=shm
+[img] lock label=w1 id=53 epoch=51 tex=27
+[img] unlock label=w1 id=53 epoch=51 n_unlock=117
+[img] release label=w1 seq=52 n_release=50
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=54 tex=27 size=480x286
+[p1] publish id=w1 seq=54 epoch=52 kind=shm
+[img] lock label=w1 id=54 epoch=52 tex=27
+[img] unlock label=w1 id=54 epoch=52 n_unlock=118
+[img] release label=w1 seq=53 n_release=51
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=55 tex=27 size=480x286
+[p1] publish id=w1 seq=55 epoch=53 kind=shm
+[img] lock label=w1 id=55 epoch=53 tex=27
+[img] unlock label=w1 id=55 epoch=53 n_unlock=119
+[img] release label=w1 seq=54 n_release=52
+[p1] ponteiro-cliente id=w1 local=(282.89,17.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.01,16.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.97,16.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.59,16.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.59,14.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.93,14.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.54,14.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.54,13.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.88,13.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(273.39,11.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.16,11.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(270.57,10.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(268.70,10.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(267.33,8.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(265.96,8.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.46,7.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.13,6.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.63,6.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.18,4.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.73,4.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(256.73,3.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.07,3.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.07,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(253.41,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.03,1.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.83,1.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(259.83,5.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.83,7.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.83,9.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(267.83,13.00) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.83,14.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.83,20.91) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.83,24.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.83,26.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.83,30.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.83,32.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.83,36.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.83,40.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.83,42.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.83,46.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.83,50.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.83,56.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.83,58.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.83,62.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.83,66.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.83,68.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.83,72.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.83,76.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.83,78.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.83,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.83,84.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.83,90.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.83,92.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.83,96.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.83,98.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.83,102.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.83,104.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.83,107.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.78,107.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(343.64,109.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(347.64,115.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.64,117.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.64,119.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.51,121.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(353.51,123.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(353.51,127.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.51,129.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.51,131.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.38,131.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(359.38,132.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.32,136.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.32,138.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.32,140.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.03,142.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.25,142.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.25,143.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.12,145.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.99,145.71) botao=None
+[p1] ponteiro-cliente id=w1 local=(371.99,147.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.29,147.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.29,148.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(373.29,147.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(372.20,147.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.70,145.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(370.70,144.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(369.68,144.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(368.46,143.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.25,142.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(367.25,141.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.95,141.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(365.95,139.82) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.57,138.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(364.57,137.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.19,137.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(363.19,135.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.53,135.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.53,134.09) botao=None
+[p1] ponteiro-cliente id=w1 local=(361.53,132.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.14,132.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(360.14,128.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.25,127.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(358.25,125.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.03,124.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.03,123.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(357.03,122.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.16,120.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(355.16,118.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(353.30,116.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.59,114.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(351.59,111.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.93,111.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(349.93,110.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(348.06,108.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(348.06,106.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.20,104.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.20,102.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(346.20,101.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(344.54,101.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(342.81,97.72) botao=None
+[p1] ponteiro-cliente id=w1 local=(342.81,96.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(342.81,94.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.87,90.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.87,88.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.16,86.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.16,85.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.30,83.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.30,81.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.30,80.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.43,78.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.43,76.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.56,74.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.56,72.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.56,70.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.56,69.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.70,67.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.70,65.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.83,63.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.83,61.91) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.98,58.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.98,56.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.98,54.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.48,52.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.48,51.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.48,49.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(318.61,47.96) botao=None
+[p1] ponteiro-cliente id=w1 local=(318.61,42.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.71,42.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.71,40.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.71,38.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.05,38.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.05,37.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.18,35.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.18,33.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.18,31.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.46,28.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.46,26.91) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.46,25.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.08,25.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.08,24.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.08,22.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.58,21.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.58,19.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.21,18.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.21,17.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.21,15.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.82,15.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.82,14.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.46,13.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.46,11.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.07,11.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.07,10.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.96,10.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.96,9.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.69,9.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.69,7.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.69,6.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.69,5.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.41,5.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.16,5.57) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.16,4.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.05,4.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.64,4.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.75,5.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.75,5.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.75,6.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.75,7.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.54,7.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.31,7.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.31,8.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.31,8.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.31,8.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.31,8.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.31,8.18) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(289.31,8.18) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(288.58,8.18) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=56 tex=27 size=480x286
+[p1] publish id=w1 seq=56 epoch=54 kind=shm
+[img] lock label=w1 id=56 epoch=54 tex=27
+[img] unlock label=w1 id=56 epoch=54 n_unlock=120
+[img] release label=w1 seq=55 n_release=53
+[p1] ponteiro-cliente id=w1 local=(288.12,8.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,8.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,9.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,10.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,11.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,12.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,13.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,14.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,15.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,16.53) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,17.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,18.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,19.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,20.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.11,21.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.11,21.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.11,22.47) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.11,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.16,23.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.16,24.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.16,24.38) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(284.36,24.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.36,25.26) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=57 tex=27 size=480x286
+[p1] publish id=w1 seq=57 epoch=55 kind=shm
+[img] lock label=w1 id=57 epoch=55 tex=27
+[img] unlock label=w1 id=57 epoch=55 n_unlock=121
+[img] release label=w1 seq=56 n_release=54
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=58 tex=27 size=480x286
+[p1] publish id=w1 seq=58 epoch=56 kind=shm
+[img] lock label=w1 id=58 epoch=56 tex=27
+[img] unlock label=w1 id=58 epoch=56 n_unlock=122
+[img] release label=w1 seq=57 n_release=55
+[p1] ponteiro-cliente id=w1 local=(284.36,25.26) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(284.36,25.26) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=59 tex=27 size=480x286
+[p1] publish id=w1 seq=59 epoch=57 kind=shm
+[img] lock label=w1 id=59 epoch=57 tex=27
+[img] unlock label=w1 id=59 epoch=57 n_unlock=123
+[img] release label=w1 seq=58 n_release=56
+[p1] ponteiro-cliente id=w1 local=(283.64,25.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.64,25.26) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(283.64,25.26) botao=Some(true)
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1] ponteiro-cliente id=w1 local=(283.64,25.64) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=60 tex=27 size=480x286
+[p1] publish id=w1 seq=60 epoch=58 kind=shm
+[img] lock label=w1 id=60 epoch=58 tex=27
+[img] unlock label=w1 id=60 epoch=58 n_unlock=124
+[img] release label=w1 seq=59 n_release=57
+[p1] ponteiro-cliente id=w1 local=(283.64,25.64) botao=Some(false)
+[p1] ponteiro-cliente id=w1 local=(283.64,25.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.56,25.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.32,25.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.32,24.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.32,22.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.10,22.83) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.10,21.68) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.10,21.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.99,21.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.99,20.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.99,20.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.99,19.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.99,19.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.99,19.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.99,19.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.99,17.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.06,17.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.06,18.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.09,18.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.12,19.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.12,19.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.12,19.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.12,20.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.24,20.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.24,22.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.54,22.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.54,23.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.58,23.22) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.80,24.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.95,24.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.46,25.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.46,27.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.85,27.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.85,29.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.15,29.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.15,30.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(302.81,30.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.20,30.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.20,31.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.69,33.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.91,33.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.91,34.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.02,34.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.41,34.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.41,35.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.79,35.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.79,37.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.45,37.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.45,38.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.84,38.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.84,40.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.22,40.14) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.22,41.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.61,41.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.83,42.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.83,44.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.14,44.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.79,44.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.79,45.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.82,45.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.82,46.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.48,46.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.48,48.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.59,48.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.59,49.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.62,49.17) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.62,50.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.28,50.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.94,50.54) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.94,52.18) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.94,53.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.96,53.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.18,54.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(332.33,54.62) botao=None
+[p1] ponteiro-cliente id=w1 local=(332.33,55.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.60,55.61) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.60,56.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(334.62,56.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(334.62,57.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.65,57.94) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.65,58.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(336.91,58.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.13,58.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.13,60.15) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.13,61.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.13,61.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.13,62.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.13,62.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.13,63.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.13,63.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.13,64.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(341.13,64.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(340.23,64.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(339.23,64.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.26,64.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(338.26,65.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(337.26,65.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(336.27,65.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.43,65.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(335.43,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(334.59,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.91,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(333.27,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(332.45,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(331.68,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(330.70,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(329.70,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.84,66.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(328.84,66.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.77,66.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(327.77,68.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(326.81,68.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.90,68.02) botao=None
+[p1] ponteiro-cliente id=w1 local=(325.90,68.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.93,68.93) botao=None
+[p1] ponteiro-cliente id=w1 local=(324.93,69.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(323.93,69.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(322.93,69.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(322.93,71.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.71,71.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(321.71,72.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(320.71,72.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.71,72.06) botao=None
+[p1] ponteiro-cliente id=w1 local=(319.71,72.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(318.77,72.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.85,72.88) botao=None
+[p1] ponteiro-cliente id=w1 local=(317.85,73.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.85,73.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(316.85,74.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(315.85,74.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(314.85,74.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.85,74.78) botao=None
+[p1] ponteiro-cliente id=w1 local=(313.85,75.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.88,75.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.14,75.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(312.14,76.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.14,76.70) botao=None
+[p1] ponteiro-cliente id=w1 local=(311.14,77.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(310.19,77.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.20,77.63) botao=None
+[p1] ponteiro-cliente id=w1 local=(309.20,78.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.20,78.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(308.20,79.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(307.20,79.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.20,79.58) botao=None
+[p1] ponteiro-cliente id=w1 local=(306.20,80.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.05,80.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(305.05,81.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(304.05,81.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.14,81.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(303.14,82.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(302.64,82.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(302.64,82.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(301.77,82.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.92,82.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.23,82.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(300.23,83.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(299.23,83.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.32,83.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(298.32,84.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(297.09,84.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(296.12,84.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.31,84.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(295.31,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(294.31,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(293.34,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.73,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(292.18,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(291.46,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.90,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.27,85.95) botao=None
+[p1] ponteiro-cliente id=w1 local=(290.27,84.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(289.27,84.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(288.27,84.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.29,84.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(287.29,84.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(286.29,84.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(285.36,84.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.78,84.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(284.78,83.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(283.78,83.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(282.82,83.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(281.82,83.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.86,83.24) botao=None
+[p1] ponteiro-cliente id=w1 local=(280.86,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(279.86,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(278.91,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(278.16,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.36,82.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(277.36,81.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.36,81.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(276.36,80.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(275.36,80.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.36,80.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(274.36,79.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(273.36,79.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.36,79.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(272.36,78.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(271.35,78.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(270.35,78.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.35,78.32) botao=None
+[p1] ponteiro-cliente id=w1 local=(269.35,77.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(268.35,77.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(267.37,77.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.48,77.33) botao=None
+[p1] ponteiro-cliente id=w1 local=(266.48,76.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(265.50,76.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(265.50,75.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.50,75.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(264.50,74.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(263.50,74.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.50,74.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(262.50,73.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(261.27,73.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(260.07,73.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(259.09,73.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(259.09,72.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(258.09,72.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.12,72.42) botao=None
+[p1] ponteiro-cliente id=w1 local=(257.12,71.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.95,71.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.04,71.26) botao=None
+[p1] ponteiro-cliente id=w1 local=(255.04,70.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(253.86,70.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.90,70.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(252.90,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.93,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(251.30,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.86,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.43,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(250.04,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.64,69.08) botao=None
+[p1] ponteiro-cliente id=w1 local=(249.64,69.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(248.74,69.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.84,69.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.22,69.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(247.22,70.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(246.38,70.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(245.48,70.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.57,70.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(244.57,71.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.80,71.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.15,71.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(243.15,72.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(242.15,72.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(241.25,72.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(241.25,72.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.61,72.85) botao=None
+[p1] ponteiro-cliente id=w1 local=(240.61,73.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(239.68,73.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(238.70,73.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(238.70,74.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(237.74,74.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.83,74.16) botao=None
+[p1] ponteiro-cliente id=w1 local=(236.83,74.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.85,74.81) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.85,75.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(235.10,75.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.14,75.59) botao=None
+[p1] ponteiro-cliente id=w1 local=(234.14,76.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.14,76.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(233.14,77.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.16,77.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(232.16,78.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.22,78.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(231.22,79.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.42,79.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(230.42,80.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.71,80.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.12,80.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(229.12,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.75,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.39,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(228.02,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(227.44,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(226.58,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(225.63,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.81,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(224.24,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.77,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(223.31,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.89,80.43) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.89,80.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(222.43,80.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.69,80.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(221.69,79.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.77,79.05) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.77,78.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.05,78.46) botao=None
+[p1] ponteiro-cliente id=w1 local=(220.05,77.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.09,77.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(219.09,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(218.10,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.46,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(217.15,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.70,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(216.25,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.65,76.56) botao=None
+[p1] ponteiro-cliente id=w1 local=(215.65,77.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.67,77.44) botao=None
+[p1] ponteiro-cliente id=w1 local=(214.67,78.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(213.70,78.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.74,79.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.13,79.35) botao=None
+[p1] ponteiro-cliente id=w1 local=(212.13,80.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.22,80.25) botao=None
+[p1] ponteiro-cliente id=w1 local=(211.22,80.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.67,80.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.09,80.65) botao=None
+[p1] ponteiro-cliente id=w1 local=(210.09,81.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.87,81.74) botao=None
+[p1] ponteiro-cliente id=w1 local=(208.87,82.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.87,82.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(207.87,83.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.90,83.67) botao=None
+[p1] ponteiro-cliente id=w1 local=(206.90,84.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.94,84.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.04,84.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(205.04,85.50) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.04,86.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(204.04,87.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.34,87.36) botao=None
+[p1] ponteiro-cliente id=w1 local=(203.34,88.27) botao=None
+[p1] ponteiro-cliente id=w1 local=(202.45,87.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(201.55,86.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.46,86.49) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.46,85.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(200.46,83.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(199.07,83.75) botao=None
+[p1] ponteiro-cliente id=w1 local=(197.20,81.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(195.62,80.34) botao=None
+[p1] ponteiro-cliente id=w1 local=(194.04,78.77) botao=None
+[p1] ponteiro-cliente id=w1 local=(192.45,77.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(191.25,76.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(190.02,76.01) botao=None
+[p1] ponteiro-cliente id=w1 local=(190.02,74.64) botao=None
+[p1] ponteiro-cliente id=w1 local=(188.15,72.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(186.57,71.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(185.37,70.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(184.14,70.03) botao=None
+[p1] ponteiro-cliente id=w1 local=(184.14,68.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(182.76,68.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(181.65,68.66) botao=None
+[p1] ponteiro-cliente id=w1 local=(181.65,67.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(177.76,67.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(177.76,65.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(176.11,65.37) botao=None
+[p1] ponteiro-cliente id=w1 local=(174.24,63.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(172.37,63.52) botao=None
+[p1] ponteiro-cliente id=w1 local=(170.87,62.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(165.20,62.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(165.20,60.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(161.32,58.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(159.38,58.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(155.49,58.19) botao=None
+[p1] ponteiro-cliente id=w1 local=(153.49,56.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(151.62,56.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(149.96,56.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(146.07,56.21) botao=None
+[p1] ponteiro-cliente id=w1 local=(144.07,54.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(140.07,54.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(138.13,54.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(136.47,54.23) botao=None
+[p1] ponteiro-cliente id=w1 local=(132.59,52.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(130.64,52.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(128.98,52.31) botao=None
+[p1] ponteiro-cliente id=w1 local=(125.54,50.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(122.09,50.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(120.43,50.60) botao=None
+[p1] ponteiro-cliente id=w1 local=(120.43,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(118.77,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(117.11,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(115.72,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(114.61,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(113.23,48.97) botao=None
+[p1] ponteiro-cliente id=w1 local=(111.36,47.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(109.77,47.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(108.39,47.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(107.00,47.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(105.89,47.11) botao=None
+[p1] ponteiro-cliente id=w1 local=(104.67,45.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(103.17,45.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(101.79,45.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(100.68,45.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(99.64,45.90) botao=None
+[p1] ponteiro-cliente id=w1 local=(98.13,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(96.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(95.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(94.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(93.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(92.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(91.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(90.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(89.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,44.41) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,43.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,42.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,41.80) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,40.79) botao=None
+[p1] ponteiro-cliente id=w1 local=(88.62,39.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(87.23,39.69) botao=None
+[p1] ponteiro-cliente id=w1 local=(87.23,38.40) botao=None
+[p1] ponteiro-cliente id=w1 local=(87.23,37.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(87.23,36.28) botao=None
+[p1] ponteiro-cliente id=w1 local=(86.01,35.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(86.01,33.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(86.01,32.84) botao=None
+[p1] ponteiro-cliente id=w1 local=(86.01,31.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(84.51,30.07) botao=None
+[p1] ponteiro-cliente id=w1 local=(84.51,28.86) botao=None
+[p1] ponteiro-cliente id=w1 local=(84.51,27.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.13,27.76) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.13,26.12) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.13,24.48) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.13,23.10) botao=None
+[p1] ponteiro-cliente id=w1 local=(83.13,21.73) botao=None
+[p1] ponteiro-cliente id=w1 local=(81.76,20.38) botao=None
+[p1] ponteiro-cliente id=w1 local=(81.76,19.29) botao=None
+[p1] ponteiro-cliente id=w1 local=(81.76,18.20) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.54,16.99) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.54,15.51) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.54,14.13) botao=None
+[p1] ponteiro-cliente id=w1 local=(80.54,13.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(79.15,13.04) botao=None
+[p1] ponteiro-cliente id=w1 local=(79.15,11.39) botao=None
+[p1] ponteiro-cliente id=w1 local=(77.43,7.98) botao=None
+[p1] ponteiro-cliente id=w1 local=(77.43,6.55) botao=None
+[p1] ponteiro-cliente id=w1 local=(77.43,5.45) botao=None
+[p1] ponteiro-cliente id=w1 local=(75.83,3.87) botao=None
+[p1] ponteiro-cliente id=w1 local=(75.83,2.30) botao=None
+[p1] ponteiro-cliente id=w1 local=(74.61,1.09) botao=None
+[comp] shm-imported surface=ObjectId(wl_surface@3) seq=61 tex=27 size=480x286
+[p1] publish id=w1 seq=61 epoch=59 kind=shm
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[img] lock label=w1 id=61 epoch=59 tex=27
+[img] unlock label=w1 id=61 epoch=59 n_unlock=125
+[img] release label=w1 seq=60 n_release=58
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[p1 console Error] Error at shell://app/shell.js:49:58049 shell padrão não configurado: createShell() + setDefaultShell(), ou <ShellProvider>/<MockDesktop>
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[m5] state.replace service domains: {"brightness":false,"connectivity":true,"wifi":true,"power":true,"audio":true,"notifications":false,"tray":true}
+[metrics] Output 0: frames=0 lost=no-data jitter_source=none jitter(p50/p95/p99)=NaN/NaN/NaNms input(p95)=NaNms commit(p95)=NaNms drag(p95)=NaNpx
+[p1] metrics_json={"start_ns":1797286680766741319,"end_ns":1797287671692939129,"duration_s":990.92619781,"vblank_interval_ns":16666667,"outputs":[{"output_id":0,"frames_submitted":55145,"frames_presented":0,"frames_lost":null,"frames_lost_source":"none","drm_sequence_valid":null,"jitter_source":"none","jitter_ms":{"p50":null,"p95":null,"p99":null},"input_to_present_ms":{"p50":null,"p95":null,"p99":null},"commit_to_present_ms":{"p50":null,"p95":null,"p99":null},"drag_offset_px":{"p50":null,"p95":null,"p99":null},"sample_counts":{"jitter":0,"input_latency":0,"commit_latency":0,"drag_offset":0}}]}
+[p1] encerrado frames=55145
+ err: wayland.c:1617: failed to read events from the Wayland socket: Broken pipe
+ err: wayland.c:2253: failed to roundtrip Wayland display: Broken pipe
+ err: wayland.c:2253: failed to roundtrip Wayland display: Broken pipe
+ err: wayland.c:2253: failed to roundtrip Wayland display: Broken pipe
+warn: terminal.c:2015: slave exited with signal 1 (Hangup)
+ err: wayland.c:2218: failed to flush wayland socket: Broken pipe

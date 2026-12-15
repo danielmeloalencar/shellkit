@@ -35,7 +35,9 @@ use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::backend::{ClientData, ClientId, DisconnectReason};
 use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_surface::WlSurface};
-use smithay::reexports::wayland_server::{Client, Display, ListeningSocket, Resource};
+use smithay::reexports::wayland_server::{
+    Client, Display, DisplayHandle, ListeningSocket, Resource,
+};
 use smithay::utils::{Logical, Physical, Rectangle, Serial, Size};
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
@@ -48,8 +50,8 @@ use smithay::wayland::dmabuf::{
 use smithay::wayland::output::{OutputHandler, OutputManagerState};
 use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
 use smithay::wayland::selection::data_device::{
-    clear_data_device_selection, set_data_device_selection, DataDeviceHandler, DataDeviceState,
-    WaylandDndGrabHandler,
+    clear_data_device_selection, set_data_device_focus, set_data_device_selection, DataDeviceHandler,
+    DataDeviceState, WaylandDndGrabHandler,
 };
 use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::selection::SelectionHandler;
@@ -191,6 +193,9 @@ pub struct State {
     _dmabuf_global: DmabufGlobal,
     _output_manager_state: OutputManagerState,
     pub output: Output,
+    /// Handle do display: necessário para mapear a superfície focada ao
+    /// `Client` no `focus_changed` (seleção do Wayland).
+    display_handle: DisplayHandle,
     seat: Seat<Self>,
 
     toplevels: Vec<ToplevelRec>,
@@ -346,8 +351,9 @@ impl SelectionHandler for State {
             return;
         };
         let mut file = std::fs::File::from(fd);
-        if let Err(error) = file.write_all(text.as_bytes()) {
-            log!("[comp] clipboard: falha ao escrever seleção: {error}");
+        match file.write_all(text.as_bytes()) {
+            Ok(()) => log!("[comp] clipboard: seleção entregue mime={mime_type} bytes={}", text.len()),
+            Err(error) => log!("[comp] clipboard: falha ao escrever seleção: {error}"),
         }
     }
 }
@@ -404,7 +410,16 @@ impl SeatHandler for State {
         &mut self.seat_state
     }
 
-    fn focus_changed(&mut self, _seat: &Seat<Self>, _focused: Option<&WlSurface>) {}
+    fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
+        // O Smithay só entrega a seleção ao cliente que tem clipboard focus
+        // (`SeatData::send_selection` filtra os demais data devices —
+        // referecias/smithay/src/wayland/selection/seat_data.rs:142-171).
+        // Sem isto o app focado nunca recebe a oferta: "colar não faz nada".
+        // Mesmo padrão do anvil (anvil/src/state.rs:312-320).
+        let dh = &self.display_handle;
+        let client = focused.and_then(|surface| dh.get_client(surface.id()).ok());
+        set_data_device_focus::<Self>(dh, seat, client);
+    }
 
     fn cursor_image(
         &mut self,
@@ -513,6 +528,7 @@ impl Compositor {
             _dmabuf_global: dmabuf_global,
             _output_manager_state: output_manager_state,
             output,
+            display_handle: dh.clone(),
             seat,
             toplevels: Vec::new(),
             dirty: Vec::new(),

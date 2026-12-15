@@ -1,0 +1,33 @@
+REPRODUÇÃO VERMELHA — bug "nao cola nada em nenhum app" (antes do fix de foco)
+Comando executado: cargo test -p shellkit-compositor --test clipboard_selection
+
+Contexto: cliente Wayland real (wl_registry → wl_seat, wl_data_device_manager,
+wl_compositor, xdg_wm_base), data device + toplevel; servidor recebe ToplevelNew,
+set_clipboard("...-1") e keyboard.set_focus() na superfície do cliente.
+Instrumentação [DEBUG-clip2] no SeatHandler::focus_changed imprimiu
+"focus_changed focused=true" — o foco de teclado CHEGA, mas nenhuma oferta
+wl_data_device.selection é entregue.
+
+Saída bruta observada (antes da correção; state do cliente sem seleção):
+
+thread 'clipboard_oferta_chega_ao_cliente_com_foco' (100734) panicked at crates/shellkit-compositor/tests/clipboard_selection.rs:343:5:
+BUG DO DONO: o app focado não recebeu nenhuma oferta de seleção (colar não faz nada em nenhum app)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    clipboard_oferta_chega_ao_cliente_com_foco
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+error: test failed, to rerun pass `-p shellkit-compositor --test clipboard_selection`
+
+Causa confirmada na fonte pinada:
+- referecias/smithay/src/wayland/selection/seat_data.rs:142-171 — send_selection
+  filtra SelectionDevice::DataDevice cujo cliente != clipboard_selection_focus.
+- referecias/smithay/src/wayland/selection/seat_data.rs:47-55 —
+  set_clipboard_focus é quem atualiza esse foco e dispara send_selection.
+- referecias/smithay/src/wayland/selection/data_device/mod.rs:628 —
+  set_data_device_focus é a API que atualiza o foco da seleção.
+- referecias/smithay/anvil/src/state.rs:312-320 — o anvil chama essa API dentro
+  de focus_changed; o shellkit-compositor tinha focus_changed vazio (lib.rs:407).

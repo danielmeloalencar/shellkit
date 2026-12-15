@@ -1,0 +1,21 @@
+   Compiling shellkit-compositor v0.1.0 (/home/daniel/shellkit/crates/shellkit-compositor)
+warning: field `surface` is never read
+  --> crates/shellkit-compositor/tests/clipboard_selection.rs:40:5
+   |
+35 | struct ClientState {
+   |        ----------- field in this struct
+...
+40 |     surface: Option<wl_surface::WlSurface>,
+   |     ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `shellkit-compositor` (test "clipboard_selection") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s
+     Running tests/clipboard_selection.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/clipboard_selection-4b4d33a7186eacb6)
+
+running 1 test
+test clipboard_oferta_chega_ao_cliente_com_foco ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
