@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/dnd_grab.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/dnd_grab-f5b201b5a04e5dd9)
+
+running 1 test
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@8)
+[comp] client-connected
+[comp] toplevel-new surface=ObjectId(wl_surface@8)
+test arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+Notas:
+- Execução não física: compositor real headless + dois clientes Wayland reais
+  (mesma pilha do modo nested, sem display físico). Saída bruta acima: dois
+  `client-connected`, dois `toplevel-new`, teste ok em 0,01 s.
+- O binário `shellkitd nested` não expõe injeção externa de input (nested usa
+  eventos winit — físicos); DnD automatizado no binário real exigiria superfície
+  nova de produto, fora do escopo desta tarefa.
+- Teste físico com apps reais (arrastar texto Kate/KWrite) continua pendente.
