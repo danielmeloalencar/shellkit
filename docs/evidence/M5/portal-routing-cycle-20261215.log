@@ -1,0 +1,37 @@
+instalado: /home/daniel/.local/share/xdg-desktop-portal/portals/shellkit.portal
+instalado: /home/daniel/.config/xdg-desktop-portal/portals.conf
+frontend pid=2671 terminado (D-Bus reativa na próxima chamada)
+ATENÇÃO: com o roteamento ligado e o shellkitd FORA do ar, chamadas
+de FileChooser via frontend falham (sem fallback — ADR-0024).
+Rode 'disable' ao encerrar os testes.
+--- status após enable ---
+== arquivos ==
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.shellkit
+Interfaces=org.freedesktop.impl.portal.FileChooser;org.freedesktop.impl.portal.Settings
+UseIn=shellkit
+[preferred]
+default=gnome;gtk
+org.freedesktop.impl.portal.FileChooser=shellkit;gnome;gtk
+org.freedesktop.impl.portal.Settings=shellkit;gnome;gtk
+== frontend ==
+não rodando
+== nome do backend ==
+org.freedesktop.impl.portal.desktop.shellkit: sem dono
+frontend reativado via chamada
+== frontend ==
+pid=1056078 (/usr/libexec/xdg-desktop-portal)
+--- disable (restaura a sessão durante T4) ---
+removido: /home/daniel/.config/xdg-desktop-portal/portals.conf (shellkit.portal fica; UseIn=shellkit não casa GNOME)
+frontend pid=1056078 terminado (D-Bus reativa na próxima chamada)
+frontend reativado
+== arquivos ==
+[portal]
+DBusName=org.freedesktop.impl.portal.desktop.shellkit
+Interfaces=org.freedesktop.impl.portal.FileChooser;org.freedesktop.impl.portal.Settings
+UseIn=shellkit
+/home/daniel/.config/xdg-desktop-portal/portals.conf: ausente (roteamento desligado)
+== frontend ==
+pid=1056120 (/usr/libexec/xdg-desktop-portal)
+== nome do backend ==
+org.freedesktop.impl.portal.desktop.shellkit: sem dono

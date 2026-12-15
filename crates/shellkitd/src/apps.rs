@@ -109,6 +109,11 @@ fn app_command(
     command
         .env("WAYLAND_DISPLAY", socket_name)
         .env("XDG_SESSION_TYPE", "wayland")
+        // ADR-0024 (OQ-12 aprovado): apps do shellkit reportam o desktop
+        // shellkit (modelo domicile). Só afeta os apps lançados aqui — a
+        // sessão GNOME do host não muda. O roteamento de portais em dev é
+        // por portals.conf (tools/portal-routing.sh), não por este env.
+        .env("XDG_CURRENT_DESKTOP", "shellkit")
         .env("PATH", path)
         // Um WAYLAND_SOCKET herdado apontaria para um fd do host, não para o
         // compositor criado aqui. DISPLAY também não pode selecionar o host X11.
@@ -405,6 +410,11 @@ mod tests {
             .get_envs()
             .any(|(key, value)| key == OsStr::new("WAYLAND_DISPLAY")
                 && value == Some(OsStr::new("shellkit-test"))));
+        // ADR-0024: apps do shellkit reportam o desktop shellkit.
+        assert!(command
+            .get_envs()
+            .any(|(key, value)| key == OsStr::new("XDG_CURRENT_DESKTOP")
+                && value == Some(OsStr::new("shellkit"))));
     }
 
     #[test]

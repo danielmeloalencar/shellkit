@@ -286,6 +286,24 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   sessão para `NotificationClosed`/`ActionInvoked` (`StreamExt` de
   `futures-util`, dev-dependency já no lock).
 
+## M5 passo 7 — roteamento de portais (ADR-0024, validado em 2026-12-15)
+
+- `bash tools/portal-routing.sh enable|disable|status` · instala/remove o
+  `portals.conf` do usuário e o `shellkit.portal` em `$XDG_DATA_HOME`,
+  reinicia o frontend (`SIGTERM` no pid exato de
+  `/usr/libexec/xdg-desktop-portal`; D-Bus reativa na próxima chamada;
+  backends `-gnome`/`-gtk` nunca tocados). **Mudança de sistema fora do
+  repo: exige aprovação explícita do dono** (o revisor automático bloqueia
+  sem ela). Ciclo validado com aprovação: enable → frontend pid
+  2671→1056078 (reativado via `busctl --user introspect
+  org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop`) →
+  disable → pid 1056120, conf ausente, sessão restaurada. Saída bruta:
+  `docs/evidence/M5/portal-routing-cycle-20261215.log`. Semântica do
+  roteamento verificada na fonte 1.20.3:
+  `docs/evidence/M5/portal-routing-sources-20261215.md`.
+- `pgrep -f '^/usr/libexec/xdg-desktop-portal$'` · casa só o frontend
+  (âncoras; o comm truncado `xdg-desktop-por` não serve para `pgrep -x`).
+
 ## M5 passo 7 — portais: prova física via busctl (validado em 2026-12-15)
 
 - `busctl --user --timeout=180 call org.freedesktop.impl.portal.desktop.shellkit /org/freedesktop/portal/desktop org.freedesktop.impl.portal.FileChooser OpenFile osssa{sv} /org/freedesktop/portal/desktop/request/manual/N org.example.Test "" "Abrir arquivo de teste" 0` ·
