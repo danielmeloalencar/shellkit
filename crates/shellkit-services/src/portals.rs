@@ -12,8 +12,12 @@
 //! requisição com resposta `2` (domicile `platform/portals/core/src/request.rs`);
 //! sem ninguém escutando, recusa na hora (domicile `queue.rs:257-260`).
 //!
-//! Escopo deste bloco: FileChooser (`OpenFile`/`SaveFile`/`SaveFiles`).
-//! Filtros/choices do spec e o diálogo web vêm no bloco seguinte.
+//! Escopo: FileChooser (`OpenFile`/`SaveFile`/`SaveFiles`) com os filtros do
+//! spec (`filters`/`current_filter`) e withdraw publicado à web. As
+//! assinaturas dos filtros são as que o frontend 1.20.3 valida
+//! (`file-chooser.c:328-365`; evidência
+//! `docs/evidence/M5/portal-routing-sources-20261215.md`); os results
+//! repassam `current_filter` ao app (`file-chooser.c:100-107`).
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -21,7 +25,7 @@ use std::sync::{Arc, Mutex};
 
 use futures_channel::oneshot::{channel, Receiver};
 use zbus::object_server::ObjectServer;
-use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Variant};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Variant};
 
 pub const BACKEND_NAME: &str = "org.freedesktop.impl.portal.desktop.shellkit";
 pub const OBJECT_PATH: &str = "/org/freedesktop/portal/desktop";
@@ -35,6 +39,15 @@ pub enum FileChooserMode {
     SaveFiles,
 }
 
+/// Filtro do FileChooser: `(sa(us))` no protocolo — nome + lista de padrões
+/// `(kind, pattern)`; kind `0` = glob, `1` = MIME type (spec do portal;
+/// o frontend valida o tipo antes de chamar o backend).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct FileFilter {
+    pub name: String,
+    pub patterns: Vec<(u32, String)>,
+}
+
 /// Requisição de FileChooser publicada para o shell (diálogo web, ADR-0023).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct FileChooserRequest {
@@ -42,18 +55,46 @@ pub struct FileChooserRequest {
     pub app_id: String,
     pub mode: FileChooserMode,
     pub title: String,
+    /// Filtros pedidos pelo app (`filters`); vazio = sem restrição.
+    pub filters: Vec<FileFilter>,
+    /// Filtro inicialmente selecionado (`current_filter`), se o app pediu.
+    pub current_filter: Option<FileFilter>,
 }
 
 /// Resposta do shell a uma requisição de FileChooser.
 #[derive(Debug, Clone)]
 pub enum FileAnswer {
     /// Caminhos ABSOLUTOS (arquivos, ou a pasta no caso de `SaveFiles`);
-    /// codificados como `uris` `file://` e resposta `0`.
-    Chosen(Vec<String>),
+    /// codificados como `uris` `file://` e resposta `0`. O filtro escolhido
+    /// no diálogo (se houver) volta nos results como `current_filter`.
+    Chosen(Vec<String>, Option<FileFilter>),
     /// Cancelado pelo usuário: resposta `1`.
     Canceled,
     /// `Request.Close` ou perda do respondente: resposta `2`.
     Withdrawn,
+}
+
+/// Lê `filters` `a(sa(us))` e `current_filter` `(sa(us))` das options.
+/// Entrada malformada vira lista vazia/`None` (o frontend já valida antes
+/// de chamar; aqui a leitura é tolerante, nunca inventa filtro).
+fn parse_filters(options: &HashMap<String, OwnedVariant>) -> (Vec<FileFilter>, Option<FileFilter>) {
+    let filters = options
+        .get("filters")
+        .and_then(|value| value.try_clone().ok())
+        .and_then(|value| Vec::<(String, Vec<(u32, String)>)>::try_from(value).ok())
+        .map(|entries| {
+            entries
+                .into_iter()
+                .map(|(name, patterns)| FileFilter { name, patterns })
+                .collect()
+        })
+        .unwrap_or_default();
+    let current_filter = options
+        .get("current_filter")
+        .and_then(|value| value.try_clone().ok())
+        .and_then(|value| <(String, Vec<(u32, String)>)>::try_from(value).ok())
+        .map(|(name, patterns)| FileFilter { name, patterns });
+    (filters, current_filter)
 }
 
 /// Fila de requisições de portal (a `Queue` do domicile reduzida a
@@ -67,8 +108,16 @@ pub struct PortalQueue {
     listening: Mutex<bool>,
     /// Listener único (padrão `Queue::listen` do domicile): recebe cada
     /// requisição publicada para a web desenhar o diálogo.
-    listener: Mutex<Option<Box<dyn Fn(FileChooserRequest) + Send + Sync>>>,
+    listener: Mutex<Option<RequestListener>>,
+    /// Listener de withdraw: a aplicação fechou o `Request` e a web deve
+    /// fechar o diálogo correspondente (evento `portal.withdraw {id}`).
+    withdraw_listener: Mutex<Option<WithdrawListener>>,
 }
+
+/// Listener de publicação de requisições (um único; ver `set_listener`).
+pub type RequestListener = Box<dyn Fn(FileChooserRequest) + Send + Sync>;
+/// Listener de withdraw (um único; ver `set_withdraw_listener`).
+pub type WithdrawListener = Box<dyn Fn(u32) + Send + Sync>;
 
 impl PortalQueue {
     /// Se há shell escutando diálogos (o `shellkitd` marca).
@@ -77,8 +126,13 @@ impl PortalQueue {
     }
 
     /// Liga o listener de publicação (um único; o segundo substitui).
-    pub fn set_listener(&self, listener: Option<Box<dyn Fn(FileChooserRequest) + Send + Sync>>) {
+    pub fn set_listener(&self, listener: Option<RequestListener>) {
         *self.listener.lock().expect("fila de portais") = listener;
+    }
+
+    /// Liga o listener de withdraw (um único; o segundo substitui).
+    pub fn set_withdraw_listener(&self, listener: Option<WithdrawListener>) {
+        *self.withdraw_listener.lock().expect("fila de portais") = listener;
     }
 
     /// Entra na fila; `None` = ninguém escutando (recusa honesta).
@@ -87,6 +141,8 @@ impl PortalQueue {
         app_id: &str,
         mode: FileChooserMode,
         title: &str,
+        filters: Vec<FileFilter>,
+        current_filter: Option<FileFilter>,
     ) -> Option<(u32, Receiver<FileAnswer>)> {
         if !*self.listening.lock().expect("fila de portais") {
             return None;
@@ -95,7 +151,8 @@ impl PortalQueue {
         let (sender, receiver) = channel();
         self.pending.lock().expect("fila de portais").insert(id, sender);
         eprintln!(
-            "[shellkit-services] portal: file-chooser pedido id={id} app={app_id} modo={mode:?} título={title:?}"
+            "[shellkit-services] portal: file-chooser pedido id={id} app={app_id} modo={mode:?} título={title:?} filtros={}",
+            filters.len()
         );
         if let Some(listener) = self.listener.lock().expect("fila de portais").as_ref() {
             listener(FileChooserRequest {
@@ -103,6 +160,8 @@ impl PortalQueue {
                 app_id: app_id.to_owned(),
                 mode,
                 title: title.to_owned(),
+                filters,
+                current_filter,
             });
         }
         Some((id, receiver))
@@ -118,9 +177,21 @@ impl PortalQueue {
         }
     }
 
-    /// A aplicação fechou o `Request`: cancela (resposta `2`).
+    /// A aplicação fechou o `Request`: cancela (resposta `2`) e avisa a web
+    /// para fechar o diálogo — só se a requisição ainda estava pendente
+    /// (um segundo `Close` não publica evento duplicado).
     pub fn withdraw(&self, id: u32) {
-        let _ = self.answer(id, FileAnswer::Withdrawn);
+        if !self.answer(id, FileAnswer::Withdrawn) {
+            return;
+        }
+        if let Some(listener) = self
+            .withdraw_listener
+            .lock()
+            .expect("fila de portais")
+            .as_ref()
+        {
+            listener(id);
+        }
     }
 
     /// Ids aguardando resposta (gate e depuração).
@@ -162,9 +233,9 @@ impl FileChooser {
         app_id: String,
         _parent_window: String,
         title: String,
-        _options: HashMap<String, OwnedVariant>,
+        options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::Open, &title)
+        self.choose(server, handle, app_id, FileChooserMode::Open, &title, &options)
             .await
     }
 
@@ -176,9 +247,9 @@ impl FileChooser {
         app_id: String,
         _parent_window: String,
         title: String,
-        _options: HashMap<String, OwnedVariant>,
+        options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::Save, &title)
+        self.choose(server, handle, app_id, FileChooserMode::Save, &title, &options)
             .await
     }
 
@@ -190,9 +261,9 @@ impl FileChooser {
         app_id: String,
         _parent_window: String,
         title: String,
-        _options: HashMap<String, OwnedVariant>,
+        options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::SaveFiles, &title)
+        self.choose(server, handle, app_id, FileChooserMode::SaveFiles, &title, &options)
             .await
     }
 }
@@ -205,8 +276,12 @@ impl FileChooser {
         app_id: String,
         mode: FileChooserMode,
         title: &str,
+        options: &HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        let Some((id, answered)) = self.queue.submit(&app_id, mode, title) else {
+        let (filters, current_filter) = parse_filters(options);
+        let Some((id, answered)) =
+            self.queue.submit(&app_id, mode, title, filters, current_filter)
+        else {
             // Ninguém escutando: recusa na hora (domicile queue.rs:257-260).
             return (2, HashMap::new());
         };
@@ -222,7 +297,7 @@ impl FileChooser {
         let answer = answered.await.unwrap_or(FileAnswer::Withdrawn);
         let _ = server.remove::<PortalRequest, _>(&handle).await;
         match answer {
-            FileAnswer::Chosen(paths) => {
+            FileAnswer::Chosen(paths, filter) => {
                 // Só caminhos absolutos viram `uris` (domicile recusa
                 // relativos: resposta `2`).
                 let uris: Vec<String> = paths
@@ -238,6 +313,14 @@ impl FileChooser {
                 };
                 let mut results = HashMap::new();
                 results.insert("uris".to_string(), variant);
+                // O frontend repassa `current_filter` ao app
+                // (file-chooser.c:104-107 da versão 1.20.3).
+                if let Some(filter) = filter {
+                    let value = Variant::from((filter.name, filter.patterns));
+                    if let Ok(variant) = OwnedVariant::try_from(value) {
+                        results.insert("current_filter".to_string(), variant);
+                    }
+                }
                 (0, results)
             }
             FileAnswer::Canceled => (1, HashMap::new()),
@@ -306,6 +389,7 @@ mod tests {
     fn calling(
         destination: String,
         handle: String,
+        options: HashMap<String, OwnedVariant>,
     ) -> std::thread::JoinHandle<(u32, HashMap<String, OwnedVariant>)> {
         std::thread::spawn(move || {
             zbus::block_on(async {
@@ -327,13 +411,41 @@ mod tests {
                             "org.example.App".to_string(),
                             String::new(),
                             "Abrir arquivo".to_string(),
-                            HashMap::<String, OwnedVariant>::new(),
+                            options,
                         ),
                     )
                     .await
                     .expect("open_file respondido")
             })
         })
+    }
+
+    /// Options com `filters` `a(sa(us))` e `current_filter` `(sa(us))` —
+    /// as assinaturas que o frontend 1.20.3 valida (file-chooser.c:328-365).
+    fn options_com_filtros() -> HashMap<String, OwnedVariant> {
+        let filters: Vec<(String, Vec<(u32, String)>)> = vec![
+            (
+                "Textos".to_owned(),
+                vec![(0, "*.txt".to_owned()), (1, "text/plain".to_owned())],
+            ),
+            ("Imagens".to_owned(), vec![(0, "*.png".to_owned())]),
+        ];
+        // u32 explícito: o spec é `(us)`; literais sem anotação infeririam
+        // i32 e o zbus (estrito) serializaria `(is)` — tipo errado.
+        let current: (String, Vec<(u32, String)>) = (
+            "Textos".to_owned(),
+            vec![(0, "*.txt".to_owned()), (1, "text/plain".to_owned())],
+        );
+        let mut options = HashMap::new();
+        options.insert(
+            "filters".to_owned(),
+            OwnedVariant::try_from(Variant::from(filters)).expect("filters"),
+        );
+        options.insert(
+            "current_filter".to_owned(),
+            OwnedVariant::try_from(Variant::from(current)).expect("current_filter"),
+        );
+        options
     }
 
     /// Espera a requisição aparecer na fila (a chamada viaja em outra thread).
@@ -350,9 +462,9 @@ mod tests {
     #[test]
     fn escolha_do_shell_responde_com_uris_file() {
         let (connection, queue) = served(true);
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/1".to_owned());
+        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/1".to_owned(), HashMap::new());
         let id = wait_pending(&queue);
-        assert!(queue.answer(id, FileAnswer::Chosen(vec!["/tmp/a.txt".to_owned()])));
+        assert!(queue.answer(id, FileAnswer::Chosen(vec!["/tmp/a.txt".to_owned()], None)));
         let (response, results) = call.join().expect("chamada");
         assert_eq!(response, 0);
         let uris = Vec::<String>::try_from(results["uris"].try_clone().expect("cloned"))
@@ -365,7 +477,7 @@ mod tests {
     fn close_da_aplicacao_cancela_com_resposta_2() {
         let (connection, queue) = served(true);
         let handle = "/org/freedesktop/portal/desktop/request/test/2";
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), handle.to_owned());
+        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), handle.to_owned(), HashMap::new());
         wait_pending(&queue);
         zbus::block_on(async {
             let client = Connection::session().await.expect("conexão do cliente");
@@ -391,6 +503,7 @@ mod tests {
         let (response, results) = calling(
             connection.unique_name().expect("nome único").as_str().to_owned(),
             "/org/freedesktop/portal/desktop/request/test/3".to_owned(),
+            HashMap::new(),
         )
         .join()
         .expect("chamada");
@@ -401,9 +514,9 @@ mod tests {
     #[test]
     fn caminhos_relativos_sao_recusados() {
         let (connection, queue) = served(true);
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/4".to_owned());
+        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/4".to_owned(), HashMap::new());
         let id = wait_pending(&queue);
-        assert!(queue.answer(id, FileAnswer::Chosen(vec!["relativo.txt".to_owned()])));
+        assert!(queue.answer(id, FileAnswer::Chosen(vec!["relativo.txt".to_owned()], None)));
         let (response, _) = call.join().expect("chamada");
         assert_eq!(response, 2);
     }
@@ -417,13 +530,109 @@ mod tests {
             tx.send(request).expect("publicado");
         })));
         let (id, _answer) = queue
-            .submit("org.example.App", FileChooserMode::Save, "Salvar")
+            .submit(
+                "org.example.App",
+                FileChooserMode::Save,
+                "Salvar",
+                Vec::new(),
+                None,
+            )
             .expect("escuta ativa");
         let published = rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento");
         assert_eq!(published.id, id);
         assert_eq!(published.app_id, "org.example.App");
         assert_eq!(published.mode, FileChooserMode::Save);
         assert_eq!(published.title, "Salvar");
+        assert!(published.filters.is_empty());
+        assert!(published.current_filter.is_none());
+    }
+
+    /// Roundtrip no bus real: os filtros do app chegam ao diálogo e o filtro
+    /// escolhido volta nos results como `current_filter` (o frontend repassa
+    /// ao app — file-chooser.c:104-107 da versão 1.20.3).
+    #[test]
+    fn filtros_do_app_chegam_ao_dialogo_e_current_filter_volta_ao_app() {
+        let (connection, queue) = served(true);
+        let (tx, rx) = std::sync::mpsc::channel();
+        queue.set_listener(Some(Box::new(move |request| {
+            tx.send(request).expect("publicado");
+        })));
+        let call = calling(
+            connection.unique_name().expect("nome único").as_str().to_owned(),
+            "/org/freedesktop/portal/desktop/request/test/5".to_owned(),
+            options_com_filtros(),
+        );
+        let published = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("evento");
+        assert_eq!(published.filters.len(), 2);
+        assert_eq!(published.filters[0].name, "Textos");
+        assert_eq!(
+            published.filters[0].patterns,
+            vec![(0, "*.txt".to_owned()), (1, "text/plain".to_owned())]
+        );
+        assert_eq!(published.current_filter, Some(published.filters[0].clone()));
+        let escolhido = published.filters[1].clone();
+        assert!(queue.answer(
+            published.id,
+            FileAnswer::Chosen(vec!["/tmp/a.png".to_owned()], Some(escolhido.clone()))
+        ));
+        let (response, results) = call.join().expect("chamada");
+        assert_eq!(response, 0);
+        let current = <(String, Vec<(u32, String)>)>::try_from(
+            results["current_filter"].try_clone().expect("cloned"),
+        )
+        .expect("current_filter nos results");
+        assert_eq!(current, (escolhido.name, escolhido.patterns));
+    }
+
+    /// `Request.Close` publica withdraw para a web fechar o diálogo — uma
+    /// única vez por requisição pendente; a chamada termina com resposta 2.
+    #[test]
+    fn withdraw_notifica_a_web_uma_unica_vez() {
+        let queue = PortalQueue::default();
+        queue.set_listening(true);
+        let (tx, rx) = std::sync::mpsc::channel();
+        queue.set_withdraw_listener(Some(Box::new(move |id| {
+            tx.send(id).expect("withdraw publicado");
+        })));
+        let (id, mut answered) = queue
+            .submit("app", FileChooserMode::Open, "Abrir", Vec::new(), None)
+            .expect("escuta ativa");
+        queue.withdraw(id);
+        assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento"), id);
+        assert!(matches!(
+            answered.try_recv().expect("sem cancelamento").expect("resposta"),
+            FileAnswer::Withdrawn
+        ));
+        // Segundo Close: nada pendente ⇒ sem evento duplicado.
+        queue.withdraw(id);
+        assert!(rx.recv_timeout(std::time::Duration::from_millis(100)).is_err());
+    }
+
+    /// Parse direto das options construídas (sem bus): isola construção
+    /// vs roundtrip D-Bus quando o teste de integração falha.
+    #[test]
+    fn parse_direto_das_options_com_filtros() {
+        let (filters, current) = parse_filters(&options_com_filtros());
+        assert_eq!(filters.len(), 2);
+        assert_eq!(current, Some(filters[0].clone()));
+    }
+
+    /// Options malformadas não inventam filtro (o frontend já valida; a
+    /// leitura do backend é tolerante).
+    #[test]
+    fn filtros_malformados_viram_lista_vazia() {
+        let mut options = HashMap::new();
+        options.insert(
+            "filters".to_owned(),
+            OwnedVariant::try_from(Variant::from("não é a(sa(us))")).expect("variante"),
+        );
+        options.insert(
+            "current_filter".to_owned(),
+            OwnedVariant::try_from(Variant::from(42u32)).expect("variante"),
+        );
+        let (filters, current) = parse_filters(&options);
+        assert!(filters.is_empty());
+        assert!(current.is_none());
     }
 
     #[test]

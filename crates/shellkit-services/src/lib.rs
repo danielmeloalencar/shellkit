@@ -14,7 +14,7 @@ pub use notifications::{
     NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
 pub use portals::{
-    start_portal_service, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest,
+    start_portal_service, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest, FileFilter,
     PortalQueue, PortalRequest, PortalService, BACKEND_NAME, OBJECT_PATH,
 };
 

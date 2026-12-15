@@ -42,15 +42,30 @@ function PortalDialog() {
   const shell = useShell();
   const [request, setRequest] = useState(null);
   const [path, setPath] = useState("");
+  const [filterIndex, setFilterIndex] = useState(0);
   useEffect(
     () =>
       shell.onDomain("portal.request", (payload) => {
         setRequest(payload);
         setPath("");
+        const filters = payload.filters ?? [];
+        const current = payload.currentFilter;
+        const index = current ? filters.findIndex((f) => f.name === current.name) : -1;
+        setFilterIndex(index >= 0 ? index : 0);
+      }),
+    [shell],
+  );
+  // A aplicação desistiu (Request.Close): o Rust publica withdraw e o
+  // diálogo fecha sem responder (a chamada já terminou com resposta 2).
+  useEffect(
+    () =>
+      shell.onDomain("portal.withdraw", (payload) => {
+        setRequest((req) => (req && req.id === payload.id ? null : req));
       }),
     [shell],
   );
   if (!request) return null;
+  const filters = request.filters ?? [];
   return (
     <div data-shellkit-portal-dialog style={{ position: "fixed", inset: 0, zIndex: 40000, display: "grid", placeItems: "center", background: "#00000066" }}>
       <div style={{ display: "grid", gap: 12, padding: 20, background: "#1e293b", color: "#fff", borderRadius: 8, minWidth: 360 }}>
@@ -63,11 +78,32 @@ function PortalDialog() {
           placeholder="/tmp/a.txt"
           style={{ padding: 8 }}
         />
+        {filters.length > 0 && (
+          <select
+            data-shellkit-portal-filter
+            value={filterIndex}
+            onChange={(event) => setFilterIndex(Number(event.target.value))}
+            style={{ padding: 8 }}
+          >
+            {filters.map((filter, index) => (
+              <option key={filter.name} value={index}>
+                {filter.name}
+              </option>
+            ))}
+          </select>
+        )}
         <div style={{ display: "flex", gap: 8 }}>
           <button
             data-shellkit-portal-open
             onClick={() => {
-              void shell.rpc("portal.answer", { id: request.id, paths: [path] }).catch(() => {});
+              const filter = filters[filterIndex];
+              void shell
+                .rpc("portal.answer", {
+                  id: request.id,
+                  paths: [path],
+                  ...(filter ? { filter } : {}),
+                })
+                .catch(() => {});
               setRequest(null);
             }}
           >

@@ -849,3 +849,24 @@ Estratégia validada pelo domicile (consultado antes, regra do dono): o shell é
 | `PortalQueue::set_listener` + `FileChooserRequest` | shellkit@local | crates/shellkit-services/src/portals.rs | publica `{id, app_id, mode, title}` ao listener único (padrão `Queue::listen` do domicile); `mode` serializa snake_case (`open`/`save`/`save_files`) | — | escrita própria + teste `listener_recebe_a_requisicao_publicada` | 2026-12-15 |
 | `Receiver::try_recv` | futures-channel@0.3.34 (lock) | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/oneshot.rs | `pub fn try_recv(&mut self) -> Result<Option<T>, Canceled>` — lê a resposta no teste RPC sem runtime | 450 | leitura da fonte do registry | 2026-12-15 |
 | RPC `portal.answer` + evento `portal.request` | shellkit@local | crates/shellkitd/src/main.rs | `{id, paths: [absolutos]}` ⇒ `Chosen`; `{id, cancel: true}` ⇒ `Canceled` (resposta 1); sem backend ⇒ `unsupported`; id inexistente ⇒ `not_found`; paths vazio sem cancel ⇒ `invalid_params`. Evento publicado pelo listener da fila (`push_event`, thread-safe); diálogo web em `examples/minimal/src/App.jsx` | — | escrita própria + `portal_answer_rota_respostas_e_erros` + prova física end-to-end (`docs/evidence/M5/portal-e2e-20261215.md`) | 2026-12-15 |
+
+## M5 passo 7 (portais 2 — filtros/withdraw, Settings, captura, roteamento) — APIs usadas (verificado 2026-12-15)
+
+Fontes consultadas antes do código (R9): xdg-desktop-portal **1.20.3** (tag
+exata instalada; evidência com linhas em
+`docs/evidence/M5/portal-routing-sources-20261215.md`), domicile @ `ec602506`
+(`platform/portals/settings/src/lib.rs`, `platform/portals/screenshot/src/lib.rs`),
+Smithay pinado (`src/wayland/image_copy_capture/mod.rs`,
+`src/wayland/image_capture_source/mod.rs`), wayland-protocols 0.32.13 do lock
+(XMLs staging; feature `staging`).
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `TryFrom<Variant> for (T0,…)` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/structure.rs | `impl<'a, E, $($name),+> TryFrom<Variant<'a>> for ($($name),+,) where $($name: TryFrom<Variant<'a>, Error = E>),+` (macro `tuple_impls`, aridades 1–15) — parse de `(sa(us))` como `(String, Vec<(u32, String)>)` | 366 | leitura da fonte vendorizada | 2026-12-15 |
+| `TryFrom<OwnedVariant> for (T0,…)` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/structure.rs | `impl<E, $($name),+> TryFrom<OwnedVariant> for ($($name),+,)` via `Variant::from(v)` — parse direto das options do FileChooser | 381 | leitura da fonte vendorizada | 2026-12-15 |
+| `TryFrom<Variant> for Vec<T>` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/from_variant.rs | `impl<'a, T> TryFrom<Variant<'a>> for Vec<T> where T: TryFrom<Variant<'a>>` — parse de `a(sa(us))` | 132 | leitura da fonte vendorizada | 2026-12-15 |
+| `TryFrom<OwnedVariant> for Vec<T>` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/owned_variant.rs | `impl<'a, T> TryFrom<OwnedVariant> for Vec<T> where T: TryFrom<Variant<'a>>, T::Error: Into<crate::Error>` | 104 | leitura da fonte vendorizada | 2026-12-15 |
+| `From<T: Into<Structure>> for Variant` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/into_variant.rs | `impl<'v, 's: 'v, T> From<T> for Variant<'v> where T: Into<Structure<'s>>` — `Variant::from((name, patterns))` constrói o `current_filter` dos results | 86 | leitura da fonte vendorizada | 2026-12-15 |
+| `From<(T0,…)> for Structure` | zbus@6.6.0 (lock/vendor) | vendor/zbus/src/wire/structure.rs | `impl<'a, $($name),+> From<($($name),+,)> for Structure<'a> where $($name: DynamicType + Into<Variant<'a>>),+` (macro `tuple_impls`) | 322 | leitura da fonte vendorizada | 2026-12-15 |
+| `filters`/`current_filter` (FileChooser) | xdg-desktop-portal@1.20.3 (tag exata) | docs/evidence/M5/portal-routing-sources-20261215.md | options: `filters` `a(sa(us))`, `current_filter` `(sa(us))` (validados pelo frontend, `file-chooser.c:328-365`); results repassam `current_filter` `(sa(us))` e `choices` `a(ss)` (`file-chooser.c:100-107`); `uris` só `file://` | — | curl da fonte na tag 1.20.3 + leitura (R9; sistema, não crate) | 2026-12-15 |
+| `FileFilter` + `PortalQueue::set_withdraw_listener` | shellkit@local | crates/shellkit-services/src/portals.rs | `FileFilter { name, patterns: Vec<(u32, String)> }` (kind 0=glob, 1=MIME); `FileAnswer::Chosen(paths, Option<FileFilter>)`; withdraw notifica listener único com o id (só se a requisição estava pendente) | — | escrita própria + testes `filtros_*`/`withdraw_*` | 2026-12-15 |

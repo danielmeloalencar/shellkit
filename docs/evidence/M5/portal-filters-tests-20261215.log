@@ -1,0 +1,13 @@
+test portals::tests::filtros_malformados_viram_lista_vazia ... ok
+test portals::tests::listener_recebe_a_requisicao_publicada ... ok
+test portals::tests::parse_direto_das_options_com_filtros ... ok
+test portals::tests::filtros_do_app_chegam_ao_dialogo_e_current_filter_volta_ao_app ... ok
+test portals::tests::sem_escuta_recusa_na_hora_com_resposta_2 ... ok
+test portals::tests::nome_do_backend_com_dono_alheio_nao_e_disputado ... ok
+test portals::tests::escolha_do_shell_responde_com_uris_file ... ok
+test portals::tests::caminhos_relativos_sao_recusados ... ok
+test portals::tests::close_da_aplicacao_cancela_com_resposta_2 ... ok
+test portals::tests::withdraw_notifica_a_web_uma_unica_vez ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.10s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+api-check: 454 ok, 228 aviso(s), 0 falha(s)

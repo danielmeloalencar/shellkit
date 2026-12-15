@@ -3319,7 +3319,26 @@ fn register_rpc(
                             "paths vazios sem cancel: o shell deve cancelar a requisição",
                         ));
                     }
-                    queue.answer(id, shellkit_services::FileAnswer::Chosen(paths))
+                    // Filtro escolhido no diálogo (opcional): o mesmo objeto
+                    // publicado em `portal.request.filters` volta ecoado;
+                    // vira `current_filter` nos results do portal.
+                    let filter = match params.get("filter") {
+                        Some(value) if !value.is_null() => {
+                            match serde_json::from_value::<shellkit_services::FileFilter>(
+                                value.clone(),
+                            ) {
+                                Ok(filter) => Some(filter),
+                                Err(_) => {
+                                    return Err(RpcErr::new(
+                                        "invalid_params",
+                                        "filter malformado (esperado {name, patterns})",
+                                    ));
+                                }
+                            }
+                        }
+                        _ => None,
+                    };
+                    queue.answer(id, shellkit_services::FileAnswer::Chosen(paths, filter))
                 };
                 if answered {
                     log!("[m5] portal.answer aplicado id={id} cancel={cancel}");
@@ -3756,6 +3775,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let portal = match shellkit_services::start_portal_service() {
             Ok(service) if service.owned => {
                 service.queue.set_listening(true);
+                let shell_state_for_withdraw = shell_state_for_portal.clone();
+                service.queue.set_withdraw_listener(Some(Box::new(move |id| {
+                    shell_state_for_withdraw.push_event(
+                        "portal.withdraw",
+                        serde_json::json!({ "id": id }),
+                    );
+                })));
                 service.queue.set_listener(Some(Box::new(move |request| {
                     shell_state_for_portal.push_event(
                         "portal.request",
@@ -3764,6 +3790,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             "appId": request.app_id,
                             "mode": request.mode,
                             "title": request.title,
+                            "filters": request.filters,
+                            "currentFilter": request.current_filter,
                         }),
                     );
                 })));
@@ -4326,21 +4354,82 @@ mod rpc_service_tests {
 
         let (state, queue) = state_with_portal();
         let (id, mut answered) = queue
-            .submit("app", shellkit_services::FileChooserMode::Open, "Abrir")
+            .submit(
+                "app",
+                shellkit_services::FileChooserMode::Open,
+                "Abrir",
+                Vec::new(),
+                None,
+            )
             .expect("escuta");
         let result = state
             .dispatch("portal.answer", serde_json::json!({"id": id, "paths": ["/tmp/a.txt"]}))
             .expect("responder escolha");
         assert_eq!(result["accepted"], true);
         match answered.try_recv().expect("sem cancelamento").expect("resposta já enviada") {
-            shellkit_services::FileAnswer::Chosen(paths) => {
+            shellkit_services::FileAnswer::Chosen(paths, filter) => {
                 assert_eq!(paths, vec!["/tmp/a.txt"]);
+                assert!(filter.is_none());
             }
             outro => panic!("resposta inesperada: {outro:?}"),
         }
 
+        // Filtro ecoado pelo diálogo volta como `current_filter` da escolha.
+        let (id_f, mut answered_f) = queue
+            .submit(
+                "app",
+                shellkit_services::FileChooserMode::Open,
+                "Abrir",
+                Vec::new(),
+                None,
+            )
+            .expect("escuta");
+        state
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({
+                    "id": id_f,
+                    "paths": ["/tmp/a.png"],
+                    "filter": {"name": "Imagens", "patterns": [[0, "*.png"]]},
+                }),
+            )
+            .expect("responder com filtro");
+        match answered_f.try_recv().expect("sem cancelamento").expect("resposta já enviada") {
+            shellkit_services::FileAnswer::Chosen(paths, Some(filter)) => {
+                assert_eq!(paths, vec!["/tmp/a.png"]);
+                assert_eq!(filter.name, "Imagens");
+                assert_eq!(filter.patterns, vec![(0, "*.png".to_owned())]);
+            }
+            outro => panic!("resposta inesperada: {outro:?}"),
+        }
+
+        // Filtro malformado ⇒ invalid_params (nada inventado).
+        let (id_m, _answered_m) = queue
+            .submit(
+                "app",
+                shellkit_services::FileChooserMode::Open,
+                "Abrir",
+                Vec::new(),
+                None,
+            )
+            .expect("escuta");
+        let error = state
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({"id": id_m, "paths": ["/tmp/a"], "filter": {"name": 42}}),
+            )
+            .expect_err("filter malformado");
+        assert_eq!(error.error.code, "invalid_params");
+        queue.withdraw(id_m);
+
         let (id2, mut answered2) = queue
-            .submit("app", shellkit_services::FileChooserMode::Open, "Abrir")
+            .submit(
+                "app",
+                shellkit_services::FileChooserMode::Open,
+                "Abrir",
+                Vec::new(),
+                None,
+            )
             .expect("escuta");
         state
             .dispatch("portal.answer", serde_json::json!({"id": id2, "cancel": true}))
