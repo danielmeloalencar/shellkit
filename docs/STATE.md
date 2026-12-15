@@ -38,8 +38,25 @@ APIs novas registradas no ledger: `set_data_device_focus`, `DisplayHandle::get_c
 e APIs do cliente de prova. Logs permanentes sem conteúdo (só bytes):
 `[m5] clipboard.copy aplicado` e `[comp] clipboard: seleção entregue`.
 
-**Não houve ainda novo teste físico do dono após o fix** — próxima ação é
-reconstruir o binário, abrir a sessão aninhada e pedir a validação em foot.
+Na sessão física seguinte o dono confirmou que **Kate → foot funciona**, mas
+"clicar no copiar no topo do desktop e tentar colar em qualquer programa não
+cola nada"; o log mostrou zero `[m5] clipboard.copy aplicado` e 6 erros de
+console `shell padrão não configurado`. Segunda causa raiz, no caminho web→Rust:
+1. `examples/minimal` chamava `copyToClipboard` do catalog global, que exige
+   `setDefaultShell` — o exemplo só tem `<ShellProvider>`; o clique lançava
+   antes de qualquer RPC. Corrigido para `useClipboard()` (hook vinculado ao
+   contexto).
+2. Mesmo chegando, o JS envia `{ content, mimetype }` (`actions.ts:216`) e o
+   handler Rust lia `text` — copiaria string vazia. Corrigido para `content`.
+
+Testes de regressão: `rpc_service_tests::clipboard_copy_usa_a_chave_de_payload
+_do_catalogo` (seam real: registra o RPC e inspeciona a fila de WebCommand) e
+`catalog.test.mjs` (payload `{content,mimetype}`). Ambos verdes; sdk-ci,
+workspace tests, clippy do escopo CI, fmt, ledger 409 ok/0 falhas,
+no-readback e diff-check verdes. Evidências `clipboard-web-contract-*`.
+
+**Não houve ainda novo teste físico do dono após os dois fixes** — próxima ação
+é reconstruir o binário, abrir a sessão aninhada e pedir a validação em foot.
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate

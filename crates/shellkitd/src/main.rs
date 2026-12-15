@@ -2714,6 +2714,15 @@ fn screenshot(_shell: &mut Shell, path: &str) {
 // RPC: política da web → comandos tipados (mecanismo no Rust)
 // ---------------------------------------------------------------------------
 
+/// Chave do payload de `clipboard.copy` — espelho exato de `actions.ts`.
+/// Isolada para teste de contrato entre JS e Rust (M5 passo 7).
+fn clipboard_copy_text(params: &serde_json::Value) -> Option<String> {
+    params
+        .get("content")
+        .and_then(|value| value.as_str())
+        .map(str::to_string)
+}
+
 fn register_rpc(
     shell_state: &Arc<ShellState>,
     commands: &Arc<Mutex<Vec<WebCommand>>>,
@@ -2945,11 +2954,9 @@ fn register_rpc(
         shell_state.register_method(
             "clipboard.copy",
             Arc::new(move |_state, params| {
-                let text = params
-                    .get("text")
-                    .and_then(|value| value.as_str())
-                    .unwrap_or_default()
-                    .to_string();
+                // Contrato de packages/core/src/actions.ts:216 — o catalog
+                // envia `{ content, mimetype }`; ler `text` copiava vazio.
+                let text = clipboard_copy_text(&params).unwrap_or_default();
                 queue(&commands, WebCommand::ClipboardCopy { text });
                 Ok(serde_json::json!({ "accepted": true }))
             }),
@@ -3628,7 +3635,7 @@ mod rpc_service_tests {
     use shellkit_web::shell_protocol::ShellState;
     use std::sync::{Arc, Mutex};
 
-    fn state_with_services() -> Arc<ShellState> {
+    fn state_with_commands() -> (Arc<ShellState>, Arc<Mutex<Vec<WebCommand>>>) {
         let state = ShellState::new("/tmp", "x");
         let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
         let catalog = Arc::new(AppCatalog::discover());
@@ -3639,7 +3646,31 @@ mod rpc_service_tests {
             "audio": { "present": true, "nodes": [], "streams": [] },
             "brightness": null,
         }));
-        state
+        (state, commands)
+    }
+
+    fn state_with_services() -> Arc<ShellState> {
+        state_with_commands().0
+    }
+
+    #[test]
+    fn clipboard_copy_usa_a_chave_de_payload_do_catalogo() {
+        // O JS envia `{ content, mimetype }` (actions.ts:216); ler `text`
+        // copiava string vazia e nada colava em nenhum app.
+        let (state, commands) = state_with_commands();
+        let result = state
+            .dispatch(
+                "clipboard.copy",
+                serde_json::json!({ "content": "shellkit clipboard OK", "mimetype": "text/plain" }),
+            )
+            .expect("rpc ok");
+        assert_eq!(result["accepted"], true);
+        let fila = commands.lock().expect("fila");
+        assert_eq!(fila.len(), 1);
+        match &fila[0] {
+            WebCommand::ClipboardCopy { text } => assert_eq!(text, "shellkit clipboard OK"),
+            outro => panic!("comando inesperado: {outro:?}"),
+        }
     }
 
     #[test]

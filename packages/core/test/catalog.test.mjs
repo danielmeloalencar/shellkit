@@ -27,6 +27,7 @@ import {
   getBrightness,
   registerShortcut,
   getRegisteredShortcuts,
+  copyToClipboard,
 } from "../src/index.ts";
 
 const fixture = {
@@ -176,4 +177,14 @@ test("registerShortcut registra no Rust e dispara por shortcut.fired", async () 
 test("sem shell padrão configurado o erro é claro", () => {
   setDefaultShell(null);
   assert.throws(() => getDefaultShell(), /shell padrão não configurado/);
+});
+
+test("copyToClipboard envia content+mimetype (contrato lido pelo Rust)", async () => {
+  const { calls } = mockShell();
+  await getDefaultShell().ready();
+  await copyToClipboard("shellkit clipboard OK", "text/plain");
+  assert.deepEqual(calls.at(-1), {
+    method: "clipboard.copy",
+    params: { content: "shellkit clipboard OK", mimetype: "text/plain" },
+  });
 });

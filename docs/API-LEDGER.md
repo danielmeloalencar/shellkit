@@ -748,3 +748,10 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 |---|---|---|---|---|---|---|
 | `event_created_child!` | wayland-client@0.31.15 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/event_queue.rs | macro colocado dentro de `impl Dispatch<I, U>` para eventos que criam proxies: `event_created_child!(State, I, [EVT_X_OPCODE => (Proxy, user_data)])`; sem ele o event queue panica ("Missing event_created_child specialization") | 137 | leitura da fonte do lock + execução do teste | 2026-12-14 |
 | `EVT_{EVENT}_OPCODE` | wayland-scanner (vendor) | vendor/wayland-scanner/src/common.rs | `format_ident!("EVT_{}_OPCODE", msg.name.to_ascii_uppercase())` — ex.: `wl_data_device::EVT_DATA_OFFER_OPCODE`, `EVT_SELECTION_OPCODE` | 140 | rg no scanner vendorizado + compilação do teste | 2026-12-14 |
+
+## M5 passo 7 — contrato local `clipboard.copy` (verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `copyToClipboard` / `clipboard.copy` (payload) | shellkit-local | packages/core/src/actions.ts | `copyToClipboard(content, mimetype = "text/plain")` → `rpc("clipboard.copy", { content, mimetype })` — o handler Rust deve ler a chave `content` (não `text`) | 216 | codegraph explore (fonte verbatim) + teste de contrato em catalog.test.mjs | 2026-12-14 |
+| `useClipboard` | shellkit-local | packages/react/src/hooks.ts | `const shell = useShell(); const actions = shellActions(shell);` ⇒ `copy/paste/clear` vinculados ao handle do `ShellProvider`; a função global do catalog exige `setDefaultShell`, que os exemplos não chamam | 461 | leitura da fonte + erro de console na sessão aninhada | 2026-12-14 |

@@ -2,7 +2,6 @@
 // Tudo aqui é substituível por componentes próprios (ver ../from-scratch).
 import { useEffect, useState } from "react";
 import {
-  copyToClipboard,
   Desktop,
   Dock,
   Launcher,
@@ -10,6 +9,7 @@ import {
   QuickSettings,
   Tray,
   WindowWithFrame,
+  useClipboard,
   useSession,
   useShell,
   useWindows,
@@ -38,6 +38,7 @@ function EmergencyOverlay() {
 export default function App() {
   const { windows } = useWindows();
   const { state, user } = useSession();
+  const clipboard = useClipboard();
   const [launcherOpen, setLauncherOpen] = useState(false);
   return (
     <Desktop>
@@ -49,7 +50,7 @@ export default function App() {
         <button
           data-shellkit-copy
           title="Copia texto pela seleção do Wayland — cole em um cliente (foot: Ctrl+Shift+V)"
-          onClick={() => void copyToClipboard(`shellkit clipboard OK ${new Date().toISOString()}`)}
+          onClick={() => void clipboard.copy(`shellkit clipboard OK ${new Date().toISOString()}`)}
         >
           copiar
         </button>
