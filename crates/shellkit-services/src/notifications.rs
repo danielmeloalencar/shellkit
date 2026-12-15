@@ -39,8 +39,12 @@ struct NotificationsState {
     next_id: AtomicU32,
     active: Mutex<Vec<NotificationRecord>>,
     /// Estado do próprio servidor (não há método D-Bus para "não perturbe");
-    /// o shell muda via RPC quando esse passo existir.
+    /// o shell muda via RPC `notifications.setDnd`.
     dnd: AtomicBool,
+    /// Conexão viva da sessão para emitir `NotificationClosed`/
+    /// `ActionInvoked` fora de chamadas D-Bus (preenchida por `serve`).
+    /// Ausente em testes só-de-estado: a emissão vira no-op.
+    connection: Mutex<Option<Connection>>,
 }
 
 /// Handle compartilhável: o ObjectServer serve um clone e o `shellkitd` lê o
@@ -63,6 +67,119 @@ impl NotificationsServer {
     pub fn set_dnd(&self, value: bool) {
         self.state.dnd.store(value, Ordering::Relaxed);
     }
+
+    /// Se `id` está ativo (para erro tipado honesto antes de emitir).
+    pub fn has(&self, id: u32) -> bool {
+        self.state
+            .active
+            .lock()
+            .expect("lista de notificações")
+            .iter()
+            .any(|record| record.id == id)
+    }
+
+    /// Cria notificação vinda do shell (RPC `notifications.notify`): mesmo
+    /// mecanismo do `Notify`, com `replaces_id=0` (nunca substitui).
+    pub fn push(&self, app_name: &str, summary: &str, body: &str, actions: Vec<String>) -> u32 {
+        self.insert_record(app_name, 0, summary, body, actions)
+    }
+
+    /// Remove `id` do estado; id inexistente é `InvalidArgs` (mesma regra do
+    /// `CloseNotification`).
+    pub fn remove(&self, id: u32) -> zbus::fdo::Result<()> {
+        self.remove_record(id)
+    }
+
+    /// Remove todas as ativas, devolvendo os ids em ordem de chegada (RPC
+    /// `notifications.clear`).
+    pub fn remove_all(&self) -> Vec<u32> {
+        let mut active = self.state.active.lock().expect("lista de notificações");
+        let ids = active.iter().map(|record| record.id).collect();
+        active.clear();
+        ids
+    }
+
+    /// Emite `NotificationClosed(id)` no bus da sessão. Sem conexão
+    /// (testes só-de-estado) é no-op com sucesso.
+    pub async fn emit_closed(&self, id: u32) -> zbus::Result<()> {
+        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+        else {
+            return Ok(());
+        };
+        connection
+            .emit_signal(
+                None::<&str>,
+                NOTIFICATIONS_PATH,
+                "org.freedesktop.Notifications",
+                "NotificationClosed",
+                &(id,),
+            )
+            .await
+    }
+
+    /// Emite `ActionInvoked(id, chave)` — estratégia do domicile: o shell
+    /// aperta o botão e o servidor avisa o app; a notificação NÃO é
+    /// removida (o spec do freedesktop mantém a viva até `Close`).
+    pub async fn emit_action(&self, id: u32, action: &str) -> zbus::Result<()> {
+        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+        else {
+            return Ok(());
+        };
+        connection
+            .emit_signal(
+                None::<&str>,
+                NOTIFICATIONS_PATH,
+                "org.freedesktop.Notifications",
+                "ActionInvoked",
+                &(id, action.to_owned()),
+            )
+            .await
+    }
+
+    fn insert_record(
+        &self,
+        app_name: &str,
+        replaces_id: u32,
+        summary: &str,
+        body: &str,
+        actions: Vec<String>,
+    ) -> u32 {
+        let mut active = self.state.active.lock().expect("lista de notificações");
+        if replaces_id != 0
+            && let Some(record) = active.iter_mut().find(|record| record.id == replaces_id)
+        {
+            record.app_name = app_name.to_owned();
+            record.summary = summary.to_owned();
+            record.body = body.to_owned();
+            record.actions = actions;
+            return replaces_id;
+        }
+        let id = self.state.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let time = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|since| since.as_millis() as u64)
+            .unwrap_or(0);
+        active.push(NotificationRecord {
+            id,
+            app_name: app_name.to_owned(),
+            summary: summary.to_owned(),
+            body: body.to_owned(),
+            actions,
+            time,
+        });
+        id
+    }
+
+    fn remove_record(&self, id: u32) -> zbus::fdo::Result<()> {
+        let mut active = self.state.active.lock().expect("lista de notificações");
+        let Some(index) = active.iter().position(|record| record.id == id) else {
+            return Err(zbus::fdo::Error::InvalidArgs(format!(
+                "id {id} inexistente"
+            )));
+        };
+        active.remove(index);
+        Ok(())
+    }
 }
 
 #[interface(name = "org.freedesktop.Notifications")]
@@ -80,30 +197,7 @@ impl NotificationsServer {
         _hints: HashMap<String, OwnedVariant>,
         _expire_timeout: i32,
     ) -> zbus::fdo::Result<u32> {
-        let mut active = self.state.active.lock().expect("lista de notificações");
-        if replaces_id != 0
-            && let Some(record) = active.iter_mut().find(|record| record.id == replaces_id)
-        {
-            record.app_name = app_name.to_owned();
-            record.summary = summary.to_owned();
-            record.body = body.to_owned();
-            record.actions = actions;
-            return Ok(replaces_id);
-        }
-        let id = self.state.next_id.fetch_add(1, Ordering::Relaxed) + 1;
-        let time = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|since| since.as_millis() as u64)
-            .unwrap_or(0);
-        active.push(NotificationRecord {
-            id,
-            app_name: app_name.to_owned(),
-            summary: summary.to_owned(),
-            body: body.to_owned(),
-            actions,
-            time,
-        });
-        Ok(id)
+        Ok(self.insert_record(app_name, replaces_id, summary, body, actions))
     }
 
     /// `CloseNotification`: remove e emite `NotificationClosed`. Id
@@ -113,15 +207,7 @@ impl NotificationsServer {
         id: u32,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> zbus::fdo::Result<()> {
-        {
-            let mut active = self.state.active.lock().expect("lista de notificações");
-            let Some(index) = active.iter().position(|record| record.id == id) else {
-                return Err(zbus::fdo::Error::InvalidArgs(format!(
-                    "id {id} inexistente"
-                )));
-            };
-            active.remove(index);
-        }
+        self.remove_record(id)?;
         Self::notification_closed(&emitter, id).await?;
         Ok(())
     }
@@ -158,6 +244,8 @@ impl NotificationsServer {
 /// Devolve se o nome foi obtido (`false` = já tinha dono, por exemplo o GNOME
 /// em uma sessão de desenvolvimento).
 pub async fn serve(session: &Connection, server: NotificationsServer) -> zbus::Result<bool> {
+    // Conexão viva para as emissões fora de chamadas D-Bus (ações do shell).
+    *server.state.connection.lock().expect("slot de conexão") = Some(session.clone());
     session
         .object_server()
         .at(NOTIFICATIONS_PATH, server)
@@ -189,6 +277,25 @@ pub fn start_notifications_service() -> zbus::Result<NotificationsService> {
             owned,
         })
     })
+}
+
+/// Emite `NotificationClosed` em thread nova: o chamador (loop principal)
+/// nunca bloqueia; a remoção do estado já ocorreu antes. Sem conexão, no-op.
+pub fn spawn_emit_closed(server: NotificationsServer, id: u32) {
+    std::thread::spawn(move || {
+        if let Err(error) = zbus::block_on(server.emit_closed(id)) {
+            eprintln!("[shellkit-services] NotificationClosed id={id} não emitido: {error}");
+        }
+    });
+}
+
+/// Emite `ActionInvoked` em thread nova (mesma regra de `spawn_emit_closed`).
+pub fn spawn_emit_action(server: NotificationsServer, id: u32, action: String) {
+    std::thread::spawn(move || {
+        if let Err(error) = zbus::block_on(server.emit_action(id, &action)) {
+            eprintln!("[shellkit-services] ActionInvoked id={id} não emitido: {error}");
+        }
+    });
 }
 
 #[cfg(test)]
@@ -274,6 +381,82 @@ mod tests {
 
             let missing: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
             assert!(missing.is_err(), "fechar id inexistente deve falhar");
+        });
+    }
+
+    /// Ações do shell (RPCs) operam o MESMO estado que o `Notify`/
+    /// `CloseNotification` do bus: push/remove/clear/dnd, com erro honesto
+    /// para id inexistente. Sem conexão (default), as emissões são no-op.
+    #[test]
+    fn acoes_do_shell_operam_o_mesmo_estado() {
+        let server = NotificationsServer::default();
+        let first = server.push(
+            "app",
+            "Título",
+            "Corpo",
+            vec!["ok".to_owned(), "OK".to_owned()],
+        );
+        assert_eq!(first, 1);
+        assert!(server.has(first));
+        assert_eq!(
+            server.active()[0].actions,
+            vec!["ok".to_owned(), "OK".to_owned()]
+        );
+        server.remove(first).expect("remove real");
+        assert!(!server.has(first));
+        assert!(
+            server.remove(first).is_err(),
+            "remove de id inexistente deve falhar"
+        );
+        let second = server.push("app", "A", "B", Vec::new());
+        let third = server.push("app", "C", "D", Vec::new());
+        assert_eq!(server.remove_all(), vec![second, third]);
+        assert!(server.active().is_empty());
+        server.set_dnd(true);
+        assert!(server.dnd());
+    }
+
+    /// As emissões `NotificationClosed`/`ActionInvoked` saem de verdade no
+    /// bus da sessão e um listener as recebe com o corpo certo (estratégia
+    /// do domicile: o shell aperta, o servidor avisa o app).
+    #[test]
+    fn emissoes_chegam_a_um_listener_na_sessao_real() {
+        zbus::block_on(async {
+            use futures_util::StreamExt;
+            let server = NotificationsServer::default();
+            let connection = zbus::connection::Builder::session()
+                .serve_at(NOTIFICATIONS_PATH, server.clone())
+                .name(test_name())
+                .build()
+                .await
+                .expect("conexão do servidor");
+            // `serve_at` registra o objeto; a conexão viva é ligada depois
+            // (mesmo estado compartilhado por Arc).
+            *server.state.connection.lock().expect("slot de conexão") =
+                Some(connection.clone());
+            let listener = Connection::session().await.expect("conexão do listener");
+            let destination = connection.unique_name().expect("nome único").clone();
+            let proxy = Proxy::new(&listener, destination, NOTIFICATIONS_PATH, NOTIFICATIONS_NAME)
+                .await
+                .expect("proxy do listener");
+            let mut closed = proxy
+                .receive_signal("NotificationClosed")
+                .await
+                .expect("inscrever closed");
+            let mut invoked = proxy
+                .receive_signal("ActionInvoked")
+                .await
+                .expect("inscrever action");
+            let id = server.push("app", "T", "B", Vec::new());
+            server.remove(id).expect("remove");
+            server.emit_closed(id).await.expect("emit closed");
+            server.emit_action(id, "default").await.expect("emit action");
+            let signal = closed.next().await.expect("sinal NotificationClosed");
+            let (closed_id,): (u32,) = signal.body().deserialize().expect("body closed");
+            assert_eq!(closed_id, id);
+            let signal = invoked.next().await.expect("sinal ActionInvoked");
+            let (invoked_id, key): (u32, String) = signal.body().deserialize().expect("body action");
+            assert_eq!((invoked_id, key.as_str()), (id, "default"));
         });
     }
 }

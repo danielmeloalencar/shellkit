@@ -8,8 +8,9 @@ pub mod notifications;
 pub mod tray;
 
 pub use notifications::{
-    serve as serve_notifications, start_notifications_service, NotificationRecord,
-    NotificationsServer, NotificationsService, NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
+    serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
+    start_notifications_service, NotificationRecord, NotificationsServer, NotificationsService,
+    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
 pub use tray::{
     start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,
@@ -503,6 +504,68 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
         battery: read_battery(conn, on_battery).await,
         profiles: Vec::new(),
     })
+}
+
+/// Erro de perfil de energia: daemon inalcançável (não existe na sessão, bus
+/// falhou) versus daemon alcançável que recusou o valor.
+#[derive(Debug)]
+pub enum PowerProfileError {
+    Unavailable(String),
+    Refused(String),
+}
+
+/// Perfil ativo em `net.hadess.PowerProfiles.ActiveProfile` (o S5 já lê
+/// daqui); `Ok(None)` quando o daemon não existe na sessão.
+pub async fn active_power_profile() -> Result<Option<String>, PowerProfileError> {
+    let conn = Connection::session()
+        .await
+        .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
+    let proxy = zbus::Proxy::new(
+        &conn,
+        "net.hadess.PowerProfiles",
+        "/net/hadess/PowerProfiles",
+        "net.hadess.PowerProfiles",
+    )
+    .await
+    .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
+    match proxy.get_property::<String>("ActiveProfile").await {
+        Ok(profile) => Ok(Some(profile)),
+        Err(error) => Err(PowerProfileError::Unavailable(error.to_string())),
+    }
+}
+
+/// Define `ActiveProfile`. O daemon é a fonte de verdade dos perfis: o nome
+/// não é filtrado aqui — o que ele não conhece ele recusa (`InvalidArgs`).
+pub async fn set_power_profile(profile: &str) -> Result<(), PowerProfileError> {
+    let conn = Connection::session()
+        .await
+        .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
+    let proxy = zbus::Proxy::new(
+        &conn,
+        "net.hadess.PowerProfiles",
+        "/net/hadess/PowerProfiles",
+        "net.hadess.PowerProfiles",
+    )
+    .await
+    .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
+    proxy
+        .set_property("ActiveProfile", profile.to_owned())
+        .await
+        .map_err(|error| match error {
+            zbus::fdo::Error::InvalidArgs(message) => PowerProfileError::Refused(message),
+            other => PowerProfileError::Unavailable(other.to_string()),
+        })
+}
+
+/// Variantes bloqueantes para chamadores fora de runtime async (loop
+/// principal do `shellkitd` e testes): no máximo 1–2 idas e voltas D-Bus,
+/// disparadas por ação do usuário.
+pub fn set_power_profile_blocking(profile: &str) -> Result<(), PowerProfileError> {
+    zbus::block_on(set_power_profile(profile))
+}
+
+pub fn active_power_profile_blocking() -> Result<Option<String>, PowerProfileError> {
+    zbus::block_on(active_power_profile())
 }
 
 /// One backlight device, with raw values kept for an honest level.
