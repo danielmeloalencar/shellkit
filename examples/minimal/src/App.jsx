@@ -13,7 +13,6 @@ import {
   useSession,
   useShell,
   useWindows,
-  startDrag,
 } from "@shellkit/react";
 
 function EmergencyOverlay() {
@@ -37,6 +36,7 @@ function EmergencyOverlay() {
 }
 
 export default function App() {
+  const shell = useShell();
   const { windows } = useWindows();
   const { state, user } = useSession();
   const clipboard = useClipboard();
@@ -58,7 +58,15 @@ export default function App() {
         <button
           data-shellkit-drag
           title="Pressione e arraste para um cliente — solte sobre o app e cole (ADR-0022)"
-          onPointerDown={() => void startDrag(`shellkit drag OK ${new Date().toISOString()}`)}
+          onPointerDown={() =>
+            // RPC do contexto (escape hatch tipado): a função global do
+            // catálogo exigiria setDefaultShell, que o minimal não tem.
+            void shell
+              .rpc("dnd.startDrag", {
+                text: `shellkit drag OK ${new Date().toISOString()}`,
+              })
+              .catch(() => {})
+          }
         >
           arrastar
         </button>
