@@ -2842,6 +2842,7 @@ fn register_rpc(
     socket_name: &str,
     tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>>,
     notifications: NotificationsCell,
+    portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>>,
 ) {
     fn queue(commands: &Arc<Mutex<Vec<WebCommand>>>, command: WebCommand) {
         commands.lock().expect("fila de comandos").push(command);
@@ -3275,6 +3276,63 @@ fn register_rpc(
             }),
         );
     }
+    // ADR-0023: resposta do diálogo web a uma requisição de FileChooser.
+    // `{ id, paths: [absolutos] }` escolhe; `{ id, cancel: true }` cancela
+    // (resposta 1); id inexistente ⇒ `not_found`; sem backend ⇒
+    // `unsupported`. `paths` vazio sem cancel ⇒ `invalid_params` (o shell
+    // deve cancelar em vez de escolher nada — honesto).
+    {
+        let portal = portal.clone();
+        shell_state.register_method(
+            "portal.answer",
+            Arc::new(move |_state, params| {
+                let Some(queue) = portal.lock().expect("célula de portal").clone() else {
+                    return Err(RpcErr::new(
+                        "unsupported",
+                        "sem backend de portais nesta sessão",
+                    ));
+                };
+                let Some(id) = params.get("id").and_then(|value| value.as_u64()) else {
+                    return Err(RpcErr::new("invalid_params", "id ausente"));
+                };
+                let cancel = params
+                    .get("cancel")
+                    .and_then(|value| value.as_bool())
+                    .unwrap_or(false);
+                let id = id as u32;
+                let answered = if cancel {
+                    queue.answer(id, shellkit_services::FileAnswer::Canceled)
+                } else {
+                    let paths: Vec<String> = params
+                        .get("paths")
+                        .and_then(|value| value.as_array())
+                        .map(|entries| {
+                            entries
+                                .iter()
+                                .filter_map(|entry| entry.as_str().map(String::from))
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    if paths.is_empty() {
+                        return Err(RpcErr::new(
+                            "invalid_params",
+                            "paths vazios sem cancel: o shell deve cancelar a requisição",
+                        ));
+                    }
+                    queue.answer(id, shellkit_services::FileAnswer::Chosen(paths))
+                };
+                if answered {
+                    log!("[m5] portal.answer aplicado id={id} cancel={cancel}");
+                    Ok(serde_json::json!({ "accepted": true }))
+                } else {
+                    Err(RpcErr::new(
+                        "not_found",
+                        "requisição de portal inexistente ou já respondida",
+                    ))
+                }
+            }),
+        );
+    }
     // M5 passo 7: clipboard. `copy`/`clear` viram comandos aplicados no loop
     // (o compositor vira fonte da seleção Wayland); `paste` devolve o que o
     // snapshot publica — conteúdo próprio; seleção alheia é opt-in (passo
@@ -3522,6 +3580,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // M5 passo 7: as ações de notificação (RPCs abaixo) usam o servidor que a
     // thread de serviços cria mais abaixo; a célula é preenchida pela thread.
     let notifications_cell: NotificationsCell = Arc::new(Mutex::new(None));
+    // ADR-0023: o RPC `portal.answer` usa a fila de portais criada na thread
+    // de serviços; a célula é preenchida pela thread (fila, owned).
+    let portal_cell: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
+        Arc::new(Mutex::new(None));
     log!("[p1] apps XDG descobertos={}", catalog.snapshot().all.len());
     // P1 não tem greeter/lock: a senha de session.authenticate é um placeholder
     // não usado (o segredo real chega no M6, com zeroize já implementado).
@@ -3537,6 +3599,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &socket_name,
         tray_cell.clone(),
         notifications_cell.clone(),
+        portal_cell.clone(),
     );
 
     let event_loop: calloop::EventLoop<'static, ()> =
@@ -3655,6 +3718,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (service_tx, service_rx) = mpsc::channel();
     let tray_for_thread = tray_cell.clone();
     let notifications_for_thread = notifications_cell.clone();
+    let portal_for_thread = portal_cell.clone();
+    let shell_state_for_portal = shell_state.clone();
     std::thread::spawn(move || {
         // Servidor de notificações na sessão (M5 passo 6). Se o nome já tem
         // dono (GNOME em dev), `owned=false` e o domínio segue indisponível
@@ -3685,6 +3750,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         };
         *tray_for_thread.lock().expect("célula do tray") = tray.clone();
+        // ADR-0023: backend de portais na sessão. Só publica requisições
+        // (evento `portal.request` para a web) quando o nome do backend é
+        // nosso; sem ele, nenhum diálogo chega (no-op honesto).
+        let portal = match shellkit_services::start_portal_service() {
+            Ok(service) if service.owned => {
+                service.queue.set_listening(true);
+                service.queue.set_listener(Some(Box::new(move |request| {
+                    shell_state_for_portal.push_event(
+                        "portal.request",
+                        serde_json::json!({
+                            "id": request.id,
+                            "appId": request.app_id,
+                            "mode": request.mode,
+                            "title": request.title,
+                        }),
+                    );
+                })));
+                Some(service.queue)
+            }
+            Ok(_) => {
+                log!("[m5] portal backend sem o nome (outro dono)");
+                None
+            }
+            Err(error) => {
+                log!("[m5] portal backend indisponível: {error}");
+                None
+            }
+        };
+        *portal_for_thread.lock().expect("célula de portal") = portal;
         loop {
             let mut snapshot = shellkit_services::collect();
             if let Some(service) = &notifications {
@@ -3995,7 +4089,9 @@ mod rpc_service_tests {
         let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
             Arc::new(Mutex::new(None));
         let notifications: NotificationsCell = Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications);
+        let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
+            Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications, portal);
         state.set_snapshot(serde_json::json!({
             "audio": { "present": true, "nodes": [], "streams": [] },
             "brightness": null,
@@ -4016,8 +4112,27 @@ mod rpc_service_tests {
         let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
             Arc::new(Mutex::new(None));
         let notifications: NotificationsCell = Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications.clone());
+        let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
+            Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications.clone(), portal);
         (state, notifications)
+    }
+
+    /// Estado com fila de portais injetada (escuta ativa, sem bus).
+    fn state_with_portal() -> (Arc<ShellState>, Arc<shellkit_services::PortalQueue>) {
+        let state = ShellState::new("/tmp", "x");
+        let commands: Arc<Mutex<Vec<WebCommand>>> = Arc::new(Mutex::new(Vec::new()));
+        let catalog = Arc::new(AppCatalog::discover());
+        let tray: Arc<Mutex<Option<Arc<shellkit_services::TrayService>>>> =
+            Arc::new(Mutex::new(None));
+        let notifications: NotificationsCell = Arc::new(Mutex::new(None));
+        let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
+            Arc::new(Mutex::new(None));
+        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications, portal.clone());
+        let queue = Arc::new(shellkit_services::PortalQueue::default());
+        queue.set_listening(true);
+        *portal.lock().expect("célula de portal") = Some(queue.clone());
+        (state, queue)
     }
 
     #[test]
@@ -4192,5 +4307,53 @@ mod rpc_service_tests {
             "código inesperado: {}",
             error.error.code
         );
+    }
+
+    /// `portal.answer` sem backend ⇒ `unsupported`; com fila injetada:
+    /// escolha entrega os caminhos, cancel entrega `Canceled`, id inexistente
+    /// ⇒ `not_found`, `paths` vazio ⇒ `invalid_params`.
+    #[test]
+    fn portal_answer_rota_respostas_e_erros() {
+        let state = state_with_services();
+        let error = state
+            .dispatch("portal.answer", serde_json::json!({"id": 1, "paths": ["/tmp/a"]}))
+            .expect_err("sem backend");
+        assert_eq!(error.error.code, "unsupported");
+
+        let (state, queue) = state_with_portal();
+        let (id, mut answered) = queue
+            .submit("app", shellkit_services::FileChooserMode::Open, "Abrir")
+            .expect("escuta");
+        let result = state
+            .dispatch("portal.answer", serde_json::json!({"id": id, "paths": ["/tmp/a.txt"]}))
+            .expect("responder escolha");
+        assert_eq!(result["accepted"], true);
+        match answered.try_recv().expect("sem cancelamento").expect("resposta já enviada") {
+            shellkit_services::FileAnswer::Chosen(paths) => {
+                assert_eq!(paths, vec!["/tmp/a.txt"]);
+            }
+            outro => panic!("resposta inesperada: {outro:?}"),
+        }
+
+        let (id2, mut answered2) = queue
+            .submit("app", shellkit_services::FileChooserMode::Open, "Abrir")
+            .expect("escuta");
+        state
+            .dispatch("portal.answer", serde_json::json!({"id": id2, "cancel": true}))
+            .expect("cancelar");
+        assert!(matches!(
+            answered2.try_recv().expect("sem cancelamento").expect("resposta já enviada"),
+            shellkit_services::FileAnswer::Canceled
+        ));
+
+        let error = state
+            .dispatch("portal.answer", serde_json::json!({"id": 999, "paths": ["/tmp/a"]}))
+            .expect_err("id inexistente");
+        assert_eq!(error.error.code, "not_found");
+
+        let error = state
+            .dispatch("portal.answer", serde_json::json!({"id": id2, "paths": []}))
+            .expect_err("paths vazio");
+        assert_eq!(error.error.code, "invalid_params");
     }
 }
