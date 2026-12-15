@@ -11,12 +11,13 @@ use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
     AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, Notification,
-    NotificationAction, NotificationsState, PowerState, SessionSnapshot, ShellSnapshot,
-    TrayItem as ProtocolTrayItem, TrayMenuEntry, TrayState, WifiNetwork, WifiState,
+    NotificationAction, NotificationsState, NightLightState, PowerState, SessionSnapshot,
+    ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem, TrayMenuEntry, TrayState, WifiNetwork,
+    WifiState,
 };
 use shellkit_services::{
-    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NotificationSnapshot, PowerSnapshot,
-    Service, TraySnapshot,
+    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NightLightSnapshot,
+    NotificationSnapshot, PowerSnapshot, Service, ThemeSnapshot, TraySnapshot,
 };
 
 /// Brightness: the S5 reading has a level, but no per-output mapping.
@@ -179,11 +180,33 @@ pub fn tray(service: &Service<TraySnapshot>) -> Option<TrayState> {
     })
 }
 
+/// Night light: `schedule` permanece `None` porque o agendamento ainda não é
+/// lido — publicar "meia-noite" por palpite seria inventar estado do sistema.
+pub fn night_light(service: &Service<NightLightSnapshot>) -> Option<NightLightState> {
+    service.data.as_ref().map(|data| NightLightState {
+        supported: service.supported,
+        enabled: data.active,
+        temperature: data.temperature,
+        schedule: None,
+    })
+}
+
+/// Tema: a leitura do sistema é repassada sem reescrever a preferência.
+pub fn theme(service: &Service<ThemeSnapshot>) -> Option<ThemeState> {
+    service.data.as_ref().map(|data| ThemeState {
+        scheme: data.scheme.clone(),
+        follow_system: data.follow_system,
+        accent: data.accent.clone(),
+    })
+}
+
 /// Copy the observed domains into the protocol snapshot. Every bridged field
 /// is assigned unconditionally: a domain that became unsupported is cleared,
 /// not left stale from an earlier snapshot.
 pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) {
     base.brightness = brightness(&services.brightness);
+    base.night_light = night_light(&services.night_light);
+    base.theme = theme(&services.theme);
     base.connectivity = connectivity(&services.network);
     base.wifi = wifi(&services.network);
     base.power = power(&services.power);
@@ -191,7 +214,7 @@ pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) 
     base.notifications = notifications(&services.notifications);
     base.tray = tray(&services.tray);
     // Still not bridged: `ethernet` (no devices), `bluetooth` (no `powered`),
-    // `theme`, `night_light`, `idle`, `clipboard`, `input`, `shortcuts`.
+    // `idle`, `clipboard`, `input`, `shortcuts`.
 }
 
 /// A minimal, honest empty contract for tests and the initial handshake.
@@ -298,6 +321,25 @@ mod tests {
                 }),
                 reason: None,
             },
+            night_light: Service {
+                status: ServiceStatus::Ready,
+                supported: true,
+                data: Some(NightLightSnapshot {
+                    active: false,
+                    temperature: 6500,
+                }),
+                reason: None,
+            },
+            theme: Service {
+                status: ServiceStatus::Ready,
+                supported: true,
+                data: Some(ThemeSnapshot {
+                    scheme: "dark".to_owned(),
+                    follow_system: false,
+                    accent: Some("blue".to_owned()),
+                }),
+                reason: None,
+            },
             session: shellkit_services::Service {
                 status: ServiceStatus::Ready,
                 supported: true,
@@ -380,6 +422,37 @@ mod tests {
         };
         bridge(&services, &mut snapshot);
         assert!(snapshot.brightness.is_none());
+    }
+
+    #[test]
+    fn night_light_e_tema_publicam_leitura_real_e_limpam_quando_ausentes() {
+        let mut snapshot = empty_snapshot();
+        bridge(&services(), &mut snapshot);
+        let night = snapshot.night_light.as_ref().expect("night light lido");
+        assert!(night.supported);
+        assert!(!night.enabled);
+        assert_eq!(night.temperature, 6500);
+        assert_eq!(night.schedule, None, "agendamento não lido não é inventado");
+        let theme = snapshot.theme.as_ref().expect("tema lido");
+        assert_eq!(theme.scheme, "dark");
+        assert_eq!(theme.accent.as_deref(), Some("blue"));
+
+        let mut sem = services();
+        sem.night_light = Service {
+            status: ServiceStatus::Unavailable,
+            supported: false,
+            data: None,
+            reason: Some("gsd-color ausente".to_owned()),
+        };
+        sem.theme = Service {
+            status: ServiceStatus::Unavailable,
+            supported: false,
+            data: None,
+            reason: Some("gsettings ausente".to_owned()),
+        };
+        bridge(&sem, &mut snapshot);
+        assert!(snapshot.night_light.is_none());
+        assert!(snapshot.theme.is_none());
     }
 
     #[test]

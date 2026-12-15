@@ -144,6 +144,57 @@ pub struct BrightnessSnapshot {
     pub level: f64,
 }
 
+/// Night light lido de `org.gnome.SettingsDaemon.Color` (session bus).
+/// `schedule` fica de fora até haver leitura real do esquema de agendamento.
+#[derive(Debug, Clone, Serialize)]
+pub struct NightLightSnapshot {
+    pub active: bool,
+    pub temperature: u32,
+}
+
+/// Preferência de tema do sistema (gsettings). `scheme` usa os mesmos valores
+/// da ação `theme.setScheme`: `light`, `dark` ou `auto`.
+#[derive(Debug, Clone, Serialize)]
+pub struct ThemeSnapshot {
+    pub scheme: String,
+    pub follow_system: bool,
+    pub accent: Option<String>,
+}
+
+/// Converte o valor bruto de `color-scheme` sem inventar preferência.
+fn theme_scheme(value: &str, accent: Option<String>) -> ThemeSnapshot {
+    let (scheme, follow_system) = match value {
+        "prefer-dark" => ("dark", false),
+        "prefer-light" => ("light", false),
+        // `default` (e qualquer valor desconhecido) segue o sistema — nunca
+        // vira "dark" por palpite.
+        _ => ("auto", true),
+    };
+    ThemeSnapshot {
+        scheme: scheme.into(),
+        follow_system,
+        accent,
+    }
+}
+
+/// Lê uma chave gsettings; erro vira `supported: false` com razão, não throw.
+fn gsettings(schema: &str, key: &str) -> Result<String, String> {
+    let output = std::process::Command::new("gsettings")
+        .args(["get", schema, key])
+        .output()
+        .map_err(|error| format!("gsettings {schema} {key}: {error}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "gsettings {schema} {key}: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .trim_matches('\'')
+        .to_string())
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct SessionSnapshot {
     pub handle_lid_switch: String,
@@ -192,6 +243,8 @@ pub struct Snapshot {
     pub bluetooth: Service<BluetoothSnapshot>,
     pub power: Service<PowerSnapshot>,
     pub brightness: Service<BrightnessSnapshot>,
+    pub night_light: Service<NightLightSnapshot>,
+    pub theme: Service<ThemeSnapshot>,
     pub session: Service<SessionSnapshot>,
     pub notifications: Service<NotificationSnapshot>,
     pub tray: Service<TraySnapshot>,
@@ -510,6 +563,54 @@ fn read_brightness() -> Service<BrightnessSnapshot> {
     }
 }
 
+/// gsd-color publica o estado real do night light; sem o serviço na sessão,
+/// `supported: false` com a razão — nunca `enabled: true` inventado.
+async fn read_night_light(conn: &Result<Connection, zbus::Error>) -> Service<NightLightSnapshot> {
+    const NAME: &str = "org.gnome.SettingsDaemon.Color";
+    const PATH: &str = "/org/gnome/SettingsDaemon/Color";
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("session bus", error),
+    };
+    let names = match list_names(conn).await {
+        Ok(names) => names,
+        Err(error) => return failed("ListNames", error),
+    };
+    if !names.iter().any(|name| name == NAME) {
+        return Service::unavailable("gsd-color ausente na sessão");
+    }
+    let proxy = match uncached(conn, NAME, PATH, NAME).await {
+        Ok(proxy) => proxy,
+        Err(error) => return failed("gsd-color proxy", error),
+    };
+    let active: bool = match proxy.get_property("NightLightActive").await {
+        Ok(value) => value,
+        Err(error) => return failed("NightLightActive", error),
+    };
+    let temperature: u32 = match proxy.get_property("Temperature").await {
+        Ok(value) => value,
+        Err(error) => return failed("Temperature", error),
+    };
+    Service::ready(NightLightSnapshot {
+        active,
+        temperature,
+    })
+}
+
+/// Tema: somente leitura da preferência do sistema. Escrita (`setScheme`)
+/// continua `unsupported` — a aparência do shell é política da web.
+fn read_theme() -> Service<ThemeSnapshot> {
+    let scheme = match gsettings("org.gnome.desktop.interface", "color-scheme") {
+        Ok(value) => value,
+        Err(error) => return failed("color-scheme", error),
+    };
+    // `accent-color` é opcional: ausência não invalida o esquema lido.
+    let accent = gsettings("org.gnome.desktop.interface", "accent-color")
+        .ok()
+        .filter(|value| !value.is_empty());
+    Service::ready(theme_scheme(&scheme, accent))
+}
+
 async fn read_session(conn: &Result<Connection, zbus::Error>) -> Service<SessionSnapshot> {
     let conn = match conn {
         Ok(conn) => conn,
@@ -670,6 +771,8 @@ pub fn collect() -> Snapshot {
             bluetooth: read_bluetooth(&system).await,
             power: read_power(&system).await,
             brightness: read_brightness(),
+            night_light: read_night_light(&session).await,
+            theme: read_theme(),
             session: read_session(&system).await,
             notifications: read_notifications(&session).await,
             tray: read_tray(&session).await,
@@ -715,5 +818,26 @@ mod tests {
         assert!(!service.supported);
         assert_eq!(service.status, ServiceStatus::Unavailable);
         assert!(service.data.is_none());
+    }
+
+    #[test]
+    fn theme_scheme_nao_inventa_preferencia_desconhecida() {
+        let dark = theme_scheme("prefer-dark", Some("blue".into()));
+        assert_eq!(dark.scheme, "dark");
+        assert!(!dark.follow_system);
+        assert_eq!(dark.accent.as_deref(), Some("blue"));
+
+        let light = theme_scheme("prefer-light", None);
+        assert_eq!(light.scheme, "light");
+        assert!(!light.follow_system);
+
+        let system = theme_scheme("default", None);
+        assert_eq!(system.scheme, "auto");
+        assert!(system.follow_system);
+
+        let unknown = theme_scheme("valor-novo-do-gnome", None);
+        assert_eq!(unknown.scheme, "auto");
+        assert!(unknown.follow_system);
+        assert!(unknown.accent.is_none());
     }
 }

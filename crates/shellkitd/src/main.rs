@@ -1526,6 +1526,8 @@ impl Shell {
                 "[m5] state.replace service domains: {}",
                 serde_json::json!({
                     "brightness": snapshot.get("brightness").is_some_and(|v| !v.is_null()),
+                    "night_light": snapshot.get("night_light").is_some_and(|v| !v.is_null()),
+                    "theme": snapshot.get("theme").is_some_and(|v| !v.is_null()),
                     "connectivity": snapshot.get("connectivity").is_some_and(|v| !v.is_null()),
                     "wifi": snapshot.get("wifi").is_some_and(|v| !v.is_null()),
                     "power": snapshot.get("power").is_some_and(|v| !v.is_null()),

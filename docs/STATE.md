@@ -62,6 +62,19 @@ e `[comp] clipboard: seleção entregue mime=text/plain;charset=utf-8 bytes=46`
 Observação honesta: o caminho inverso (seleção de cliente externo lida pela
 web) continua opt-in/não implementado — não foi testado nem afirmado aqui.
 
+**Passo 7 (tema/night light, leitura) implementado em 2026-12-14.** Fontes
+reais consultadas e salvas em `theme-night-light-sources-20261214.txt`
+(introspecção de `org.gnome.SettingsDaemon.Color`: `NightLightActive`/`b`,
+`Temperature`/`u`; gsettings `color-scheme`/`accent-color`). `shellkit-services`
+passa a ler ambos; sem gsd-color/gsettings o domínio fica `supported: false`
+com razão. `shellkit-state` publica `NightLightState` e `ThemeState` na ponte;
+`schedule` permanece `None` (agendamento ainda não lido — nada inventado).
+Escrita de tema segue `unsupported` (ADR-0014). Testes: `theme_scheme_*` e
+`night_light_e_tema_publicam_leitura_real_e_limpam_quando_ausentes`; gates
+verdes (workspace, clippy, fmt, ledger 409 ok/0 falhas, no-readback, sdk-ci,
+diff-check). Próxima ação: verificar os domínios no snapshot de uma sessão
+aninhada e seguir com portais/DnD (passo 7 restante).
+
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
 commit→present (p95 41,69/41,62 ms e 45,66/45,58 ms contra 33,4 ms). O modo

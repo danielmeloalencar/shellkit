@@ -755,3 +755,12 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 |---|---|---|---|---|---|---|
 | `copyToClipboard` / `clipboard.copy` (payload) | shellkit-local | packages/core/src/actions.ts | `copyToClipboard(content, mimetype = "text/plain")` → `rpc("clipboard.copy", { content, mimetype })` — o handler Rust deve ler a chave `content` (não `text`) | 216 | codegraph explore (fonte verbatim) + teste de contrato em catalog.test.mjs | 2026-12-14 |
 | `useClipboard` | shellkit-local | packages/react/src/hooks.ts | `const shell = useShell(); const actions = shellActions(shell);` ⇒ `copy/paste/clear` vinculados ao handle do `ShellProvider`; a função global do catalog exige `setDefaultShell`, que os exemplos não chamam | 461 | leitura da fonte + erro de console na sessão aninhada | 2026-12-14 |
+
+## M5 passo 7 — night light e tema (fontes consultadas 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `org.gnome.SettingsDaemon.Color` (propriedades) | gsd-color (serviço do sistema na sessão) | docs/evidence/M5/theme-night-light-sources-20261214.txt | `NightLightActive` : `b` (somente leitura), `Temperature` : `u` (escrita permitida ao dono, nós só lemos), `Sunrise`/`Sunset` : `d`; objeto `/org/gnome/SettingsDaemon/Color` | 5-8 | `busctl --user introspect` (saída bruta no arquivo citado) | 2026-12-14 |
+| `org.gnome.desktop.interface` (gsettings) | GNOME (esquema instalado) | docs/evidence/M5/theme-night-light-sources-20261214.txt | `color-scheme` : `'prefer-dark'`/`'prefer-light'`/`'default'`; `accent-color` : string (ex.: `'blue'`) | 10-13 | `gsettings list-recursively` (saída bruta) | 2026-12-14 |
+| `org.gnome.settings-daemon.plugins.color` (gsettings) | GNOME (esquema instalado) | docs/evidence/M5/theme-night-light-sources-20261214.txt | `night-light-enabled` : `false`; `night-light-schedule-automatic` : `false`; `night-light-temperature` : `uint32 2700` | 15-21 | `gsettings list-recursively` (saída bruta) | 2026-12-14 |
+| `Proxy::get_property` (reuso) | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn get_property<T>(&self, property_name: &str) -> Result<T>` — já registrada neste ledger | 780 | reuso de entrada validada em 2026-12-14 | 2026-12-14 |

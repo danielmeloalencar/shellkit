@@ -190,7 +190,13 @@ novo estado — a web nunca mantém cópia autoritativa.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**
      (`clipboard-physical-approval-20261214.txt`; commits 8649164/bff91f1).
      Caminho inverso (ler seleção alheia na web) segue opt-in, fora do aceite.
-   - Restante: tema/night light, portais e arrastar e soltar.
+   - **Tema/night light (leitura): entregue.** `gsd-color` (`NightLightActive`,
+     `Temperature`) e gsettings (`color-scheme`, `accent-color`) em
+     `crates/shellkit-services`; ponte pura publica `night_light`/`theme` no
+     contrato; agendamento não lido fica `None`. Serviço ausente ⇒ domínio
+     `None` (`supported: false`). Escrita de tema continua `unsupported`
+     (ADR-0014: [P] só entra no catálogo por novo ADR).
+   - Restante: portais (FileChooser/Settings/captura) e arrastar e soltar.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 
 ## Riscos e mitigções
