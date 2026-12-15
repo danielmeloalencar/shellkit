@@ -1188,16 +1188,6 @@ impl Shell {
                 if button == Some(true) {
                     self.focus_target(Some(&window_id));
                 }
-                // DIAGNÓSTICO DnD (remover após a run): prova que o foco do
-                // enter/motion chega ao Smithay com a superfície do cliente.
-                if self.compositor.state.dnd_active {
-                    log!(
-                        "[m5-dnd] motion focus id={window_id} surface={:?} local=({:.0},{:.0})",
-                        surface.id(),
-                        local.x,
-                        local.y
-                    );
-                }
                 let serial = self.next_input_serial();
                 self.compositor.pointer.motion(
                     &mut self.compositor.state,
