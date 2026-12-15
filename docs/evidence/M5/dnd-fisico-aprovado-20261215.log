@@ -1,0 +1,49 @@
+Run nested com apps reais (KWrite + Kate), donos: teste físico do arraste (ADR-0022).
+Trecho relevante do log completo da run (6689 linhas; o resto é motion/publish rotineiro).
+
+18:[p1] apps.launch retido id=org.kde.kwrite pid=563807
+24:[p1] janela-nova id=w1 surface=ObjectId(wl_surface@13)
+25:[p1] título id=w1 title=Some("KWrite")
+48:[p1] título id=w1 title=Some("Bem-vindo  — KWrite")
+272:[p1] título id=w1 title=Some("Sem título  — KWrite")
+442:[comp] dnd: desktop→app iniciado bytes=41
+443:[m5] dnd.startDrag aplicado bytes=41 started=true
+444:[m5] dnd: started
+719:[comp] dnd: drop validated=true alvo=true
+721:[m5] dnd: finished validated=true target=true (conteúdo não logado)
+722:[comp] dnd: desktop→app entregue mime=text/plain;charset=utf-8 bytes=41
+723:[p1] título id=w1 title=Some("Sem título * — KWrite")
+1246:[p1] apps.launch retido id=org.kde.kate pid=564247
+1412:[p1] janela-nova id=w2 surface=ObjectId(wl_surface@13)
+1413:[p1] título id=w2 title=Some("Kate")
+1415:[p1] título id=w2 title=Some("Bem-vindo  — Kate")
+1949:[p1] título id=w2 title=Some("Sem título  — Kate")
+2546:[comp] dnd: grab de cliente instalado serial=Serial(1817)
+2547:[m5] dnd: started
+3253:[comp] dnd: drop validated=true alvo=true
+3255:[m5] dnd: finished validated=true target=true (conteúdo não logado)
+3256:[p1] título id=w2 title=Some("Sem título * — Kate")
+3672:[comp] dnd: grab de cliente instalado serial=Serial(2544)
+3673:[m5] dnd: started
+4234:[comp] dnd: drop validated=true alvo=true
+4236:[m5] dnd: finished validated=true target=true (conteúdo não logado)
+5259:[comp] dnd: desktop→app iniciado bytes=41
+5260:[m5] dnd.startDrag aplicado bytes=41 started=true
+5261:[m5] dnd: started
+5262:[comp] dnd: fonte do desktop cancelada
+5263:[comp] dnd: drop validated=false alvo=false
+5264:[m5] dnd: finished validated=false target=false (conteúdo não logado)
+5266:[comp] dnd: desktop→app iniciado bytes=41
+5267:[m5] dnd.startDrag aplicado bytes=41 started=true
+5268:[m5] dnd: started
+5269:[comp] dnd: fonte do desktop cancelada
+5270:[comp] dnd: drop validated=false alvo=false
+5271:[m5] dnd: finished validated=false target=false (conteúdo não logado)
+5273:[comp] dnd: desktop→app iniciado bytes=41
+5274:[m5] dnd.startDrag aplicado bytes=41 started=true
+5275:[m5] dnd: started
+5632:[comp] dnd: drop validated=true alvo=true
+5634:[m5] dnd: finished validated=true target=true (conteúdo não logado)
+5635:[comp] dnd: desktop→app entregue mime=text/plain;charset=utf-8 bytes=41
+5871:[p1] janela-nova id=w3 surface=ObjectId(wl_surface@26)
+5872:[p1] título id=w3 title=Some("Fechar documento — Kate")

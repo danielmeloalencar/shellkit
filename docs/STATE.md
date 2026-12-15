@@ -1,6 +1,6 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). **Drag-and-drop (passo 7): correções app↔app + arraste desktop→app (texto) entregues com gate próprio e ADR-0022; teste físico do dono pendente (Fase A e B).** Runs nested da sessão anterior (`dnd-*nested-20261215.log`) mostram `dropped validated=true` com ponteiro real e kwrite; OQ-8 (seq-based Intel/AMD) e OQ-11 (drop de apps para o desktop) seguem pendentes. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
+Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mudar gates). **Drag-and-drop (passo 7): correções app↔app + arraste desktop→app (texto) com gate próprio, ADR-0022 e teste físico do dono APROVADO (KWrite↔Kate + "arrastar"→KWrite).** Runs nested da sessão anterior (`dnd-*nested-20261215.log`) mostram `dropped validated=true` com ponteiro real e kwrite; OQ-8 (seq-based Intel/AMD) e OQ-11 (drop de apps para o desktop) seguem pendentes. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO.**
 
 ## Tarefa atual
 
@@ -129,9 +129,16 @@ Smithay pinado, com a trait pública `Source`. Entregue:
    e os diagnostics nested da sessão anterior (`dnd-route/routing2/smithay/
    test2/diag/physical-nested-20261215.log`, com `dropped validated=true` e
    kwrite aberto — ponteiro real na janela nested, não injeção automatizada).
-6. **Pendente: teste físico do dono** (Fase A: arrastar texto entre apps, ex.
-   kwrite→foot; Fase B: botão "arrastar" do minimal → foot → colar). Nested
-   não injeta input automatizado; o dono opera o ponteiro na janela.
+6. **Teste físico do dono APROVADO ("agora funcionou", 2026-12-15):** run
+   nested com apps reais — Fase B: `desktop→app entregue
+   mime=text/plain;charset=utf-8 bytes=41` no KWrite (título virou "Sem
+   título *"); Fase A: 2 arrastes KWrite→Kate com `validated=true
+   target=true` e texto inserido no Kate. Releases sobre o desktop
+   cancelam honesto (`alvo=false`, OQ-11). Causa raiz do desktop→app
+   fechada nesta trilha: o release era pinado à rota do press (web) e o
+   drop morria sem alvo — corrigido para hit-test durante o grab
+   (`8ff87a0`). Evidência: `docs/evidence/M5/dnd-fisico-aprovado-20261215.log`.
+   Instrumentação temporária `[m5-dnd]` removida após a prova.
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate

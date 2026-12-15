@@ -158,7 +158,7 @@ Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
 - [x] S5 = **GO (2026-12-14)**: snapshots somente leitura de rede, Bluetooth, áudio, energia, brilho, logind, notificações, tray e desktop entries — 7 serviços com dados reais, 2 ausentes com `supported: false`; `docs/spikes/S5/REPORT.md` e `docs/evidence/S5/`. OQ-10 (backend de áudio) fica para a tarefa de ações.
 - [ ] Ações em cada serviço, hooks correspondentes e `supported: false` onde o hardware falta
 - [ ] Notificações (servidor próprio), tray (StatusNotifierItem e DBusMenu), tema, night light
-- [x] Clipboard e arrastar e soltar entre apps, com gate próprio — **clipboard aprovado pelo dono** (2026-12-14); **DnD app↔app + desktop→app (texto) com gate próprio** (2026-12-15, ADR-0022; `dnd_grab.rs` 3 testes; app→desktop = OQ-11; teste físico do dono pendente)
+- [x] Clipboard e arrastar e soltar entre apps, com gate próprio — **clipboard aprovado pelo dono** (2026-12-14); **DnD app↔app + desktop→app (texto) APROVADO FISICAMENTE pelo dono** (2026-12-15, ADR-0022; `dnd_grab.rs` 3 testes; KWrite↔Kate + botão "arrastar"→KWrite; app→desktop = OQ-11)
 - [ ] Backend de portais (FileChooser, Settings, captura)
 - [ ] Cada serviço da tabela do spec exposto por hook do catálogo (SPEC 7.3), com ação de
     escrita testada em hardware/VM (connect Wi-Fi real, pair real, set brilho real)
