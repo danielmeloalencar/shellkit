@@ -273,3 +273,15 @@ dentro da árvore de referência (que é somente leitura). O build direto é
 seção "Comandos de build" — inclui as variantes que funcionaram:
 `--no-default-features --features default_base` para o Servo e clone
 externo para o Smithay, que não versiona `Cargo.lock`).
+## M5 passo 7 — ações de serviço (validados em 2026-12-15)
+
+- `busctl --user introspect net.hadess.PowerProfiles /net/hadess/PowerProfiles` ·
+  confirmou `ActiveProfile` (`s`, `emits-change writable`) e `Profiles`
+  (`aa{sv}`) antes de registrar a escrita no ledger; `busctl call ...
+  org.freedesktop.UPower GetProfiles` falhou com "Método inexistente" —
+  UPower 1.90.9 não expõe perfis; a escrita é no power-profiles-daemon.
+  Saída bruta e o estado posterior (daemon perdeu o nome do bus) em
+  `docs/evidence/M5/service-actions-20261215.md`.
+- `cargo test -p shellkit-services notifications` · listener real no bus da
+  sessão para `NotificationClosed`/`ActionInvoked` (`StreamExt` de
+  `futures-util`, dev-dependency já no lock).

@@ -136,8 +136,8 @@ novo estado — a web nunca mantém cópia autoritativa.
    rejeitam com erro tipado. 13/13 testes React; `sdk-ci.sh` VERDE (typechecks,
    15 core, 13 React, builds, lint, render gate). Evidência:
    `docs/evidence/M5/sdk-ci-20261214.log`, `react-tests-20261214.log`.
-6. [ ] Servidor de notificações (**mecanismo + integração entregues**) e host
-   de tray (**pendente**). `crates/shellkit-services/src/notifications.rs`
+6. [x] Servidor de notificações e host de tray — **entregues** (ações:
+   2026-12-15). `crates/shellkit-services/src/notifications.rs`
    serve `org.freedesktop.Notifications` (Notify/Close/sinais; caps
    `["body"]` honestos) e a thread de serviços do `shellkitd` mantém a
    conexão viva, fundindo `owned_by_shellkit`/`list`/`dnd` no snapshot a cada
@@ -185,6 +185,18 @@ novo estado — a web nunca mantém cópia autoritativa.
    Evidência: `docs/evidence/M5/notifications-test-20261214.log`,
    `integration-*`, `tray-*`, `menu-*`, `activate-*`,
    `tray-sources-20261214.txt`.
+   **Ações de notificação + perfil de energia (entregues 2026-12-15):**
+   RPC `notifications.notify/dismiss/invoke/clear/setDnd` no servidor
+   NOSSO (célula Arc com o handle; emissões `NotificationClosed`/
+   `ActionInvoked` em thread spawnada — nunca bloqueia o loop; estratégia
+   do domicile: o shell aperta, o servidor avisa; invoke não remove);
+   servidor de outra sessão ⇒ `unsupported` honesto. Leitura de sinais por
+   cliente agora coberta por teste de listener no bus real
+   (`emissoes_chegam_a_um_listener_na_sessao_real`). `power.setProfile`
+   grava `ActiveProfile` do power-profiles-daemon (UPower 1.90.9 NÃO tem
+   SetProfile — introspecção viva na evidência); end-to-end **NÃO
+   EXECUTADO** (o daemon perdeu o nome do bus na máquina; SKIP honesto no
+   teste). Evidência: `service-actions-20261215.md`.
 7. [~] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**
@@ -205,6 +217,9 @@ novo estado — a web nunca mantém cópia autoritativa.
      Smithay) + arraste desktop→app só texto (`startDrag(text)`, fonte
      `Source` do compositor, RPC `dnd.startDrag`); gate com 3 testes;
      app→desktop = OQ-11.
+   - **Ações de serviço (notificações + power): entregues** — ver passo 6
+     (2026-12-15); hooks do catálogo já liam os campos do contrato e os
+     testes de paridade do passo 5 cobrem o `unsupported` tipado.
    - Restante: portais (FileChooser/Settings/captura) — exige ADR/OQ.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 

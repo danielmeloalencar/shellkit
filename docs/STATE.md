@@ -4,14 +4,16 @@ Atualizado: 2026-12-15 (UTC) · Sessão: M5/S5 = GO (ADR-0021: M4 pulado sem mud
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do passo 7 quase completo).**
+**M5 — Serviços de sistema e integração — EM ANDAMENTO (S5 = GO; DnD do
+passo 7 aprovado fisicamente; ações de serviço entregues).**
 O spike S5 fechou: `crates/shellkit-services` lê 9 serviços em snapshot
 agregado; 7 com dados reais e 2 ausentes com `supported: false` e razão
 explícita. `zbus 6.6.0` foi adicionado ao lock, vendorizado e registrado no
 ledger (12 assinaturas verificadas). Decisões de mecanismo reaproveitadas do
 domicile; nenhuma de motor (eles usam Chromium; nós usamos Servo). Próxima
-tarefa: ações de serviço e hooks do catálogo, com erro tipado; portais
-(FileChooser/Settings/captura) exigem ADR/OQ e sessão D-Bus isolada.
+tarefa: portais (FileChooser/Settings/captura — exigem ADR/OQ e sessão D-Bus
+isolada); áudio segue OQ-10; teste físico das ações de notificação depende
+de o nome ser nosso (aqui o GNOME é o dono ⇒ `unsupported` honesto).
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -237,6 +239,30 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 PASSO 7 (AÇÕES DE SERVIÇO: notificações + perfil de energia)
+  ENTREGUE (2026-12-15).** Domicile consultado antes (regra do dono):
+  notificações = o compositor É o servidor `org.freedesktop.Notifications`,
+  `dismiss` emite `NotificationClosed` e ação emite `ActionInvoked` (não
+  remove) — `platform/core/compositor/src/notifications.rs` +
+  `platform/sdk/core/src/desktop/notifications.ts`; domicile NÃO cobre DND
+  nem escrita de perfil (rg documentado na evidência). Entregue:
+  `NotificationsServer` com métodos do shell (`push/remove/remove_all/has/
+  emit_closed/emit_action`) e spawns que nunca bloqueiam o loop; RPC
+  `notifications.notify/dismiss/invoke/clear/setDnd` (só no servidor NOSSO;
+  de outra sessão ⇒ `unsupported` honesto); `power.setProfile` grava
+  `ActiveProfile` do power-profiles-daemon (UPower 1.90.9 NÃO tem
+  SetProfile/GetProfiles — introspecção viva com o nome; `Refused` ⇒
+  `not_found`, `Unavailable` ⇒ `unsupported`). Gates: serviços 8 testes
+  (inclui listener REAL no bus: `emissoes_chegam_a_um_listener_na_sessao_real`),
+  shellkitd 46 testes, workspace 0 falhas, fmt VERDE, clippy do escopo sem
+  avisos nos crates novos, ledger +8 entradas, no-readback e diff-check.
+  **Honesto:** end-to-end de `power.setProfile` **NÃO EXECUTADO** — o PPD
+  (pid 2075) perdeu o nome do bus na máquina (introspecção inicial funcionou;
+  depois `ServiceUnknown` com o processo vivo; teste SKIP com log); o
+  caminho que esta máquina exercita é o `unsupported` tipado. Teste físico
+  de notificações exige o nome ser nosso (aqui o GNOME é o dono). Evidência:
+  `docs/evidence/M5/service-actions-20261215.md`. Commits `113f6e5`
+  (services) e `7cc0371` (RPCs).
 - **M5 PASSO 6 (ATIVAÇÃO) — CLIQUE NO ITEM DE TRAY (2026-12-14).**
   `TrayWatcher::activate` mantém mapa `id → (bus, path)` da leitura e clica
   com `call_noreply` (`Activate`/`SecondaryActivate`/`ContextMenu` conforme
