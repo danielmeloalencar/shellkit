@@ -33,6 +33,7 @@ só sob dev-screenshot); sem novos patches no Servo (ADR-0013).
 */
 
 mod apps;
+mod capture;
 mod cursor;
 mod metrics;
 mod session;
@@ -600,6 +601,9 @@ struct Shell {
     /// principal só drena o canal e publica quando o snapshot muda.
     services: shellkit_services::Snapshot,
     service_rx: Receiver<shellkit_services::Snapshot>,
+    /// T4: pedidos de captura do backend Screenshot (thread de serviços);
+    /// cada um vira uma thread de captura própria (`capture::spawn_capture`).
+    capture_rx: Receiver<shellkit_services::CaptureRequest>,
     /// M5 passo 7: clipboard do shell (conteúdo próprio + MIME types vistos).
     clipboard_content: Option<String>,
     clipboard_mimetypes: Vec<String>,
@@ -1759,6 +1763,16 @@ impl Shell {
             std::process::exit(1);
         }
         self.process_compositor_events();
+        // T4: pedidos de captura viram threads próprias (o cliente Wayland
+        // negocia com o compositor; o loop nunca bloqueia esperando).
+        while let Ok(request) = self.capture_rx.try_recv() {
+            capture::spawn_capture(self.compositor.socket_name().to_owned(), request.reply);
+        }
+        // T4: frames de captura pendentes — preencher com a cena (FBO do
+        // Servo) sob dev-screenshot; sem a feature, falha honesta.
+        for (_session, frame) in self.compositor.take_pending_captures() {
+            fill_capture_frame(self, frame);
+        }
         let drm_presents = match &self.backend {
             OutputBackend::Nested(_) => 0,
             OutputBackend::Drm(backend) => backend.take_presented_count(),
@@ -2809,6 +2823,55 @@ fn screenshot(_shell: &mut Shell, path: &str) {
     log!("[p1] screenshot NÃO EXECUTADO (build sem feature dev-screenshot)");
 }
 
+/// T4: preenche o buffer de captura com a cena atual — o FBO do Servo, que
+/// na rota A contém shell + clientes. Readback APENAS sob `dev-screenshot`
+/// (restrição 3); sem a feature o frame falha honesto e o cliente recebe
+/// `failed`. O buffer é SHM Abgr8888 (bytes R,G,B,A = ordem do RgbaImage).
+#[cfg(feature = "dev-screenshot")]
+fn fill_capture_frame(shell: &mut Shell, frame: smithay::wayland::image_copy_capture::Frame) {
+    use smithay::wayland::image_copy_capture::CaptureFailureReason;
+    let size = shell.ctx.size();
+    let rect: servo::DeviceIntRect =
+        euclid::rect(0_i32, 0_i32, size.width as i32, size.height as i32).into();
+    let Some(img) = shell.ctx.read_to_image(rect) else {
+        log!("[m5] capture: FBO sem imagem — frame falho");
+        frame.fail(CaptureFailureReason::Unknown);
+        return;
+    };
+    let buffer = frame.buffer();
+    let filled = smithay::wayland::shm::with_buffer_contents_mut(&buffer, |ptr, len, data| {
+        let dst = unsafe { std::slice::from_raw_parts_mut(ptr, len) };
+        let src = img.as_raw();
+        let copy_w = (data.width as usize).min(size.width as usize);
+        let copy_h = (data.height as usize).min(size.height as usize);
+        for y in 0..copy_h {
+            let dst_start = data.offset as usize + y * data.stride as usize;
+            let src_start = y * size.width as usize * 4;
+            dst[dst_start..dst_start + copy_w * 4]
+                .copy_from_slice(&src[src_start..src_start + copy_w * 4]);
+        }
+    });
+    match filled {
+        Ok(()) => {
+            let presented = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default();
+            frame.success(Transform::Normal, None, presented);
+            log!("[m5] capture: frame preenchido ({}x{})", size.width, size.height);
+        }
+        Err(error) => {
+            log!("[m5] capture: buffer inacessível ({error:?}) — frame falho");
+            frame.fail(CaptureFailureReason::Unknown);
+        }
+    }
+}
+
+#[cfg(not(feature = "dev-screenshot"))]
+fn fill_capture_frame(_shell: &mut Shell, frame: smithay::wayland::image_copy_capture::Frame) {
+    frame.fail(smithay::wayland::image_copy_capture::CaptureFailureReason::Unknown);
+    log!("[m5] capture: sem dev-screenshot — frame falho (honesto, restrição 3)");
+}
+
 // ---------------------------------------------------------------------------
 // RPC: política da web → comandos tipados (mecanismo no Rust)
 // ---------------------------------------------------------------------------
@@ -3735,6 +3798,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // já traga os domínios observados; atualizações seguem num thread próprio.
     let initial_services = shellkit_services::collect();
     let (service_tx, service_rx) = mpsc::channel();
+    let (capture_tx, capture_rx) = mpsc::channel::<shellkit_services::CaptureRequest>();
     let tray_for_thread = tray_cell.clone();
     let notifications_for_thread = notifications_cell.clone();
     let portal_for_thread = portal_cell.clone();
@@ -3771,8 +3835,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         *tray_for_thread.lock().expect("célula do tray") = tray.clone();
         // ADR-0023: backend de portais na sessão. Só publica requisições
         // (evento `portal.request` para a web) quando o nome do backend é
-        // nosso; sem ele, nenhum diálogo chega (no-op honesto).
-        let portal = match shellkit_services::start_portal_service() {
+        // nosso; sem ele, nenhum diálogo chega (no-op honesto). O canal de
+        // captura (T4) liga o backend Screenshot ao loop principal.
+        let portal = match shellkit_services::start_portal_service_with_capture(Some(capture_tx)) {
             Ok(service) if service.owned => {
                 service.queue.set_listening(true);
                 let shell_state_for_withdraw = shell_state_for_portal.clone();
@@ -3891,6 +3956,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         published_this_frame: Vec::new(),
         services: initial_services,
         service_rx,
+        capture_rx,
         clipboard_content: None,
         clipboard_mimetypes: Vec::new(),
         pending_events: Vec::new(),

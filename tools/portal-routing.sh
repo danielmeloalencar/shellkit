@@ -44,7 +44,7 @@ write_portal_file() {
   cat > "$PORTAL_FILE" <<'EOF'
 [portal]
 DBusName=org.freedesktop.impl.portal.desktop.shellkit
-Interfaces=org.freedesktop.impl.portal.FileChooser;org.freedesktop.impl.portal.Settings
+Interfaces=org.freedesktop.impl.portal.FileChooser;org.freedesktop.impl.portal.Settings;org.freedesktop.impl.portal.Screenshot
 UseIn=shellkit
 EOF
   echo "instalado: $PORTAL_FILE"
@@ -57,6 +57,7 @@ write_conf() {
 default=gnome;gtk
 org.freedesktop.impl.portal.FileChooser=shellkit;gnome;gtk
 org.freedesktop.impl.portal.Settings=shellkit;gnome;gtk
+org.freedesktop.impl.portal.Screenshot=shellkit;gnome;gtk
 EOF
   echo "instalado: $CONF_FILE"
 }

@@ -12,8 +12,7 @@ zbus = "=6.6.0"
 # ADR-0023: oneshot da fila de portais (await não bloqueia o runtime) e
 # codificação de `uris` file://; ambas já resolvidas no lock.
 futures-channel = "0.3"
-url = "2"
-
-[dev-dependencies]
-# Só para os testes de contrato (StreamExt em SignalStream); já está no lock.
+# T4: select entre a resposta da captura e o Request.Close (screenshot.rs);
+# também StreamExt nos testes de contrato. Já resolvido no lock.
 futures-util = "0.3"
+url = "2"

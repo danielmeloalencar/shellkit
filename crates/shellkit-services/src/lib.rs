@@ -6,6 +6,7 @@
 
 pub mod notifications;
 pub mod portals;
+pub mod screenshot;
 pub mod settings_portal;
 pub mod tray;
 
@@ -15,9 +16,11 @@ pub use notifications::{
     NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
 };
 pub use portals::{
-    start_portal_service, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest, FileFilter,
-    PortalQueue, PortalRequest, PortalService, BACKEND_NAME, OBJECT_PATH,
+    start_portal_service, start_portal_service_with_capture, CaptureRequest, FileAnswer,
+    FileChooser, FileChooserMode, FileChooserRequest, FileFilter, PortalQueue, PortalRequest,
+    PortalService, BACKEND_NAME, OBJECT_PATH,
 };
+pub use screenshot::Screenshot;
 pub use settings_portal::{update_settings, update_settings_async, SettingsPortal};
 
 /// Posse estrita de nome well-known (padrão do bloco de portais, ADR-0023):

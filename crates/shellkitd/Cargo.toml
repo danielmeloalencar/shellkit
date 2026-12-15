@@ -36,6 +36,8 @@ freedesktop-desktop-entry = { version = "0.8.4", default-features = false }
 # shellkit-compositor); `staging` traz os protocolos ext de captura.
 wayland-client = "0.31"
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+# Oneshot do reply de captura (mesma versão do shellkit-services; já no lock).
+futures-channel = "0.3"
 
 [features]
 # Restrição 3 (SPEC 2): capturas só sob esta feature (verificação de

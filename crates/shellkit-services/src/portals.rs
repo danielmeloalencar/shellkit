@@ -48,6 +48,13 @@ pub struct FileFilter {
     pub patterns: Vec<(u32, String)>,
 }
 
+/// T4: pedido de captura de tela — o backend Screenshot envia ao loop
+/// principal do shellkitd (canal próprio), que spawna a thread de captura
+/// (`shellkitd::capture`); a resposta é o caminho do PNG ou um erro.
+pub struct CaptureRequest {
+    pub reply: futures_channel::oneshot::Sender<Result<std::path::PathBuf, String>>,
+}
+
 /// Requisição de FileChooser publicada para o shell (diálogo web, ADR-0023).
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct FileChooserRequest {
@@ -339,12 +346,23 @@ pub struct PortalService {
     /// Handle do Settings para aplicar o tema lido e emitir
     /// `SettingChanged` (a thread de serviços do shellkitd alimenta).
     pub settings: zbus::object_server::InterfaceRef<crate::SettingsPortal>,
+    /// T4: canal de captura para o loop principal do shellkitd; `None` =
+    /// sem seam (Screenshot responde 2 — honesto).
+    pub capture: Option<std::sync::mpsc::Sender<CaptureRequest>>,
+}
+
+/// Versão sem seam de captura (testes e usos que não precisam de Screenshot).
+pub fn start_portal_service() -> zbus::Result<PortalService> {
+    start_portal_service_with_capture(None)
 }
 
 /// Bloqueia a thread chamadora: conecta na sessão, registra o FileChooser e
 /// o Settings em `OBJECT_PATH` e pede o nome do backend. `owned=false` =
 /// nome já tem dono (outro backend de portal): no-op honesto, nunca disputa.
-pub fn start_portal_service() -> zbus::Result<PortalService> {
+/// `capture` liga o backend Screenshot (T4) ao loop principal do shellkitd.
+pub fn start_portal_service_with_capture(
+    capture: Option<std::sync::mpsc::Sender<CaptureRequest>>,
+) -> zbus::Result<PortalService> {
     zbus::block_on(async {
         let connection = Connection::session().await?;
         let queue = Arc::new(PortalQueue::default());
@@ -356,6 +374,9 @@ pub fn start_portal_service() -> zbus::Result<PortalService> {
             .await?;
         server
             .at(OBJECT_PATH, crate::SettingsPortal::default())
+            .await?;
+        server
+            .at(OBJECT_PATH, crate::Screenshot::new(capture.clone()))
             .await?;
         let settings = server
             .interface::<_, crate::SettingsPortal>(OBJECT_PATH)
@@ -369,6 +390,7 @@ pub fn start_portal_service() -> zbus::Result<PortalService> {
             queue,
             owned,
             settings,
+            capture,
         })
     })
 }
