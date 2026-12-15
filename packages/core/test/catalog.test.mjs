@@ -28,6 +28,7 @@ import {
   registerShortcut,
   getRegisteredShortcuts,
   copyToClipboard,
+  startDrag,
 } from "../src/index.ts";
 
 const fixture = {
@@ -186,5 +187,15 @@ test("copyToClipboard envia content+mimetype (contrato lido pelo Rust)", async (
   assert.deepEqual(calls.at(-1), {
     method: "clipboard.copy",
     params: { content: "shellkit clipboard OK", mimetype: "text/plain" },
+  });
+});
+
+test("startDrag envia text (contrato lido pelo Rust, ADR-0022)", async () => {
+  const { calls } = mockShell();
+  await getDefaultShell().ready();
+  await startDrag("shellkit drag OK");
+  assert.deepEqual(calls.at(-1), {
+    method: "dnd.startDrag",
+    params: { text: "shellkit drag OK" },
   });
 });

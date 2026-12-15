@@ -222,6 +222,11 @@ function createActions(shell: ShellHandle) {
     clearClipboard(): Promise<unknown> {
       return rpc("clipboard.clear", {});
     },
+    /** ADR-0022: arrasta texto do desktop para apps; só instala com o botão
+     *  esquerdo fisicamente pressionado (o Rust valida). */
+    startDrag(text: string): Promise<unknown> {
+      return rpc("dnd.startDrag", { text });
+    },
 
     // I. Sessão, idle, input e atalhos
     lockSession(): Promise<unknown> {

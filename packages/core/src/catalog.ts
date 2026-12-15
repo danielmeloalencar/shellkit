@@ -426,6 +426,10 @@ export function pasteFromClipboard(): Promise<unknown> {
 export function clearClipboard(): Promise<unknown> {
   return shellActions(getDefaultShell()).clearClipboard();
 }
+/** ADR-0022: arrasta texto do desktop para apps (ação sem estado reativo). */
+export function startDrag(text: string): Promise<unknown> {
+  return shellActions(getDefaultShell()).startDrag(text);
+}
 
 // --- I. Sessão, idle, input, atalhos ---
 export async function getSession(): Promise<SessionSnapshot | null> {

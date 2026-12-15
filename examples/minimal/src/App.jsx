@@ -13,6 +13,7 @@ import {
   useSession,
   useShell,
   useWindows,
+  startDrag,
 } from "@shellkit/react";
 
 function EmergencyOverlay() {
@@ -53,6 +54,13 @@ export default function App() {
           onClick={() => void clipboard.copy(`shellkit clipboard OK ${new Date().toISOString()}`)}
         >
           copiar
+        </button>
+        <button
+          data-shellkit-drag
+          title="Pressione e arraste para um cliente — solte sobre o app e cole (ADR-0022)"
+          onPointerDown={() => void startDrag(`shellkit drag OK ${new Date().toISOString()}`)}
+        >
+          arrastar
         </button>
         <span className="pulse" style={{ width: 6, height: 6, borderRadius: 6, background: "#6ee7b7" }} />
         <span style={{ flex: 1 }}>shellkit minimal</span>
