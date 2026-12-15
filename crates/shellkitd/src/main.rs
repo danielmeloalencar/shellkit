@@ -3767,7 +3767,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         }),
                     );
                 })));
-                Some(service.queue)
+                Some(service)
             }
             Ok(_) => {
                 log!("[m5] portal backend sem o nome (outro dono)");
@@ -3778,7 +3778,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 None
             }
         };
-        *portal_for_thread.lock().expect("célula de portal") = portal;
+        // A conexão do serviço precisa ficar VIVA na thread (como
+        // notifications/tray): guardar só a fila derrubaria o D-Bus e
+        // liberaria o nome do backend.
+        *portal_for_thread.lock().expect("célula de portal") =
+            portal.as_ref().map(|service| service.queue.clone());
         loop {
             let mut snapshot = shellkit_services::collect();
             if let Some(service) = &notifications {
