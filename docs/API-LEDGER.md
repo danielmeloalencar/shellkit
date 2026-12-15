@@ -764,3 +764,27 @@ das seções S3/S4b/G3/S6). Novidades abaixo são do `shellkit-compositor`
 | `org.gnome.desktop.interface` (gsettings) | GNOME (esquema instalado) | docs/evidence/M5/theme-night-light-sources-20261214.txt | `color-scheme` : `'prefer-dark'`/`'prefer-light'`/`'default'`; `accent-color` : string (ex.: `'blue'`) | 10-13 | `gsettings list-recursively` (saída bruta) | 2026-12-14 |
 | `org.gnome.settings-daemon.plugins.color` (gsettings) | GNOME (esquema instalado) | docs/evidence/M5/theme-night-light-sources-20261214.txt | `night-light-enabled` : `false`; `night-light-schedule-automatic` : `false`; `night-light-temperature` : `uint32 2700` | 15-21 | `gsettings list-recursively` (saída bruta) | 2026-12-14 |
 | `Proxy::get_property` (reuso) | zbus@6.6.0 | vendor/zbus/src/proxy/mod.rs | `pub async fn get_property<T>(&self, property_name: &str) -> Result<T>` — já registrada neste ledger | 780 | reuso de entrada validada em 2026-12-14 | 2026-12-14 |
+
+## M5 passo 7 (drag-and-drop) — mecanismo Smithay (fork compilado, verificado 2026-12-14)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `WaylandDndGrabHandler::dnd_requested` | smithay@57e69728 (fork third_party) | third_party/smithay/src/wayland/selection/data_device/mod.rs | `fn dnd_requested<S: Source>(&mut self, source: S, icon: Option<WlSurface>, seat: Seat<Self>, serial: Serial, type_: GrabType)` — chamado por `wl_data_device.start_drag` após `pointer.has_grab(serial)` | 143 | rg + leitura da fonte do fork (também codegraph na referência) | 2026-12-14 |
+| `GrabType` | smithay (fork third_party) | third_party/smithay/src/input/dnd/grab.rs | enum `Pointer` / `Touch`; `pub use self::grab::*` em `input/dnd/mod.rs:19` | 34 | rg no fork | 2026-12-14 |
+| `DnDGrab::new_pointer` | smithay (fork third_party) | third_party/smithay/src/input/dnd/grab.rs | `pub fn new_pointer(dh: &DisplayHandle, start_data: PointerGrabStartData<D>, source: S, seat: Seat<D>) -> Self` | 86 | rg + leitura da fonte do fork | 2026-12-14 |
+| `DnDGrab::new_touch` | smithay (fork third_party) | third_party/smithay/src/input/dnd/grab.rs | `pub fn new_touch(dh: &DisplayHandle, start_data: TouchGrabStartData<D>, source: S, seat: Seat<D>) -> Self` | 113 | rg + leitura da fonte do fork | 2026-12-14 |
+| `DndGrabHandler` | smithay (fork third_party) | third_party/smithay/src/input/dnd/grab.rs | trait com `fn dropped(&mut self, target: Option<DndTarget>, validated: bool, seat: Seat<Self>, location: Point<f64, Logical>)` (implementação padrão vazia) | 193 | rg + leitura da fonte do fork | 2026-12-14 |
+| `PointerHandle::set_grab` | smithay (fork third_party) | third_party/smithay/src/input/pointer/mod.rs | `pub fn set_grab<G: PointerGrab<D> + 'static>(&self, data: &mut D, grab: G, serial: Serial, focus: Focus)` | 172 | rg no fork | 2026-12-14 |
+| `PointerHandle::grab_start_data` | smithay (fork third_party) | third_party/smithay/src/input/pointer/mod.rs | `pub fn grab_start_data(&self) -> Option<GrabStartData<D>>` | 218 | rg no fork | 2026-12-14 |
+| `PointerHandle::motion` | smithay (fork third_party) | third_party/smithay/src/input/pointer/mod.rs | `pub fn motion(&self, data: &mut D, focus: Option<(D::PointerFocus, Point<f64, Logical>)>, event: &MotionEvent)` | 275 | rg + leitura da fonte do fork | 2026-12-14 |
+| `Focus` / `ButtonEvent` | smithay (fork third_party) | third_party/smithay/src/input/pointer/mod.rs | enum `Focus { Keep, Clear }`; `ButtonEvent { serial, time, button: u32, state: ButtonState }` | 913 ; 947 | rg + leitura da fonte do fork | 2026-12-14 |
+
+## M5 passo 7 (drag-and-drop) — APIs do cliente no teste de integração (verificado 2026-12-15)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `WlDataDeviceManager::create_data_source` | wayland-client@0.31.15 (lock) | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml | request gerada como `create_data_source(&self, qh: &QueueHandle<D>, udata: U) -> WlDataSource` | 1094 | rg no XML + compilação do teste | 2026-12-15 |
+| `WlDataDevice::start_drag` | wayland-client@0.31.15 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml | request gerada como `start_drag(&self, source: Option<&WlDataSource>, origin: &WlSurface, icon: Option<&WlSurface>, serial: u32)` — o seat vem do data device; `serial` deve ser o do botão pressionado | 933 | rg no XML + erros E0061/E0308 do compilador | 2026-12-15 |
+| `wl_data_source::Event::Send` | wayland-client@0.31.15 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml | evento gerado como `Send { mime_type: String, fd: OwnedFd }` (fd entregue é OwnedFd, não BorrowedFd) | 804 | rg no XML + erro E0599 `try_clone_to_owned` + compilação | 2026-12-15 |
+| `wl_data_device.enter` | wayland-client@0.31.15 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml | evento gerado como `Enter { serial: u32, surface: WlSurface, x: f64, y: f64, id: Option<WlDataOffer> }` — exige `EVT_ENTER_OPCODE` no `event_created_child!` | 999 | rg no XML + macro `event_created_child!` no teste | 2026-12-15 |
+| `wl_data_offer.offer` | wayland-client@0.31.15 | ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml | evento gerado como `Offer { mime_type: String }` | 641 | rg no XML + compilação do teste | 2026-12-15 |

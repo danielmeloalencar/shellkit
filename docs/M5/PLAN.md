@@ -196,7 +196,11 @@ novo estado — a web nunca mantém cópia autoritativa.
      contrato; agendamento não lido fica `None`. Serviço ausente ⇒ domínio
      `None` (`supported: false`). Escrita de tema continua `unsupported`
      (ADR-0014: [P] só entra no catálogo por novo ADR).
-   - Restante: portais (FileChooser/Settings/captura) e arrastar e soltar.
+   - **Arrastar e soltar (mecanismo): entregue.** `WaylandDndGrabHandler`
+     instala o `DnDGrab` do Smithay (padrão anvil); gate próprio com dois
+     clientes Wayland reais (`dnd_grab.rs`: `start_drag` → `enter` → conteúdo
+     no fd no drop). Sem catálogo JS (ADR-0014). Sem teste físico com apps.
+   - Restante: portais (FileChooser/Settings/captura) — exige ADR/OQ.
 8. [ ] Gates finais, relatório com veredito e evidência bruta; commit.
 
 ## Riscos e mitigções

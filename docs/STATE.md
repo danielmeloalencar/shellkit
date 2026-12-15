@@ -77,9 +77,21 @@ diff-check). **Verificado em sessão aninhada** (binário `61831453…`,
 `active=false, temperature=6500` e `theme` ready com `scheme=dark,
 follow_system=false, accent=blue`, ambos batendo com as fontes lidas;
 `state.replace` marca `night_light=true, theme=true`. Sem teste físico do dono
-(domínios somente leitura). Restam no passo 7: **portais** (FileChooser/
-Settings/captura — exigem ADR/OQ e sessão D-Bus isolada, pois o GNOME já é
-dono dos portais nesta máquina) e **arrastar e soltar** (gate próprio).
+(domínios somente leitura).
+
+**Passo 7 (arrastar e soltar) implementado em 2026-12-15.** Mecanismo:
+`WaylandDndGrabHandler::dnd_requested` instala `DnDGrab::new_pointer`/
+`new_touch` e `DndGrabHandler` com o padrão vazio (sem estado de ícone;
+ADR-0014 mantém DnD fora do catálogo JS). Gate próprio com dois clientes
+Wayland reais (`tests/dnd_grab.rs`): origem faz `start_drag` com o serial do
+botão, alvo recebe `wl_data_device.enter` com a oferta e o conteúdo é escrito
+no fd no drop — verde em 0,01 s. As iterações vermelhas do harness (movimento
+depois da assertion, `receive` sem `step`, origem sem escrever no fd) estão em
+`dnd-grab-iterations-20261215.txt`. Sem teste físico com apps reais; sem
+residual de instrumentação. Gates verdes (workspace, clippy, fmt, ledger
+423 ok/0 falhas, no-readback, sdk-ci, diff-check). Restam no passo 7:
+**portais** (FileChooser/Settings/captura — exigem ADR/OQ e sessão D-Bus
+isolada, pois o GNOME já é dono dos portais nesta máquina).
 
 O M4 foi **pulado** por decisão humana (ADR-0021), sem alterar SPEC 6.3,
 ADR-0017 ou qualquer gate. GO técnico parcial; NO-GO de produto pelo gate
@@ -926,12 +938,11 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Próxima ação exata
 
-**M5 passo 7 (restante) — portais e arrastar e soltar.** Clipboard aprovado
-pelo dono e theme/night light verificados; próximo é portais (backend de
-FileChooser/Settings/captura) — exige ADR/OQ antes de agir (quem possui os
-nomes de portal, como provar em sessão isolada; GNOME já é dono aqui) — ou
-arrastar e soltar no compositor, com gate próprio e cliente Wayland real
-(padrão do teste de clipboard). Escolher um por vez.
+**M5 passo 7 (restante) — portais.** Clipboard aprovado pelo dono, theme/
+night light verificados e arrastar e soltar com gate próprio verde; resta
+portais (backend de FileChooser/Settings/captura). Exige ADR/OQ antes de
+agir: quem possui os nomes de portal nesta máquina (GNOME já é dono) e como
+provar em sessão D-Bus isolada sem tocar a sessão do usuário.
 
 Depois: validar a rota `GetLayout` contra um item de tray real (app com tray,
 por exemplo Telegram) — implementada, mas sem item real nesta máquina; e o

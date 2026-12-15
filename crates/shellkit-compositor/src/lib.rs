@@ -28,8 +28,9 @@ use smithay::backend::renderer::utils::{
     on_commit_buffer_handler, with_renderer_surface_state, Buffer as SurfaceBuffer,
 };
 use smithay::backend::renderer::{buffer_type, BufferType, ImportAll};
+use smithay::input::dnd::{DndGrabHandler, DnDGrab, GrabType, Source};
 use smithay::input::keyboard::KeyboardHandle;
-use smithay::input::pointer::PointerHandle;
+use smithay::input::pointer::{Focus, PointerHandle};
 use smithay::input::{Seat, SeatHandler, SeatState};
 use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
@@ -364,7 +365,54 @@ impl DataDeviceHandler for State {
     }
 }
 
-impl WaylandDndGrabHandler for State {}
+// O drop não mantém estado próprio: o ícone é uma superfície do cliente e
+// qualquer limpeza de cursor é política do shellkitd (SPEC: Rust não decide
+// aparência; ADR-0014 mantém DnD fora do catálogo JS).
+impl DndGrabHandler for State {}
+
+impl WaylandDndGrabHandler for State {
+    fn dnd_requested<S: Source>(
+        &mut self,
+        source: S,
+        _icon: Option<WlSurface>,
+        seat: Seat<Self>,
+        serial: Serial,
+        type_: GrabType,
+    ) {
+        // O Smithay validou `pointer.has_grab(serial)` antes de chamar aqui:
+        // instalamos o grab de DnD para que enter/motion/drop sejam entregues
+        // ao cliente sob o ponteiro. Sem grab, `source.cancel()` é honesto.
+        let dh = self.display_handle.clone();
+        match type_ {
+            GrabType::Pointer => {
+                if let Some(pointer) = seat.get_pointer() {
+                    if let Some(start_data) = pointer.grab_start_data() {
+                        pointer.set_grab(
+                            self,
+                            DnDGrab::new_pointer(&dh, start_data, source, seat),
+                            serial,
+                            Focus::Keep,
+                        );
+                        return;
+                    }
+                }
+            }
+            GrabType::Touch => {
+                if let Some(touch) = seat.get_touch() {
+                    if let Some(start_data) = touch.grab_start_data() {
+                        touch.set_grab(
+                            self,
+                            DnDGrab::new_touch(&dh, start_data, source, seat),
+                            serial,
+                        );
+                        return;
+                    }
+                }
+            }
+        }
+        source.cancel();
+    }
+}
 
 impl CompositorHandler for State {
     fn compositor_state(&mut self) -> &mut CompositorState {

@@ -1,0 +1,37 @@
+DRAG-AND-DROP (M5 passo 7) — iterações de diagnóstico, 2026-12-15
+
+Mecanismo implementado: `WaylandDndGrabHandler::dnd_requested` no
+`crates/shellkit-compositor/src/lib.rs` instala `DnDGrab::new_pointer`
+(padrão anvil `anvil/src/state.rs:205-227`) e `impl DndGrabHandler for State {}`.
+
+Gate próprio: `crates/shellkit-compositor/tests/dnd_grab.rs` — dois clientes
+Wayland reais (origem + alvo), arraste via `wl_data_device.start_drag` com o
+serial de um botão pressionado, movimento para o alvo e conteúdo entregue no
+drop escrito no fd.
+
+Estado VERMELHO inicial (antes de reordenar o harness; `dnd_requested` já
+disparava, confirmado por `[DEBUG-dnd] dnd_requested serial=Serial(11)
+type=Pointer` — removida ao final):
+
+thread 'arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop' panicked:
+BUG: o alvo não recebeu nenhum wl_data_device.enter (grab de DnD ausente)
+
+Estado INTERMEDIÁRIO (enter e MIME ok; drop ainda sem conteúdo):
+  assert_eq!(origem.state.send_requested.as_deref(), Some(MIME)) ok, depois:
+  assert `left == right` falhou: left: "" right: "shellkit-dnd-payload"
+  → o handler do cliente origem registrava o `send` mas não escrevia no fd.
+
+Defeitos do harness corrigidos (o mecanismo não era o culpado final):
+1. movimento do ponteiro para o alvo estava DEPOIS da assertion de `enter`;
+2. `receive` do alvo precisava de um `step` antes do `button(Released)`;
+3. `Event::Send { mime_type, fd }` agora escreve `PAYLOAD` no fd.
+
+Estado VERDE (execução real, pós-limpeza da instrumentação):
+  $ cargo test -p shellkit-compositor --test dnd_grab
+  test arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop ... ok
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; finished in 0.01s
+  (grep por "DEBUG-dnd" no diff: sem residual)
+
+Nota honesta: o teste exercita o mecanismo com clientes sintéticos; o teste
+físico com apps reais (arrastar texto no Kate/KWrite) NÃO foi executado nesta
+tarefa. Drag-and-drop continua fora do catálogo JS (ADR-0014).
