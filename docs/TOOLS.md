@@ -337,3 +337,30 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   vazio). Escolha ⇒ `ua{sv} 0 1 "uris" as 1 "file:///tmp/a.txt"`;
   caminho vazio ⇒ `ua{sv} 2 0`; Cancelar ⇒ `ua{sv} 1 0`. Evidência:
   `docs/evidence/M5/portal-e2e-20261215.md`.
+
+## M5 — prova integrada de notificações (validados em 2026-12-15)
+
+- `bash tools/evidence/notification-proof.sh` · gate integrado VERDE/exit 0:
+  rebuilda o minimal e executa `SHELLKIT_PROOF=notifications` num nested sob
+  `dbus-run-session`. O Shellkit obtém `org.freedesktop.Notifications` no bus
+  PRIVADO, sem disputar o GNOME; clientes externos provam Notify, ActionInvoked,
+  NotificationClosed(reason=2), dismiss/invoke/clear/setDnd pela UI React.
+  Exige antes `cargo build -p shellkitd` e `cargo build -p shellkit-services
+  --example notification_frontend_proof`. Logs em `docs/evidence/M5/
+  notification-proof-*.log`.
+- `$CARGO_TARGET_DIR/debug/examples/notification_frontend_proof info` · lê
+  `GetServerInformation`/`GetCapabilities`; `notify [resumo [corpo]]` envia um
+  `Notify` real com ações `default` e `ok`; `listen closed|action` inscreve e
+  imprime os sinais com flush. Executar no mesmo `dbus-run-session` do daemon.
+- `dbus-run-session -- bash tools/evidence/notification-proof.sh` é o mecanismo
+  usado internamente pelo wrapper (reexecução com marcador de ambiente).
+  `dbus-run-session --help` validou `dbus-run-session [OPTIONS] [--] PROGRAM
+  [ARGUMENTS]`; Context7 `/git_gitlab_freedesktop_org/dbus_dbus`, fonte
+  `tools/dbus-run-session.c`, confirma que o comando cria um daemon privado,
+  define `DBUS_SESSION_BUS_ADDRESS` e limpa as variáveis herdadas do bus.
+- `busctl --user call org.freedesktop.DBus /org/freedesktop/DBus
+  org.freedesktop.DBus GetNameOwner s org.freedesktop.Notifications` · depois
+  da prova devolveu `s ":1.38"` (o mesmo gjs/GNOME de antes). O método foi
+  confirmado antes por `busctl --user introspect ... GetNameOwner`; uma chamada
+  inicial incorreta a `NameOwner` falhou e está preservada no log, seguida da
+  correção.

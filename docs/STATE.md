@@ -1,47 +1,40 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **bloco portais 2 COMPLETO** —
-FileChooser filtros/withdraw (T1), Settings (T2), roteamento ADR-0024
-(T3, OQ-12 resolvido), captura via `image_copy_capture` (T4) e provas
-físicas via frontend real (T5). **Critério de saída do M5 "um app Flatpak
-abre o diálogo de arquivo" FECHADO** com `org.kde.kwrite` (Flatpak Qt) +
-aceite do dono. Roteamento desligado ao final (sessão GNOME restaurada).
-Dívidas registradas: GTK4/TextEditor congela no Ctrl+O (bug de integração
-do compositor, anterior ao portal) e gedit usa diálogo nativo (não exercita
-o portal). **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (faltam ações de
-serviço, notificações em sessão com nome nosso e quick settings completos).
+Atualizado: 2026-12-15 (UTC) · Sessão: **bloco notificações COMPLETO** —
+servidor com nome próprio provado em barramento isolado, UI React real e
+`notify`/`dismiss`/`invoke`/`clear`/`setDnd` ponta a ponta. A prova encontrou
+e corrigiu o contrato de `NotificationClosed`: agora é `uu` (`id`,`reason`),
+com reason 2 na dispensa/limpeza e reason 3 no `CloseNotification`;
+`GetCapabilities` anuncia `actions`. O GNOME da sessão hospedeira manteve o
+nome (`:1.38`) e não foi disputado. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO**
+(faltam quick settings completos e ações de serviço restantes; áudio OQ-10).
 
 ## Tarefa atual
 
-**M5 — Serviços de sistema e integração — EM ANDAMENTO (passo 7 fechado;
-restam ações de serviço, quick settings e os critérios de sessão real).**
-Portais entregues e provados end-to-end via frontend real
-(`org.freedesktop.portal.Desktop`): FileChooser com filtros do spec
-(`filters`/`current_filter` roundtrip), cancel e withdraw (diálogo web
-fecha sozinho); Settings (`color-scheme` do tema real + fallback por chave
-mergeado com GNOME); Screenshot não-interativo (PNG da mesa via
-`image_copy_capture` + `dev-screenshot`); roteamento por `portals.conf`
-(ADR-0024, ferramenta enable/disable). Provas com Firefox (host) e
-**KWrite (Flatpak)** — critério Flatpak fechado. Evidência:
-`docs/evidence/M5/portal-t5-proofs-20261215.md` e
-`portal-t5-flatpak-findings.md`. Commits do bloco: `4d1f669` (decisões) →
-`02b730d` (T1) → `01a4fe8` (T2) → `2bb3f7e` (T3) → `b365c87` (T4a) →
-`9920f34` (T4b+c); o fechamento T5 inclui a ferramenta de frontend,
-as provas físicas, os gates e esta documentação.
-Pendências do M5: notificações físicas exigem o nome nosso (em dev o GNOME
-é dono ⇒ `unsupported` honesto); quick settings completos; áudio OQ-10.
+**M5 — Serviços de sistema e integração — EM ANDAMENTO.** Portais T1–T5 e
+notificações estão fechados. O `examples/minimal` agora monta a
+`NotificationCenter`; `tools/evidence/notification-proof.sh` executa o
+`shellkitd` sob `dbus-run-session`, inscreve listeners externos antes do
+`Notify`, clica nos botões reais do DOM e exige `ActionInvoked(id,"ok")` e
+`NotificationClosed(id,reason=2)`. Evidência principal:
+`docs/evidence/M5/notifications-integrated-20261215.md`; logs brutos
+`notification-proof-*.log`, red/green do contrato e hashes junto dela.
+A prova é integrada via DOM, não aceite visual humano; PNG ficou NÃO
+EXECUTADO no build sem `dev-screenshot`. O bloco de portais anterior
+permanece fechado com KWrite Flatpak (`portal-t5-proofs-20261215.md`).
+Pendências do M5: quick settings completos; ações reais de rede/Bluetooth/
+brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10.
 Dívidas de cliente: GTK4 congela (TextEditor) e renderização deslocada;
 gedit nativo — follow-up separado, não bloqueia portais.
 
 ## Próxima ação exata
 
-Iniciar o bloco de **notificações em sessão com nome próprio**: executar o
-`shellkitd` sem disputar o nome do GNOME, publicar `notifications` na ponte e
-provar `notify`/`dismiss`/`invoke`/`clear`/`setDnd` ponta a ponta, com sinais
-`NotificationClosed`/`ActionInvoked` observados por um cliente real. O teste
-de contrato já existe; falta a prova integrada com o nome nosso e a UI real.
-Depois desse bloco, fechar os quick settings e as ações de serviço restantes;
-áudio continua condicionado à OQ-10.
+Iniciar o fechamento dos **quick settings e ações de rede**: auditar os
+controles do preset contra o catálogo, consultar o NetworkManager na fonte
+viva e implementar `network.setWifiEnabled`/`network.scan` com erros tipados,
+seguidos de prova real antes de `network.connect`. Não alterar o estado da
+rede da máquina sem aprovação explícita do dono. Áudio permanece fora até a
+OQ-10; power.setProfile continua pendente do PPD recuperar o nome no bus.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -267,6 +260,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 NOTIFICAÇÕES COM NOME PRÓPRIO + UI REAL — PROVA INTEGRADA CONCLUÍDA
+  (2026-12-15).** `dbus-run-session` isola o bus sem disputar o GNOME;
+  `shellkitd` obtém `org.freedesktop.Notifications` (`owned=true`) e publica o
+  domínio. `NotificationCenter` entrou no minimal com DND/clear/invoke/dismiss;
+  `notification_frontend_proof` envia `Notify` e observa sinais em processos
+  externos. `notification-proof.sh` prova notify/dismiss/invoke/clear/setDnd:
+  `ActionInvoked id=1 action=ok`, `NotificationClosed id=1 reason=2` e id=2,
+  exit 0. Bug de contrato achado e corrigido com red/green:
+  `NotificationClosed` agora é `uu`, reason 2 pelo usuário e reason 3 pelo app;
+  capabilities incluem `actions`. O GNOME manteve `:1.38`; sem processos
+  residuais. Gates: workspace 0 falhas (27 services/48 shellkitd), clippy do
+  escopo verde, SDK 19 core + 13 React, ledger 472 ok/0 falhas, fmt oficial e
+  cliente verde, no-readback estático verde (runtime NÃO EXECUTADO), diff-check
+  limpo. Evidência: `docs/evidence/M5/notifications-integrated-20261215.md`.
+  Prova via DOM, não aceite visual humano; PNG NÃO EXECUTADO sem dev-screenshot.
 - **M5 PASSO 7 (PORTAIS — INTEGRAÇÃO + DIÁLOGO WEB, ADR-0023) ENTREGUE COM
   PROVA FÍSICA END-TO-END (2026-12-15).** O backend FileChooser agora está
   integrado ao `shellkitd`: a thread de serviços sobe `start_portal_service`

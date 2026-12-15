@@ -194,7 +194,7 @@ export function QuickSettings(props: PresetProps) {
   );
 }
 
-/** Central de notificações; dismiss/invoke/clear são os mesmos do hook. */
+/** Central de notificações; dismiss/invoke/clear/setDnd são os mesmos do hook. */
 export function NotificationCenter(props: PresetProps) {
   const notifications = useNotifications();
   const content = [
@@ -202,14 +202,32 @@ export function NotificationCenter(props: PresetProps) {
       "div",
       { key: "header", style: { display: "flex", gap: 8 } },
       createElement("strong", { style: { flex: 1 } }, "Notificações"),
-      createElement("button", { onClick: () => void notifications.clear() }, "Limpar"),
+      createElement(
+        "button",
+        {
+          "data-shellkit-notification-dnd-toggle": true,
+          onClick: () => void notifications.setDnd(!notifications.dnd),
+        },
+        notifications.dnd ? "Permitir" : "Não perturbe",
+      ),
+      createElement(
+        "button",
+        {
+          "data-shellkit-notification-clear": true,
+          onClick: () => void notifications.clear(),
+        },
+        "Limpar",
+      ),
     ),
     notifications.list.length === 0
       ? createElement("span", { key: "empty" }, "Nenhuma notificação")
       : notifications.list.map((notification) =>
           createElement(
             "article",
-            { key: notification.id },
+            {
+              key: notification.id,
+              "data-shellkit-notification-id": notification.id,
+            },
             createElement("small", null, notification.app_name),
             createElement("div", null, createElement("strong", null, notification.title)),
             createElement("p", { style: { margin: "4px 0" } }, notification.body),
@@ -218,6 +236,7 @@ export function NotificationCenter(props: PresetProps) {
                 "button",
                 {
                   key: action.id,
+                  "data-shellkit-notification-action": action.id,
                   onClick: () => void notifications.invoke(notification.id, action.id),
                 },
                 action.label,
@@ -225,7 +244,10 @@ export function NotificationCenter(props: PresetProps) {
             ),
             createElement(
               "button",
-              { onClick: () => void notifications.dismiss(notification.id) },
+              {
+                "data-shellkit-notification-dismiss": true,
+                onClick: () => void notifications.dismiss(notification.id),
+              },
               "Dispensar",
             ),
           ),
@@ -236,6 +258,8 @@ export function NotificationCenter(props: PresetProps) {
     "section",
     {
       "data-shellkit-notification-center": true,
+      "data-shellkit-notification-status": notifications.status,
+      "data-shellkit-notification-dnd": String(notifications.dnd),
       className: props.className,
       style: { ...floating, ...props.style },
     },

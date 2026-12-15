@@ -1,0 +1,115 @@
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:12:
+
+ use serde::{Deserialize, Serialize};
+ use zbus::object_server::SignalEmitter;
+[31m-use zbus::{interface, Connection, OwnedVariant};
+(B[m[32m+use zbus::{Connection, OwnedVariant, interface};
+(B[m
+ pub const NOTIFICATIONS_NAME: &str = "org.freedesktop.Notifications";
+ pub const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:61:
+ impl NotificationsServer {
+     /// Notificações ativas agora (para publicar no snapshot da web).
+     pub fn active(&self) -> Vec<NotificationRecord> {
+[31m-        self.state.active.lock().expect("lista de notificações").clone()
+(B[m[32m+        self.state
+(B[m[32m+            .active
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("lista de notificações")
+(B[m[32m+            .clone()
+(B[m     }
+
+     pub fn dnd(&self) -> bool {
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:106:
+     /// Emite `NotificationClosed(id, reason=2)` no bus da sessão para uma
+     /// dispensa/limpeza pelo usuário. Sem conexão é no-op com sucesso.
+     pub async fn emit_closed(&self, id: u32) -> zbus::Result<()> {
+[31m-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+(B[m[32m+        let Some(connection) = self
+(B[m[32m+            .state
+(B[m[32m+            .connection
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("slot de conexão")
+(B[m[32m+            .clone()
+(B[m         else {
+             return Ok(());
+         };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:125:
+     /// aperta o botão e o servidor avisa o app; a notificação NÃO é
+     /// removida (o spec do freedesktop mantém a viva até `Close`).
+     pub async fn emit_action(&self, id: u32, action: &str) -> zbus::Result<()> {
+[31m-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+(B[m[32m+        let Some(connection) = self
+(B[m[32m+            .state
+(B[m[32m+            .connection
+(B[m[32m+            .lock()
+(B[m[32m+            .expect("slot de conexão")
+(B[m[32m+            .clone()
+(B[m         else {
+             return Ok(());
+         };
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:378:
+                 .expect("notify replace");
+             assert_eq!(replaced, 1);
+
+[31m-            let closed: zbus::Result<()> = proxy
+(B[m[31m-                .call("CloseNotification", &(1u32,))
+(B[m[31m-                .await;
+(B[m[32m+            let closed: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
+(B[m             assert!(closed.is_ok(), "close real deve ter sucesso");
+
+             let missing: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:436:
+                 .expect("conexão do servidor");
+             // `serve_at` registra o objeto; a conexão viva é ligada depois
+             // (mesmo estado compartilhado por Arc).
+[31m-            *server.state.connection.lock().expect("slot de conexão") =
+(B[m[31m-                Some(connection.clone());
+(B[m[32m+            *server.state.connection.lock().expect("slot de conexão") = Some(connection.clone());
+(B[m             let listener = Connection::session().await.expect("conexão do listener");
+             let destination = connection.unique_name().expect("nome único").clone();
+[31m-            let proxy = Proxy::new(&listener, destination, NOTIFICATIONS_PATH, NOTIFICATIONS_NAME)
+(B[m[31m-                .await
+(B[m[31m-                .expect("proxy do listener");
+(B[m[32m+            let proxy = Proxy::new(
+(B[m[32m+                &listener,
+(B[m[32m+                destination,
+(B[m[32m+                NOTIFICATIONS_PATH,
+(B[m[32m+                NOTIFICATIONS_NAME,
+(B[m[32m+            )
+(B[m[32m+            .await
+(B[m[32m+            .expect("proxy do listener");
+(B[m             let mut closed = proxy
+                 .receive_signal("NotificationClosed")
+                 .await
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:454:
+             let id = server.push("app", "T", "B", Vec::new());
+             server.remove(id).expect("remove");
+             server.emit_closed(id).await.expect("emit closed");
+[31m-            server.emit_action(id, "default").await.expect("emit action");
+(B[m[32m+            server
+(B[m[32m+                .emit_action(id, "default")
+(B[m[32m+                .await
+(B[m[32m+                .expect("emit action");
+(B[m             let signal = closed.next().await.expect("sinal NotificationClosed");
+[31m-            let (closed_id, reason): (u32, u32) =
+(B[m[31m-                signal.body().deserialize().expect("body closed");
+(B[m[32m+            let (closed_id, reason): (u32, u32) = signal.body().deserialize().expect("body closed");
+(B[m             assert_eq!((closed_id, reason), (id, 2));
+             let signal = invoked.next().await.expect("sinal ActionInvoked");
+[31m-            let (invoked_id, key): (u32, String) = signal.body().deserialize().expect("body action");
+(B[m[32m+            let (invoked_id, key): (u32, String) =
+(B[m[32m+                signal.body().deserialize().expect("body action");
+(B[m             assert_eq!((invoked_id, key.as_str()), (id, "default"));
+
+             // O fechamento pedido pelo aplicativo usa reason=3, não a razão
+Diff in /home/daniel/shellkit/crates/shellkit-services/src/notifications.rs:467:
+             // de dispensa pelo usuário emitida pelas ações do shell.
+             let from_app = server.push("app", "Fecha pelo app", "B", Vec::new());
+[31m-            let result: zbus::Result<()> = proxy
+(B[m[31m-                .call("CloseNotification", &(from_app,))
+(B[m[31m-                .await;
+(B[m[32m+            let result: zbus::Result<()> = proxy.call("CloseNotification", &(from_app,)).await;
+(B[m             result.expect("CloseNotification");
+             let signal = closed.next().await.expect("closed pelo aplicativo");
+             let (closed_id, reason): (u32, u32) =

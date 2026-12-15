@@ -197,6 +197,18 @@ novo estado — a web nunca mantém cópia autoritativa.
    SetProfile — introspecção viva na evidência); end-to-end **NÃO
    EXECUTADO** (o daemon perdeu o nome do bus na máquina; SKIP honesto no
    teste). Evidência: `service-actions-20261215.md`.
+   **Prova integrada com nome próprio: CONCLUÍDA (2026-12-15).** O wrapper
+   `tools/evidence/notification-proof.sh` usa `dbus-run-session` para isolar o
+   barramento (sem disputar o GNOME), o `shellkitd` obtém
+   `org.freedesktop.Notifications`, e o `NotificationCenter` real do minimal
+   exerce notify/dismiss/invoke/clear/setDnd por cliques DOM. Um cliente externo
+   envia `Notify` e dois listeners comprovam `ActionInvoked(id,"ok")` e
+   `NotificationClosed(id,reason=2)`. A introspecção revelou e o bloco corrigiu
+   o contrato do sinal: `NotificationClosed` é `uu`, não `u`; reason 3 no
+   `CloseNotification` também tem teste. `GetCapabilities` agora anuncia
+   `actions`. Evidência: `notifications-integrated-20261215.md` e
+   `notification-proof-*.log`. A prova é DOM integrada, não aceite visual
+   humano; captura PNG ficou NÃO EXECUTADA no build sem `dev-screenshot`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

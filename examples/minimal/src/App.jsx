@@ -5,6 +5,7 @@ import {
   Desktop,
   Dock,
   Launcher,
+  NotificationCenter,
   Panel,
   QuickSettings,
   Tray,
@@ -185,6 +186,7 @@ export default function App() {
       {/* Serviços reais da ponte M5 (rede, energia, áudio, tray…): o que não
           existe nesta máquina aparece como indisponível, nunca inventado. */}
       <QuickSettings />
+      <NotificationCenter style={{ top: 250, width: 340 }} />
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
       <PortalDialog />

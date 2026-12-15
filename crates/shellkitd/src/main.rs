@@ -2457,6 +2457,218 @@ impl Shell {
         Ok(())
     }
 
+    /// Espera bombeando frames: a atualização da central depende do próximo
+    /// snapshot da thread de serviços (intervalo normal de 3 s).
+    fn wait_notification_js(&mut self, expression: &str, timeout: Duration) -> bool {
+        let deadline = Instant::now() + timeout;
+        loop {
+            if self
+                .eval_js(expression, Duration::from_secs(5))
+                .is_ok_and(|value| value == JSValue::Boolean(true))
+            {
+                return true;
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            self.frame_once();
+        }
+    }
+
+    fn wait_notification_log(&mut self, path: &Path, expected: &str, timeout: Duration) -> bool {
+        let deadline = Instant::now() + timeout;
+        loop {
+            if std::fs::read_to_string(path).is_ok_and(|log| log.contains(expected)) {
+                return true;
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            self.frame_once();
+        }
+    }
+
+    fn click_notification_ui(&mut self, selector: &str) -> Result<(), String> {
+        let script = format!(
+            "(()=>{{const button=document.querySelector({selector:?});if(!button)return false;button.click();return true;}})()"
+        );
+        match self.eval_js(&script, Duration::from_secs(5)) {
+            Ok(JSValue::Boolean(true)) => Ok(()),
+            other => Err(format!("clique na UI falhou para {selector}: {other:?}")),
+        }
+    }
+
+    /// Prova integrada do M5: um processo externo chama `Notify` no servidor
+    /// cujo nome pertence ao shellkit; a UI React real recebe o snapshot e seus
+    /// botões executam invoke/dismiss/clear/setDnd. Dois listeners externos
+    /// comprovam `ActionInvoked` e `NotificationClosed` no mesmo bus isolado.
+    fn run_notification_proof(&mut self) -> Result<(), String> {
+        let client = PathBuf::from(
+            std::env::var("SHELLKIT_NOTIFICATION_CLIENT")
+                .map_err(|_| "SHELLKIT_NOTIFICATION_CLIENT não definido".to_string())?,
+        );
+        let evidence = PathBuf::from(
+            std::env::var("SHELLKIT_NOTIFICATION_EVIDENCE")
+                .unwrap_or_else(|_| "docs/evidence/M5".to_string()),
+        );
+        std::fs::create_dir_all(&evidence)
+            .map_err(|error| format!("criar diretório de evidência: {error}"))?;
+
+        let ready = self.wait_notification_js(
+            "document.querySelector('[data-shellkit-notification-center]')?.getAttribute('data-shellkit-notification-status')==='ready'",
+            Duration::from_secs(20),
+        );
+        if !ready {
+            return Err(
+                "NOTIFICATION PROVA FALHOU: domínio não ficou ready com o nome próprio".to_string(),
+            );
+        }
+
+        // Sincroniza os dois listeners ANTES do primeiro Notify: nenhum sinal
+        // pode escapar por inscrição tardia. São processos/conexões reais, não
+        // chamadas diretas ao estado interno do servidor.
+        let closed_log = evidence.join("notification-proof-closed.log");
+        let action_log = evidence.join("notification-proof-action.log");
+        let listeners = NotificationProofListeners {
+            closed: spawn_notification_listener(&client, "closed", &closed_log)?,
+            action: spawn_notification_listener(&client, "action", &action_log)?,
+        };
+        for (path, signal) in [
+            (&closed_log, "READY signal=NotificationClosed"),
+            (&action_log, "READY signal=ActionInvoked"),
+        ] {
+            if !self.wait_notification_log(path, signal, Duration::from_secs(10)) {
+                return Err(format!(
+                    "NOTIFICATION PROVA FALHOU: listener não inscreveu {signal}"
+                ));
+            }
+        }
+
+        let info = Command::new(&client)
+            .arg("info")
+            .output()
+            .map_err(|error| format!("GetServerInformation da prova: {error}"))?;
+        let info_text = String::from_utf8_lossy(&info.stdout).trim().to_string();
+        if !info.status.success()
+            || !info_text.contains("server=shellkit")
+            || !info_text.contains("\"actions\"")
+        {
+            return Err(format!(
+                "NOTIFICATION PROVA FALHOU: servidor/capacidades inesperados: {info_text} {}",
+                String::from_utf8_lossy(&info.stderr)
+            ));
+        }
+        log!("[notification-proof] {info_text}");
+
+        // O helper só é usado no modo de prova. A chamada D-Bus bloqueia este
+        // caminho de teste, nunca o loop normal do compositor.
+        fn notify(client: &Path, title: &str, body: &str) -> Result<u32, String> {
+            let output = Command::new(client)
+                .args(["notify", title, body])
+                .output()
+                .map_err(|error| format!("Notify externo: {error}"))?;
+            let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !output.status.success() {
+                return Err(format!(
+                    "Notify externo falhou: {stdout} {}",
+                    String::from_utf8_lossy(&output.stderr)
+                ));
+            }
+            stdout
+                .strip_prefix("id=")
+                .ok_or_else(|| format!("retorno Notify inesperado: {stdout}"))?
+                .parse()
+                .map_err(|error| format!("id Notify inválido: {error}"))
+        }
+
+        let first = notify(&client, "Prova integrada", "Corpo recebido pelo shell")?;
+        let article = format!("[data-shellkit-notification-id=\"{first}\"]");
+        if !self.wait_notification_js(
+            &format!("!!document.querySelector('{article}')"),
+            Duration::from_secs(15),
+        ) {
+            return Err(format!(
+                "NOTIFICATION PROVA FALHOU: Notify id={first} não apareceu na central"
+            ));
+        }
+        log!("[notification-proof] Notify externo id={first} apareceu na UI");
+        let capture = evidence.join("notification-proof.png");
+        screenshot(self, &capture.to_string_lossy());
+
+        self.click_notification_ui("[data-shellkit-notification-dnd-toggle]")?;
+        if !self.wait_notification_js(
+            "document.querySelector('[data-shellkit-notification-center]')?.getAttribute('data-shellkit-notification-dnd')==='true'",
+            Duration::from_secs(15),
+        ) {
+            return Err("NOTIFICATION PROVA FALHOU: setDnd(true) não chegou à UI".into());
+        }
+        log!("[notification-proof] setDnd(true) publicado na UI");
+
+        self.click_notification_ui(&format!(
+            "{article} [data-shellkit-notification-action=\"ok\"]"
+        ))?;
+        let expected_action = format!("ActionInvoked id={first} action=ok");
+        if !self.wait_notification_log(&action_log, &expected_action, Duration::from_secs(10)) {
+            return Err("NOTIFICATION PROVA FALHOU: ActionInvoked não observado".into());
+        }
+        self.run_for(Duration::from_secs(4));
+        if !self
+            .eval_js(
+                &format!("!!document.querySelector('{article}')"),
+                Duration::from_secs(5),
+            )
+            .is_ok_and(|value| value == JSValue::Boolean(true))
+        {
+            return Err("NOTIFICATION PROVA FALHOU: invoke removeu a notificação".into());
+        }
+        log!("[notification-proof] invoke emitiu sinal e preservou o item");
+
+        self.click_notification_ui(&format!("{article} [data-shellkit-notification-dismiss]"))?;
+        if !self.wait_notification_js(
+            &format!("!document.querySelector('{article}')"),
+            Duration::from_secs(15),
+        ) {
+            return Err("NOTIFICATION PROVA FALHOU: dismiss não removeu da UI".into());
+        }
+        let expected_closed = format!("NotificationClosed id={first} reason=2");
+        if !self.wait_notification_log(&closed_log, &expected_closed, Duration::from_secs(10)) {
+            return Err("NOTIFICATION PROVA FALHOU: closed(reason=2) não observado".into());
+        }
+        log!("[notification-proof] dismiss removeu da UI e emitiu reason=2");
+
+        let second = notify(&client, "Prova de limpeza", "Este item será limpo")?;
+        if !self.wait_notification_js(
+            &format!("!!document.querySelector('[data-shellkit-notification-id=\"{second}\"]')"),
+            Duration::from_secs(15),
+        ) {
+            return Err("NOTIFICATION PROVA FALHOU: segunda notificação ausente".into());
+        }
+        self.click_notification_ui("[data-shellkit-notification-clear]")?;
+        if !self.wait_notification_js(
+            "document.querySelectorAll('[data-shellkit-notification-id]').length===0",
+            Duration::from_secs(15),
+        ) {
+            return Err("NOTIFICATION PROVA FALHOU: clear não esvaziou a UI".into());
+        }
+        let expected_clear = format!("NotificationClosed id={second} reason=2");
+        if !self.wait_notification_log(&closed_log, &expected_clear, Duration::from_secs(10)) {
+            return Err("NOTIFICATION PROVA FALHOU: clear não emitiu reason=2".into());
+        }
+
+        self.click_notification_ui("[data-shellkit-notification-dnd-toggle]")?;
+        if !self.wait_notification_js(
+            "document.querySelector('[data-shellkit-notification-center]')?.getAttribute('data-shellkit-notification-dnd')==='false'",
+            Duration::from_secs(15),
+        ) {
+            return Err("NOTIFICATION PROVA FALHOU: setDnd(false) não chegou à UI".into());
+        }
+        drop(listeners);
+        log!(
+            "[notification-proof] CONCLUÍDA notify/dismiss/invoke/clear/setDnd; ids={first},{second}"
+        );
+        Ok(())
+    }
+
     /// Prova scriptada do passo 4: janela real, RPC de política, entrada no
     /// cliente, restart com cliente vivo e captura real.
     fn run_proof(&mut self) -> Result<(), String> {
@@ -2897,6 +3109,36 @@ fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
 /// Célula compartilhada com a thread de serviços: (handle do servidor de
 /// notificações, se o nome da sessão é nosso).
 type NotificationsCell = Arc<Mutex<Option<(shellkit_services::NotificationsServer, bool)>>>;
+
+/// Clientes de escuta da prova integrada. O Drop impede processos residuais
+/// inclusive quando uma assertiva encerra a prova mais cedo.
+struct NotificationProofListeners {
+    closed: Child,
+    action: Child,
+}
+
+impl Drop for NotificationProofListeners {
+    fn drop(&mut self) {
+        for child in [&mut self.closed, &mut self.action] {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+fn spawn_notification_listener(client: &Path, kind: &str, log: &Path) -> Result<Child, String> {
+    let stdout = std::fs::File::create(log)
+        .map_err(|error| format!("criar log do listener {}: {error}", log.display()))?;
+    let stderr = stdout
+        .try_clone()
+        .map_err(|error| format!("clonar log do listener: {error}"))?;
+    Command::new(client)
+        .args(["listen", kind])
+        .stdout(Stdio::from(stdout))
+        .stderr(Stdio::from(stderr))
+        .spawn()
+        .map_err(|error| format!("iniciar listener {kind}: {error}"))
+}
 
 fn register_rpc(
     shell_state: &Arc<ShellState>,
@@ -4072,6 +4314,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     if std::env::var("SHELLKIT_PROOF").is_ok_and(|name| name == "move") {
         shell.run_move_proof()?;
+        return Ok(());
+    }
+    if std::env::var("SHELLKIT_PROOF").is_ok_and(|name| name == "notifications") {
+        shell.run_notification_proof()?;
         return Ok(());
     }
     if std::env::var_os("SHELLKIT_PROOF").is_some() {
