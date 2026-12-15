@@ -6777,9 +6777,11 @@ dependencies = [
 name = "shellkit-services"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
  "futures-util",
  "serde",
  "serde_json",
+ "url",
  "zbus",
 ]
 

@@ -5,12 +5,17 @@
 //! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
 
 pub mod notifications;
+pub mod portals;
 pub mod tray;
 
 pub use notifications::{
     serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
     start_notifications_service, NotificationRecord, NotificationsServer, NotificationsService,
     NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
+};
+pub use portals::{
+    start_portal_service, FileAnswer, FileChooser, FileChooserMode, PortalQueue, PortalRequest,
+    PortalService, BACKEND_NAME, OBJECT_PATH,
 };
 pub use tray::{
     start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,

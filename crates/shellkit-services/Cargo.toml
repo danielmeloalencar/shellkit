@@ -9,6 +9,10 @@ description = "Read-only system service snapshots for shellkit"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 zbus = "=6.6.0"
+# ADR-0023: oneshot da fila de portais (await não bloqueia o runtime) e
+# codificação de `uris` file://; ambas já resolvidas no lock.
+futures-channel = "0.3"
+url = "2"
 
 [dev-dependencies]
 # Só para os testes de contrato (StreamExt em SignalStream); já está no lock.
