@@ -8,6 +8,8 @@ description = "Estado Wayland do shellkit (Smithay): superfícies, buffers, entr
 [dependencies]
 # Mesma árvore e features do shellkit-web (third_party/smithay, ADR-0004/0012).
 smithay = { path = "../../third_party/smithay", default-features = false, features = ["backend_winit", "backend_egl", "renderer_gl", "use_system_lib", "wayland_frontend"] }
+# `SourceMetadata.dnd_actions` é `SmallVec` na API pública do Smithay (ADR-0022).
+smallvec = "1.11"
 
 [dev-dependencies]
 # Cliente Wayland real para o teste de seleção (mesmas versões do shellkit-web).

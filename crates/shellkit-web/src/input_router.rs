@@ -484,6 +484,12 @@ impl InputRouter {
         self.hit_test(output)
     }
 
+    /// Roteamento por hit-test ignorando o grab implícito do router. Usado
+    /// enquanto um DnD grab Smithay está ativo: o alvo pode ser outra janela.
+    pub fn pointer_motion_hit(&mut self, output: OutputPoint) -> PointerRoute {
+        self.hit_test(output)
+    }
+
     pub fn pointer_button(
         &mut self,
         output: OutputPoint,

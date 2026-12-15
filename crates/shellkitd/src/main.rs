@@ -225,6 +225,8 @@ enum WebCommand {
     ClipboardCopy { text: String },
     /// M5 passo 7: a web pediu para limpar a seleção.
     ClipboardClear,
+    /// ADR-0022: a web pediu um arraste do desktop para apps (só texto).
+    ServerDrag { text: String },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -855,6 +857,29 @@ impl Shell {
                     self.clipboard_mimetypes = Vec::new();
                     self.mark_dirty();
                 }
+                WebCommand::ServerDrag { text } => {
+                    // Gatilho físico honesto (ADR-0022): o arraste só instala
+                    // com o botão esquerdo fisicamente pressionado; o ponto de
+                    // partida é a posição atual do ponteiro.
+                    if !self.pressed_buttons.contains(&0x110) {
+                        log!("[m5] dnd.startDrag rejeitado: botão esquerdo não pressionado");
+                    } else {
+                        match self.last_pointer {
+                            Some(point) => {
+                                let started = self.compositor.start_server_drag(
+                                    text.clone(),
+                                    smithay::utils::Point::new(point.x, point.y),
+                                );
+                                log!(
+                                    "[m5] dnd.startDrag aplicado bytes={} started={}",
+                                    text.len(),
+                                    started
+                                );
+                            }
+                            None => log!("[m5] dnd.startDrag rejeitado: sem ponteiro"),
+                        }
+                    }
+                }
             }
         }
     }
@@ -946,6 +971,11 @@ impl Shell {
                 }
                 let route = if self.interactive_grab.is_some() {
                     PointerRoute::WebView { output }
+                } else if self.compositor.pointer.is_grabbed() && self.compositor.state.dnd_active {
+                    // Grab de DnD ativo: seguir o hit-test (o alvo pode ser
+                    // outra janela); sem isto o router pinoca o press e o alvo
+                    // nunca recebe `enter` (drag não funciona).
+                    self.router.pointer_motion_hit(output)
                 } else {
                     self.router.pointer_motion(output)
                 };
@@ -1196,6 +1226,21 @@ impl Shell {
                 ));
                 self.webview
                     .notify_input_event(ServoInputEvent::MouseMove(MouseMoveEvent::new(point)));
+                if self.compositor.pointer.is_grabbed() && self.compositor.state.dnd_active {
+                    // O DnD grab continua vivo sobre o WebView: informar o
+                    // movimento ao Smithay (sem foco em cliente) mantém o
+                    // rastro do arraste coerente até o ponteiro voltar.
+                    let serial = self.next_input_serial();
+                    self.compositor.pointer.motion(
+                        &mut self.compositor.state,
+                        None,
+                        &MotionEvent {
+                            location: smithay::utils::Point::new(output.x, output.y),
+                            serial,
+                            time: InputTime::now(),
+                        },
+                    );
+                }
                 if let Some(pressed) = button {
                     let action = if pressed {
                         MouseButtonAction::Down
@@ -1208,6 +1253,29 @@ impl Shell {
                             MouseButton::Primary,
                             point,
                         )));
+                    if self.compositor.pointer.is_grabbed() && self.compositor.state.dnd_active {
+                        // O botão também precisa chegar ao Smithay durante um
+                        // grab de DnD: sem isto o release sobre o desktop não
+                        // encerra o grab (o arraste fica pendurado e o próximo
+                        // drop aconteceria na posição errada). Drop sem alvo é
+                        // cancelado honestamente (ADR-0022).
+                        let serial = self.next_input_serial();
+                        self.compositor.pointer.button(
+                            &mut self.compositor.state,
+                            &ButtonEvent {
+                                serial,
+                                time: InputTime::now(),
+                                button: 0x110,
+                                state: if pressed {
+                                    ButtonState::Pressed
+                                } else {
+                                    ButtonState::Released
+                                },
+                            },
+                        );
+                        self.compositor.pointer.frame(&mut self.compositor.state);
+                        self.compositor.flush();
+                    }
                 }
             }
         }
@@ -2725,6 +2793,15 @@ fn clipboard_copy_text(params: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
+/// Chave do payload de `dnd.startDrag` — espelho exato de `actions.ts`
+/// (ADR-0022). Isolada para teste de contrato entre JS e Rust.
+fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
+    params
+        .get("text")
+        .and_then(|value| value.as_str())
+        .map(str::to_string)
+}
+
 fn register_rpc(
     shell_state: &Arc<ShellState>,
     commands: &Arc<Mutex<Vec<WebCommand>>>,
@@ -2970,6 +3047,19 @@ fn register_rpc(
             "clipboard.clear",
             Arc::new(move |_state, _params| {
                 queue(&commands, WebCommand::ClipboardClear);
+                Ok(serde_json::json!({ "accepted": true }))
+            }),
+        );
+    }
+    // ADR-0022: arraste do desktop para apps. Só texto; o loop valida o
+    // botão físico pressionado antes de instalar o grab (nunca grab zumbi).
+    {
+        let commands = commands.clone();
+        shell_state.register_method(
+            "dnd.startDrag",
+            Arc::new(move |_state, params| {
+                let text = dnd_start_text(&params).unwrap_or_default();
+                queue(&commands, WebCommand::ServerDrag { text });
                 Ok(serde_json::json!({ "accepted": true }))
             }),
         );
@@ -3671,6 +3761,26 @@ mod rpc_service_tests {
         assert_eq!(fila.len(), 1);
         match &fila[0] {
             WebCommand::ClipboardCopy { text } => assert_eq!(text, "shellkit clipboard OK"),
+            outro => panic!("comando inesperado: {outro:?}"),
+        }
+    }
+
+    #[test]
+    fn dnd_start_drag_usa_a_chave_de_payload_do_catalogo() {
+        // ADR-0022: o JS envia `{ text }` (actions.ts); chave divergente
+        // arrastaria texto vazio para os apps.
+        let (state, commands) = state_with_commands();
+        let result = state
+            .dispatch(
+                "dnd.startDrag",
+                serde_json::json!({ "text": "shellkit drag OK" }),
+            )
+            .expect("rpc ok");
+        assert_eq!(result["accepted"], true);
+        let fila = commands.lock().expect("fila");
+        assert_eq!(fila.len(), 1);
+        match &fila[0] {
+            WebCommand::ServerDrag { text } => assert_eq!(text, "shellkit drag OK"),
             outro => panic!("comando inesperado: {outro:?}"),
         }
     }

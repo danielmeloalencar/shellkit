@@ -28,9 +28,9 @@ use smithay::backend::renderer::utils::{
     on_commit_buffer_handler, with_renderer_surface_state, Buffer as SurfaceBuffer,
 };
 use smithay::backend::renderer::{buffer_type, BufferType, ImportAll};
-use smithay::input::dnd::{DndGrabHandler, DnDGrab, GrabType, Source};
+use smithay::input::dnd::{DndAction, DndGrabHandler, DnDGrab, GrabType, Source, SourceMetadata};
 use smithay::input::keyboard::KeyboardHandle;
-use smithay::input::pointer::{Focus, PointerHandle};
+use smithay::input::pointer::{Focus, GrabStartData, PointerHandle};
 use smithay::input::{Seat, SeatHandler, SeatState};
 use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
@@ -39,7 +39,7 @@ use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_surfac
 use smithay::reexports::wayland_server::{
     Client, Display, DisplayHandle, ListeningSocket, Resource,
 };
-use smithay::utils::{Logical, Physical, Rectangle, Serial, Size};
+use smithay::utils::{IsAlive, Logical, Physical, Point, Rectangle, Serial, Size, SERIAL_COUNTER};
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
     with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
@@ -204,6 +204,9 @@ pub struct State {
     events: Vec<Event>,
     /// Texto copiado pela web (fonte da seleção do compositor).
     pub clipboard: ClipboardData,
+    /// Um `DnDGrab` está ativo: o roteamento do ponteiro deve seguir o
+    /// hit-test (o alvo do DnD pode ser outra janela), não o pin do press.
+    pub dnd_active: bool,
     commit_seq: u64,
     /// Despertador do shellkitd para composição reativa a commit (SPEC 6.3):
     /// um commit de janela no meio do intervalo é composto na hora, não no
@@ -319,6 +322,49 @@ pub type ClipboardData = Arc<Mutex<Option<String>>>;
 /// MIME types que o shell publica na seleção.
 pub const CLIPBOARD_MIME_TYPES: [&str; 2] = ["text/plain;charset=utf-8", "text/plain"];
 
+/// Fonte de arraste sintetizada pelo próprio compositor (ADR-0022): o
+/// desktop (web) pediu `startDrag(text)` e o Rust instala um `DnDGrab` com
+/// esta fonte. Só texto (`text/plain`), ação `Copy`; o alvo lê o conteúdo no
+/// fd que pede no `receive` (mesmo caminho de leitura do clipboard, sem
+/// readback de pixels).
+pub struct DesktopTextSource {
+    text: String,
+}
+
+impl IsAlive for DesktopTextSource {
+    fn alive(&self) -> bool {
+        true
+    }
+}
+
+impl Source for DesktopTextSource {
+    fn metadata(&self) -> Option<SourceMetadata> {
+        Some(SourceMetadata {
+            mime_types: CLIPBOARD_MIME_TYPES.iter().map(|mime| mime.to_string()).collect(),
+            dnd_actions: smallvec::smallvec![DndAction::Copy],
+        })
+    }
+    fn choose_action(&self, _action: DndAction) {}
+    fn send(&self, mime_type: &str, fd: OwnedFd) {
+        if !mime_type.starts_with("text/plain") {
+            return; // o desktop só arrasta texto (ADR-0022)
+        }
+        let mut file = std::fs::File::from(fd);
+        match file.write_all(self.text.as_bytes()) {
+            Ok(()) => log!(
+                "[comp] dnd: desktop→app entregue mime={mime_type} bytes={}",
+                self.text.len()
+            ),
+            Err(error) => log!("[comp] dnd: falha ao escrever arraste: {error}"),
+        }
+    }
+    fn drop_performed(&self) {}
+    fn cancel(&self) {
+        log!("[comp] dnd: fonte do desktop cancelada");
+    }
+    fn finished(&self) {}
+}
+
 impl SelectionHandler for State {
     type SelectionUserData = ClipboardData;
 
@@ -367,8 +413,31 @@ impl DataDeviceHandler for State {
 
 // O drop não mantém estado próprio: o ícone é uma superfície do cliente e
 // qualquer limpeza de cursor é política do shellkitd (SPEC: Rust não decide
-// aparência; ADR-0014 mantém DnD fora do catálogo JS).
-impl DndGrabHandler for State {}
+// aparência; ADR-0022: DnD do desktop mínimo — só texto, sem ícone).
+impl DndGrabHandler for State {
+    fn dropped(
+        &mut self,
+        _target: Option<smithay::input::dnd::DndTarget<'_, Self>>,
+        validated: bool,
+        _seat: Seat<Self>,
+        _location: smithay::utils::Point<f64, smithay::utils::Logical>,
+    ) {
+        log!("[comp] dnd: drop validated={validated}");
+        self.dnd_active = false;
+    }
+
+    /// Grab removido sem release (cancelamento). Sem este reset `dnd_active`
+    /// fica preso e o roteamento continua seguindo o hit-test de DnD para
+    /// sempre (`referecias/smithay/src/input/dnd/grab.rs:214`).
+    fn cancelled(
+        &mut self,
+        _seat: Seat<Self>,
+        _location: smithay::utils::Point<f64, smithay::utils::Logical>,
+    ) {
+        log!("[comp] dnd: cancelado");
+        self.dnd_active = false;
+    }
+}
 
 impl WaylandDndGrabHandler for State {
     fn dnd_requested<S: Source>(
@@ -381,7 +450,8 @@ impl WaylandDndGrabHandler for State {
     ) {
         // O Smithay validou `pointer.has_grab(serial)` antes de chamar aqui:
         // instalamos o grab de DnD para que enter/motion/drop sejam entregues
-        // ao cliente sob o ponteiro. Sem grab, `source.cancel()` é honesto.
+        // ao cliente sob o ponteiro. Sem grab, `source.cancel()` é honesto —
+        // e `dnd_active` só fica true quando o grab existe de fato.
         let dh = self.display_handle.clone();
         match type_ {
             GrabType::Pointer => {
@@ -393,6 +463,8 @@ impl WaylandDndGrabHandler for State {
                             serial,
                             Focus::Keep,
                         );
+                        self.dnd_active = true;
+                        log!("[comp] dnd: grab de cliente instalado serial={serial:?}");
                         return;
                     }
                 }
@@ -405,6 +477,8 @@ impl WaylandDndGrabHandler for State {
                             DnDGrab::new_touch(&dh, start_data, source, seat),
                             serial,
                         );
+                        self.dnd_active = true;
+                        log!("[comp] dnd: grab de toque instalado serial={serial:?}");
                         return;
                     }
                 }
@@ -582,6 +656,7 @@ impl Compositor {
             dirty: Vec::new(),
             events: Vec::new(),
             clipboard: Arc::new(Mutex::new(None)),
+            dnd_active: false,
             commit_seq: 0,
             commit_wake: Some(commit_count.clone()),
         };
@@ -629,6 +704,42 @@ impl Compositor {
         let dh = self.display.handle();
         *self.state.clipboard.lock().expect("clipboard") = None;
         clear_data_device_selection::<State>(&dh, &self.state.seat);
+    }
+
+    /// ADR-0022: arraste sintetizado do desktop (web) para apps. Instala um
+    /// `DnDGrab` com fonte própria ([`DesktopTextSource`]) e um
+    /// `GrabStartData` sintetizado (focus `None`, posição atual do
+    /// ponteiro); o alvo Wayland recebe `enter`/oferta reais e lê o texto no
+    /// fd no drop. Devolve `false` se já há um grab de DnD ativo ou se não
+    /// há ponteiro — nunca um grab zumbi. O cheque físico do botão
+    /// pressionado é do shellkitd (política de entrada).
+    pub fn start_server_drag(&mut self, text: String, location: Point<f64, Logical>) -> bool {
+        if self.state.dnd_active {
+            log!("[comp] dnd: recusa — já há um arraste ativo");
+            return false;
+        }
+        let Some(pointer) = self.state.seat.get_pointer() else {
+            log!("[comp] dnd: recusa — sem ponteiro no seat");
+            return false;
+        };
+        let start_data = GrabStartData {
+            focus: None,
+            button: 0x110, // BTN_LEFT: o arraste nasce do botão esquerdo
+            location,
+        };
+        let source = DesktopTextSource { text: text.clone() };
+        let serial = SERIAL_COUNTER.next_serial();
+        let dh = self.state.display_handle.clone();
+        let seat = self.state.seat.clone();
+        pointer.set_grab(
+            &mut self.state,
+            DnDGrab::new_pointer(&dh, start_data, source, seat),
+            serial,
+            Focus::Keep,
+        );
+        self.state.dnd_active = true;
+        log!("[comp] dnd: desktop→app iniciado bytes={}", text.len());
+        true
     }
 
     /// Texto atual copiado pela web (para o RPC `clipboard.paste`).

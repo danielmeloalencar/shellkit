@@ -1,9 +1,15 @@
-//! Gate próprio do drag-and-drop (M5 passo 7): dois clientes Wayland REAIS
-//! conectados ao compositor. O cliente A cria um `wl_data_source`, inicia o
-//! arraste com o serial de um botão pressionado; o compositor instala o
-//! `DnDGrab`; o ponteiro se move para a superfície do cliente B, que deve
-//! receber `wl_data_device.enter` com a oferta; no drop, o conteúdo deve
-//! chegar ao fd pedido pelo alvo.
+//! Gate próprio do drag-and-drop (M5 passo 7 + ADR-0022): clientes Wayland
+//! REAIS conectados ao compositor.
+//!
+//! 1. Cliente A cria um `wl_data_source`, inicia o arraste com o serial de um
+//!    botão pressionado; o compositor instala o `DnDGrab`; o ponteiro se move
+//!    para a superfície do cliente B, que deve receber `wl_data_device.enter`
+//!    com a oferta; no drop, o conteúdo deve chegar ao fd pedido pelo alvo.
+//! 2. Cancelamento: `unset_grab` sem release encerra o grab, reseta
+//!    `dnd_active` e entrega `wl_data_source.cancelled` à origem.
+//! 3. Arraste sintetizado do desktop (ADR-0022): `start_server_drag` com
+//!    fonte própria do compositor — o alvo recebe `enter`/oferta reais e lê o
+//!    texto no fd no drop; o release encerra o grab.
 //!
 //! Sem o `dnd_requested` implementado, o Smithay cancela a fonte e nenhum
 //! `enter` chega — exatamente o sintoma "arrastar não faz nada".
@@ -11,6 +17,7 @@
 use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::fd::AsFd;
+use std::sync::Mutex;
 use std::time::Duration;
 
 use smithay::backend::input::{ButtonState, InputTime};
@@ -46,6 +53,8 @@ struct DndState {
     enter_offer: Option<wl_data_offer::WlDataOffer>,
     /// Origem: MIME pedido no `send` e conteúdo escrito no fd.
     send_requested: Option<String>,
+    /// Origem: `wl_data_source.cancelled` recebido (caminho de cancelamento).
+    source_cancelled: bool,
 }
 
 impl Dispatch<wl_registry::WlRegistry, ()> for DndState {
@@ -162,13 +171,17 @@ impl Dispatch<wl_data_source::WlDataSource, ()> for DndState {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        if let wl_data_source::Event::Send { mime_type, fd } = event {
-            state.send_requested = Some(mime_type);
-            // App real: escreve o conteúdo arrastado no fd do alvo.
-            // `OwnedFd` entregue pelo protocolo: o conteúdo é escrito direto.
-            if let Err(error) = std::fs::File::from(fd).write_all(PAYLOAD.as_bytes()) {
-                eprintln!("[dnd-test] falha ao escrever conteúdo: {error}");
+        match event {
+            wl_data_source::Event::Send { mime_type, fd } => {
+                state.send_requested = Some(mime_type);
+                // App real: escreve o conteúdo arrastado no fd do alvo.
+                // `OwnedFd` entregue pelo protocolo: o conteúdo é escrito direto.
+                if let Err(error) = std::fs::File::from(fd).write_all(PAYLOAD.as_bytes()) {
+                    eprintln!("[dnd-test] falha ao escrever conteúdo: {error}");
+                }
             }
+            wl_data_source::Event::Cancelled => state.source_cancelled = true,
+            _ => {}
         }
     }
 }
@@ -272,17 +285,8 @@ fn until(comp: &mut Compositor, a: &mut Client, b: &mut Client, done: impl Fn(&D
 
 #[test]
 fn arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop() {
-    let mut comp = Compositor::new(
-        &format!("shellkit-dnd-test-{}", std::process::id()),
-        "seat-test",
-        "out-test",
-        (800, 600),
-        vec![],
-        None,
-        500,
-        30,
-    )
-    .expect("compositor headless");
+    let _serial = serial_guard();
+    let mut comp = headless("cliente");
     let socket = comp.socket_name().to_owned();
 
     // Dois clientes, cada um com seu toplevel e data device.
@@ -394,5 +398,190 @@ fn arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop() {
 
     let _ = std::fs::remove_file(&path);
     // Restaura o WAYLAND_DISPLAY do processo, como no teste de clipboard.
+    std::env::remove_var("WAYLAND_DISPLAY");
+}
+
+/// Um cliente só: espera `done` com o mesmo passo dos dois lados.
+fn until_one(comp: &mut Compositor, client: &mut Client, done: impl Fn(&DndState) -> bool) -> bool {
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        step(comp, &mut [client]);
+        if done(&client.state) {
+            return true;
+        }
+        if std::time::Instant::now() >= deadline {
+            return done(&client.state);
+        }
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+fn headless(name: &str) -> Compositor {
+    Compositor::new(
+        &format!("shellkit-dnd-{name}-{}", std::process::id()),
+        "seat-test",
+        "out-test",
+        (800, 600),
+        vec![],
+        None,
+        500,
+        30,
+    )
+    .expect("compositor headless")
+}
+
+/// `WAYLAND_DISPLAY` é global do processo: os testes deste arquivo rodam em
+/// série para não disputar a variável entre conexões.
+static DND_SERIAL: Mutex<()> = Mutex::new(());
+
+fn serial_guard() -> std::sync::MutexGuard<'static, ()> {
+    DND_SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn toplevel_surfaces(comp: &mut Compositor) -> Vec<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface> {
+    comp.take_events()
+        .into_iter()
+        .filter_map(|event| match event {
+            Event::ToplevelNew { surface } => Some(surface),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn cancelar_arraste_encerra_o_grab_e_cancela_a_fonte() {
+    let _serial = serial_guard();
+    let mut comp = headless("cancela");
+    let socket = comp.socket_name().to_owned();
+    let mut origem = Client::connect(&socket, &mut comp);
+    step(&mut comp, &mut [&mut origem]);
+    let surfaces = toplevel_surfaces(&mut comp);
+    assert_eq!(surfaces.len(), 1, "servidor não viu o toplevel");
+    let surface_a = surfaces[0].clone();
+
+    // Pressa na origem e inicia o arraste com o serial do botão.
+    comp.pointer.motion(
+        &mut comp.state,
+        Some((surface_a.clone(), Point::new(10.0, 10.0))),
+        &MotionEvent {
+            location: Point::new(10.0, 10.0),
+            serial: Serial::from(10),
+            time: InputTime::now(),
+        },
+    );
+    comp.pointer.button(
+        &mut comp.state,
+        &ButtonEvent {
+            serial: Serial::from(11),
+            time: InputTime::now(),
+            button: 0x110,
+            state: ButtonState::Pressed,
+        },
+    );
+    comp.flush();
+    let qh = origem.queue.handle();
+    let source = origem.state.manager.clone().expect("manager").create_data_source(&qh, ());
+    source.offer(MIME.to_owned());
+    origem.state.source = Some(source.clone());
+    let dd = origem.state.data_device.clone().expect("data device");
+    let origin_surface = origem.state.surface.clone().expect("surface");
+    dd.start_drag(Some(&source), &origin_surface, None, 11);
+    step(&mut comp, &mut [&mut origem]);
+    assert!(
+        comp.state.dnd_active,
+        "BUG: arraste não instalou o grab (gate dnd_requested)"
+    );
+
+    // Cancelamento sem release: o grab encerra, `dnd_active` reseta e a
+    // origem recebe `wl_data_source.cancelled`.
+    comp.pointer
+        .unset_grab(&mut comp.state, Serial::from(12), InputTime::now());
+    assert!(
+        !comp.state.dnd_active,
+        "BUG: arraste cancelado deixou dnd_active preso"
+    );
+    assert!(
+        until_one(&mut comp, &mut origem, |s| s.source_cancelled),
+        "cancelamento não entregou wl_data_source.cancelled à origem"
+    );
+    std::env::remove_var("WAYLAND_DISPLAY");
+}
+
+#[test]
+fn arraste_sintetizado_do_desktop_entrega_texto_no_drop() {
+    let _serial = serial_guard();
+    let mut comp = headless("desktop");
+    let socket = comp.socket_name().to_owned();
+    let mut alvo = Client::connect(&socket, &mut comp);
+    step(&mut comp, &mut [&mut alvo]);
+    let surfaces = toplevel_surfaces(&mut comp);
+    assert_eq!(surfaces.len(), 1, "servidor não viu o toplevel");
+    let surface = surfaces[0].clone();
+
+    // O desktop (web) pediu o arraste (ADR-0022): o compositor instala o
+    // grab com fonte própria — nenhum cliente de origem existe.
+    assert!(
+        comp.start_server_drag(PAYLOAD.to_owned(), Point::new(10.0, 10.0)),
+        "arraste do desktop não instalou o grab"
+    );
+    assert!(comp.state.dnd_active, "arraste do desktop não marcou dnd_active");
+
+    // O ponteiro entra na superfície do cliente: `enter` com a oferta chega.
+    comp.pointer.motion(
+        &mut comp.state,
+        Some((surface.clone(), Point::new(10.0, 10.0))),
+        &MotionEvent {
+            location: Point::new(10.0, 10.0),
+            serial: Serial::from(12),
+            time: InputTime::now(),
+        },
+    );
+    assert!(
+        until_one(&mut comp, &mut alvo, |s| s.entered),
+        "BUG: arraste do desktop não entregou enter ao alvo"
+    );
+    assert!(
+        alvo.state.enter_mimes.iter().any(|mime| mime == MIME),
+        "oferta do desktop sem o MIME esperado: {:?}",
+        alvo.state.enter_mimes
+    );
+
+    // O alvo pede o conteúdo: a fonte do compositor escreve o texto no fd.
+    let path = std::env::temp_dir().join(format!("shellkit-dnd-server-{}.txt", std::process::id()));
+    let mut file = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .open(&path)
+        .expect("arquivo temporário");
+    let offer = alvo.state.enter_offer.clone().expect("oferta recebida");
+    offer.receive(MIME.to_owned(), file.as_fd());
+    step(&mut comp, &mut [&mut alvo]);
+    file.seek(SeekFrom::Start(0)).expect("seek");
+    let mut conteudo = String::new();
+    file.read_to_string(&mut conteudo).expect("ler conteúdo");
+    assert_eq!(
+        conteudo, PAYLOAD,
+        "conteúdo entregue no drop difere do arrastado pelo desktop"
+    );
+
+    // O release encerra o grab (sem botão pressionado no Smithay: o próprio
+    // release já esvazia o conjunto e dispara o drop).
+    comp.pointer.button(
+        &mut comp.state,
+        &ButtonEvent {
+            serial: Serial::from(13),
+            time: InputTime::now(),
+            button: 0x110,
+            state: ButtonState::Released,
+        },
+    );
+    assert!(
+        !comp.state.dnd_active,
+        "release não encerrou o arraste do desktop"
+    );
+
+    let _ = std::fs::remove_file(&path);
     std::env::remove_var("WAYLAND_DISPLAY");
 }
