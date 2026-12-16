@@ -238,6 +238,12 @@ novo estado — a web nunca mantém cópia autoritativa.
     snapshot confirmar, com timeout de 12 s. `publish_bluetooth_field` também
     publica `powered` relido. Testes Rust 1/1 e React 16/16. Evidência:
     `bluetooth-discovery-feedback-20261216.md`.
+    **Descoberta própria aprovada (2026-12-16):** conexão D-Bus persistente em
+    `OnceLock`; snapshots mantêm `discovering=true` e o Shellkit encontra o
+    Infinix SMART 8 sem GNOME Settings. Dispositivos anônimos ficam visíveis
+    pelo path e lista vazia mantém o texto de busca. Aceite do dono: “agora
+    funciona”. Evidência: `bluetooth-discovery-persistent-20261216.md`.
+    Pareamento explícito é a próxima ação; ainda não executado.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

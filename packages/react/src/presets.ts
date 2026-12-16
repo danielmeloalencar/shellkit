@@ -348,7 +348,13 @@ export function QuickSettings(props: PresetProps) {
               : "Dispositivos Bluetooth",
           ),
           bluetooth.devices.length === 0
-            ? createElement("span", { key: "empty" }, "Nenhum dispositivo conhecido")
+            ? createElement(
+                "span",
+                { key: "empty" },
+                discoveryTarget === true || bluetooth.discovering
+                  ? "Buscando dispositivos…"
+                  : "Nenhum dispositivo conhecido",
+              )
             : createElement(
                 "ul",
                 { key: "list", style: { margin: 0, paddingLeft: 18 } },

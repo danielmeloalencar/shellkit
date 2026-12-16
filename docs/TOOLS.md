@@ -426,4 +426,11 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - `sed -n '71p;78p;98p;104p;141p;143p;148p;150p;154p'
   /tmp/opencode/shellkit-bluetooth-ui-manual-2.log` · preserva marcadores
   reais de StartDiscovery aceito e dispositivo encontrado
-  (`bluetooth-discovery-manual-20261216.log`).
+  (`bluetooth-discovery-manual-20261216.log`). Não é prova de descoberta
+  própria: o GNOME tinha buscado; veja a linha seguinte.
+- `sed -n '244p;250p;256p;264p'
+  /tmp/opencode/shellkit-bluetooth-discovery-manual-5.log` +
+  `busctl --system get-property org.bluez /org/bluez/hci0 org.bluez.Adapter1
+  Discovering` · prova sem GNOME Settings: `Discovering=true` persiste entre
+  snapshots e o Shellkit encontra `Infinix SMART 8`
+  (`bluetooth-discovery-persistent-manual-20261216.log`).

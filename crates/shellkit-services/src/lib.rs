@@ -48,6 +48,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use std::sync::OnceLock;
 
 use serde::Serialize;
 use zbus::proxy::{Builder, CacheProperties};
@@ -805,7 +806,22 @@ async fn read_battery(conn: &Connection, on_battery: bool) -> Option<BatteryRead
 
 type BluetoothObjects = HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedVariant>>>;
 
-async fn bluetooth_objects(conn: &Connection) -> zbus::Result<BluetoothObjects> {
+/// BlueZ vincula StartDiscovery ao cliente D-Bus que o chamou. Se essa conexão
+/// fecha, o daemon encerra a descoberta; por isso ela vive até o fim do processo.
+static BLUETOOTH_CONNECTION: OnceLock<Connection> = OnceLock::new();
+
+async fn bluetooth_connection() -> zbus::Result<&'static Connection> {
+    if let Some(conn) = BLUETOOTH_CONNECTION.get() {
+        return Ok(conn);
+    }
+    let conn = Connection::system().await?;
+    // Em uma inicialização concorrente, prevalece a primeira conexão. Nenhuma
+    // ação foi emitida na perdedora, portanto descartá-la não encerra uma busca.
+    Ok(BLUETOOTH_CONNECTION.get_or_init(|| conn))
+}
+
+async fn bluetooth_objects() -> zbus::Result<BluetoothObjects> {
+    let conn = bluetooth_connection().await?;
     let proxy = uncached(conn, BLUEZ, "/", DBUS_OBJECT_MANAGER).await?;
     proxy.call("GetManagedObjects", &()).await
 }
@@ -825,12 +841,8 @@ fn first_bluetooth_adapter(objects: &BluetoothObjects) -> Option<OwnedObjectPath
         .map(|(path, _)| path.clone())
 }
 
-async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<BluetoothSnapshot> {
-    let conn = match conn {
-        Ok(conn) => conn,
-        Err(error) => return failed("system bus", error),
-    };
-    let objects = match bluetooth_objects(conn).await {
+async fn read_bluetooth() -> Service<BluetoothSnapshot> {
+    let objects = match bluetooth_objects().await {
         Ok(objects) => objects,
         Err(error) => return failed("BlueZ ObjectManager", error),
     };
@@ -859,9 +871,8 @@ async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<Bluet
             .get("Alias")
             .or_else(|| device.get("Name"))
             .and_then(string_variant);
-        if !paired && name.is_none() {
-            continue; // aparelho anônimo, sem nome para apresentar
-        }
+        // Um aparelho recém-descoberto pode ainda não ter nome resolvido.
+        // O objeto Device1 é real; mostramos seu caminho até o nome chegar.
         devices.push(BluetoothDeviceReading {
             id: path.as_str().to_owned(),
             name: name.unwrap_or_else(|| path.as_str().to_owned()),
@@ -889,16 +900,16 @@ async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<Bluet
 async fn bluetooth_adapter_action(
     method: &str,
 ) -> Result<bool, NetworkActionError> {
-    let conn = Connection::system()
+    let conn = bluetooth_connection()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
-    let objects = bluetooth_objects(&conn)
+    let objects = bluetooth_objects()
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
     let Some(adapter) = first_bluetooth_adapter(&objects) else {
         return Err(NetworkActionError::NoBluetoothAdapter);
     };
-    let proxy = uncached(&conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
+    let proxy = uncached(conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
     let _: () = proxy
@@ -912,16 +923,16 @@ async fn bluetooth_adapter_action(
 }
 
 pub async fn set_bluetooth_powered(powered: bool) -> Result<bool, NetworkActionError> {
-    let conn = Connection::system()
+    let conn = bluetooth_connection()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
-    let objects = bluetooth_objects(&conn)
+    let objects = bluetooth_objects()
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
     let Some(adapter) = first_bluetooth_adapter(&objects) else {
         return Err(NetworkActionError::NoBluetoothAdapter);
     };
-    let proxy = uncached(&conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
+    let proxy = uncached(conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
     proxy
@@ -1329,7 +1340,7 @@ pub fn collect() -> Snapshot {
         let session = Connection::session().await;
         Snapshot {
             network: read_network(&system).await,
-            bluetooth: read_bluetooth(&system).await,
+            bluetooth: read_bluetooth().await,
             power: read_power(&system).await,
             brightness: read_brightness(),
             night_light: read_night_light(&session).await,

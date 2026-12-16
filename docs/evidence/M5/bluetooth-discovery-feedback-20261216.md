@@ -6,9 +6,12 @@ Data: 2026-12-16 (UTC).
 
 O dono relatou que "buscar dispositivos" não funcionava e não indicava a busca.
 O log `bluetooth-discovery-manual-20261216.log` mostra que o mecanismo já
-funcionava: `BlueZ StartDiscovery aceito` aparece várias vezes e, em outro
-ciclo, `discovering=true` com `Infinix SMART 8`. Portanto a falha era de
-feedback e sincronização, não de ObjectManager nem de descoberta em si.
+aceita: `BlueZ StartDiscovery aceito` aparece várias vezes e, em outro ciclo,
+`discovering=true` com `Infinix SMART 8`. **Correção posterior:** o dono
+esclareceu que essa aparição foi causada pela busca dos settings do GNOME; este
+log não prova a descoberta do Shellkit. A falha de descoberta foi reproduzida
+sem GNOME e corrigida pela conexão persistente documentada em
+`bluetooth-discovery-persistent-20261216.md`.
 
 A chamada D-Bus termina imediatamente, então `bluetoothBusy` desaparecia antes
 do snapshot de 3 s. Além disso, não havia `state.set` imediato como no toggle
