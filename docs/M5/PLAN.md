@@ -243,7 +243,11 @@ novo estado — a web nunca mantém cópia autoritativa.
     Infinix SMART 8 sem GNOME Settings. Dispositivos anônimos ficam visíveis
     pelo path e lista vazia mantém o texto de busca. Aceite do dono: “agora
     funciona”. Evidência: `bluetooth-discovery-persistent-20261216.md`.
-    Pareamento explícito é a próxima ação; ainda não executado.
+    **Pareamento aprovado (2026-12-16):** Agent1 `DisplayYesNo` próprio,
+    `bluetooth.pairing` e `Device1.Pair`; confirmação explícita no telefone e no
+    shell. Layout dos painéis corrigido para não cobrir Confirmar/Cancelar e
+    passkeys redigidos no log. `Paired=true` confirmado por busctl. Evidência:
+    `bluetooth-pairing-20261216.md`. Despareamento é a próxima ação.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

@@ -132,6 +132,8 @@ export function QuickSettings(props: PresetProps) {
   const [bluetoothBusy, setBluetoothBusy] = useState(false);
   const [bluetoothError, setBluetoothError] = useState<string | null>(null);
   const [discoveryTarget, setDiscoveryTarget] = useState<boolean | null>(null);
+  const [bluetoothPairingTarget, setBluetoothPairingTarget] = useState<string | null>(null);
+  const [bluetoothPairingResponse, setBluetoothPairingResponse] = useState(false);
   useEffect(() => {
     if (discoveryTarget === null) return;
     if (bluetooth.discovering === discoveryTarget) {
@@ -144,7 +146,11 @@ export function QuickSettings(props: PresetProps) {
     }, 12000);
     return () => clearTimeout(timeout);
   }, [bluetooth.discovering, discoveryTarget]);
-  const runBluetooth = (action: () => Promise<unknown>, onFailure?: () => void) => {
+  const runBluetooth = (
+    action: () => Promise<unknown>,
+    onFailure?: () => void,
+    onFinally?: () => void,
+  ) => {
     setBluetoothBusy(true);
     setBluetoothError(null);
     void action()
@@ -152,7 +158,10 @@ export function QuickSettings(props: PresetProps) {
         setBluetoothError(error instanceof Error ? error.message : String(error));
         onFailure?.();
       })
-      .finally(() => setBluetoothBusy(false));
+      .finally(() => {
+        setBluetoothBusy(false);
+        onFinally?.();
+      });
   };
   const toggleBluetooth = () => runBluetooth(() => bluetooth.setPowered(!bluetooth.powered));
   const toggleDiscovery = () => {
@@ -164,6 +173,26 @@ export function QuickSettings(props: PresetProps) {
       target ? () => bluetooth.startDiscovery() : () => bluetooth.stopDiscovery(),
       () => setDiscoveryTarget(null),
     );
+  };
+  const pairDevice = (id: string) => {
+    setBluetoothPairingTarget(id);
+    runBluetooth(
+      () => bluetooth.pair(id),
+      undefined,
+      () => setBluetoothPairingTarget(null),
+    );
+  };
+  const respondPairing = (accepted: boolean) => {
+    const request = bluetooth.pairing;
+    if (!request || bluetoothPairingResponse) return;
+    setBluetoothPairingResponse(true);
+    setBluetoothError(null);
+    void bluetooth
+      .pair(request.device, accepted)
+      .catch((error: unknown) => {
+        setBluetoothError(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => setBluetoothPairingResponse(false));
   };
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
   const [wifiJoining, setWifiJoining] = useState<string | null>(null);
@@ -251,6 +280,11 @@ export function QuickSettings(props: PresetProps) {
     audio.nodes.find((node) => node.kind === "output") ??
     null;
   const batteryPercent = power.battery?.percent ?? null;
+  const pairingRequest = bluetooth.pairing;
+  const pairingName = pairingRequest
+    ? (bluetooth.devices.find((device) => device.id === pairingRequest.device)?.name ??
+      pairingRequest.device)
+    : null;
   const content = [
     createElement(
       "span",
@@ -365,12 +399,71 @@ export function QuickSettings(props: PresetProps) {
                       key: device.id,
                       "data-shellkit-bluetooth-device": device.id,
                     },
-                    `${device.name} · ${device.paired ? "pareado" : "não pareado"}${
-                      device.connected ? " · conectado" : ""
-                    }${device.battery !== null ? ` · ${device.battery}%` : ""}`,
+                    createElement(
+                      "span",
+                      { key: "name" },
+                      `${device.name} · ${device.paired ? "pareado" : "não pareado"}${
+                        device.connected ? " · conectado" : ""
+                      }${device.battery !== null ? ` · ${device.battery}%` : ""}`,
+                    ),
+                    !device.paired
+                      ? createElement(
+                          "button",
+                          {
+                            key: "pair",
+                            "data-shellkit-bluetooth-pair": device.id,
+                            disabled: bluetoothBusy,
+                            onClick: () => pairDevice(device.id),
+                          },
+                          bluetoothPairingTarget === device.id ? "Pareando…" : "Parear",
+                        )
+                      : null,
                   ),
                 ),
               ),
+          pairingRequest
+            ? createElement(
+                "div",
+                {
+                  key: "pairing-request",
+                  role: "dialog",
+                  "data-shellkit-bluetooth-pairing": pairingRequest.device,
+                },
+                createElement(
+                  "strong",
+                  { key: "question" },
+                  pairingRequest.response_required
+                    ? pairingRequest.passkey
+                      ? `Confirme o código ${pairingRequest.passkey} para ${pairingName}`
+                      : `Autorizar pareamento com ${pairingName}?`
+                    : `Digite o código ${pairingRequest.passkey ?? "solicitado"} em ${pairingName}`,
+                ),
+                pairingRequest.response_required
+                  ? createElement(
+                      "div",
+                      { key: "answers" },
+                      createElement(
+                        "button",
+                        {
+                          "data-shellkit-bluetooth-pair-confirm": true,
+                          disabled: bluetoothPairingResponse,
+                          onClick: () => respondPairing(true),
+                        },
+                        "Confirmar",
+                      ),
+                      createElement(
+                        "button",
+                        {
+                          "data-shellkit-bluetooth-pair-cancel": true,
+                          disabled: bluetoothPairingResponse,
+                          onClick: () => respondPairing(false),
+                        },
+                        "Cancelar",
+                      ),
+                    )
+                  : null,
+              )
+            : null,
         )
       : null,
     bluetoothError

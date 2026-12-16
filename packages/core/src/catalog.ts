@@ -296,8 +296,8 @@ export async function getBluetoothDevices(): Promise<BluetoothDevice[]> {
   await ready();
   return snap().bluetooth?.devices ?? [];
 }
-export function pairBluetoothDevice(id: string): Promise<unknown> {
-  return shellActions(getDefaultShell()).pairBluetoothDevice(id);
+export function pairBluetoothDevice(id: string, accepted?: boolean): Promise<unknown> {
+  return shellActions(getDefaultShell()).pairBluetoothDevice(id, accepted);
 }
 export function connectBluetoothDevice(id: string): Promise<unknown> {
   return shellActions(getDefaultShell()).connectBluetoothDevice(id);

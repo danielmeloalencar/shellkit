@@ -137,8 +137,8 @@ function createActions(shell: ShellHandle) {
     stopBluetoothDiscovery(): Promise<unknown> {
       return rpc("bluetooth.stopDiscovery", {});
     },
-    pairBluetoothDevice(id: string): Promise<unknown> {
-      return rpc("bluetooth.pair", { id });
+    pairBluetoothDevice(id: string, accepted?: boolean): Promise<unknown> {
+      return rpc("bluetooth.pair", accepted === undefined ? { id } : { id, accepted });
     },
     connectBluetoothDevice(id: string): Promise<unknown> {
       return rpc("bluetooth.connect", { id });

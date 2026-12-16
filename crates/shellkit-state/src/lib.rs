@@ -10,7 +10,8 @@
 use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
-    AppsState, AudioState, BatteryState, BluetoothDevice, BluetoothState, BrightnessState,
+    AppsState, AudioState, BatteryState, BluetoothDevice, BluetoothPairingState, BluetoothState,
+    BrightnessState,
     ConnectivityState, Notification, NotificationAction, NotificationsState, NightLightState,
     PowerState, SessionSnapshot, ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem,
     TrayMenuEntry, TrayState, WifiNetwork, WifiState,
@@ -97,6 +98,11 @@ pub fn bluetooth(service: &Service<shellkit_services::BluetoothSnapshot>) -> Opt
                 battery: device.battery,
             })
             .collect(),
+        pairing: data.pairing.as_ref().map(|request| BluetoothPairingState {
+            device: request.device.clone(),
+            passkey: request.passkey.clone(),
+            response_required: request.response_required,
+        }),
     })
 }
 
@@ -317,6 +323,7 @@ mod tests {
                     powered: true,
                     discovering: false,
                     devices: vec![],
+                    pairing: None,
                 }),
                 reason: None,
             },
@@ -436,8 +443,24 @@ mod tests {
         assert!(bluetooth.powered);
         assert!(!bluetooth.discovering);
         assert!(bluetooth.devices.is_empty());
+        assert!(bluetooth.pairing.is_none());
         assert!(snapshot.notifications.is_none());
         assert!(snapshot.tray.is_none());
+    }
+
+    #[test]
+    fn bluetooth_pairing_bridge_preserva_codigo_e_resposta() {
+        let mut services = services();
+        services.bluetooth.data.as_mut().expect("bluetooth").pairing =
+            Some(shellkit_services::BluetoothPairingRequest {
+                device: "/org/bluez/hci0/dev_test".to_owned(),
+                passkey: Some("000042".to_owned()),
+                response_required: true,
+            });
+        let bluetooth = bluetooth(&services.bluetooth).expect("bluetooth bridge");
+        let pairing = bluetooth.pairing.expect("pergunta de pareamento");
+        assert_eq!(pairing.passkey.as_deref(), Some("000042"));
+        assert!(pairing.response_required);
     }
 
     #[test]

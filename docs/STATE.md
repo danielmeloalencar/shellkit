@@ -1,12 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-16 (UTC) · Sessão: **descoberta Bluetooth física aprovada;
-pareamento é a próxima ação**. Wi-Fi tem toggle, scan, senha e esquecer rede.
-Bluetooth mantém uma conexão D-Bus persistente, publica `Discovering` relido e
-mostra dispositivos reais, inclusive antes da resolução do nome. Sem abrir os
-settings do GNOME, o botão do Shellkit encontrou o Infinix SMART 8 e o dono
-confirmou “agora funciona”. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais
-ações de serviço/quick settings; áudio OQ-10).
+Atualizado: 2026-12-16 (UTC) · Sessão: **descoberta e pareamento Bluetooth
+físicos aprovados; despareamento é a próxima ação**. Bluetooth mantém conexão
+D-Bus persistente e um Agent1 `DisplayYesNo` próprio. O Infinix SMART 8 foi
+encontrado sem GNOME e pareado após confirmação explícita no telefone e no
+Shellkit; leitura posterior confirma `Paired=true`. QuickSettings e notificações
+não se sobrepõem mais, e passkeys são redigidos nos logs. **M4 PULADO — NÃO GO;
+M5 EM ANDAMENTO** (demais ações de serviço/quick settings; áudio OQ-10).
 
 ## Tarefa atual
 
@@ -22,18 +22,19 @@ visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
 `docs/evidence/M5/bluetooth-quick-settings-20261215.md`. O follow-up de
 feedback está em `docs/evidence/M5/bluetooth-discovery-feedback-20261216.md`;
 a prova física sem GNOME e a conexão persistente estão em
-`docs/evidence/M5/bluetooth-discovery-persistent-20261216.md`.
-Pendências do M5: pareamento Bluetooth explícito, demais ações reais de
+`docs/evidence/M5/bluetooth-discovery-persistent-20261216.md` e
+`docs/evidence/M5/bluetooth-pairing-20261216.md` (Agent1, aceite físico e layout).
+Pendências do M5: despareamento Bluetooth explícito, demais ações reais de
 brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Implementar **pareamento Bluetooth explícito** com `Device1.Pair`, botão por
-dispositivo e erro visível. Não parear automaticamente; a validação física só
-ocorre quando o dono clicar e confirmar no telefone. Depois, continuar os quick
-settings de brilho/energia; áudio permanece fora até a OQ-10. power.setProfile
-continua pendente do PPD recuperar o nome no bus.
+Implementar **despareamento Bluetooth explícito** com `Adapter1.RemoveDevice`,
+botão `Desparear` somente em dispositivos pareados e erro visível. Testes não
+removem o telefone; a validação física depende de clique do dono. Depois,
+continuar os quick settings de brilho/energia; áudio permanece fora até a
+OQ-10. power.setProfile continua pendente do PPD recuperar o nome no bus.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -276,6 +277,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 BLUETOOTH — PAREAMENTO PRÓPRIO APROVADO (2026-12-16).**
+  Agent1 `DisplayYesNo` na conexão persistente, pergunta real em
+  `bluetooth.pairing`, `Device1.Pair` e Confirmar/Cancelar sem aceite automático.
+  Sobreposição QuickSettings/notificações corrigida com coluna rolável. Dono
+  confirmou o código e respondeu “certom funcionou”; `busctl` posterior lê
+  `Paired=true`. Passkeys são redigidos no log. Evidência:
+  `docs/evidence/M5/bluetooth-pairing-20261216.md`.
 - **M5 BLUETOOTH — DESCOBERTA PRÓPRIA APROVADA (2026-12-16).**
   `OnceLock<Connection>` mantém o cliente D-Bus da descoberta vivo entre o RPC
   e os snapshots. Sem GNOME Settings, `discovering=true` persiste e o Infinix

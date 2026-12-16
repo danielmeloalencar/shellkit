@@ -58,6 +58,7 @@ export type {
   AudioState,
   BatteryState,
   BluetoothDevice,
+  BluetoothPairingState,
   BluetoothState,
   BrightnessState,
   ClipboardState,

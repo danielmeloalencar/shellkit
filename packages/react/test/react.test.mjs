@@ -380,6 +380,45 @@ test("quick settings mostra descoberta e dispositivo Bluetooth real", () => {
   );
   assert.match(html, /data-shellkit-bluetooth-discovery/);
   assert.match(html, /data-shellkit-bluetooth-device="dev1"/);
+  assert.doesNotMatch(html, /data-shellkit-bluetooth-pair="dev1"/);
+});
+
+test("pareamento Bluetooth mostra código real e resposta explícita", () => {
+  const html = renderToString(
+    createElement(
+      MockDesktop,
+      {
+        state: {
+          ...state,
+          bluetooth: {
+            present: true,
+            powered: true,
+            discovering: false,
+            devices: [
+              {
+                id: "dev1",
+                name: "Celular",
+                kind: "phone",
+                paired: false,
+                connected: false,
+                battery: null,
+              },
+            ],
+            pairing: {
+              device: "dev1",
+              passkey: "000042",
+              response_required: true,
+            },
+          },
+        },
+      },
+      createElement(sdk.QuickSettings),
+    ),
+  );
+  assert.match(html, /data-shellkit-bluetooth-pair="dev1"/);
+  assert.match(html, /Confirme o código 000042 para Celular/);
+  assert.match(html, /data-shellkit-bluetooth-pair-confirm="true"/);
+  assert.match(html, /data-shellkit-bluetooth-pair-cancel="true"/);
 });
 
 test("descoberta Bluetooth mostra estado de busca quando o daemon confirma", () => {

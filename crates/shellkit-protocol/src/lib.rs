@@ -305,11 +305,22 @@ pub mod domain {
 
     #[derive(Clone, Debug, Deserialize, Serialize, TS)]
     #[ts(export, export_to = "protocol.ts")]
+    pub struct BluetoothPairingState {
+        pub device: String,
+        // Código como string para não perder zeros à esquerda.
+        pub passkey: Option<String>,
+        pub response_required: bool,
+    }
+
+    #[derive(Clone, Debug, Deserialize, Serialize, TS)]
+    #[ts(export, export_to = "protocol.ts")]
     pub struct BluetoothState {
         pub present: bool,
         pub powered: bool,
         pub discovering: bool,
         pub devices: Vec<BluetoothDevice>,
+        // Solicitação pendente do agente do shell; exige resposta do usuário.
+        pub pairing: Option<BluetoothPairingState>,
     }
 
     // --- F. Áudio ---

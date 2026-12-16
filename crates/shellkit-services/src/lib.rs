@@ -4,12 +4,17 @@
 //! APIs used here are listed in `docs/API-LEDGER.md` (section S5) and were
 //! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
 
+pub mod bluetooth;
 pub mod notifications;
 pub mod portals;
 pub mod screenshot;
 pub mod settings_portal;
 pub mod tray;
 
+pub use bluetooth::{
+    BluetoothPairingAgent, BluetoothPairingRequest, AGENT_CAPABILITY as BLUETOOTH_AGENT_CAPABILITY,
+    AGENT_PATH as BLUETOOTH_AGENT_PATH,
+};
 pub use notifications::{
     serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
     start_notifications_service, NotificationRecord, NotificationsServer, NotificationsService,
@@ -48,7 +53,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use serde::Serialize;
 use zbus::proxy::{Builder, CacheProperties};
@@ -68,6 +73,7 @@ const BLUEZ: &str = "org.bluez";
 const BLUEZ_ADAPTER: &str = "org.bluez.Adapter1";
 const BLUEZ_DEVICE: &str = "org.bluez.Device1";
 const BLUEZ_BATTERY: &str = "org.bluez.Battery1";
+const BLUEZ_AGENT_MANAGER: &str = "org.bluez.AgentManager1";
 const DBUS_OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
 const UPOWER: &str = "org.freedesktop.UPower";
 const UPOWER_ROOT: &str = "/org/freedesktop/UPower";
@@ -165,6 +171,8 @@ pub struct BluetoothSnapshot {
     pub powered: bool,
     pub discovering: bool,
     pub devices: Vec<BluetoothDeviceReading>,
+    /// Pergunta pendente do NOSSO agente; nunca é preenchida por suposição.
+    pub pairing: Option<BluetoothPairingRequest>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -516,6 +524,8 @@ pub enum NetworkActionError {
     Unavailable(String),
     NoWirelessDevice,
     NoBluetoothAdapter,
+    NoBluetoothDevice(String),
+    NoPairingRequest(String),
     NoActiveConnection,
     NoSavedProfile(String),
     PasswordRequired(String),
@@ -809,15 +819,60 @@ type BluetoothObjects = HashMap<OwnedObjectPath, HashMap<String, HashMap<String,
 /// BlueZ vincula StartDiscovery ao cliente D-Bus que o chamou. Se essa conexão
 /// fecha, o daemon encerra a descoberta; por isso ela vive até o fim do processo.
 static BLUETOOTH_CONNECTION: OnceLock<Connection> = OnceLock::new();
+static BLUETOOTH_INIT: Mutex<()> = Mutex::new(());
+static BLUETOOTH_AGENT: OnceLock<BluetoothPairingAgent> = OnceLock::new();
+static BLUETOOTH_AGENT_ERROR: OnceLock<String> = OnceLock::new();
 
+#[allow(clippy::await_holding_lock)] // somente a inicialização; threads de serviço/RPC, nunca a UI
 async fn bluetooth_connection() -> zbus::Result<&'static Connection> {
     if let Some(conn) = BLUETOOTH_CONNECTION.get() {
         return Ok(conn);
     }
+    let _initializing = BLUETOOTH_INIT.lock().expect("inicialização Bluetooth");
+    if let Some(conn) = BLUETOOTH_CONNECTION.get() {
+        return Ok(conn);
+    }
     let conn = Connection::system().await?;
-    // Em uma inicialização concorrente, prevalece a primeira conexão. Nenhuma
-    // ação foi emitida na perdedora, portanto descartá-la não encerra uma busca.
+    let agent = BluetoothPairingAgent::default();
+    let agent_path = OwnedObjectPath::try_from(BLUETOOTH_AGENT_PATH).expect("path fixo válido");
+    let registration = async {
+        conn.object_server()
+            .at(BLUETOOTH_AGENT_PATH, agent.clone())
+            .await?;
+        let manager = uncached(&conn, BLUEZ, "/org/bluez", BLUEZ_AGENT_MANAGER).await?;
+        let _: () = manager
+            .call(
+                "RegisterAgent",
+                &(agent_path, BLUETOOTH_AGENT_CAPABILITY),
+            )
+            .await?;
+        Ok::<(), zbus::Error>(())
+    }
+    .await;
+    // A descoberta não depende do agente. Pair informa o erro real se o
+    // registro falhou; não cai silenciosamente no agente de outro desktop.
+    match registration {
+        Ok(()) => {
+            let _ = BLUETOOTH_AGENT.set(agent);
+        }
+        Err(error) => {
+            let _ = BLUETOOTH_AGENT_ERROR.set(error.to_string());
+        }
+    }
+    // O cadeado acima garante que conexão e agente publicados sejam do mesmo
+    // cliente; a segunda chamada reutiliza o valor antes de abrir outro socket.
     Ok(BLUETOOTH_CONNECTION.get_or_init(|| conn))
+}
+
+fn bluetooth_pairing_agent() -> Result<&'static BluetoothPairingAgent, NetworkActionError> {
+    if let Some(error) = BLUETOOTH_AGENT_ERROR.get() {
+        return Err(NetworkActionError::Unavailable(format!(
+            "agente Bluetooth do Shellkit indisponível: {error}"
+        )));
+    }
+    BLUETOOTH_AGENT.get().ok_or_else(|| {
+        NetworkActionError::Unavailable("agente Bluetooth do Shellkit não registrado".to_owned())
+    })
 }
 
 async fn bluetooth_objects() -> zbus::Result<BluetoothObjects> {
@@ -894,6 +949,7 @@ async fn read_bluetooth() -> Service<BluetoothSnapshot> {
         powered,
         discovering,
         devices,
+        pairing: BLUETOOTH_AGENT.get().and_then(|agent| agent.pending()),
     })
 }
 
@@ -953,6 +1009,50 @@ pub async fn stop_bluetooth_discovery() -> Result<bool, NetworkActionError> {
     bluetooth_adapter_action("StopDiscovery").await
 }
 
+/// Inicia Pair somente num Device1 presente no ObjectManager. A chamada espera
+/// o agente e o BlueZ; a confirmação chega por `respond_bluetooth_pairing`.
+pub async fn pair_bluetooth_device(id: &str) -> Result<bool, NetworkActionError> {
+    let conn = bluetooth_connection()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let agent = bluetooth_pairing_agent()?;
+    let objects = bluetooth_objects()
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let device = objects
+        .iter()
+        .find(|(path, interfaces)| {
+            path.as_str() == id && interfaces.contains_key(BLUEZ_DEVICE)
+        })
+        .map(|(path, _)| path.clone())
+        .ok_or_else(|| NetworkActionError::NoBluetoothDevice(id.to_owned()))?;
+    let proxy = uncached(conn, BLUEZ, device.as_str(), BLUEZ_DEVICE)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let result: zbus::Result<()> = proxy.call("Pair", &()).await;
+    agent.clear(id);
+    result.map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    proxy
+        .get_property("Paired")
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+/// Responde à pergunta do nosso Agent1; não chama Pair uma segunda vez.
+pub async fn respond_bluetooth_pairing(
+    id: &str,
+    accepted: bool,
+) -> Result<(), NetworkActionError> {
+    bluetooth_connection()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    if bluetooth_pairing_agent()?.respond(id, accepted) {
+        Ok(())
+    } else {
+        Err(NetworkActionError::NoPairingRequest(id.to_owned()))
+    }
+}
+
 pub fn set_bluetooth_powered_blocking(powered: bool) -> Result<bool, NetworkActionError> {
     zbus::block_on(set_bluetooth_powered(powered))
 }
@@ -963,6 +1063,17 @@ pub fn start_bluetooth_discovery_blocking() -> Result<bool, NetworkActionError> 
 
 pub fn stop_bluetooth_discovery_blocking() -> Result<bool, NetworkActionError> {
     zbus::block_on(stop_bluetooth_discovery())
+}
+
+pub fn pair_bluetooth_device_blocking(id: &str) -> Result<bool, NetworkActionError> {
+    zbus::block_on(pair_bluetooth_device(id))
+}
+
+pub fn respond_bluetooth_pairing_blocking(
+    id: &str,
+    accepted: bool,
+) -> Result<(), NetworkActionError> {
+    zbus::block_on(respond_bluetooth_pairing(id, accepted))
 }
 
 async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnapshot> {

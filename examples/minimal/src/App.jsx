@@ -185,8 +185,24 @@ export default function App() {
       </Panel>
       {/* Serviços reais da ponte M5 (rede, energia, áudio, tray…): o que não
           existe nesta máquina aparece como indisponível, nunca inventado. */}
-      <QuickSettings />
-      <NotificationCenter style={{ top: 250, width: 340 }} />
+      <div
+        data-shellkit-system-panels
+        style={{
+          position: "fixed",
+          top: 40,
+          right: 12,
+          bottom: 50,
+          zIndex: 10002,
+          width: 360,
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          overflowY: "auto",
+        }}
+      >
+        <QuickSettings style={{ position: "static", width: "100%", boxSizing: "border-box", flex: "0 0 auto" }} />
+        <NotificationCenter style={{ position: "static", width: "100%", boxSizing: "border-box", flex: "0 0 auto" }} />
+      </div>
       <Dock />
       <Launcher open={launcherOpen} onClose={() => setLauncherOpen(false)} />
       <PortalDialog />

@@ -412,6 +412,10 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - `busctl --system introspect org.bluez /org/bluez/hci0 org.bluez.Adapter1` ·
   confirma `StartDiscovery`, `StopDiscovery`, `Powered` e `Discovering` no
   adaptador real (`bluetooth-adapter-introspection-20261215.log`).
+- `busctl --system introspect org.bluez /org/bluez org.bluez.AgentManager1` ·
+  confirma `RegisterAgent os`, `RequestDefaultAgent o` e `UnregisterAgent o`
+  (`bluetooth-agent-manager-introspection-20261216.log`). O Shellkit registra
+  `DisplayYesNo` e não pede para ser o agente default.
 - `busctl --system call org.bluez / org.freedesktop.DBus.ObjectManager
   GetManagedObjects` · fonte de `present/powered/discovering` e dispositivos
   (`bluetooth-object-manager-20261215.log`).

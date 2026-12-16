@@ -662,8 +662,10 @@ impl Shell {
             let new = serde_json::to_value(&snapshot).expect("serviços serializáveis");
             let old = serde_json::to_value(&self.services).expect("serviços serializáveis");
             if new != old {
+                let mut log_value = new.clone();
+                redact_pairing_secret(&mut log_value);
                 self.services = snapshot;
-                log!("[m5] services changed: {new}");
+                log!("[m5] services changed: {log_value}");
                 self.mark_dirty();
             }
         }
@@ -3159,6 +3161,16 @@ fn dnd_start_text(params: &serde_json::Value) -> Option<String> {
         .map(str::to_string)
 }
 
+/// Códigos de pareamento pertencem somente à ponte viva para a UI, nunca ao log.
+fn redact_pairing_secret(value: &mut serde_json::Value) {
+    if let Some(passkey) = value
+        .pointer_mut("/bluetooth/data/pairing/passkey")
+        .filter(|value| !value.is_null())
+    {
+        *passkey = serde_json::json!("<redacted>");
+    }
+}
+
 fn publish_wifi_enabled(state: &ShellState, enabled: bool) {
     let mut snapshot = state.snapshot();
     let Some(wifi) = snapshot.get_mut("wifi").and_then(|value| value.as_object_mut()) else {
@@ -3198,6 +3210,13 @@ fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> Rpc
         NetworkActionError::NoBluetoothAdapter => {
             RpcErr::new("not_found", "nenhum adaptador Bluetooth encontrado")
         }
+        NetworkActionError::NoBluetoothDevice(id) => {
+            RpcErr::new("not_found", format!("dispositivo Bluetooth não encontrado: {id}"))
+        }
+        NetworkActionError::NoPairingRequest(id) => RpcErr::new(
+            "not_found",
+            format!("nenhuma confirmação de pareamento pendente para: {id}"),
+        ),
         NetworkActionError::NoActiveConnection => {
             RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
         }
@@ -3441,7 +3460,6 @@ fn register_rpc(
         }),
     );
     for method in [
-        "bluetooth.pair",
         "bluetooth.connect",
         "bluetooth.forget",
         "audio.setVolume",
@@ -3566,6 +3584,39 @@ fn register_rpc(
             log!("[m5] BlueZ StopDiscovery aceito; Discovering={discovering}");
             publish_bluetooth_field(state, "discovering", discovering);
             Ok(serde_json::json!({ "requested": true, "discovering": discovering }))
+        }),
+    );
+    shell_state.register_method(
+        "bluetooth.pair",
+        Arc::new(move |_state, params| {
+            let Some(id) = params.get("id").and_then(|value| value.as_str()) else {
+                return Err(RpcErr::new("invalid_params", "bluetooth.pair exige id"));
+            };
+            if id.is_empty() {
+                return Err(RpcErr::new(
+                    "invalid_params",
+                    "bluetooth.pair exige id não vazio",
+                ));
+            }
+            let accepted = params.get("accepted").map(|value| {
+                value.as_bool().ok_or_else(|| {
+                    RpcErr::new(
+                        "invalid_params",
+                        "bluetooth.pair accepted deve ser booleano",
+                    )
+                })
+            });
+            if let Some(accepted) = accepted {
+                let accepted = accepted?;
+                shellkit_services::respond_bluetooth_pairing_blocking(id, accepted)
+                    .map_err(network_action_rpc_error)?;
+                log!("[m5] confirmação Bluetooth respondida; accepted={accepted}");
+                return Ok(serde_json::json!({ "responded": true, "accepted": accepted }));
+            }
+            let paired = shellkit_services::pair_bluetooth_device_blocking(id)
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] BlueZ Pair concluído; Paired={paired}");
+            Ok(serde_json::json!({ "id": id, "paired": paired }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4771,7 +4822,6 @@ mod rpc_service_tests {
             "brightness.set",
             "audio.setVolume",
             "bluetooth.forget",
-            "bluetooth.pair",
         ] {
             let error = state
                 .dispatch(method, serde_json::json!({}))
@@ -4979,6 +5029,18 @@ mod rpc_service_tests {
             .expect_err("powered ausente");
         assert_eq!(error.error.code, "invalid_params");
 
+        let error = state
+            .dispatch("bluetooth.pair", serde_json::json!({}))
+            .expect_err("id de pareamento ausente");
+        assert_eq!(error.error.code, "invalid_params");
+        let error = state
+            .dispatch(
+                "bluetooth.pair",
+                serde_json::json!({"id": "dev1", "accepted": "sim"}),
+            )
+            .expect_err("resposta de pareamento não booleana");
+        assert_eq!(error.error.code, "invalid_params");
+
         state.set_snapshot(serde_json::json!({
             "bluetooth": {
                 "present": true,
@@ -4998,6 +5060,18 @@ mod rpc_service_tests {
             }),
             "descoberta deve publicar state.set imediato"
         );
+
+        let mut logged = serde_json::json!({
+            "bluetooth": {"data": {"pairing": {"passkey": "123456", "response_required": true}}},
+            "network": {"status": "ready"},
+        });
+        super::redact_pairing_secret(&mut logged);
+        assert_eq!(
+            logged.pointer("/bluetooth/data/pairing/passkey"),
+            Some(&serde_json::json!("<redacted>"))
+        );
+        assert!(!logged.to_string().contains("123456"));
+        assert_eq!(logged["network"]["status"], "ready");
     }
 
     /// `power.setProfile` contra o power-profiles-daemon REAL desta sessão:

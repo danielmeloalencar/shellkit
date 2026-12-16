@@ -1,0 +1,17 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_services-adbfa007d2bdc3c1)
+
+running 2 tests
+test bluetooth::tests::confirmacao_espera_resposta_explicita_e_preserva_zeros ... ok
+test bluetooth::tests::rejeicao_nao_confirma_e_cancel_remove_pergunta ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (/home/daniel/.cache/shellkit/shellkit-target/debug/deps/shellkit_state-18d5ba58e473d427)
+
+running 1 test
+test tests::bluetooth_pairing_bridge_preserva_codigo_e_resposta ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s

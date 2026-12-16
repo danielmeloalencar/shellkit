@@ -364,6 +364,7 @@ export function useBluetooth() {
       powered: value?.powered ?? false,
       discovering: value?.discovering ?? false,
       devices: value?.devices ?? [],
+      pairing: value?.pairing ?? null,
       setPowered: actions.setBluetoothPowered,
       startDiscovery: actions.startBluetoothDiscovery,
       stopDiscovery: actions.stopBluetoothDiscovery,

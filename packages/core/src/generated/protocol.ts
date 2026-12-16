@@ -15,7 +15,9 @@ export type BatteryState = { present: boolean, percent: number | null, state: st
 
 export type BluetoothDevice = { id: string, name: string, kind: string, paired: boolean, connected: boolean, battery: number | null, };
 
-export type BluetoothState = { present: boolean, powered: boolean, discovering: boolean, devices: Array<BluetoothDevice>, };
+export type BluetoothPairingState = { device: string, passkey: string | null, response_required: boolean, };
+
+export type BluetoothState = { present: boolean, powered: boolean, discovering: boolean, devices: Array<BluetoothDevice>, pairing: BluetoothPairingState | null, };
 
 export type BrightnessState = { supported: boolean, value: number, outputs: { [key in string]?: number }, };
 
