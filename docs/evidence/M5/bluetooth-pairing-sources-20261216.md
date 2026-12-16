@@ -66,3 +66,18 @@ anuncia `KeyboardDisplay` porque ainda não existe entrada de PIN. Códigos são
 strings no snapshot para preservar zeros à esquerda e nunca são escritos em
 logs. A resposta usa `bluetooth.pair {id, accepted}`; somente a ausência de
 `accepted` inicia `Device1.Pair`.
+
+## Despareamento — `org.bluez.Adapter1.RemoveDevice`
+
+Consulta Context7 `/bluez/bluez`, `doc/org.bluez.Adapter.rst`, em 2026-12-16:
+
+- `void RemoveDevice(object device)` no adaptador `[prefix]/{hci0,hci1,...}`.
+- Remove o objeto remoto e as informações em cache, inclusive bonding.
+- Erros documentados: `org.bluez.Error.InvalidArguments` e `Failed`.
+- `bluetoothctl remove <dev>` usa esse mesmo método.
+
+A fonte viva já preservada em `bluetooth-adapter-introspection-20261215.log:3`
+confirma `.RemoveDevice method o`. O Shellkit só usa um path Device1 obtido do
+ObjectManager e chama o adaptador prefixo de `/dev_`; não aceita um path
+arbitrário da web. O RPC retorna `requested=true`, e a prova de remoção é a
+ausência posterior do objeto no ObjectManager, não uma flag otimista.

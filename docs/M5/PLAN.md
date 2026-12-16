@@ -247,7 +247,11 @@ novo estado — a web nunca mantém cópia autoritativa.
     `bluetooth.pairing` e `Device1.Pair`; confirmação explícita no telefone e no
     shell. Layout dos painéis corrigido para não cobrir Confirmar/Cancelar e
     passkeys redigidos no log. `Paired=true` confirmado por busctl. Evidência:
-    `bluetooth-pairing-20261216.md`. Despareamento é a próxima ação.
+    `bluetooth-pairing-20261216.md`.
+    **Despareamento aprovado (2026-12-16):** `bluetooth.forget` chama
+    `Adapter1.RemoveDevice` no adaptador do Device1 validado. Desparear só em
+    pareados; após o clique do dono, snapshots ficam vazios e o ObjectManager
+    não contém mais o telefone. Evidência: `bluetooth-unpair-20261216.md`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

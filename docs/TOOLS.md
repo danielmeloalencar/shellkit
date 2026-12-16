@@ -410,8 +410,9 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   `saved=["sertaonet-fibra-EDMILSON_5G"]` no snapshot real
   (`wifi-password-snapshot-20261215.json`).
 - `busctl --system introspect org.bluez /org/bluez/hci0 org.bluez.Adapter1` ·
-  confirma `StartDiscovery`, `StopDiscovery`, `Powered` e `Discovering` no
-  adaptador real (`bluetooth-adapter-introspection-20261215.log`).
+  confirma `StartDiscovery`, `StopDiscovery`, `Powered`, `Discovering` e
+  `RemoveDevice o` no adaptador real
+  (`bluetooth-adapter-introspection-20261215.log`).
 - `busctl --system introspect org.bluez /org/bluez org.bluez.AgentManager1` ·
   confirma `RegisterAgent os`, `RequestDefaultAgent o` e `UnregisterAgent o`
   (`bluetooth-agent-manager-introspection-20261216.log`). O Shellkit registra

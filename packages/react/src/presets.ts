@@ -133,6 +133,7 @@ export function QuickSettings(props: PresetProps) {
   const [bluetoothError, setBluetoothError] = useState<string | null>(null);
   const [discoveryTarget, setDiscoveryTarget] = useState<boolean | null>(null);
   const [bluetoothPairingTarget, setBluetoothPairingTarget] = useState<string | null>(null);
+  const [bluetoothForgetTarget, setBluetoothForgetTarget] = useState<string | null>(null);
   const [bluetoothPairingResponse, setBluetoothPairingResponse] = useState(false);
   useEffect(() => {
     if (discoveryTarget === null) return;
@@ -180,6 +181,14 @@ export function QuickSettings(props: PresetProps) {
       () => bluetooth.pair(id),
       undefined,
       () => setBluetoothPairingTarget(null),
+    );
+  };
+  const forgetDevice = (id: string) => {
+    setBluetoothForgetTarget(id);
+    runBluetooth(
+      () => bluetooth.forget(id),
+      undefined,
+      () => setBluetoothForgetTarget(null),
     );
   };
   const respondPairing = (accepted: boolean) => {
@@ -406,8 +415,18 @@ export function QuickSettings(props: PresetProps) {
                         device.connected ? " · conectado" : ""
                       }${device.battery !== null ? ` · ${device.battery}%` : ""}`,
                     ),
-                    !device.paired
+                    device.paired
                       ? createElement(
+                          "button",
+                          {
+                            key: "forget",
+                            "data-shellkit-bluetooth-forget": device.id,
+                            disabled: bluetoothBusy,
+                            onClick: () => forgetDevice(device.id),
+                          },
+                          bluetoothForgetTarget === device.id ? "Despareando…" : "Desparear",
+                        )
+                      : createElement(
                           "button",
                           {
                             key: "pair",
@@ -416,8 +435,7 @@ export function QuickSettings(props: PresetProps) {
                             onClick: () => pairDevice(device.id),
                           },
                           bluetoothPairingTarget === device.id ? "Pareando…" : "Parear",
-                        )
-                      : null,
+                        ),
                   ),
                 ),
               ),

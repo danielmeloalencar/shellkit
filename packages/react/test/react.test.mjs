@@ -380,6 +380,8 @@ test("quick settings mostra descoberta e dispositivo Bluetooth real", () => {
   );
   assert.match(html, /data-shellkit-bluetooth-discovery/);
   assert.match(html, /data-shellkit-bluetooth-device="dev1"/);
+  assert.match(html, /data-shellkit-bluetooth-forget="dev1"/);
+  assert.match(html, /Desparear/);
   assert.doesNotMatch(html, /data-shellkit-bluetooth-pair="dev1"/);
 });
 
@@ -416,6 +418,7 @@ test("pareamento Bluetooth mostra código real e resposta explícita", () => {
     ),
   );
   assert.match(html, /data-shellkit-bluetooth-pair="dev1"/);
+  assert.doesNotMatch(html, /data-shellkit-bluetooth-forget="dev1"/);
   assert.match(html, /Confirme o código 000042 para Celular/);
   assert.match(html, /data-shellkit-bluetooth-pair-confirm="true"/);
   assert.match(html, /data-shellkit-bluetooth-pair-cancel="true"/);

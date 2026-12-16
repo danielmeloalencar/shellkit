@@ -31,6 +31,7 @@ import {
   startBluetoothDiscovery,
   stopBluetoothDiscovery,
   pairBluetoothDevice,
+  forgetBluetoothDevice,
   scanWifi,
   getBrightness,
   registerShortcut,
@@ -197,6 +198,7 @@ test("ações Bluetooth usam os métodos RPC do SDK", async () => {
   await stopBluetoothDiscovery();
   await pairBluetoothDevice("/org/bluez/hci0/dev_test");
   await pairBluetoothDevice("/org/bluez/hci0/dev_test", true);
+  await forgetBluetoothDevice("/org/bluez/hci0/dev_test");
   assert.deepEqual(
     calls.filter((c) => c.method.startsWith("bluetooth.")).map((c) => ({
       method: c.method,
@@ -211,6 +213,7 @@ test("ações Bluetooth usam os métodos RPC do SDK", async () => {
         method: "bluetooth.pair",
         params: { id: "/org/bluez/hci0/dev_test", accepted: true },
       },
+      { method: "bluetooth.forget", params: { id: "/org/bluez/hci0/dev_test" } },
     ],
   );
 });

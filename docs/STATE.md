@@ -1,12 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-16 (UTC) · Sessão: **descoberta e pareamento Bluetooth
-físicos aprovados; despareamento é a próxima ação**. Bluetooth mantém conexão
-D-Bus persistente e um Agent1 `DisplayYesNo` próprio. O Infinix SMART 8 foi
-encontrado sem GNOME e pareado após confirmação explícita no telefone e no
-Shellkit; leitura posterior confirma `Paired=true`. QuickSettings e notificações
-não se sobrepõem mais, e passkeys são redigidos nos logs. **M4 PULADO — NÃO GO;
-M5 EM ANDAMENTO** (demais ações de serviço/quick settings; áudio OQ-10).
+Atualizado: 2026-12-16 (UTC) · Sessão: **ciclo Bluetooth completo e aprovado;
+brilho/energia são as próximas ações**. Descoberta própria sem GNOME,
+pareamento com Agent1 `DisplayYesNo` e despareamento por
+`Adapter1.RemoveDevice` foram validados no Infinix SMART 8 com cliques do dono.
+Após Desparear, o ObjectManager não contém mais o Device1. QuickSettings e
+notificações não se sobrepõem, e passkeys são redigidos nos logs. **M4 PULADO —
+NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/quick settings; áudio OQ-10).
 
 ## Tarefa atual
 
@@ -23,18 +23,19 @@ visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
 feedback está em `docs/evidence/M5/bluetooth-discovery-feedback-20261216.md`;
 a prova física sem GNOME e a conexão persistente estão em
 `docs/evidence/M5/bluetooth-discovery-persistent-20261216.md` e
-`docs/evidence/M5/bluetooth-pairing-20261216.md` (Agent1, aceite físico e layout).
-Pendências do M5: despareamento Bluetooth explícito, demais ações reais de
-brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+`docs/evidence/M5/bluetooth-pairing-20261216.md` (Agent1, aceite físico e layout)
+e `docs/evidence/M5/bluetooth-unpair-20261216.md` (RemoveDevice e objeto ausente).
+Pendências do M5: ações reais de brilho/energia onde houver dispositivo; áudio
+continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Implementar **despareamento Bluetooth explícito** com `Adapter1.RemoveDevice`,
-botão `Desparear` somente em dispositivos pareados e erro visível. Testes não
-removem o telefone; a validação física depende de clique do dono. Depois,
-continuar os quick settings de brilho/energia; áudio permanece fora até a
-OQ-10. power.setProfile continua pendente do PPD recuperar o nome no bus.
+Continuar os quick settings de **brilho/energia** onde houver dispositivo real.
+Antes de implementar, reler backlight e power-profiles-daemon e registrar o que
+está disponível; hardware ausente permanece `supported:false`. Áudio permanece
+fora até a OQ-10. power.setProfile continua pendente do PPD recuperar o nome no
+bus. O teste Wi-Fi que exige APs segue bloqueado enquanto `WirelessEnabled=false`.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -277,6 +278,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 BLUETOOTH — DESPAREAMENTO APROVADO (2026-12-16).**
+  `bluetooth.forget` valida Device1 e chama `Adapter1.RemoveDevice` no adaptador
+  do path. Botão Desparear só em pareados; ação física ocorreu por clique do
+  dono. Snapshot ficou `devices=[]`, ObjectManager não tem mais o telefone e
+  `Device1.Paired` não existe mais. Evidência:
+  `docs/evidence/M5/bluetooth-unpair-20261216.md`.
 - **M5 BLUETOOTH — PAREAMENTO PRÓPRIO APROVADO (2026-12-16).**
   Agent1 `DisplayYesNo` na conexão persistente, pergunta real em
   `bluetooth.pairing`, `Device1.Pair` e Confirmar/Cancelar sem aceite automático.

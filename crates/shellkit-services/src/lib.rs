@@ -896,6 +896,17 @@ fn first_bluetooth_adapter(objects: &BluetoothObjects) -> Option<OwnedObjectPath
         .map(|(path, _)| path.clone())
 }
 
+fn bluetooth_device(
+    objects: &BluetoothObjects,
+    id: &str,
+) -> Result<OwnedObjectPath, NetworkActionError> {
+    objects
+        .iter()
+        .find(|(path, interfaces)| path.as_str() == id && interfaces.contains_key(BLUEZ_DEVICE))
+        .map(|(path, _)| path.clone())
+        .ok_or_else(|| NetworkActionError::NoBluetoothDevice(id.to_owned()))
+}
+
 async fn read_bluetooth() -> Service<BluetoothSnapshot> {
     let objects = match bluetooth_objects().await {
         Ok(objects) => objects,
@@ -1019,13 +1030,7 @@ pub async fn pair_bluetooth_device(id: &str) -> Result<bool, NetworkActionError>
     let objects = bluetooth_objects()
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-    let device = objects
-        .iter()
-        .find(|(path, interfaces)| {
-            path.as_str() == id && interfaces.contains_key(BLUEZ_DEVICE)
-        })
-        .map(|(path, _)| path.clone())
-        .ok_or_else(|| NetworkActionError::NoBluetoothDevice(id.to_owned()))?;
+    let device = bluetooth_device(&objects, id)?;
     let proxy = uncached(conn, BLUEZ, device.as_str(), BLUEZ_DEVICE)
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
@@ -1053,6 +1058,31 @@ pub async fn respond_bluetooth_pairing(
     }
 }
 
+/// Remove o Device1 do adaptador dono do path, apagando o bonding no BlueZ.
+/// A operação só acontece por chamada explícita de `bluetooth.forget`.
+pub async fn forget_bluetooth_device(id: &str) -> Result<(), NetworkActionError> {
+    let conn = bluetooth_connection()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let objects = bluetooth_objects()
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let device = bluetooth_device(&objects, id)?;
+    let adapter = device
+        .as_str()
+        .rsplit_once("/dev_")
+        .and_then(|(adapter, _)| OwnedObjectPath::try_from(adapter).ok())
+        .ok_or_else(|| NetworkActionError::NoBluetoothDevice(id.to_owned()))?;
+    let proxy = uncached(conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let _: () = proxy
+        .call("RemoveDevice", &(device,))
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    Ok(())
+}
+
 pub fn set_bluetooth_powered_blocking(powered: bool) -> Result<bool, NetworkActionError> {
     zbus::block_on(set_bluetooth_powered(powered))
 }
@@ -1074,6 +1104,10 @@ pub fn respond_bluetooth_pairing_blocking(
     accepted: bool,
 ) -> Result<(), NetworkActionError> {
     zbus::block_on(respond_bluetooth_pairing(id, accepted))
+}
+
+pub fn forget_bluetooth_device_blocking(id: &str) -> Result<(), NetworkActionError> {
+    zbus::block_on(forget_bluetooth_device(id))
 }
 
 async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnapshot> {

@@ -3461,7 +3461,6 @@ fn register_rpc(
     );
     for method in [
         "bluetooth.connect",
-        "bluetooth.forget",
         "audio.setVolume",
         "audio.mute",
         "audio.setDefault",
@@ -3617,6 +3616,24 @@ fn register_rpc(
                 .map_err(network_action_rpc_error)?;
             log!("[m5] BlueZ Pair concluído; Paired={paired}");
             Ok(serde_json::json!({ "id": id, "paired": paired }))
+        }),
+    );
+    shell_state.register_method(
+        "bluetooth.forget",
+        Arc::new(move |_state, params| {
+            let Some(id) = params.get("id").and_then(|value| value.as_str()) else {
+                return Err(RpcErr::new("invalid_params", "bluetooth.forget exige id"));
+            };
+            if id.is_empty() {
+                return Err(RpcErr::new(
+                    "invalid_params",
+                    "bluetooth.forget exige id não vazio",
+                ));
+            }
+            shellkit_services::forget_bluetooth_device_blocking(id)
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] BlueZ RemoveDevice aceito");
+            Ok(serde_json::json!({ "requested": true }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4818,11 +4835,7 @@ mod rpc_service_tests {
         let state = state_with_services();
         // notificações, power e ações Wi-Fi de toggle/scan/connect/disconnect
         // saíram desta lista: têm handler próprio (testes abaixo).
-        for method in [
-            "brightness.set",
-            "audio.setVolume",
-            "bluetooth.forget",
-        ] {
+        for method in ["brightness.set", "audio.setVolume"] {
             let error = state
                 .dispatch(method, serde_json::json!({}))
                 .expect_err("ação de escrita deve recusar");
@@ -5039,6 +5052,10 @@ mod rpc_service_tests {
                 serde_json::json!({"id": "dev1", "accepted": "sim"}),
             )
             .expect_err("resposta de pareamento não booleana");
+        assert_eq!(error.error.code, "invalid_params");
+        let error = state
+            .dispatch("bluetooth.forget", serde_json::json!({}))
+            .expect_err("id de despareamento ausente");
         assert_eq!(error.error.code, "invalid_params");
 
         state.set_snapshot(serde_json::json!({
