@@ -351,6 +351,37 @@ test("quick settings só mostra ações Wi-Fi com dispositivo presente", () => {
   assert.doesNotMatch(absent, /data-shellkit-wifi-networks/);
 });
 
+test("quick settings mostra descoberta e dispositivo Bluetooth real", () => {
+  const html = renderToString(
+    createElement(
+      MockDesktop,
+      {
+        state: {
+          ...state,
+          bluetooth: {
+            present: true,
+            powered: true,
+            discovering: false,
+            devices: [
+              {
+                id: "dev1",
+                name: "Fone",
+                kind: "audio",
+                paired: true,
+                connected: false,
+                battery: 80,
+              },
+            ],
+          },
+        },
+      },
+      createElement(sdk.QuickSettings),
+    ),
+  );
+  assert.match(html, /data-shellkit-bluetooth-discovery/);
+  assert.match(html, /data-shellkit-bluetooth-device="dev1"/);
+});
+
 test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {
   assert.equal(requiredHooks.length, 23);
   const seen = {};

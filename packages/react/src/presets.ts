@@ -128,6 +128,25 @@ export function QuickSettings(props: PresetProps) {
   >(null);
   const [wifiError, setWifiError] = useState<string | null>(null);
   const [wifiPassword, setWifiPassword] = useState("");
+  const [bluetoothListOpen, setBluetoothListOpen] = useState(false);
+  const [bluetoothBusy, setBluetoothBusy] = useState(false);
+  const [bluetoothError, setBluetoothError] = useState<string | null>(null);
+  const runBluetooth = (action: () => Promise<unknown>) => {
+    setBluetoothBusy(true);
+    setBluetoothError(null);
+    void action()
+      .catch((error: unknown) => {
+        setBluetoothError(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => setBluetoothBusy(false));
+  };
+  const toggleBluetooth = () => runBluetooth(() => bluetooth.setPowered(!bluetooth.powered));
+  const toggleDiscovery = () => {
+    setBluetoothListOpen(true);
+    runBluetooth(
+      bluetooth.discovering ? () => bluetooth.stopDiscovery() : () => bluetooth.startDiscovery(),
+    );
+  };
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
   const [wifiJoining, setWifiJoining] = useState<string | null>(null);
   const [wifiLeaving, setWifiLeaving] = useState(false);
@@ -262,8 +281,66 @@ export function QuickSettings(props: PresetProps) {
     bluetooth.supported
       ? createElement(
           "button",
-          { key: "bluetooth", onClick: () => void bluetooth.setPowered(!bluetooth.powered) },
+          {
+            key: "bluetooth",
+            "data-shellkit-bluetooth-powered": true,
+            disabled: bluetoothBusy,
+            onClick: toggleBluetooth,
+          },
           `Bluetooth ${bluetooth.powered ? "ligado" : "desligado"}`,
+        )
+      : null,
+    bluetooth.supported
+      ? createElement(
+          "button",
+          {
+            key: "bluetooth-discovery",
+            "data-shellkit-bluetooth-discovery": true,
+            disabled: bluetoothBusy,
+            onClick: toggleDiscovery,
+          },
+          bluetooth.discovering ? "Parar descoberta" : "Buscar dispositivos",
+        )
+      : null,
+    bluetooth.supported
+      ? createElement(
+          "section",
+          {
+            key: "bluetooth-devices",
+            hidden: !bluetoothListOpen,
+            "data-shellkit-bluetooth-devices": true,
+            style: {
+              display: bluetoothListOpen ? "flex" : "none",
+              flexDirection: "column",
+              gap: 4,
+            },
+          },
+          createElement("strong", { key: "title" }, "Dispositivos Bluetooth"),
+          bluetooth.devices.length === 0
+            ? createElement("span", { key: "empty" }, "Nenhum dispositivo conhecido")
+            : createElement(
+                "ul",
+                { key: "list", style: { margin: 0, paddingLeft: 18 } },
+                bluetooth.devices.map((device) =>
+                  createElement(
+                    "li",
+                    {
+                      key: device.id,
+                      "data-shellkit-bluetooth-device": device.id,
+                    },
+                    `${device.name} · ${device.paired ? "pareado" : "não pareado"}${
+                      device.connected ? " · conectado" : ""
+                    }${device.battery !== null ? ` · ${device.battery}%` : ""}`,
+                  ),
+                ),
+              ),
+        )
+      : null,
+    bluetoothError
+      ? createElement(
+          "span",
+          { key: "bluetooth-error", role: "alert", "data-shellkit-bluetooth-error": true },
+          bluetoothError,
         )
       : null,
     output

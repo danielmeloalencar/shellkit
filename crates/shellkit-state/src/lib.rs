@@ -10,10 +10,10 @@
 use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
-    AppsState, AudioState, BatteryState, BrightnessState, ConnectivityState, Notification,
-    NotificationAction, NotificationsState, NightLightState, PowerState, SessionSnapshot,
-    ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem, TrayMenuEntry, TrayState, WifiNetwork,
-    WifiState,
+    AppsState, AudioState, BatteryState, BluetoothDevice, BluetoothState, BrightnessState,
+    ConnectivityState, Notification, NotificationAction, NotificationsState, NightLightState,
+    PowerState, SessionSnapshot, ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem,
+    TrayMenuEntry, TrayState, WifiNetwork, WifiState,
 };
 use shellkit_services::{
     AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NightLightSnapshot,
@@ -75,6 +75,28 @@ pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState> {
             .collect(),
         active: reading.active.clone(),
         saved: reading.saved.clone(),
+    })
+}
+
+/// Bluetooth: adapter and devices actually reported by BlueZ ObjectManager.
+pub fn bluetooth(service: &Service<shellkit_services::BluetoothSnapshot>) -> Option<BluetoothState> {
+    let data = service.data.as_ref()?;
+    Some(BluetoothState {
+        present: data.present,
+        powered: data.powered,
+        discovering: data.discovering,
+        devices: data
+            .devices
+            .iter()
+            .map(|device| BluetoothDevice {
+                id: device.id.clone(),
+                name: device.name.clone(),
+                kind: device.kind.clone(),
+                paired: device.paired,
+                connected: device.connected,
+                battery: device.battery,
+            })
+            .collect(),
     })
 }
 
@@ -211,10 +233,11 @@ pub fn bridge(services: &shellkit_services::Snapshot, base: &mut ShellSnapshot) 
     base.wifi = wifi(&services.network);
     base.power = power(&services.power);
     base.audio = audio(&services.audio);
+    base.bluetooth = bluetooth(&services.bluetooth);
     base.notifications = notifications(&services.notifications);
     base.tray = tray(&services.tray);
-    // Still not bridged: `ethernet` (no devices), `bluetooth` (no `powered`),
-    // `idle`, `clipboard`, `input`, `shortcuts`.
+    // Still not bridged: `ethernet` (no devices), `idle`, `clipboard`, `input`,
+    // `shortcuts`.
 }
 
 /// A minimal, honest empty contract for tests and the initial handshake.
@@ -289,7 +312,12 @@ mod tests {
             bluetooth: Service {
                 status: ServiceStatus::Ready,
                 supported: true,
-                data: Some(BluetoothSnapshot { present: false }),
+                data: Some(BluetoothSnapshot {
+                    present: true,
+                    powered: true,
+                    discovering: false,
+                    devices: vec![],
+                }),
                 reason: None,
             },
             power: Service {
@@ -403,7 +431,11 @@ mod tests {
         assert_eq!(power.battery.percent, Some(0.62));
         // Domains whose readings are still incomplete stay absent.
         assert!(snapshot.ethernet.is_none());
-        assert!(snapshot.bluetooth.is_none());
+        let bluetooth = snapshot.bluetooth.expect("bluetooth bridged");
+        assert!(bluetooth.present);
+        assert!(bluetooth.powered);
+        assert!(!bluetooth.discovering);
+        assert!(bluetooth.devices.is_empty());
         assert!(snapshot.notifications.is_none());
         assert!(snapshot.tray.is_none());
     }

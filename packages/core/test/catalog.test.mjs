@@ -27,6 +27,9 @@ import {
   disconnectWifi,
   forgetWifi,
   setWifiEnabled,
+  setBluetoothPowered,
+  startBluetoothDiscovery,
+  stopBluetoothDiscovery,
   scanWifi,
   getBrightness,
   registerShortcut,
@@ -181,6 +184,25 @@ test("ações Wi-Fi usam os métodos RPC registrados pelo shellkitd", async () =
       },
       { method: "wifi.disconnect", params: {} },
       { method: "wifi.forget", params: { ssid: "MinhaRede" } },
+    ],
+  );
+});
+
+test("ações Bluetooth usam os métodos RPC do SDK", async () => {
+  const { calls } = mockShell();
+  await getDefaultShell().ready();
+  await setBluetoothPowered(true);
+  await startBluetoothDiscovery();
+  await stopBluetoothDiscovery();
+  assert.deepEqual(
+    calls.filter((c) => c.method.startsWith("bluetooth.")).map((c) => ({
+      method: c.method,
+      params: c.params,
+    })),
+    [
+      { method: "bluetooth.setPowered", params: { powered: true } },
+      { method: "bluetooth.startDiscovery", params: {} },
+      { method: "bluetooth.stopDiscovery", params: {} },
     ],
   );
 });

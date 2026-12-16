@@ -3179,6 +3179,9 @@ fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> Rpc
         NetworkActionError::NoWirelessDevice => {
             RpcErr::new("not_found", "nenhum dispositivo Wi-Fi encontrado")
         }
+        NetworkActionError::NoBluetoothAdapter => {
+            RpcErr::new("not_found", "nenhum adaptador Bluetooth encontrado")
+        }
         NetworkActionError::NoActiveConnection => {
             RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
         }
@@ -3422,8 +3425,6 @@ fn register_rpc(
         }),
     );
     for method in [
-        "bluetooth.power",
-        "bluetooth.scan",
         "bluetooth.pair",
         "bluetooth.connect",
         "bluetooth.forget",
@@ -3513,6 +3514,39 @@ fn register_rpc(
             shellkit_services::forget_wifi_blocking(ssid).map_err(network_action_rpc_error)?;
             log!("[m5] perfil Wi-Fi removido pelo NetworkManager");
             Ok(serde_json::json!({ "forgotten": ssid }))
+        }),
+    );
+    shell_state.register_method(
+        "bluetooth.setPowered",
+        Arc::new(move |_state, params| {
+            let Some(powered) = params.get("powered").and_then(|value| value.as_bool()) else {
+                return Err(RpcErr::new(
+                    "invalid_params",
+                    "bluetooth.setPowered exige powered booleano",
+                ));
+            };
+            shellkit_services::set_bluetooth_powered_blocking(powered)
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] Bluetooth Powered={powered} aplicado");
+            Ok(serde_json::json!({ "powered": powered }))
+        }),
+    );
+    shell_state.register_method(
+        "bluetooth.startDiscovery",
+        Arc::new(move |_state, _params| {
+            shellkit_services::start_bluetooth_discovery_blocking()
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] BlueZ StartDiscovery aceito");
+            Ok(serde_json::json!({ "requested": true }))
+        }),
+    );
+    shell_state.register_method(
+        "bluetooth.stopDiscovery",
+        Arc::new(move |_state, _params| {
+            shellkit_services::stop_bluetooth_discovery_blocking()
+                .map_err(network_action_rpc_error)?;
+            log!("[m5] BlueZ StopDiscovery aceito");
+            Ok(serde_json::json!({ "requested": true }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4717,7 +4751,7 @@ mod rpc_service_tests {
         for method in [
             "brightness.set",
             "audio.setVolume",
-            "bluetooth.power",
+            "bluetooth.forget",
             "bluetooth.pair",
         ] {
             let error = state
@@ -4915,6 +4949,16 @@ mod rpc_service_tests {
             assert_eq!(error.error.code, "not_found");
             eprintln!("Disconnect sem rede ativa: not_found honesto");
         }
+    }
+
+    /// Bluetooth: nomes e parâmetros do SDK, sem ligar rádio ou descoberta.
+    #[test]
+    fn bluetooth_acoes_exigem_parametros_sem_mudar_estado() {
+        let state = state_with_services();
+        let error = state
+            .dispatch("bluetooth.setPowered", serde_json::json!({}))
+            .expect_err("powered ausente");
+        assert_eq!(error.error.code, "invalid_params");
     }
 
     /// `power.setProfile` contra o power-profiles-daemon REAL desta sessão:

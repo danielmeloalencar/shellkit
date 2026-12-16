@@ -1,11 +1,10 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **quick settings Wi-Fi COMPLETOS** —
-toggle, scan, conexão com senha digitada e esquecer rede. `wifi.setEnabled` e
-`RequestScan` foram provados; `wifi.connect`/`disconnect` tiveram prova física
-com `sertaonet-fibra-EDMILSON_5G`. O quick settings agora tem campo de senha,
-lista `Redes salvas` e `wifi.forget` via `Settings.Connection.Delete()`, sem
-senha em log. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/
+Atualizado: 2026-12-15 (UTC) · Sessão: **quick settings Wi-Fi e Bluetooth
+implementados**. Wi-Fi tem toggle, scan, senha e esquecer rede. Bluetooth tem
+leitura real do Adapter1, toggle e descoberta, além de lista de dispositivos e
+erros visíveis. Ações físicas de Bluetooth ficam para validação manual com
+aprovação. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/
 quick settings; áudio OQ-10).
 
 ## Tarefa atual
@@ -17,21 +16,20 @@ visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
 14 React. Evidências:
 `docs/evidence/M5/notifications-integrated-20261215.md`,
 `notification-manual-approval-20261215.txt` e
-`docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware) e
-`docs/evidence/M5/wifi-password-20261215.md` (senha e perfil salvo).
-Pendências do M5: demais ações reais de Bluetooth/brilho/energia onde houver
-dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+`docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware),
+`docs/evidence/M5/wifi-password-20261215.md` (senha e perfil salvo) e
+`docs/evidence/M5/bluetooth-quick-settings-20261215.md`.
+Pendências do M5: validação física de Bluetooth, demais ações reais de
+brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Iniciar o bloco de **quick settings Bluetooth**: o barramento já reporta
-`bluetooth.present=true`. Consultar o BlueZ na fonte viva e implementar
-`bluetooth.setPowered`/`startDiscovery`/`stopDiscovery` (nomes do SDK) com
-erros tipados e prova real somente após aprovação explícita, sem parear ou
-conectar dispositivo automaticamente.
-Áudio permanece fora até a OQ-10; power.setProfile continua pendente do PPD
-recuperar o nome no bus.
+Executar a validação manual de **Bluetooth** na instância nested: abrir a UI,
+testar `Buscar dispositivos`, a lista publicada pelo ObjectManager e o toggle
+`setPowered` somente com aprovação explícita do dono. Depois, continuar os
+quick settings de brilho/energia; áudio permanece fora até a OQ-10.
+power.setProfile continua pendente do PPD recuperar o nome no bus.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -274,6 +272,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 QUICK SETTINGS BLUETOOTH — LEITURA E AÇÕES ENTREGUES (2026-12-15).**
+  ObjectManager real publica Adapter1 `Powered`/`Discovering` e dispositivos;
+  RPC `bluetooth.setPowered`/`startDiscovery`/`stopDiscovery` implementados
+  com erros tipados; preset tem descoberta, lista e erros visíveis. Red/green
+  em state, RPC, core (21) e React (15), snapshot real `powered=true` e
+  `discovering=false`. Evidência: `bluetooth-quick-settings-20261215.md`.
+  Descoberta e toggle físicos ficam para validação manual com aprovação.
 - **M5 QUICK SETTINGS — SENHA E ESQUECER REDE ENTREGUES (2026-12-15).**
   Campo `type=password` limpo no clique e enviado só ao D-Bus; `wifi.forget`
   remove perfil com `Settings.Connection.Delete()`, `saved`/`known` reais.

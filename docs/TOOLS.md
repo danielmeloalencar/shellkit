@@ -409,3 +409,13 @@ externo para o Smithay, que não versiona `Cargo.lock`).
 - `cargo run -p shellkit-services --example s5-snapshot` · confirma
   `saved=["sertaonet-fibra-EDMILSON_5G"]` no snapshot real
   (`wifi-password-snapshot-20261215.json`).
+- `busctl --system introspect org.bluez /org/bluez/hci0 org.bluez.Adapter1` ·
+  confirma `StartDiscovery`, `StopDiscovery`, `Powered` e `Discovering` no
+  adaptador real (`bluetooth-adapter-introspection-20261215.log`).
+- `busctl --system call org.bluez / org.freedesktop.DBus.ObjectManager
+  GetManagedObjects` · fonte de `present/powered/discovering` e dispositivos
+  (`bluetooth-object-manager-20261215.log`).
+- `cargo run -p shellkit-services --example s5-snapshot` · confirma o
+  snapshot real Bluetooth `present=true`, `powered=true`,
+  `discovering=false`, sem dispositivos fabricados
+  (`bluetooth-snapshot-20261215.json`).

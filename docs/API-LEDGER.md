@@ -930,3 +930,13 @@ Smithay pinado (`src/wayland/image_copy_capture/mod.rs`,
 | `WifiReading.saved` / bridge `known` | shellkit@local | crates/shellkit-services/src/lib.rs | perfis salvos publicados em `wifi.saved`, e `known` derivado da presença do SSID nessa lista, sem palpite | — | teste red/green do bridge + snapshot real (`wifi-password-snapshot-20261215.json`) | 2026-12-15 |
 | RPC `wifi.forget` | shellkit@local | crates/shellkitd/src/main.rs | `{ssid}` obrigatório; perfil ausente ⇒ `not_found`; nenhuma senha é logada no resultado | — | teste de contrato (`wifi-password-green-rust.log`) | 2026-12-15 |
 | `QuickSettings` senha/Esquecer | shellkit@local | packages/react/src/presets.ts | campo `type=password` envia a senha apenas em `wifi.connect(ssid,password)` e a limpa do estado local ao clicar; lista `Redes salvas` com botão `Esquecer` | — | testes React (14/14) e SDK (20/20), typecheck verde | 2026-12-15 |
+
+## M5 quick settings — BlueZ (verificado 2026-12-15)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `ObjectManager.GetManagedObjects` | BlueZ vivo | docs/evidence/M5/bluetooth-object-manager-20261215.log | retorno `a{oa{sa{sv}}}`; `Adapter1.Powered=b` e `Discovering=b`; `Device1` com `Alias/Paired/Connected`, `Battery1.Percentage=y` | — | `busctl --system introspect` + leitura de objetos reais + Context7 `/bluez/bluez` | 2026-12-15 |
+| `Adapter1.StartDiscovery` / `StopDiscovery` | BlueZ vivo | docs/evidence/M5/bluetooth-adapter-introspection-20261215.log | métodos sem argumentos; descoberta é compartilhada e `Discovering` indica atividade | — | `busctl --system introspect` + Context7 `org.bluez.Adapter.rst` | 2026-12-15 |
+| `bluetooth_objects` / `read_bluetooth` | shellkit@local | crates/shellkit-services/src/lib.rs | ObjectManager real publica `present/powered/discovering` e dispositivos com `Alias/Paired/Connected/Battery`; dispositivo sem nome e sem pareamento é omitido | — | teste red/green do bridge + snapshot real (`bluetooth-snapshot-20261215.json`) | 2026-12-15 |
+| `set_bluetooth_powered` / `start_bluetooth_discovery` / `stop_bluetooth_discovery` | shellkit@local | crates/shellkit-services/src/lib.rs | primeiro Adapter1 real: `Powered` via Properties.Set, Start/StopDiscovery; ausência ⇒ `NoBluetoothAdapter`/`not_found` | — | escrita própria + teste de parâmetros (`bluetooth-green-rust.log`); ação física NÃO EXECUTADA | 2026-12-15 |
+| `QuickSettings` Bluetooth | shellkit@local | packages/react/src/presets.ts | toggle e descoberta usam `useBluetooth`; lista dispositivos e erro visível; nenhuma Promise rejeitada sem tratamento | — | testes React 15/15 e SDK 21/21 | 2026-12-15 |

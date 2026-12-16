@@ -1,0 +1,50 @@
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (20.667008ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.0735ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.5017ms)
+✔ nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala (0.14494ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (2.51977ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (5.34856ms)
+✔ quick settings só mostra ações Wi-Fi com dispositivo presente (1.14432ms)
+✖ quick settings mostra descoberta e dispositivo Bluetooth real (1.082289ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.28815ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (8.64212ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (1.16212ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.24478ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.17468ms)
+✔ hooks refletem o snapshot real da ponte M5 sem inventar valores (0.34685ms)
+✔ ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado (0.66866ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.780991
+
+✖ failing tests:
+
+test at test/react.test.mjs:354:1
+✖ quick settings mostra descoberta e dispositivo Bluetooth real (1.082289ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /data-shellkit-bluetooth-discovery/. Input:
+
+  '<section data-shellkit-quick-settings="true" style="position:fixed;right:12px;top:40px;display:flex;flex-direction:column;gap:8px;min-width:240px;padding:12px;border-radius:8px;background:#181c24f2;color:#dfe3ec;font:13px sans-serif;z-index:10002"><span>online · wifi</span><button data-shellkit-wifi-enabled="true" data-shellkit-wifi-transition="" aria-pressed="true">Wi-Fi ligado</button><button data-shellkit-wifi-scan="true">Buscar redes</button><button>Bluetooth ligado</button><section hidden="" data-shellkit-wifi-networks="true" style="display:none;flex-direction:column;gap:4px"><strong>Redes Wi-Fi</strong><input type="password" data-shellkit-wifi-password="true" aria-label="Senha da rede Wi-Fi" placeholder="Senha da rede" value=""/><button data-shellkit-wifi-disconnect="true">Desconectar MinhaRede</button><ul style="margin:0;padding-left:18px"><li data-shellkit-wifi-network="MinhaRede" style="display:flex;gap:8px;align-items:center"><span>MinhaRede · 80% · ativa · protegida</span></li></ul><section data-shellkit-wifi-saved="true"><strong>Redes salvas</strong><ul style="margin:0;padding-left:18px"><li data-shellkit-wifi-saved-ssid="MinhaRede"><span>MinhaRede</span><button data-shellkit-wifi-forget="MinhaRede">Esquecer</button></li></ul></section></section></section>'
+
+      at TestContext.<anonymous> (file:///home/daniel/shellkit/packages/react/test/react.test.mjs:381:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<section data-shellkit-quick-settings="true" style="position:fixed;right:12px;top:40px;display:flex;flex-direction:column;gap:8px;min-width:240px;padding:12px;border-radius:8px;background:#181c24f2;color:#dfe3ec;font:13px sans-serif;z-index:10002"><span>online · wifi</span><button data-shellkit-wifi-enabled="true" data-shellkit-wifi-transition="" aria-pressed="true">Wi-Fi ligado</button><button data-shellkit-wifi-scan="true">Buscar redes</button><button>Bluetooth ligado</button><section hidden="" data-shellkit-wifi-networks="true" style="display:none;flex-direction:column;gap:4px"><strong>Redes Wi-Fi</strong><input type="password" data-shellkit-wifi-password="true" aria-label="Senha da rede Wi-Fi" placeholder="Senha da rede" value=""/><button data-shellkit-wifi-disconnect="true">Desconectar MinhaRede</button><ul style="margin:0;padding-left:18px"><li data-shellkit-wifi-network="MinhaRede" style="display:flex;gap:8px;align-items:center"><span>MinhaRede · 80% · ativa · protegida</span></li></ul><section data-shellkit-wifi-saved="true"><strong>Redes salvas</strong><ul style="margin:0;padding-left:18px"><li data-shellkit-wifi-saved-ssid="MinhaRede"><span>MinhaRede</span><button data-shellkit-wifi-forget="MinhaRede">Esquecer</button></li></ul></section></section></section>',
+    expected: /data-shellkit-bluetooth-discovery/,
+    operator: 'match',
+    diff: 'simple'
+  }

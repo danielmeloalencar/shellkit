@@ -1,0 +1,33 @@
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (24.584659ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (0.74071ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (0.53327ms)
+✔ ações Wi-Fi usam os métodos RPC registrados pelo shellkitd (1.32696ms)
+✔ ações Bluetooth usam os métodos RPC do SDK (0.79955ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (0.89365ms)
+✔ sem shell padrão configurado o erro é claro (0.36037ms)
+✔ copyToClipboard envia content+mimetype (contrato lido pelo Rust) (0.38457ms)
+✔ startDrag envia text (contrato lido pelo Rust, ADR-0022) (0.38088ms)
+✔ estado inicial é loading, imutável e com identidade estável (1.529949ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.7216ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.48287ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.30827ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.15834ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.21608ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.22449ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.12994ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.2208ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.20937ms)
+✔ pollEvents ignora duplicata já entregue pelo push e só processa o evento novo (25.829118ms)
+✔ createShell inicia poll após hello e reidrata por handshake numa lacuna real (5.81238ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.577933

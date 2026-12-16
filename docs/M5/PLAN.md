@@ -228,6 +228,11 @@ novo estado — a web nunca mantém cópia autoritativa.
     `Settings.Connection.Delete()`, `WifiReading.saved` e `known` derivados da
     lista real de perfis. Red/green em state/RPC/core/React; snapshot real com
     EDMILSON. Evidência: `wifi-password-20261215.md`.
+    **Bluetooth (2026-12-15):** leitura real do ObjectManager com
+    `Powered`/`Discovering` e dispositivos; RPC setPowered e descoberta;
+    preset com lista/erros. Red/green em state/RPC/core/React. Descoberta e
+    toggle físicos ficam para validação manual com aprovação. Evidência:
+    `bluetooth-quick-settings-20261215.md`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

@@ -63,6 +63,11 @@ const NM_SETTINGS_PATH: &str = "/org/freedesktop/NetworkManager/Settings";
 const NM_SETTINGS_CONNECTION: &str = "org.freedesktop.NetworkManager.Settings.Connection";
 /// `NM_DEVICE_TYPE_WIFI` (domicile `networkmanager-wifi.ts:39`).
 const NM_DEVICE_TYPE_WIFI: u32 = 2;
+const BLUEZ: &str = "org.bluez";
+const BLUEZ_ADAPTER: &str = "org.bluez.Adapter1";
+const BLUEZ_DEVICE: &str = "org.bluez.Device1";
+const BLUEZ_BATTERY: &str = "org.bluez.Battery1";
+const DBUS_OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
 const UPOWER: &str = "org.freedesktop.UPower";
 const UPOWER_ROOT: &str = "/org/freedesktop/UPower";
 const UPOWER_DEVICE: &str = "org.freedesktop.UPower.Device";
@@ -143,9 +148,22 @@ pub struct NetworkSnapshot {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct BluetoothDeviceReading {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub paired: bool,
+    pub connected: bool,
+    pub battery: Option<u8>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct BluetoothSnapshot {
     /// `org.bluez` has a name owner on the system bus but is not activated here.
     pub present: bool,
+    pub powered: bool,
+    pub discovering: bool,
+    pub devices: Vec<BluetoothDeviceReading>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -496,6 +514,7 @@ async fn read_wifi(
 pub enum NetworkActionError {
     Unavailable(String),
     NoWirelessDevice,
+    NoBluetoothAdapter,
     NoActiveConnection,
     NoSavedProfile(String),
     PasswordRequired(String),
@@ -784,17 +803,147 @@ async fn read_battery(conn: &Connection, on_battery: bool) -> Option<BatteryRead
     })
 }
 
+type BluetoothObjects = HashMap<OwnedObjectPath, HashMap<String, HashMap<String, OwnedVariant>>>;
+
+async fn bluetooth_objects(conn: &Connection) -> zbus::Result<BluetoothObjects> {
+    let proxy = uncached(conn, BLUEZ, "/", DBUS_OBJECT_MANAGER).await?;
+    proxy.call("GetManagedObjects", &()).await
+}
+
+fn bool_variant(value: &OwnedVariant) -> Option<bool> {
+    bool::try_from(value.clone()).ok()
+}
+
+fn string_variant(value: &OwnedVariant) -> Option<String> {
+    String::try_from(value.clone()).ok()
+}
+
+fn first_bluetooth_adapter(objects: &BluetoothObjects) -> Option<OwnedObjectPath> {
+    objects
+        .iter()
+        .find(|(_, interfaces)| interfaces.contains_key(BLUEZ_ADAPTER))
+        .map(|(path, _)| path.clone())
+}
+
 async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<BluetoothSnapshot> {
     let conn = match conn {
         Ok(conn) => conn,
         Err(error) => return failed("system bus", error),
     };
-    match list_names(conn).await {
-        Ok(names) => Service::ready(BluetoothSnapshot {
-            present: names.iter().any(|name| name == "org.bluez"),
-        }),
-        Err(error) => failed("ListNames", error),
+    let objects = match bluetooth_objects(conn).await {
+        Ok(objects) => objects,
+        Err(error) => return failed("BlueZ ObjectManager", error),
+    };
+    let adapter = first_bluetooth_adapter(&objects);
+    let (powered, discovering) = adapter
+        .as_ref()
+        .and_then(|path| objects.get(path))
+        .and_then(|interfaces| interfaces.get(BLUEZ_ADAPTER))
+        .map(|adapter| {
+            (
+                adapter.get("Powered").and_then(bool_variant).unwrap_or(false),
+                adapter
+                    .get("Discovering")
+                    .and_then(bool_variant)
+                    .unwrap_or(false),
+            )
+        })
+        .unwrap_or((false, false));
+    let mut devices = Vec::new();
+    for (path, interfaces) in &objects {
+        let Some(device) = interfaces.get(BLUEZ_DEVICE) else {
+            continue;
+        };
+        let paired = device.get("Paired").and_then(bool_variant).unwrap_or(false);
+        let name = device
+            .get("Alias")
+            .or_else(|| device.get("Name"))
+            .and_then(string_variant);
+        if !paired && name.is_none() {
+            continue; // aparelho anônimo, sem nome para apresentar
+        }
+        devices.push(BluetoothDeviceReading {
+            id: path.as_str().to_owned(),
+            name: name.unwrap_or_else(|| path.as_str().to_owned()),
+            // BlueZ não oferece um rótulo amigável de categoria aqui.
+            kind: "unknown".to_owned(),
+            paired,
+            connected: device
+                .get("Connected")
+                .and_then(bool_variant)
+                .unwrap_or(false),
+            battery: interfaces
+                .get(BLUEZ_BATTERY)
+                .and_then(|battery| battery.get("Percentage"))
+                .and_then(|value| u8::try_from(value.clone()).ok()),
+        });
     }
+    Service::ready(BluetoothSnapshot {
+        present: true,
+        powered,
+        discovering,
+        devices,
+    })
+}
+
+async fn bluetooth_adapter_action(
+    method: &str,
+) -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let objects = bluetooth_objects(&conn)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let Some(adapter) = first_bluetooth_adapter(&objects) else {
+        return Err(NetworkActionError::NoBluetoothAdapter);
+    };
+    let proxy = uncached(&conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    proxy
+        .call(method, &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+pub async fn set_bluetooth_powered(powered: bool) -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let objects = bluetooth_objects(&conn)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let Some(adapter) = first_bluetooth_adapter(&objects) else {
+        return Err(NetworkActionError::NoBluetoothAdapter);
+    };
+    let proxy = uncached(&conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    proxy
+        .set_property("Powered", powered)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+pub async fn start_bluetooth_discovery() -> Result<(), NetworkActionError> {
+    bluetooth_adapter_action("StartDiscovery").await
+}
+
+pub async fn stop_bluetooth_discovery() -> Result<(), NetworkActionError> {
+    bluetooth_adapter_action("StopDiscovery").await
+}
+
+pub fn set_bluetooth_powered_blocking(powered: bool) -> Result<(), NetworkActionError> {
+    zbus::block_on(set_bluetooth_powered(powered))
+}
+
+pub fn start_bluetooth_discovery_blocking() -> Result<(), NetworkActionError> {
+    zbus::block_on(start_bluetooth_discovery())
+}
+
+pub fn stop_bluetooth_discovery_blocking() -> Result<(), NetworkActionError> {
+    zbus::block_on(stop_bluetooth_discovery())
 }
 
 async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnapshot> {

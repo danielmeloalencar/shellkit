@@ -1,0 +1,137 @@
+{
+  "network": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "connectivity": "full",
+      "state": 70,
+      "networking_enabled": true,
+      "wireless_enabled": true,
+      "wifi": {
+        "present": true,
+        "enabled": true,
+        "networks": [
+          {
+            "ssid": "sertaonet-fibra-EDMILSON_5G",
+            "signal": 24,
+            "secured": true,
+            "active": false
+          },
+          {
+            "ssid": "sertaonet-fibra-EDMILSON",
+            "signal": 12,
+            "secured": true,
+            "active": false
+          },
+          {
+            "ssid": "sertaonet-ANTONIO_5G",
+            "signal": 17,
+            "secured": true,
+            "active": false
+          }
+        ],
+        "active": null,
+        "saved": [
+          "sertaonet-fibra-EDMILSON_5G"
+        ]
+      }
+    }
+  },
+  "bluetooth": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "present": true,
+      "powered": true,
+      "discovering": false,
+      "devices": []
+    }
+  },
+  "power": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "on_battery": false,
+      "lid_is_closed": false,
+      "upower_version": "1.90.9",
+      "active_profile": "performance",
+      "battery": {
+        "present": false,
+        "percent": null,
+        "state": "unknown",
+        "time_to_empty_min": null,
+        "time_to_full_min": null,
+        "ac_online": true
+      },
+      "profiles": []
+    }
+  },
+  "brightness": {
+    "status": "unavailable",
+    "supported": false,
+    "reason": "no usable /sys/class/backlight device"
+  },
+  "night_light": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "active": false,
+      "temperature": 6500
+    }
+  },
+  "theme": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "scheme": "dark",
+      "follow_system": false,
+      "accent": "blue"
+    }
+  },
+  "session": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "handle_lid_switch": "suspend",
+      "block_inhibited": "handle-power-key:handle-suspend-key:handle-hibernate-key"
+    }
+  },
+  "notifications": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "owner": ":1.38",
+      "owned_by_shellkit": false,
+      "list": [],
+      "dnd": false
+    }
+  },
+  "tray": {
+    "status": "unavailable",
+    "supported": false,
+    "reason": "no org.kde.StatusNotifierWatcher in this session"
+  },
+  "audio": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "server": "pipewire",
+      "version": "1.4.2",
+      "user_name": "daniel"
+    }
+  },
+  "apps": {
+    "status": "ready",
+    "supported": true,
+    "data": {
+      "count": 163,
+      "sample": [
+        "About",
+        "Access Prompt",
+        "Accessibility",
+        "Advanced Network Configuration",
+        "Appearance"
+      ]
+    }
+  }
+}
