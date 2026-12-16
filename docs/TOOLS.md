@@ -398,3 +398,14 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   Só os marcadores `[wifi-proof]` são logados; a senha não é escrita em
   arquivo (`wifi-connect-physical-20261215.log`). Aprovação do dono
   registrada na conversa e no relatório, não no log.
+- `busctl --system introspect org.freedesktop.NetworkManager
+  /org/freedesktop/NetworkManager/Settings/4 org.freedesktop.NetworkManager.Settings.Connection`
+  · confirmou `Settings.Connection.Delete` no perfil real
+  (`network-settings-connection-delete-20261215.log`). `ListConnections` +
+  `GetSettings` lê apenas `ssid`, nunca `psk`.
+- `cargo test -p shellkitd --bin shellkitd
+  wifi_connect_disconnect_contrato_sem_mudar_rede -- --nocapture` ·
+  `wifi.forget` ausente/inexistente com erros tipados; não apaga perfil.
+- `cargo run -p shellkit-services --example s5-snapshot` · confirma
+  `saved=["sertaonet-fibra-EDMILSON_5G"]` no snapshot real
+  (`wifi-password-snapshot-20261215.json`).

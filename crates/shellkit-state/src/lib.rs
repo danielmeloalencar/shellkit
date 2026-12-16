@@ -51,8 +51,8 @@ pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState> {
     })
 }
 
-/// Wi-Fi: built only from access points actually read by the service layer.
-/// `known`/`saved` stay empty until saved profiles are read (step 4 follow-up).
+/// Wi-Fi: access points and saved profile names read from the service layer.
+/// `known` comes from the saved profile list, not from guessing.
 pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState> {
     let reading = service.data.as_ref()?.wifi.as_ref()?;
     Some(WifiState {
@@ -69,12 +69,12 @@ pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState> {
                 } else {
                     "open".to_owned()
                 },
-                known: false,
+                known: reading.saved.contains(&network.ssid),
                 active: network.active,
             })
             .collect(),
         active: reading.active.clone(),
-        saved: Vec::new(),
+        saved: reading.saved.clone(),
     })
 }
 
@@ -281,6 +281,7 @@ mod tests {
                             active: true,
                         }],
                         active: Some("shellkit-test".to_owned()),
+                        saved: vec!["shellkit-test".to_owned()],
                     }),
                 }),
                 reason: None,
@@ -395,6 +396,8 @@ mod tests {
         assert!(wifi.present);
         assert_eq!(wifi.networks[0].ssid, "shellkit-test");
         assert_eq!(wifi.networks[0].security, "secured");
+        assert!(wifi.networks[0].known);
+        assert_eq!(wifi.saved, vec!["shellkit-test".to_owned()]);
         let power = snapshot.power.expect("power bridged");
         assert_eq!(power.profile, "performance");
         assert_eq!(power.battery.percent, Some(0.62));

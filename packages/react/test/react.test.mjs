@@ -335,6 +335,9 @@ test("quick settings só mostra ações Wi-Fi com dispositivo presente", () => {
   assert.match(present, /display:none/);
   assert.match(present, /data-shellkit-wifi-network="MinhaRede"/);
   assert.match(present, /data-shellkit-wifi-disconnect/);
+  assert.match(present, /type="password"/);
+  assert.match(present, /data-shellkit-wifi-password/);
+  assert.match(present, /data-shellkit-wifi-forget="MinhaRede"/);
 
   const absent = renderToString(
     createElement(

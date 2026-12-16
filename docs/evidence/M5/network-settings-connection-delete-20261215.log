@@ -1,0 +1,15 @@
+NAME                                               TYPE      SIGNATURE       RESULT/VALUE                                                                      FLAGS
+.ClearSecrets                                      method    -               -                                                                                 -
+.Delete                                            method    -               -                                                                                 -
+.GetSecrets                                        method    s               a{sa{sv}}                                                                         -
+.GetSettings                                       method    -               a{sa{sv}}                                                                         -
+.Save                                              method    -               -                                                                                 -
+.Update                                            method    a{sa{sv}}       -                                                                                 -
+.Update2                                           method    a{sa{sv}}ua{sv} a{sv}                                                                             -
+.UpdateUnsaved                                     method    a{sa{sv}}       -                                                                                 -
+.Filename                                          property  s               "/etc/NetworkManager/system-connections/sertaonet-fibra-EDMILSON_5G.nmconnection" emits-change
+.Flags                                             property  u               0                                                                                 emits-change
+.Unsaved                                           property  b               false                                                                             emits-change
+.VersionId                                         property  t               6                                                                                 emits-change
+.Removed                                           signal    -               -                                                                                 -
+.Updated                                           signal    -               -                                                                                 -

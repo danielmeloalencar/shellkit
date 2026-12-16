@@ -223,6 +223,11 @@ novo estado — a web nunca mantém cópia autoritativa.
     `connect→snapshot ativo→disconnect→snapshot nulo`. Evidência:
    `network-actions-20261215.md` (seção 5), `network-stale-ap-*.log` e
    `network-wifi-rpc-contract-green-20261215.log`.
+    **Senha e perfil salvo (2026-12-15):** quick settings tem input de senha,
+    limpo ao clicar, e lista `Redes salvas` com `Esquecer`. `wifi.forget` usa
+    `Settings.Connection.Delete()`, `WifiReading.saved` e `known` derivados da
+    lista real de perfis. Red/green em state/RPC/core/React; snapshot real com
+    EDMILSON. Evidência: `wifi-password-20261215.md`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

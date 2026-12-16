@@ -25,6 +25,7 @@ import {
   getWifiNetworks,
   connectWifi,
   disconnectWifi,
+  forgetWifi,
   setWifiEnabled,
   scanWifi,
   getBrightness,
@@ -163,8 +164,9 @@ test("ações Wi-Fi usam os métodos RPC registrados pelo shellkitd", async () =
   await getDefaultShell().ready();
   await setWifiEnabled(false);
   await scanWifi();
-  await connectWifi("MinhaRede");
+  await connectWifi("MinhaRede", "senha-de-prova");
   await disconnectWifi();
+  await forgetWifi("MinhaRede");
   assert.deepEqual(
     calls.filter((c) => c.method.startsWith("wifi.")).map((c) => ({
       method: c.method,
@@ -173,8 +175,12 @@ test("ações Wi-Fi usam os métodos RPC registrados pelo shellkitd", async () =
     [
       { method: "wifi.setEnabled", params: { enabled: false } },
       { method: "wifi.scan", params: {} },
-      { method: "wifi.connect", params: { ssid: "MinhaRede" } },
+      {
+        method: "wifi.connect",
+        params: { ssid: "MinhaRede", password: "senha-de-prova" },
+      },
       { method: "wifi.disconnect", params: {} },
+      { method: "wifi.forget", params: { ssid: "MinhaRede" } },
     ],
   );
 });

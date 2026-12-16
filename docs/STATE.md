@@ -1,15 +1,11 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **bloco quick settings Wi-Fi ENTREGUE;
-scan físico PROVADO após follow-up com placa**. `wifi.setEnabled` grava o
-NetworkManager real (`true→true` + releitura) e `wifi.scan` teve `RequestScan`
-aceito pelo daemon. O follow-up corrigiu APs obsoletos derrubando o domínio,
-`AccessPoint.Strength` (`u8`, não `u32`) e o contrato JS→Rust `wifi.*`. O preset
-mostra toggle/scan só com `wifi.present`; Bluetooth está `present=true`.
-`wifi.connect`/`disconnect` foram provados fisicamente com
-`sertaonet-fibra-EDMILSON_5G`: conexão aceita, rede ativa no snapshot,
-desconexão aceita e snapshot nulo; senha não logada e rádio/restauração
-confirmados. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/
+Atualizado: 2026-12-15 (UTC) · Sessão: **quick settings Wi-Fi COMPLETOS** —
+toggle, scan, conexão com senha digitada e esquecer rede. `wifi.setEnabled` e
+`RequestScan` foram provados; `wifi.connect`/`disconnect` tiveram prova física
+com `sertaonet-fibra-EDMILSON_5G`. O quick settings agora tem campo de senha,
+lista `Redes salvas` e `wifi.forget` via `Settings.Connection.Delete()`, sem
+senha em log. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/
 quick settings; áudio OQ-10).
 
 ## Tarefa atual
@@ -21,7 +17,8 @@ visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
 14 React. Evidências:
 `docs/evidence/M5/notifications-integrated-20261215.md`,
 `notification-manual-approval-20261215.txt` e
-`docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware).
+`docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware) e
+`docs/evidence/M5/wifi-password-20261215.md` (senha e perfil salvo).
 Pendências do M5: demais ações reais de Bluetooth/brilho/energia onde houver
 dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
@@ -277,6 +274,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 QUICK SETTINGS — SENHA E ESQUECER REDE ENTREGUES (2026-12-15).**
+  Campo `type=password` limpo no clique e enviado só ao D-Bus; `wifi.forget`
+  remove perfil com `Settings.Connection.Delete()`, `saved`/`known` reais.
+  Red/green cobertos em state, RPC Rust, core e React; snapshot real confirma
+  `saved=["sertaonet-fibra-EDMILSON_5G"]`. Evidência:
+  `docs/evidence/M5/wifi-password-20261215.md`. Perfil não foi apagado por
+  automação; ação física de esquecer será acionada pelo dono na UI.
 - **M5 NOTIFICAÇÕES COM NOME PRÓPRIO + UI REAL — PROVA INTEGRADA CONCLUÍDA
   (2026-12-15).** `dbus-run-session` isola o bus sem disputar o GNOME;
   `shellkitd` obtém `org.freedesktop.Notifications` (`owned=true`) e publica o

@@ -124,9 +124,10 @@ export function QuickSettings(props: PresetProps) {
   const nightLight = useNightLight();
   const [wifiListOpen, setWifiListOpen] = useState(false);
   const [wifiBusy, setWifiBusy] = useState<
-    "toggle" | "scan" | "connect" | "disconnect" | null
+    "toggle" | "scan" | "connect" | "disconnect" | "forget" | null
   >(null);
   const [wifiError, setWifiError] = useState<string | null>(null);
+  const [wifiPassword, setWifiPassword] = useState("");
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
   const [wifiJoining, setWifiJoining] = useState<string | null>(null);
   const [wifiLeaving, setWifiLeaving] = useState(false);
@@ -169,7 +170,7 @@ export function QuickSettings(props: PresetProps) {
     return () => clearTimeout(timeout);
   }, [wifi.active, wifiLeaving]);
   const runWifi = (
-    kind: "toggle" | "scan" | "connect" | "disconnect",
+    kind: "toggle" | "scan" | "connect" | "disconnect" | "forget",
     action: () => Promise<unknown>,
     onFailure?: () => void,
   ) => {
@@ -192,12 +193,21 @@ export function QuickSettings(props: PresetProps) {
     runWifi("scan", () => wifi.scan());
   };
   const joinWifi = (ssid: string) => {
+    const password = wifiPassword;
+    setWifiPassword("");
     setWifiJoining(ssid);
-    runWifi("connect", () => wifi.connect(ssid), () => setWifiJoining(null));
+    runWifi(
+      "connect",
+      () => wifi.connect(ssid, password || undefined),
+      () => setWifiJoining(null),
+    );
   };
   const leaveWifi = () => {
     setWifiLeaving(true);
     runWifi("disconnect", () => wifi.disconnect(), () => setWifiLeaving(false));
+  };
+  const forgetWifi = (ssid: string) => {
+    runWifi("forget", () => wifi.forget(ssid));
   };
   const output =
     audio.nodes.find((node) => node.kind === "output" && node.default) ??
@@ -301,6 +311,17 @@ export function QuickSettings(props: PresetProps) {
             },
           },
           createElement("strong", { key: "title" }, "Redes Wi-Fi"),
+          createElement("input", {
+            key: "password",
+            type: "password",
+            "data-shellkit-wifi-password": true,
+            "aria-label": "Senha da rede Wi-Fi",
+            placeholder: "Senha da rede",
+            value: wifiPassword,
+            disabled: wifiBusy !== null || wifiTarget !== null,
+            onChange: (event: { target: { value: string } }) =>
+              setWifiPassword(event.target.value),
+          }),
           wifi.active
             ? createElement(
                 "button",
@@ -362,6 +383,34 @@ export function QuickSettings(props: PresetProps) {
                   ),
                 ),
               ),
+          wifi.saved.length > 0
+            ? createElement(
+                "section",
+                { key: "saved", "data-shellkit-wifi-saved": true },
+                createElement("strong", { key: "title" }, "Redes salvas"),
+                createElement(
+                  "ul",
+                  { key: "list", style: { margin: 0, paddingLeft: 18 } },
+                  wifi.saved.map((ssid) =>
+                    createElement(
+                      "li",
+                      { key: ssid, "data-shellkit-wifi-saved-ssid": ssid },
+                      createElement("span", { key: "name" }, ssid),
+                      createElement(
+                        "button",
+                        {
+                          key: "forget",
+                          "data-shellkit-wifi-forget": ssid,
+                          disabled: wifiBusy !== null,
+                          onClick: () => forgetWifi(ssid),
+                        },
+                        wifiBusy === "forget" ? "Esquecendo…" : "Esquecer",
+                      ),
+                    ),
+                  ),
+                ),
+              )
+            : null,
         )
       : null,
     wifiError

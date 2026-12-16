@@ -3422,7 +3422,6 @@ fn register_rpc(
         }),
     );
     for method in [
-        "wifi.forget",
         "bluetooth.power",
         "bluetooth.scan",
         "bluetooth.pair",
@@ -3500,6 +3499,20 @@ fn register_rpc(
                 "accepted": true,
                 "active": active.as_str(),
             }))
+        }),
+    );
+    shell_state.register_method(
+        "wifi.forget",
+        Arc::new(move |_state, params| {
+            let Some(ssid) = params.get("ssid").and_then(|value| value.as_str()) else {
+                return Err(RpcErr::new("invalid_params", "wifi.forget exige ssid"));
+            };
+            if ssid.trim().is_empty() {
+                return Err(RpcErr::new("invalid_params", "ssid não pode ser vazio"));
+            }
+            shellkit_services::forget_wifi_blocking(ssid).map_err(network_action_rpc_error)?;
+            log!("[m5] perfil Wi-Fi removido pelo NetworkManager");
+            Ok(serde_json::json!({ "forgotten": ssid }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4704,7 +4717,7 @@ mod rpc_service_tests {
         for method in [
             "brightness.set",
             "audio.setVolume",
-            "wifi.forget",
+            "bluetooth.power",
             "bluetooth.pair",
         ] {
             let error = state
@@ -4853,6 +4866,18 @@ mod rpc_service_tests {
     #[test]
     fn wifi_connect_disconnect_contrato_sem_mudar_rede() {
         let state = state_with_services();
+        let error = state
+            .dispatch("wifi.forget", serde_json::json!({}))
+            .expect_err("ssid ausente em forget");
+        assert_eq!(error.error.code, "invalid_params");
+        let error = state
+            .dispatch(
+                "wifi.forget",
+                serde_json::json!({"ssid": "__shellkit_rede_inexistente__"}),
+            )
+            .expect_err("perfil inexistente não deve ser apagado");
+        assert_eq!(error.error.code, "not_found");
+
         let error = state
             .dispatch("wifi.connect", serde_json::json!({}))
             .expect_err("ssid ausente");

@@ -127,6 +127,8 @@ pub struct WifiReading {
     pub enabled: bool,
     pub networks: Vec<WifiNetworkReading>,
     pub active: Option<String>,
+    /// SSIDs de perfis salvos no NetworkManager, lidos sem expor segredos.
+    pub saved: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -377,6 +379,41 @@ async fn read_network_properties(
     )
 }
 
+/// Saved Wi-Fi profiles, without reading secrets. A hotspot that this machine
+/// serves (`mode=ap`) is not a network to join or forget as a client.
+async fn saved_wifi_entries(
+    conn: &Connection,
+) -> Result<Vec<(OwnedObjectPath, String)>, zbus::Error> {
+    let settings = uncached(conn, NM, NM_SETTINGS_PATH, NM_SETTINGS).await?;
+    let profiles: Vec<OwnedObjectPath> = settings.call("ListConnections", &()).await?;
+    let mut entries = Vec::new();
+    for profile in profiles {
+        let connection = uncached(conn, NM, profile.as_str(), NM_SETTINGS_CONNECTION).await?;
+        let raw: HashMap<String, HashMap<String, zbus::OwnedVariant>> =
+            connection.call("GetSettings", &()).await?;
+        let Some(wireless) = raw.get("802-11-wireless") else {
+            continue;
+        };
+        let Some(variant) = wireless.get("ssid") else {
+            continue;
+        };
+        let Ok(bytes) = Vec::<u8>::try_from(variant.clone()) else {
+            continue;
+        };
+        let ssid = String::from_utf8_lossy(&bytes).into_owned();
+        if ssid.is_empty() {
+            continue;
+        }
+        if let Some(mode) = wireless.get("mode")
+            && String::try_from(mode.clone()).unwrap_or_default() == "ap"
+        {
+            continue;
+        }
+        entries.push((profile, ssid));
+    }
+    Ok(entries)
+}
+
 /// Wi-Fi device and access points, following domicile's NetworkManager
 /// reading (`networkmanager-wifi.ts:243-347`). No scan or write is issued.
 async fn read_wifi(
@@ -384,6 +421,12 @@ async fn read_wifi(
     root: &Proxy<'_>,
     enabled: bool,
 ) -> Option<WifiReading> {
+    let saved = saved_wifi_entries(conn)
+        .await
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(_, ssid)| ssid)
+        .collect::<Vec<_>>();
     let devices: Vec<OwnedObjectPath> = root.call("GetDevices", &()).await.ok()?;
     let mut wifi_device: Option<OwnedObjectPath> = None;
     for path in devices {
@@ -400,6 +443,7 @@ async fn read_wifi(
             enabled,
             networks: Vec::new(),
             active: None,
+            saved,
         });
     };
     let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS).await.ok()?;
@@ -442,6 +486,7 @@ async fn read_wifi(
         enabled,
         networks,
         active,
+        saved,
     })
 }
 
@@ -611,45 +656,19 @@ pub async fn connect_wifi(
     let Some(device) = first_wifi_device(&conn).await? else {
         return Err(NetworkActionError::NoWirelessDevice);
     };
-    let settings = uncached(&conn, NM, NM_SETTINGS_PATH, NM_SETTINGS)
-        .await
-        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
-    let profiles: Vec<OwnedObjectPath> = settings
-        .call("ListConnections", &())
+    let profiles = saved_wifi_entries(&conn)
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-    for profile in profiles {
-        let connection = uncached(&conn, NM, profile.as_str(), NM_SETTINGS_CONNECTION)
-            .await
-            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-        let raw: HashMap<String, HashMap<String, zbus::OwnedVariant>> = connection
-            .call("GetSettings", &())
-            .await
-            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-        let Some(wireless) = raw.get("802-11-wireless") else {
-            continue;
-        };
-        let Some(ssid_variant) = wireless.get("ssid") else {
-            continue;
-        };
-        let actual = Vec::<u8>::try_from(ssid_variant.clone())
-            .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-        if String::from_utf8_lossy(&actual) != ssid {
+    let root = uncached(&conn, NM, NM_ROOT, NM)
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let none = zbus::ObjectPath::from_static_str("/")
+        .expect("caminho / é válido")
+        .to_owned();
+    for (profile, actual) in profiles {
+        if actual != ssid {
             continue;
         }
-        if let Some(mode) = wireless.get("mode") {
-            let value = String::try_from(mode.clone())
-                .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-            if value == "ap" {
-                continue; // hotspot servido por esta máquina, não uma rede a usar
-            }
-        }
-        let root = uncached(&conn, NM, NM_ROOT, NM)
-            .await
-            .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
-        let none = zbus::ObjectPath::from_static_str("/")
-            .expect("caminho / é válido")
-            .to_owned();
         let active: OwnedObjectPath = root
             .call("ActivateConnection", &(profile, device, none))
             .await
@@ -696,6 +715,35 @@ pub fn connect_wifi_blocking(
     password: Option<&str>,
 ) -> Result<OwnedObjectPath, NetworkActionError> {
     zbus::block_on(connect_wifi(ssid, password))
+}
+
+/// Apaga o perfil salvo de `ssid` no NetworkManager. Não lê nem retorna
+/// segredos; `NoSavedProfile` é propagado como `not_found` pelo RPC.
+pub async fn forget_wifi(ssid: &str) -> Result<(), NetworkActionError> {
+    let conn = Connection::system()
+        .await
+        .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
+    let profiles = saved_wifi_entries(&conn)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    let Some(profile) = profiles
+        .into_iter()
+        .find(|(_, name)| name == ssid)
+        .map(|(path, _)| path)
+    else {
+        return Err(NetworkActionError::NoSavedProfile(ssid.to_owned()));
+    };
+    let connection = uncached(&conn, NM, profile.as_str(), NM_SETTINGS_CONNECTION)
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    connection
+        .call("Delete", &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))
+}
+
+pub fn forget_wifi_blocking(ssid: &str) -> Result<(), NetworkActionError> {
+    zbus::block_on(forget_wifi(ssid))
 }
 
 /// UPower device state (`org.freedesktop.UPower.Device.State`).
