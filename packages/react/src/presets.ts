@@ -131,20 +131,38 @@ export function QuickSettings(props: PresetProps) {
   const [bluetoothListOpen, setBluetoothListOpen] = useState(false);
   const [bluetoothBusy, setBluetoothBusy] = useState(false);
   const [bluetoothError, setBluetoothError] = useState<string | null>(null);
-  const runBluetooth = (action: () => Promise<unknown>) => {
+  const [discoveryTarget, setDiscoveryTarget] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (discoveryTarget === null) return;
+    if (bluetooth.discovering === discoveryTarget) {
+      setDiscoveryTarget(null);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      setDiscoveryTarget(null);
+      setBluetoothError("O BlueZ não confirmou a mudança de descoberta");
+    }, 12000);
+    return () => clearTimeout(timeout);
+  }, [bluetooth.discovering, discoveryTarget]);
+  const runBluetooth = (action: () => Promise<unknown>, onFailure?: () => void) => {
     setBluetoothBusy(true);
     setBluetoothError(null);
     void action()
       .catch((error: unknown) => {
         setBluetoothError(error instanceof Error ? error.message : String(error));
+        onFailure?.();
       })
       .finally(() => setBluetoothBusy(false));
   };
   const toggleBluetooth = () => runBluetooth(() => bluetooth.setPowered(!bluetooth.powered));
   const toggleDiscovery = () => {
+    const target = !bluetooth.discovering;
     setBluetoothListOpen(true);
+    if (discoveryTarget !== null) return;
+    setDiscoveryTarget(target);
     runBluetooth(
-      bluetooth.discovering ? () => bluetooth.stopDiscovery() : () => bluetooth.startDiscovery(),
+      target ? () => bluetooth.startDiscovery() : () => bluetooth.stopDiscovery(),
+      () => setDiscoveryTarget(null),
     );
   };
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
@@ -296,10 +314,17 @@ export function QuickSettings(props: PresetProps) {
           {
             key: "bluetooth-discovery",
             "data-shellkit-bluetooth-discovery": true,
-            disabled: bluetoothBusy,
+            "data-shellkit-bluetooth-discovering": discoveryTarget ?? bluetooth.discovering,
+            disabled: bluetoothBusy || discoveryTarget !== null,
             onClick: toggleDiscovery,
           },
-          bluetooth.discovering ? "Parar descoberta" : "Buscar dispositivos",
+          discoveryTarget === true
+            ? "Buscando dispositivos…"
+            : discoveryTarget === false
+              ? "Parando descoberta…"
+              : bluetooth.discovering
+                ? "Parar descoberta"
+                : "Buscar dispositivos",
         )
       : null,
     bluetooth.supported
@@ -315,7 +340,13 @@ export function QuickSettings(props: PresetProps) {
               gap: 4,
             },
           },
-          createElement("strong", { key: "title" }, "Dispositivos Bluetooth"),
+          createElement(
+            "strong",
+            { key: "title" },
+            discoveryTarget === true || bluetooth.discovering
+              ? "Buscando dispositivos…"
+              : "Dispositivos Bluetooth",
+          ),
           bluetooth.devices.length === 0
             ? createElement("span", { key: "empty" }, "Nenhum dispositivo conhecido")
             : createElement(

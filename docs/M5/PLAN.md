@@ -233,6 +233,11 @@ novo estado — a web nunca mantém cópia autoritativa.
     preset com lista/erros. Red/green em state/RPC/core/React. Descoberta e
     toggle físicos ficam para validação manual com aprovação. Evidência:
     `bluetooth-quick-settings-20261215.md`.
+    **Feedback de descoberta (2026-12-16):** `Discovering` relido/publicado
+    imediatamente; `discoveryTarget` mantém “Buscando dispositivos…” até o
+    snapshot confirmar, com timeout de 12 s. `publish_bluetooth_field` também
+    publica `powered` relido. Testes Rust 1/1 e React 16/16. Evidência:
+    `bluetooth-discovery-feedback-20261216.md`.
 7. [x] Tema/night light, portais (FileChooser/Settings/captura), clipboard e
    arrastar e soltar com gate próprio. Cada um com ADR/OQ se exigir decisão.
    - **Clipboard (web → seleção do Wayland): FECHADO e aprovado pelo dono**

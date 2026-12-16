@@ -382,6 +382,28 @@ test("quick settings mostra descoberta e dispositivo Bluetooth real", () => {
   assert.match(html, /data-shellkit-bluetooth-device="dev1"/);
 });
 
+test("descoberta Bluetooth mostra estado de busca quando o daemon confirma", () => {
+  const html = renderToString(
+    createElement(
+      MockDesktop,
+      {
+        state: {
+          ...state,
+          bluetooth: {
+            present: true,
+            powered: true,
+            discovering: true,
+            devices: [],
+          },
+        },
+      },
+      createElement(sdk.QuickSettings),
+    ),
+  );
+  assert.match(html, /data-shellkit-bluetooth-discovering="true"/);
+  assert.match(html, /Buscando dispositivos…/);
+});
+
 test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {
   assert.equal(requiredHooks.length, 23);
   const seen = {};

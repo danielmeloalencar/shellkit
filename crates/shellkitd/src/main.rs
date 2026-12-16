@@ -3172,6 +3172,22 @@ fn publish_wifi_enabled(state: &ShellState, enabled: bool) {
     );
 }
 
+fn publish_bluetooth_field(state: &ShellState, field: &str, value: bool) {
+    let mut snapshot = state.snapshot();
+    let Some(bluetooth) = snapshot
+        .get_mut("bluetooth")
+        .and_then(|value| value.as_object_mut())
+    else {
+        return;
+    };
+    bluetooth.insert(field.to_string(), serde_json::json!(value));
+    state.set_snapshot(snapshot);
+    state.push_event(
+        "state.set",
+        serde_json::json!({"op": "set", "path": ["bluetooth", field], "value": value}),
+    );
+}
+
 fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
     use shellkit_services::NetworkActionError;
     match error {
@@ -3518,35 +3534,38 @@ fn register_rpc(
     );
     shell_state.register_method(
         "bluetooth.setPowered",
-        Arc::new(move |_state, params| {
+        Arc::new(move |state, params| {
             let Some(powered) = params.get("powered").and_then(|value| value.as_bool()) else {
                 return Err(RpcErr::new(
                     "invalid_params",
                     "bluetooth.setPowered exige powered booleano",
                 ));
             };
-            shellkit_services::set_bluetooth_powered_blocking(powered)
+            let applied = shellkit_services::set_bluetooth_powered_blocking(powered)
                 .map_err(network_action_rpc_error)?;
-            log!("[m5] Bluetooth Powered={powered} aplicado");
-            Ok(serde_json::json!({ "powered": powered }))
+            log!("[m5] Bluetooth Powered={applied} aplicado e relido");
+            publish_bluetooth_field(state, "powered", applied);
+            Ok(serde_json::json!({ "powered": applied }))
         }),
     );
     shell_state.register_method(
         "bluetooth.startDiscovery",
-        Arc::new(move |_state, _params| {
-            shellkit_services::start_bluetooth_discovery_blocking()
+        Arc::new(move |state, _params| {
+            let discovering = shellkit_services::start_bluetooth_discovery_blocking()
                 .map_err(network_action_rpc_error)?;
-            log!("[m5] BlueZ StartDiscovery aceito");
-            Ok(serde_json::json!({ "requested": true }))
+            log!("[m5] BlueZ StartDiscovery aceito; Discovering={discovering}");
+            publish_bluetooth_field(state, "discovering", discovering);
+            Ok(serde_json::json!({ "requested": true, "discovering": discovering }))
         }),
     );
     shell_state.register_method(
         "bluetooth.stopDiscovery",
-        Arc::new(move |_state, _params| {
-            shellkit_services::stop_bluetooth_discovery_blocking()
+        Arc::new(move |state, _params| {
+            let discovering = shellkit_services::stop_bluetooth_discovery_blocking()
                 .map_err(network_action_rpc_error)?;
-            log!("[m5] BlueZ StopDiscovery aceito");
-            Ok(serde_json::json!({ "requested": true }))
+            log!("[m5] BlueZ StopDiscovery aceito; Discovering={discovering}");
+            publish_bluetooth_field(state, "discovering", discovering);
+            Ok(serde_json::json!({ "requested": true, "discovering": discovering }))
         }),
     );
     // M5 passo 7 (ações de serviço): ações do servidor de notificações e
@@ -4959,6 +4978,26 @@ mod rpc_service_tests {
             .dispatch("bluetooth.setPowered", serde_json::json!({}))
             .expect_err("powered ausente");
         assert_eq!(error.error.code, "invalid_params");
+
+        state.set_snapshot(serde_json::json!({
+            "bluetooth": {
+                "present": true,
+                "powered": false,
+                "discovering": false,
+                "devices": [],
+            }
+        }));
+        super::publish_bluetooth_field(&state, "discovering", true);
+        assert_eq!(state.snapshot()["bluetooth"]["discovering"], true);
+        assert!(
+            state.events_since(0).iter().any(|event| {
+                event.kind == "state.set"
+                    && event.payload["op"] == "set"
+                    && event.payload["path"] == serde_json::json!(["bluetooth", "discovering"])
+                    && event.payload["value"] == true
+            }),
+            "descoberta deve publicar state.set imediato"
+        );
     }
 
     /// `power.setProfile` contra o power-profiles-daemon REAL desta sessão:

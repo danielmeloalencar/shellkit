@@ -888,7 +888,7 @@ async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<Bluet
 
 async fn bluetooth_adapter_action(
     method: &str,
-) -> Result<(), NetworkActionError> {
+) -> Result<bool, NetworkActionError> {
     let conn = Connection::system()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
@@ -901,13 +901,17 @@ async fn bluetooth_adapter_action(
     let proxy = uncached(&conn, BLUEZ, adapter.as_str(), BLUEZ_ADAPTER)
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
-    proxy
+    let _: () = proxy
         .call(method, &())
+        .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    proxy
+        .get_property("Discovering")
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))
 }
 
-pub async fn set_bluetooth_powered(powered: bool) -> Result<(), NetworkActionError> {
+pub async fn set_bluetooth_powered(powered: bool) -> Result<bool, NetworkActionError> {
     let conn = Connection::system()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
@@ -923,26 +927,30 @@ pub async fn set_bluetooth_powered(powered: bool) -> Result<(), NetworkActionErr
     proxy
         .set_property("Powered", powered)
         .await
+        .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
+    proxy
+        .get_property("Powered")
+        .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))
 }
 
-pub async fn start_bluetooth_discovery() -> Result<(), NetworkActionError> {
+pub async fn start_bluetooth_discovery() -> Result<bool, NetworkActionError> {
     bluetooth_adapter_action("StartDiscovery").await
 }
 
-pub async fn stop_bluetooth_discovery() -> Result<(), NetworkActionError> {
+pub async fn stop_bluetooth_discovery() -> Result<bool, NetworkActionError> {
     bluetooth_adapter_action("StopDiscovery").await
 }
 
-pub fn set_bluetooth_powered_blocking(powered: bool) -> Result<(), NetworkActionError> {
+pub fn set_bluetooth_powered_blocking(powered: bool) -> Result<bool, NetworkActionError> {
     zbus::block_on(set_bluetooth_powered(powered))
 }
 
-pub fn start_bluetooth_discovery_blocking() -> Result<(), NetworkActionError> {
+pub fn start_bluetooth_discovery_blocking() -> Result<bool, NetworkActionError> {
     zbus::block_on(start_bluetooth_discovery())
 }
 
-pub fn stop_bluetooth_discovery_blocking() -> Result<(), NetworkActionError> {
+pub fn stop_bluetooth_discovery_blocking() -> Result<bool, NetworkActionError> {
     zbus::block_on(stop_bluetooth_discovery())
 }
 

@@ -1,11 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-15 (UTC) · Sessão: **quick settings Wi-Fi e Bluetooth
-implementados**. Wi-Fi tem toggle, scan, senha e esquecer rede. Bluetooth tem
-leitura real do Adapter1, toggle e descoberta, além de lista de dispositivos e
-erros visíveis. Ações físicas de Bluetooth ficam para validação manual com
-aprovação. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/
-quick settings; áudio OQ-10).
+Atualizado: 2026-12-16 (UTC) · Sessão: **quick settings Wi-Fi e Bluetooth
+implementados; feedback de descoberta corrigido**. Wi-Fi tem toggle, scan,
+senha e esquecer rede. Bluetooth tem leitura real do Adapter1, toggle e
+descoberta com `Discovering` relido/publicado imediatamente, além de estado
+visual “Buscando dispositivos…”. O log manual prova StartDiscovery aceito e
+dispositivo real aparecendo. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (demais
+ações de serviço/quick settings; áudio OQ-10).
 
 ## Tarefa atual
 
@@ -18,16 +19,18 @@ visual **APROVADO** (`wifi-ui-approval-20261215.txt`), 20 testes core e
 `notification-manual-approval-20261215.txt` e
 `docs/evidence/M5/network-actions-20261215.md` (seção 5 = hardware),
 `docs/evidence/M5/wifi-password-20261215.md` (senha e perfil salvo) e
-`docs/evidence/M5/bluetooth-quick-settings-20261215.md`.
-Pendências do M5: validação física de Bluetooth, demais ações reais de
-brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+`docs/evidence/M5/bluetooth-quick-settings-20261215.md`. O follow-up de
+feedback está em `docs/evidence/M5/bluetooth-discovery-feedback-20261216.md`.
+Pendências do M5: aceite visual do feedback de descoberta, demais ações reais
+de brilho/energia onde houver dispositivo; áudio continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Executar a validação manual de **Bluetooth** na instância nested: abrir a UI,
-testar `Buscar dispositivos`, a lista publicada pelo ObjectManager e o toggle
-`setPowered` somente com aprovação explícita do dono. Depois, continuar os
+Validar visualmente o novo feedback de **descoberta Bluetooth**: clicar em
+`Buscar dispositivos` deve mostrar “Buscando dispositivos…” até o BlueZ
+confirmar `Discovering=true`, depois a lista e o botão de parar. O log já prova
+`StartDiscovery` aceito e um dispositivo real aparecendo. Depois, continuar os
 quick settings de brilho/energia; áudio permanece fora até a OQ-10.
 power.setProfile continua pendente do PPD recuperar o nome no bus.
 
@@ -272,6 +275,13 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 BLUETOOTH — FEEDBACK DE DESCOBERTA CORRIGIDO (2026-12-16).**
+  Start/StopDiscovery e Powered retornam valor relido; `state.set` publica
+  `discovering`/`powered` imediatamente. `discoveryTarget` mantém “Buscando
+  dispositivos…” até o snapshot confirmar, com timeout e erro visível. Log
+  manual prova StartDiscovery aceito e Infinix SMART 8 aparecendo; testes
+  Rust 1/1 e React 16/16. Evidência:
+  `docs/evidence/M5/bluetooth-discovery-feedback-20261216.md`.
 - **M5 QUICK SETTINGS BLUETOOTH — LEITURA E AÇÕES ENTREGUES (2026-12-15).**
   ObjectManager real publica Adapter1 `Powered`/`Discovering` e dispositivos;
   RPC `bluetooth.setPowered`/`startDiscovery`/`stopDiscovery` implementados

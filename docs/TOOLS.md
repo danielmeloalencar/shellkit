@@ -419,3 +419,11 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   snapshot real Bluetooth `present=true`, `powered=true`,
   `discovering=false`, sem dispositivos fabricados
   (`bluetooth-snapshot-20261215.json`).
+- `cargo test -p shellkitd --bin shellkitd
+  bluetooth_acoes_exigem_parametros_sem_mudar_estado -- --nocapture` ·
+  `bluetooth_acoes_exigem_parametros_sem_mudar_estado` verifica parâmetros e
+  `state.set` imediato de `bluetooth/discovering`, sem iniciar descoberta.
+- `sed -n '71p;78p;98p;104p;141p;143p;148p;150p;154p'
+  /tmp/opencode/shellkit-bluetooth-ui-manual-2.log` · preserva marcadores
+  reais de StartDiscovery aceito e dispositivo encontrado
+  (`bluetooth-discovery-manual-20261216.log`).

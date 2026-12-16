@@ -1,0 +1,1054 @@
+[OK]   trait RenderingContext (referecias/servo/components/shared/paint/rendering_context.rs:34)
+[OK]   RenderingContext::read_to_image (referecias/servo/components/shared/paint/rendering_context.rs:45)
+[OK]   RenderingContext::gleam_gl_api (referecias/servo/components/shared/paint/rendering_context.rs:63)
+[OK]   RenderingContext::glow_gl_api (referecias/servo/components/shared/paint/rendering_context.rs:65)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): RenderingContext::create_texture em referecias/servo/components/shared/paint/rendering_context.rs
+[OK]   RenderingContext::create_texture (referecias/servo/components/shared/paint/rendering_context.rs:68)
+[OK]   RenderingContext::refresh_driver (referecias/servo/components/shared/paint/rendering_context.rs:84)
+[OK]   PaintAPI::generate_image_key_blocking (referecias/servo/components/shared/paint/lib.rs:372)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PaintAPI::add_image em referecias/servo/components/shared/paint/lib.rs
+[OK]   PaintAPI::add_image (referecias/servo/components/shared/paint/lib.rs:392)
+[OK]   trait WebRenderExternalImageApi (referecias/servo/components/shared/paint/lib.rs:553)
+[OK]   enum WebRenderImageHandlerType (referecias/servo/components/shared/paint/lib.rs:560)
+[OK]   WebRenderExternalImageIdManager::next_id (referecias/servo/components/shared/paint/lib.rs:581)
+[OK]   enum SerializableImageData (referecias/servo/components/shared/paint/lib.rs:755)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebRenderExternalImageHandlers::set_handler em referecias/servo/components/shared/paint/lib.rs
+[OK]   WebRenderExternalImageHandlers::set_handler (referecias/servo/components/shared/paint/lib.rs:626)
+[OK]   Servo::initialize_gl_accelerated_media (referecias/servo/components/servo/servo.rs:1201) — linha desatualizada no ledger
+[OK]   Servo::spin_event_loop (referecias/servo/components/servo/servo.rs:339) — linha desatualizada no ledger
+[OK]   Servo::setup_logging (referecias/servo/components/servo/servo.rs:1214) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): reexport do crate servo WindowRenderingContext em referecias/servo/components/servo/lib.rs
+[OK]   reexport do crate servo WindowRenderingContext (referecias/servo/components/servo/lib.rs:21) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Painter::update_images em referecias/servo/components/paint/painter.rs
+[OK]   Painter::update_images (referecias/servo/components/paint/painter.rs:1135) — linha desatualizada no ledger
+[OK]   Painter::new (referecias/servo/components/paint/painter.rs:122) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for WebGLExternalImages (referecias/servo/components/paint/webrender_external_images.rs:26) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for GLPlayerExternalImages (referecias/servo/components/media/media-thread/lib.rs:205) — linha desatualizada no ledger
+[OK]   impl WebRenderExternalImageApi for WebGpuExternalImages (referecias/servo/components/webgpu/canvas_context.rs:266) — linha desatualizada no ledger
+[OK]   WindowGLContext::initialize_image_handler (referecias/servo/components/media/media-thread/lib.rs:146)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): display_list::visit_image em referecias/servo/components/layout/display_list/mod.rs
+[OK]   display_list::visit_image (referecias/servo/components/layout/display_list/mod.rs:1048) — linha desatualizada no ledger
+[OK]   ImageFragment.image_key (referecias/servo/components/layout/fragment_tree/fragment.rs:156) — linha desatualizada no ledger
+[OK]   CanvasInfo::source (referecias/servo/components/layout/replaced.rs:130)
+[OK]   VideoInfo::image_key (referecias/servo/components/layout/replaced.rs:149)
+[OK]   LayoutNode::as_canvas / as_video (referecias/servo/components/layout/dom.rs:528) — linha desatualizada no ledger
+[OK]   HTMLCanvasElement (referecias/servo/components/script/dom/html/embedded_content/htmlcanvaselement.rs:37) — linha desatualizada no ledger
+[OK]   MediaFrameRenderer (referecias/servo/components/script/dom/html/embedded_content/media_elements/media_frame_renderer.rs:72)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): webgl_thread::external_image_data em referecias/servo/components/webgl/webgl_thread.rs
+[OK]   webgl_thread::external_image_data (referecias/servo/components/webgl/webgl_thread.rs:1001) — linha desatualizada no ledger
+[OK]   struct ImageKey (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:25)
+[OK]   struct ExternalImageId (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:93)
+[OK]   enum ExternalImageSource (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:96)
+[OK]   trait ExternalImageHandler (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:124)
+[OK]   enum ImageBufferKind (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:137)
+[OK]   enum ExternalImageType (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:161)
+[OK]   struct ExternalImageData (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:171)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DisplayListBuilder::push_image em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/display_list.rs
+[OK]   DisplayListBuilder::push_image (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/display_list.rs:1195)
+[OK]   webrender renderer NativeTexture (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender-0.70.1/src/renderer/external_image.rs:45)
+[OK]   smithay EGLDisplay has_import_dmabuf (referecias/smithay/src/backend/egl/display.rs:123) — linha desatualizada no ledger
+[OK]   smithay glow ImportDmaWl (referecias/smithay/src/backend/renderer/glow.rs:7)
+[OK]   struct Servo (referecias/servo/components/servo/servo.rs:1014) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): struct ServoBuilder em referecias/servo/components/servo/servo.rs
+[OK]   struct ServoBuilder (referecias/servo/components/servo/servo.rs:1593) — linha desatualizada no ledger
+[OK]   ServoBuilder::build (referecias/servo/components/servo/servo.rs:1612) — linha desatualizada no ledger
+[OK]   ServoBuilder::event_loop_waker (referecias/servo/components/servo/servo.rs:1626) — linha desatualizada no ledger
+[OK]   ServoBuilder::protocol_registry (referecias/servo/components/servo/servo.rs:1631) — linha desatualizada no ledger
+[OK]   ServoBuilder::opts / preferences (referecias/servo/components/servo/servo.rs:1621) — linha desatualizada no ledger
+[OK]   struct WebView (referecias/servo/components/servo/webview.rs:90) — linha desatualizada no ledger
+[OK]   WebView::set_focused (referecias/servo/components/servo/webview.rs:482) — linha desatualizada no ledger
+[OK]   WebView::resize (referecias/servo/components/servo/webview.rs:518) — linha desatualizada no ledger
+[OK]   WebView::show / hide (referecias/servo/components/servo/webview.rs:561) — linha desatualizada no ledger
+[OK]   WebView::notify_theme_change (referecias/servo/components/servo/webview.rs:569) — linha desatualizada no ledger
+[OK]   WebView::load (referecias/servo/components/servo/webview.rs:582) — linha desatualizada no ledger
+[OK]   WebView::notify_scroll_event (referecias/servo/components/servo/webview.rs:667) — linha desatualizada no ledger
+[OK]   WebView::notify_input_event (referecias/servo/components/servo/webview.rs:679) — linha desatualizada no ledger
+[OK]   WebView::paint (referecias/servo/components/servo/webview.rs:784) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebView::evaluate_javascript em referecias/servo/components/servo/webview.rs
+[OK]   WebView::evaluate_javascript (referecias/servo/components/servo/webview.rs:795) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebView::take_screenshot em referecias/servo/components/servo/webview.rs
+[OK]   WebView::take_screenshot (referecias/servo/components/servo/webview.rs:824) — linha desatualizada no ledger
+[OK]   struct WebViewBuilder (referecias/servo/components/servo/webview.rs:1177) — linha desatualizada no ledger
+[OK]   trait WebViewDelegate (referecias/servo/components/servo/webview_delegate.rs:932) — linha desatualizada no ledger
+[OK]   struct SoftwareRenderingContext (referecias/servo/components/shared/paint/rendering_context.rs:296)
+[OK]   trait EventLoopWaker (referecias/servo/components/shared/embedder/lib.rs:263) — linha desatualizada no ledger
+[OK]   trait RefreshDriver (referecias/servo/components/shared/embedder/lib.rs:311) — linha desatualizada no ledger
+[OK]   enum InputEvent (referecias/servo/components/shared/embedder/input_events.rs:59) — linha desatualizada no ledger
+[OK]   enum ImeEvent (referecias/servo/components/shared/embedder/input_events.rs:445) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: reexport do crate servo (embedder)
+[OK]   struct ProtocolRegistry (referecias/servo/components/net/protocols/mod.rs:76)
+[OK]   trait ProtocolHandler (referecias/servo/components/net/protocols/mod.rs:38)
+[OK]   calloop make_ping (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/ping.rs:42)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop LoopSignal em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   calloop LoopSignal (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:641) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop EventLoop::try_new em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   calloop EventLoop::try_new (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:408) — linha desatualizada no ledger
+[OK]   calloop EventLoop::handle (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:434)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop LoopHandle::insert_source em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   calloop LoopHandle::insert_source (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:101)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop EventLoop::dispatch em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   calloop EventLoop::dispatch (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:627)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop EventLoop::run em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   calloop EventLoop::run (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:657)
+[OK]   calloop EventLoop::get_signal (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:641)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop Ping::ping em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/ping/eventfd.rs
+[OK]   calloop Ping::ping (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/ping/eventfd.rs:179) — linha desatualizada no ledger
+[OK]   gatilho de notify_crashed (referecias/servo/components/servo/servo.rs:963) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): rustls provider default em referecias/servo/ports/servoshell/lib.rs
+[OK]   rustls provider default (referecias/servo/ports/servoshell/lib.rs:45) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ProtocolHandler::load em referecias/servo/components/net/protocols/mod.rs
+[OK]   ProtocolHandler::load (referecias/servo/components/net/protocols/mod.rs:51)
+[OK]   ProtocolHandler::is_fetchable (referecias/servo/components/net/protocols/mod.rs:61)
+[OK]   ProtocolHandler::is_secure (referecias/servo/components/net/protocols/mod.rs:70)
+[WARN] símbolo sem identificador: template handler data:
+[WARN] símbolo sem identificador: struct Request (campos)
+[OK]   struct RequestBody (referecias/servo/components/shared/net/request.rs:369)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): enum BodyChunkRequest / BodyChunkResponse em referecias/servo/components/shared/net/request.rs
+[OK]   enum BodyChunkRequest / BodyChunkResponse (referecias/servo/components/shared/net/request.rs:339) — linha desatualizada no ledger
+[OK]   EGLContext::new_shared (referecias/smithay/src/backend/egl/context.rs:168)
+[OK]   EGLContext::make_current (referecias/smithay/src/backend/egl/context.rs:373)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): EGLContext::display em referecias/smithay/src/backend/egl/context.rs
+[OK]   EGLContext::display (referecias/smithay/src/backend/egl/context.rs:133) — linha desatualizada no ledger
+[OK]   EGLContext::config_id (referecias/smithay/src/backend/egl/context.rs:440)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): EGLContext::pixel_format em referecias/smithay/src/backend/egl/context.rs
+[OK]   EGLContext::pixel_format (referecias/smithay/src/backend/egl/context.rs:445) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): egl::get_proc_address em referecias/smithay/src/backend/egl/mod.rs
+[OK]   egl::get_proc_address (referecias/smithay/src/backend/egl/mod.rs:84)
+[OK]   GlesRenderer::egl_context (referecias/smithay/src/backend/renderer/gles/mod.rs:1967)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GlesRenderer::with_context em referecias/smithay/src/backend/renderer/gles/mod.rs
+[OK]   GlesRenderer::with_context (referecias/smithay/src/backend/renderer/gles/mod.rs:1980) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GlesTexture::from_raw em referecias/smithay/src/backend/renderer/gles/texture.rs
+[OK]   GlesTexture::from_raw (referecias/smithay/src/backend/renderer/gles/texture.rs:23)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GlesFrame::render_texture_from_to em referecias/smithay/src/backend/renderer/gles/mod.rs
+[OK]   GlesFrame::render_texture_from_to (referecias/smithay/src/backend/renderer/gles/mod.rs:2508) — linha desatualizada no ledger
+[OK]   WinitGraphicsBackend::renderer (referecias/smithay/src/backend/winit/mod.rs:308) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WinitGraphicsBackend::bind em referecias/smithay/src/backend/winit/mod.rs
+[OK]   WinitGraphicsBackend::bind (referecias/smithay/src/backend/winit/mod.rs:315) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WinitGraphicsBackend::window_size em referecias/smithay/src/backend/winit/mod.rs
+[OK]   WinitGraphicsBackend::window_size (referecias/smithay/src/backend/winit/mod.rs:292) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: gles2::ffi (tipos GL)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): gleam::gl::GlesFns::load_with em vendor/gleam/src/gles_fns.rs
+[OK]   gleam::gl::GlesFns::load_with (vendor/gleam/src/gles_fns.rs:15)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): gleam::gl::GlFns::load_with em vendor/gleam/src/gl_fns.rs
+[OK]   gleam::gl::GlFns::load_with (vendor/gleam/src/gl_fns.rs:15)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): glow::Context::from_loader_function em vendor/glow/src/native.rs
+[OK]   glow::Context::from_loader_function (vendor/glow/src/native.rs:117)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): glow::Context::from_loader_function_cstr em vendor/glow/src/native.rs
+[OK]   glow::Context::from_loader_function_cstr (vendor/glow/src/native.rs:55)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): glow::HasContext::read_pixels em vendor/glow/src/lib.rs
+[OK]   glow::HasContext::read_pixels (vendor/glow/src/lib.rs:1882)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): glow::PixelPackData::Slice em vendor/glow/src/lib.rs
+[OK]   glow::PixelPackData::Slice (vendor/glow/src/lib.rs:111) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WinitEventLoop::dispatch_new_events em referecias/smithay/src/backend/winit/mod.rs
+[OK]   WinitEventLoop::dispatch_new_events (referecias/smithay/src/backend/winit/mod.rs:475)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): winit::event_loop::pump_events::PumpStatus em vendor/winit-core/src/event_loop/pump_events.rs
+[OK]   winit::event_loop::pump_events::PumpStatus (vendor/winit-core/src/event_loop/pump_events.rs:106) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Servo::RenderingContext (uso real)
+[WARN] símbolo sem identificador: obtain_response_setup_router_callback (dreno do corpo)
+[OK]   struct Response / campo body (referecias/servo/components/shared/net/response.rs:44) — linha desatualizada no ledger
+[OK]   enum ResponseBody (referecias/servo/components/shared/net/response.rs:47) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: filemanager_thread (streaming em partes)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): struct HttpStatus em referecias/servo/components/shared/net/http_status.rs
+[OK]   struct HttpStatus (referecias/servo/components/shared/net/http_status.rs:17)
+[OK]   WebViewDelegate::request_navigation (referecias/servo/components/servo/webview_delegate.rs:1002) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): struct NavigationRequest em referecias/servo/components/servo/webview_delegate.rs
+[OK]   struct NavigationRequest (referecias/servo/components/servo/webview_delegate.rs:33) — linha desatualizada no ledger
+[OK]   ProtocolRegistry::with_internal_protocols (referecias/servo/components/net/protocols/mod.rs:87)
+[WARN] símbolo sem identificador: ts-rs (gerador TS)
+[OK]   ShellStore (packages/core/src/store.ts:60) — linha desatualizada no ledger
+[OK]   ShellStore.getSnapshot (packages/core/src/store.ts:203)
+[OK]   ShellStore.consume (packages/core/src/store.ts:266)
+[OK]   StatePatch (packages/core/src/store.ts:40)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): patchFromEvent em packages/core/src/store.ts
+[OK]   patchFromEvent (packages/core/src/store.ts:154)
+[OK]   StoreError (packages/core/src/store.ts:51)
+[OK]   useRecentApps (docs/SDK-DX.md:39)
+[OK]   shellActions (packages/core/src/actions.ts:285) — linha desatualizada no ledger
+[OK]   asChild (docs/SDK-DX.md:113)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Desktop em docs/SDK-DX.md
+[OK]   Desktop (docs/SDK-DX.md:15) — linha desatualizada no ledger
+[OK]   QuickSettings (docs/SDK-DX.md:109)
+[OK]   NotificationCenter (docs/SDK-DX.md:109)
+[OK]   Tray (docs/SDK-DX.md:88) — linha desatualizada no ledger
+[OK]   AltTab (docs/SDK-DX.md:110)
+[OK]   LockScreen (docs/SDK-DX.md:110)
+[OK]   OSD (docs/SDK-DX.md:110)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): cloneElement em packages/react/node_modules/@types/react/index.d.ts
+[OK]   cloneElement (packages/react/node_modules/@types/react/index.d.ts:498) — linha desatualizada no ledger
+[OK]   isValidElement (packages/react/node_modules/@types/react/index.d.ts:722) — linha desatualizada no ledger
+[OK]   trait EmbedderExternalImageProvider (third_party/servo/components/shared/paint/lib.rs:607) — linha desatualizada no ledger
+[OK]   enum WebRenderImageHandlerType (third_party/servo/components/shared/paint/lib.rs:591) — linha desatualizada no ledger
+[OK]   struct EmbedderExternalImages (third_party/servo/components/paint/embedder_external_images.rs:15)
+[OK]   impl WebRenderExternalImageApi for EmbedderExternalImages (third_party/servo/components/paint/embedder_external_images.rs:19)
+[OK]   EmbedderExternalImages::new (third_party/servo/components/paint/embedder_external_images.rs:20)
+[OK]   Paint::embedder_external_image_provider (third_party/servo/components/paint/paint.rs:372) — linha desatualizada no ledger
+[OK]   InitialPaintState::embedder_external_image_provider (third_party/servo/components/paint/lib.rs:58)
+[OK]   ServoBuilder::embedder_external_image_provider (third_party/servo/components/servo/servo.rs:1766) — linha desatualizada no ledger
+[OK]   Servo::paint_proxy (third_party/servo/components/servo/servo.rs:1344) — linha desatualizada no ledger
+[OK]   reexport EmbedderExternalImageProvider PaintProxy SerializableImageData (third_party/servo/components/servo/lib.rs:90)
+[OK]   Element::get_attribute_string_value (third_party/servo/components/script/dom/element/attributes/accessors.rs:104)
+[OK]   Window::webview_id (third_party/servo/components/script/dom/window/window.rs:2077) — linha desatualizada no ledger
+[OK]   Window::image_cache (third_party/servo/components/script/dom/window/window.rs:57) — linha desatualizada no ledger
+[OK]   Window::send_to_embedder (third_party/servo/components/script/dom/window/window.rs:961) — linha desatualizada no ledger
+[OK]   ImageCache::get_image_key (third_party/servo/components/shared/net/image_cache.rs:222)
+[OK]   VirtualMethods::bind_to_tree / unbind_from_tree (third_party/servo/components/script/dom/node/virtualmethods.rs:160) — linha desatualizada no ledger
+[OK]   BindContext / UnbindContext (third_party/servo/components/script/dom/node/context.rs:58) — linha desatualizada no ledger
+[OK]   AttributeMutation::is_removal (third_party/servo/components/script/dom/element/element.rs:6118)
+[OK]   EmbedderMsg::CanvasExternalImage (third_party/servo/components/shared/embedder/lib.rs:578)
+[OK]   EmbedderMsg::UnregisterCanvasExternalImage (third_party/servo/components/shared/embedder/lib.rs:580)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): EmbedderExternalImageProvider::registered / unregistered em third_party/servo/components/shared/paint/lib.rs
+[OK]   EmbedderExternalImageProvider::registered / unregistered (third_party/servo/components/shared/paint/lib.rs:625) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CrossProcessPaintApi::update_image em third_party/servo/components/shared/paint/lib.rs
+[OK]   CrossProcessPaintApi::update_image (third_party/servo/components/shared/paint/lib.rs:423) — linha desatualizada no ledger
+[OK]   PaintProxy.cross_process_paint_api (third_party/servo/components/shared/paint/lib.rs:58)
+[OK]   Paint::webrender_external_image_id_manager (third_party/servo/components/paint/paint.rs:367) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Servo::register_canvas_external_image em third_party/servo/components/servo/servo.rs
+[OK]   Servo::register_canvas_external_image (third_party/servo/components/servo/servo.rs:557) — linha desatualizada no ledger
+[OK]   Servo::unregister_canvas_external_image (third_party/servo/components/servo/servo.rs:627) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ServoBuilder::embedder_external_image_provider em third_party/servo/components/servo/servo.rs
+[OK]   ServoBuilder::embedder_external_image_provider (third_party/servo/components/servo/servo.rs:1766) — linha desatualizada no ledger
+[OK]   reexport ExternalImageId do crate servo (third_party/servo/components/servo/lib.rs:42) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): euclid::default::Size2D em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/lib.rs
+[OK]   euclid::default::Size2D (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/lib.rs:31) — linha desatualizada no ledger
+[OK]   ImageFormat (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:186)
+[OK]   DeviceIntSize (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/units.rs:370) — linha desatualizada no ledger
+[OK]   ExternalImageId (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:128) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): InputEvent em referecias/servo/components/shared/embedder/input_events.rs
+[OK]   InputEvent (referecias/servo/components/shared/embedder/input_events.rs:79) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): KeyboardEvent::new_without_event em referecias/servo/components/shared/embedder/input_events.rs
+[OK]   KeyboardEvent::new_without_event (referecias/servo/components/shared/embedder/input_events.rs:171) — linha desatualizada no ledger
+[OK]   MouseButtonEvent::new (referecias/servo/components/shared/embedder/input_events.rs:21) — linha desatualizada no ledger
+[OK]   MouseMoveEvent::new (referecias/servo/components/shared/embedder/input_events.rs:21) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): MouseButton / MouseButtonAction em referecias/servo/components/shared/embedder/input_events.rs
+[OK]   MouseButton / MouseButtonAction (referecias/servo/components/shared/embedder/input_events.rs:212) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebViewPoint em referecias/servo/components/shared/embedder/lib.rs
+[OK]   WebViewPoint (referecias/servo/components/shared/embedder/lib.rs:63)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): reexports Servo de teclado/CSS em referecias/servo/components/servo/lib.rs
+[OK]   reexports Servo de teclado/CSS (referecias/servo/components/servo/lib.rs:104) — linha desatualizada no ledger
+[OK]   WebView::notify_input_event (referecias/servo/components/servo/webview.rs:679) — linha desatualizada no ledger
+[OK]   WebView::set_focused (referecias/servo/components/servo/webview.rs:482) — linha desatualizada no ledger
+[OK]   WebViewDelegate::notify_cursor_changed (referecias/servo/components/servo/webview_delegate.rs:958) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Cursor em referecias/servo/components/shared/embedder/lib.rs
+[OK]   Cursor (referecias/servo/components/shared/embedder/lib.rs:39) — linha desatualizada no ledger
+[OK]   WinitGraphicsBackend::window (referecias/smithay/src/backend/winit/mod.rs:303)
+[OK]   winit::window::Window::set_cursor (vendor/winit-core/src/window.rs:1511)
+[OK]   winit::cursor::Cursor / CursorIcon (vendor/winit-core/src/cursor.rs:32) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PointerHandle::motion/button/frame em referecias/smithay/src/input/pointer/mod.rs
+[OK]   PointerHandle::motion/button/frame (referecias/smithay/src/input/pointer/mod.rs:113) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): KeyboardHandle::set_focus/input em referecias/smithay/src/input/keyboard/mod.rs
+[OK]   KeyboardHandle::set_focus/input (referecias/smithay/src/input/keyboard/mod.rs:687) — linha desatualizada no ledger
+[OK]   WebView::reload (referecias/servo/components/servo/webview.rs:605) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Seat::add_keyboard em referecias/smithay/src/input/mod.rs
+[OK]   Seat::add_keyboard (referecias/smithay/src/input/mod.rs:597)
+[WARN] símbolo sem identificador: KeyboardKeyEvent::key_code (winit)
+[OK]   PhysicalKeyExtScancode::to_scancode (vendor/winit/src/platform/scancode.rs:17) — linha desatualizada no ledger
+[OK]   ShellState::register_method (crates/shellkit-web/src/shell_protocol.rs:97) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ProtocolRegistry::with_internal_protocols/register + ServoBuilder::protocol_registry em crates/shellkit-web/examples/s2-harness.rs
+[OK]   ProtocolRegistry::with_internal_protocols/register + ServoBuilder::protocol_registry (crates/shellkit-web/examples/s2-harness.rs:22) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Display::new / Display::handle em referecias/smithay/examples/minimal.rs
+[OK]   Display::new / Display::handle (referecias/smithay/examples/minimal.rs:14) — linha desatualizada no ledger
+[OK]   CompositorState::new (referecias/smithay/examples/minimal.rs:55) — linha desatualizada no ledger
+[OK]   ShmState::new (referecias/smithay/examples/minimal.rs:55) — linha desatualizada no ledger
+[OK]   SeatState::new / new_wl_seat (referecias/smithay/examples/minimal.rs:149) — linha desatualizada no ledger
+[OK]   XdgShellState::new (referecias/smithay/examples/minimal.rs:55) — linha desatualizada no ledger
+[OK]   DataDeviceState::new (referecias/smithay/examples/minimal.rs:55) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ListeningSocket::bind / accept em referecias/smithay/examples/minimal.rs
+[OK]   ListeningSocket::bind / accept (referecias/smithay/examples/minimal.rs:239) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Display::insert_client em referecias/smithay/examples/minimal.rs
+[OK]   Display::insert_client (referecias/smithay/examples/minimal.rs:244) — linha desatualizada no ledger
+[OK]   Display::dispatch_clients / flush_clients (referecias/smithay/examples/minimal.rs:250) — linha desatualizada no ledger
+[OK]   traits CompositorHandler/ShmHandler/XdgShellHandler/SeatHandler/DataDeviceHandler/BufferHandler (referecias/smithay/examples/minimal.rs:22) — linha desatualizada no ledger
+[OK]   on_commit_buffer_handler (referecias/smithay/examples/minimal.rs:14) — linha desatualizada no ledger
+[OK]   with_surface_tree_downward / send_frames_surface_tree (referecias/smithay/examples/minimal.rs:259) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Seat::add_keyboard / KeyboardHandle::input / set_focus em referecias/smithay/examples/minimal.rs
+[OK]   Seat::add_keyboard / KeyboardHandle::input / set_focus (referecias/smithay/examples/minimal.rs:194) — linha desatualizada no ledger
+[OK]   WinitEvent::Input / InputEvent (referecias/smithay/examples/minimal.rs:6) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: smithay::reexports::{wayland_server, wayland_protocols}
+[OK]   DmabufState::new (referecias/smithay/src/wayland/dmabuf/mod.rs:319) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DmabufState::create_global em referecias/smithay/src/wayland/dmabuf/mod.rs
+[OK]   DmabufState::create_global (referecias/smithay/src/wayland/dmabuf/mod.rs:594)
+[OK]   trait DmabufHandler (referecias/smithay/src/wayland/dmabuf/mod.rs:990)
+[OK]   get_dmabuf (referecias/smithay/src/wayland/dmabuf/mod.rs:1025)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): trait ImportDma em referecias/smithay/src/backend/renderer/mod.rs
+[OK]   trait ImportDma (referecias/smithay/src/backend/renderer/mod.rs:618) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): impl ImportDma for GlesRenderer em referecias/smithay/src/backend/renderer/gles/mod.rs
+[OK]   impl ImportDma for GlesRenderer (referecias/smithay/src/backend/renderer/gles/mod.rs:461) — linha desatualizada no ledger
+[OK]   GlesTexture::tex_id (referecias/smithay/src/backend/renderer/gles/texture.rs:46)
+[OK]   RendererSurfaceState::buffer (referecias/smithay/src/backend/renderer/utils/wayland.rs:89) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Buffer (release)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DmabufState::create_global_with_default_feedback em referecias/smithay/src/wayland/dmabuf/mod.rs
+[OK]   DmabufState::create_global_with_default_feedback (referecias/smithay/src/wayland/dmabuf/mod.rs:641)
+[OK]   DmabufFeedbackBuilder::new (referecias/smithay/src/wayland/dmabuf/mod.rs:319)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DmabufFeedbackBuilder::build em referecias/smithay/src/wayland/dmabuf/mod.rs
+[OK]   DmabufFeedbackBuilder::build (referecias/smithay/src/wayland/dmabuf/mod.rs:395)
+[OK]   EGLDevice::device_for_display (referecias/smithay/src/backend/egl/device.rs:91)
+[OK]   EGLDevice::try_get_render_node (referecias/smithay/src/backend/egl/device.rs:215)
+[OK]   DrmNode::dev_id (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/node/mod.rs:67)
+[OK]   DrmNode::dev_path_with_type (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/node/mod.rs:77)
+[OK]   Display::as_fd / Backend::poll_fd (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-server-0.31.14/src/display.rs:27) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): calloop Generic::new em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/generic.rs
+[OK]   calloop Generic::new (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/sources/generic.rs:67) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): BorrowedFd::try_clone_to_owned em crates/shellkit-compositor/src/lib.rs
+[OK]   BorrowedFd::try_clone_to_owned (crates/shellkit-compositor/src/lib.rs:882) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): MetadataExt::rdev em crates/shellkitd/src/main.rs
+[OK]   MetadataExt::rdev (crates/shellkitd/src/main.rs:182) — linha desatualizada no ledger
+grep: valor máximo inválido
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): setfacl -m/-x em docs/evidence/M4/tty-acl-setfacl-help-20261211.txt
+[OK]   setfacl -m/-x (docs/evidence/M4/tty-acl-setfacl-help-20261211.txt:3) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): trait ImportAll::import_buffer em referecias/smithay/src/backend/renderer/mod.rs
+[OK]   trait ImportAll::import_buffer (referecias/smithay/src/backend/renderer/mod.rs:696) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): buffer_type / BufferType em referecias/smithay/src/backend/renderer/mod.rs
+[OK]   buffer_type / BufferType (referecias/smithay/src/backend/renderer/mod.rs:904) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImportMemWl::import_shm_buffer em referecias/smithay/src/backend/renderer/mod.rs
+[OK]   ImportMemWl::import_shm_buffer (referecias/smithay/src/backend/renderer/mod.rs:495)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): with_renderer_surface_state em referecias/smithay/src/backend/renderer/utils/wayland.rs
+[OK]   with_renderer_surface_state (referecias/smithay/src/backend/renderer/utils/wayland.rs:476)
+[OK]   RendererSurfaceState::buffer_size (referecias/smithay/src/backend/renderer/utils/wayland.rs:290)
+[WARN] símbolo sem identificador: Buffer: Deref<Target = WlBuffer>
+[OK]   ImportNotifier::successful (referecias/smithay/src/wayland/dmabuf/mod.rs:879)
+[WARN] símbolo sem identificador: FormatSet: IntoIterator<Item = Format>
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Seat::add_pointer / PointerHandle::motion / PointerHandle::frame em referecias/smithay/src/input/pointer/mod.rs
+[OK]   Seat::add_pointer / PointerHandle::motion / PointerHandle::frame (referecias/smithay/src/input/pointer/mod.rs:113) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): pointer::MotionEvent em referecias/smithay/src/input/pointer/mod.rs
+[OK]   pointer::MotionEvent (referecias/smithay/src/input/pointer/mod.rs:105) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: PointerHandle::motion (foco = origem da superfície)
+[WARN] símbolo sem identificador: wayland-client (cliente sintético)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ExternalImageData / ExternalImageType / ImageBufferKind em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs
+[OK]   ExternalImageData / ExternalImageType / ImageBufferKind (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:137)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImageDescriptor em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs
+[OK]   ImageDescriptor (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:266) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WebView::take_screenshot em third_party/servo/components/servo/webview.rs
+[OK]   WebView::take_screenshot (third_party/servo/components/servo/webview.rs:779)
+[WARN] símbolo sem identificador: FrameDelayer (semântica)
+[OK]   servo_base::Epoch (third_party/servo/components/shared/base/lib.rs:100) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PointerConstraintsHandler em referecias/smithay/src/wayland/seat/pointer.rs
+[OK]   PointerConstraintsHandler (referecias/smithay/src/wayland/seat/pointer.rs:30) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): wayland_server::Resource::id em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-server-0.31.14/src/lib.rs
+[OK]   wayland_server::Resource::id (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-server-0.31.14/src/lib.rs:147) — linha desatualizada no ledger
+[OK]   WinitGraphicsBackend::renderer (referecias/smithay/src/backend/winit/mod.rs:308)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImageDescriptor::new em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs
+[OK]   ImageDescriptor::new (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/webrender_api-0.70.0/src/image.rs:38) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): LibSeatSession::new / Session::{seat,open,change_vt,is_active} / SessionEvent em referecias/smithay/src/backend/session/libseat.rs
+[OK]   LibSeatSession::new / Session::{seat,open,change_vt,is_active} / SessionEvent (referecias/smithay/src/backend/session/libseat.rs:26) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): primary_gpu / all_gpus / UdevBackend::new / UdevEvent em referecias/smithay/src/backend/udev.rs
+[OK]   primary_gpu / all_gpus / UdevBackend::new / UdevEvent (referecias/smithay/src/backend/udev.rs:11) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): choose_gpu_path / render_node_for_gpu em crates/shellkitd/src/session.rs
+[OK]   choose_gpu_path / render_node_for_gpu (crates/shellkitd/src/session.rs:121)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DrmDevice::new / create_surface / pause / activate / reset_state / DrmEvent em referecias/smithay/src/backend/drm/device/mod.rs
+[OK]   DrmDevice::new / create_surface / pause / activate / reset_state / DrmEvent (referecias/smithay/src/backend/drm/device/mod.rs:492) — linha desatualizada no ledger
+[OK]   EventMetadata / Time (referecias/smithay/src/backend/drm/device/mod.rs:6) — linha desatualizada no ledger
+[OK]   DrmDeviceNotifier::process_events (referecias/smithay/src/backend/drm/device/mod.rs:531)
+[OK]   Events::next / PageFlipEvent (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:1110) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DrmDeviceFd::new em referecias/smithay/src/backend/drm/device/fd.rs
+[OK]   DrmDeviceFd::new (referecias/smithay/src/backend/drm/device/fd.rs:69)
+[OK]   InternalDrmDeviceFd::drop (third_party/smithay/src/backend/drm/device/fd.rs:37)
+[WARN] símbolo sem identificador: DrmDeviceFd::{acquire_master_lock_once,release_master_lock_once}
+[OK]   property::Info::mutable (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/property.rs:84) — linha desatualizada no ledger
+[OK]   property::Info::name (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/property.rs:74) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: AtomicModeReq::{new,add_raw_property}
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): drm_property_change_valid_get em docs/evidence/M4/linux-v6.12-drm-property-validation.txt
+[OK]   drm_property_change_valid_get (docs/evidence/M4/linux-v6.12-drm-property-validation.txt:11) — linha desatualizada no ledger
+[OK]   drm_atomic_connector_set_property (docs/evidence/M4/linux-v6.12-drm-property-validation.txt:70) — linha desatualizada no ledger
+[OK]   struct AtomicDrmDevice (third_party/smithay/src/backend/drm/device/atomic.rs:73)
+[OK]   struct LegacyDrmDevice (third_party/smithay/src/backend/drm/device/legacy.rs:12) — linha desatualizada no ledger
+[OK]   AtomicCommitFlags::ALLOW_MODESET (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:1533) — linha desatualizada no ledger
+[OK]   drm_mode_atomic (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-sys-0.8.1/src/bindings.rs:1301)
+[OK]   Device::release_master_lock (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/lib.rs:114) — linha desatualizada no ledger
+[OK]   LibSeatSessionNotifier / LibSeatSession.internal (referecias/smithay/src/backend/session/libseat.rs:46) — linha desatualizada no ledger
+[OK]   AtomicDrmSurface::drop (referecias/smithay/src/backend/drm/surface/atomic.rs:1050) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): LoopHandle::remove / RegistrationToken em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs
+[OK]   LoopHandle::remove / RegistrationToken (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/calloop-0.14.5/src/loop_logic.rs:176) — linha desatualizada no ledger
+[OK]   Device::get_property_blob (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:547)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Device::get_planar_framebuffer em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs
+[OK]   Device::get_planar_framebuffer (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:296)
+[OK]   Device::close_buffer (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:661)
+[OK]   property::ValueType (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/property.rs:79) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): framebuffer::PlanarInfo em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/framebuffer.rs
+[OK]   framebuffer::PlanarInfo (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/framebuffer.rs:98)
+[OK]   log_enabled (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/log-0.4.35/src/macros.rs:368) — linha desatualizada no ledger
+[OK]   libc::ioctl (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.191/src/unix/linux_like/mod.rs:1764)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DRM_IOCTL_AUTH_MAGIC em docs/evidence/M4/linux-v6.12.121-auth-magic.txt
+[OK]   DRM_IOCTL_AUTH_MAGIC (docs/evidence/M4/linux-v6.12.121-auth-magic.txt:7) — linha desatualizada no ledger
+[OK]   DrmNode::from_path (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/node/mod.rs:30)
+[WARN] símbolo sem identificador: connector::Info::{handle,interface,interface_id,modes}
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Mode::{size,vrefresh,mode_type} / ModeTypeFlags::PREFERRED em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs
+[OK]   Mode::{size,vrefresh,mode_type} / ModeTypeFlags::PREFERRED (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/drm-0.14.1/src/control/mod.rs:1356) — linha desatualizada no ledger
+[OK]   DrmScanner::new / scan_connectors / DrmScanEvent::Connected / SimpleCrtcMapper (referecias/smithay/smithay-drm-extras/src/drm_scanner.rs:4) — linha desatualizada no ledger
+[OK]   GbmDevice::new (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/gbm-0.18.0/src/device.rs:77)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GbmAllocator::new / GbmBufferFlags em referecias/smithay/src/backend/allocator/gbm.rs
+[OK]   GbmAllocator::new / GbmBufferFlags (referecias/smithay/src/backend/allocator/gbm.rs:177)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): EGLDisplay::new / EGLContext::new / dmabuf_render_formats em referecias/smithay/src/backend/egl/display.rs
+[OK]   EGLDisplay::new / EGLContext::new / dmabuf_render_formats (referecias/smithay/src/backend/egl/display.rs:626) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GbmBufferedSurface::new / next_buffer / queue_buffer / frame_submitted em third_party/smithay/src/backend/drm/surface/gbm.rs
+[OK]   GbmBufferedSurface::new / next_buffer / queue_buffer / frame_submitted (third_party/smithay/src/backend/drm/surface/gbm.rs:325) — linha desatualizada no ledger
+[OK]   LibinputInputBackend::new / LibinputSessionInterface (referecias/smithay/src/backend/libinput/mod.rs:681) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): KeyboardKeyEvent::key_code / PointerButtonEvent::button_code / PointerMotionEvent::delta em referecias/smithay/src/backend/libinput/mod.rs
+[OK]   KeyboardKeyEvent::key_code / PointerButtonEvent::button_code / PointerMotionEvent::delta (referecias/smithay/src/backend/libinput/mod.rs:275) — linha desatualizada no ledger
+[OK]   AbsolutePositionEvent::position_transformed (referecias/smithay/src/backend/input/mod.rs:519) — linha desatualizada no ledger
+[OK]   Libinput::udev_assign_seat (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/input-0.10.0/src/context.rs:285)
+[WARN] símbolo sem identificador: Transform::{invert,transform_size,transform_point_in,transform_rect_in}
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CursorTheme::load / load_icon em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/xcursor-0.3.12/src/lib.rs
+[OK]   CursorTheme::load / load_icon (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/xcursor-0.3.12/src/lib.rs:64) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): parse_xcursor / parser::Image em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/xcursor-0.3.12/src/parser.rs
+[OK]   parse_xcursor / parser::Image (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/xcursor-0.3.12/src/parser.rs:82) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: CursorIcon::{name,alt_names}
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImportMem::import_memory / Fourcc::Argb8888 em referecias/smithay/src/backend/renderer/gles/mod.rs
+[OK]   ImportMem::import_memory / Fourcc::Argb8888 (referecias/smithay/src/backend/renderer/gles/mod.rs:1030) — linha desatualizada no ledger
+[OK]   LoadXCursorTheme / ParseXCursorFile (referecias/domicile/platform/core/engine/src/ui/base/cursor/domicile/xcursor_theme.cc:138) — linha desatualizada no ledger
+[OK]   DrmCursorFactory::GetTurnedDefaultCursor (referecias/domicile/platform/core/engine/src/ui/ozone/platform/drm/domicile/drm_cursor_factory.cc:62) — linha desatualizada no ledger
+[OK]   UprightDeskCursorImage (referecias/domicile/platform/core/engine/src/ui/base/cursor/domicile/desk_cursor_image.cc:47)
+[WARN] símbolo sem identificador: GlesTexture::from_raw (orientação)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Transform::Flipped180 em referecias/smithay/src/backend/renderer/mod.rs
+[OK]   Transform::Flipped180 (referecias/smithay/src/backend/renderer/mod.rs:190) — linha desatualizada no ledger
+[OK]   build_texture_mat (referecias/smithay/src/backend/renderer/gles/mod.rs:3303)
+[OK]   DrmCanvas::PresentCanvas (referecias/domicile/platform/core/engine/src/ui/ozone/platform/drm/domicile/drm_canvas.cc:112) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Output::new / create_global / change_current_state / set_preferred em referecias/smithay/src/output.rs
+[OK]   Output::new / create_global / change_current_state / set_preferred (referecias/smithay/src/output.rs:294) — linha desatualizada no ledger
+[OK]   OutputManagerState::new / OutputHandler (referecias/smithay/src/wayland/output/mod.rs:26) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: smithay::output::{Mode, Output, PhysicalProperties, Subpixel}
+[OK]   GlesTexture::is_y_inverted (referecias/smithay/src/backend/renderer/gles/texture.rs:51)
+[WARN] símbolo sem identificador: WebRenderExternalImageHandlers::lock (UV Embedder)
+[OK]   PointerHandle::button / ButtonEvent (referecias/smithay/src/input/pointer/mod.rs:111) — linha desatualizada no ledger
+[OK]   ButtonState / KeyState (referecias/smithay/src/backend/input/mod.rs:144) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Keycode::new em referecias/smithay/src/input/keyboard/mod.rs
+[OK]   Keycode::new (referecias/smithay/src/input/keyboard/mod.rs:266) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): wl_surface.frame / wl_callback.done / wl_buffer.release em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   wl_surface.frame / wl_callback.done / wl_buffer.release (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:62) — linha desatualizada no ledger
+[OK]   wl_surface.damage_buffer (referecias/smithay/test_clients/src/lib.rs:106) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CrossProcessPaintApi::delay_new_frame_for_external_image em third_party/servo/components/shared/paint/lib.rs
+[OK]   CrossProcessPaintApi::delay_new_frame_for_external_image (third_party/servo/components/shared/paint/lib.rs:316)
+[WARN] símbolo sem identificador: HTMLCanvasElement::update_rendering (external hook)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CrossProcessPaintApi::update_external_image em third_party/servo/components/shared/paint/lib.rs
+[OK]   CrossProcessPaintApi::update_external_image (third_party/servo/components/shared/paint/lib.rs:438) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImageUpdate::UpdateExternalImage em third_party/servo/components/shared/paint/lib.rs
+[OK]   ImageUpdate::UpdateExternalImage (third_party/servo/components/shared/paint/lib.rs:448) — linha desatualizada no ledger
+[OK]   PipelineDetails::installed_display_list_epoch (third_party/servo/components/paint/pipeline_details.rs:75) — linha desatualizada no ledger
+[OK]   Painter::root_display_list_has_reached / apply_deferred_external_images (third_party/servo/components/paint/painter.rs:1207) — linha desatualizada no ledger
+[OK]   Painter::take_installed_root_epochs (third_party/servo/components/paint/painter.rs:1668) — linha desatualizada no ledger
+[OK]   Paint::take_installed_root_epochs (third_party/servo/components/paint/paint.rs:399)
+[OK]   WebViewDelegate::notify_display_list_installed (third_party/servo/components/servo/webview_delegate.rs:963) — linha desatualizada no ledger
+[OK]   Servo::next_embedder_external_image_id (third_party/servo/components/servo/servo.rs:1349)
+[OK]   XdgShellHandler::title_changed / app_id_changed (referecias/smithay/src/wayland/shell/xdg/mod.rs:1204)
+[WARN] símbolo sem identificador: XdgToplevelSurfaceData (attrs title/app_id)
+[WARN] símbolo sem identificador: ToplevelState (campos reais)
+[OK]   ToplevelStateSet::contains / set / unset (referecias/smithay/src/wayland/shell/xdg/mod.rs:937) — linha desatualizada no ledger
+[OK]   ToplevelSurface::send_close / send_configure / wl_surface / with_pending_state (referecias/smithay/src/wayland/shell/xdg/mod.rs:1700) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: xdg_toplevel::State::Suspended (e ausência de estado "minimized")
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): smithay::backend::allocator::Format em referecias/smithay/src/backend/allocator/mod.rs
+[OK]   smithay::backend::allocator::Format (referecias/smithay/src/backend/allocator/mod.rs:56) — linha desatualizada no ledger
+[OK]   UserDataMap::get (referecias/smithay/src/utils/user_data.rs:78) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: wayland_server::Resource::from_id (teste)
+[WARN] símbolo sem identificador: wayland_server::backend::ObjectId::null (teste)
+[OK]   CreateShellOptions.autoPoll (packages/core/src/shell.ts:37) — linha desatualizada no ledger
+[OK]   ShellHandle.close (packages/core/src/shell.ts:31) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: ShellClient.pollEvents (deduplicação)
+[OK]   ShellState::new_embedded (crates/shellkit-web/src/shell_protocol.rs:73) — linha desatualizada no ledger
+grep: opção não reconhecida “--desktop <dist>”
+Uso: grep [OPÇÃO]... PADRÕES [ARQUIVO]...
+Experimente "grep --help" para mais informações.
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): shellkitd::parse_args / Cli em crates/shellkitd/src/main.rs
+[OK]   shellkitd::parse_args / Cli (crates/shellkitd/src/main.rs:4033) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ShellDelegate::request_navigation em crates/shellkitd/src/main.rs
+[OK]   ShellDelegate::request_navigation (crates/shellkitd/src/main.rs:290) — linha desatualizada no ledger
+[OK]   BuildOptions.lib / LibraryOptions (examples/minimal/node_modules/vite/dist/node/index.d.ts:2653) — linha desatualizada no ledger
+[OK]   desktop_entries (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/lib.rs:25)
+[OK]   Iter::new (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/iter.rs:21)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DesktopEntry::from_path em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/decoder.rs
+[OK]   DesktopEntry::from_path (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/decoder.rs:212)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DesktopEntry::id / name / comment / icon / exec em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/lib.rs
+[OK]   DesktopEntry::id / name / comment / icon / exec (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/lib.rs:305) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DesktopEntry::categories / hidden / no_display / terminal / path / type_ em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/lib.rs
+[OK]   DesktopEntry::categories / hidden / no_display / terminal / path / type_ (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/lib.rs:416) — linha desatualizada no ledger
+[OK]   DesktopEntry::parse_exec (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/freedesktop-desktop-entry-0.8.4/src/exec.rs:21)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): AppCatalog::discover / launch / spawn_app em crates/shellkitd/src/apps.rs
+[OK]   AppCatalog::discover / launch / spawn_app (crates/shellkitd/src/apps.rs:152) — linha desatualizada no ledger
+grep: opção não reconhecida “--reuid <uid>”
+Uso: grep [OPÇÃO]... PADRÕES [ARQUIVO]...
+Experimente "grep --help" para mais informações.
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): setpriv --reuid --regid --init-groups em docs/evidence/M4/client-launch-setpriv-help-20261211.txt
+[OK]   setpriv --reuid --regid --init-groups (docs/evidence/M4/client-launch-setpriv-help-20261211.txt:21) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): std::os::unix::fs::chown em crates/shellkitd/src/apps.rs
+[OK]   std::os::unix::fs::chown (crates/shellkitd/src/apps.rs:141) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: ConfigFile.define (process.env.NODE_ENV)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): JSValue em referecias/servo/components/shared/embedder/lib.rs
+[OK]   JSValue (referecias/servo/components/shared/embedder/lib.rs:1103) — linha desatualizada no ledger
+[OK]   euclid::rect (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/src/rect.rs:282) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Node::textContent (GetTextContent)
+[OK]   XdgShellHandler::move_request / resize_request (referecias/smithay/src/wayland/shell/xdg/mod.rs:1114) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): XdgShellHandler::ack_configure / Configure::Toplevel em referecias/smithay/src/wayland/shell/xdg/mod.rs
+[OK]   XdgShellHandler::ack_configure / Configure::Toplevel (referecias/smithay/src/wayland/shell/xdg/mod.rs:29) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ToplevelSurface::send_configure / send_pending_configure em referecias/smithay/src/wayland/shell/xdg/mod.rs
+[OK]   ToplevelSurface::send_configure / send_pending_configure (referecias/smithay/src/wayland/shell/xdg/mod.rs:1472) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PointerHandle::has_grab / grab_start_data / unset_grab em referecias/smithay/src/input/pointer/mod.rs
+[OK]   PointerHandle::has_grab / grab_start_data / unset_grab (referecias/smithay/src/input/pointer/mod.rs:193) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PointerHandle::motion em referecias/smithay/src/input/pointer/mod.rs
+[OK]   PointerHandle::motion (referecias/smithay/src/input/pointer/mod.rs:107)
+[OK]   PointerHandle::button (referecias/smithay/src/input/pointer/mod.rs:111)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Element::SetPointerCapture / ReleasePointerCapture em referecias/servo/components/script/dom/element/element.rs
+[OK]   Element::SetPointerCapture / ReleasePointerCapture (referecias/servo/components/script/dom/element/element.rs:4768) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Pointer events React em docs/TOOLS.md
+[OK]   Pointer events React (docs/TOOLS.md:87) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: XdgToplevel::_move / resize (cliente de prova)
+[OK]   InputRouter::set_titlebar_height (crates/shellkit-web/src/input_router.rs:287) — linha desatualizada no ledger
+[OK]   InputRouter::clear_titlebar_height (crates/shellkit-web/src/input_router.rs:295) — linha desatualizada no ledger
+[OK]   windows.setTitlebarHeight (crates/shellkitd/src/main.rs:782) — linha desatualizada no ledger
+[OK]   nextMoveRect / useMoveDrag (packages/react/src/window-drag.ts:98) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: GrabStartData::{focus, location}
+[WARN] símbolo sem identificador: PointerInnerHandle::current_pressed (NÃO usado)
+[OK]   ObjectId::same_client_as (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-backend-0.3.17/src/server_api.rs:173)
+[WARN] símbolo sem identificador: PointerId::Mouse as i32 == 0
+[WARN] símbolo sem identificador: ShellEvent de windows.moveRequest (pointerId)
+[OK]   zbus::block_on (vendor/zbus/src/utils.rs:94)
+[OK]   Connection::system (vendor/zbus/src/connection/mod.rs:1582)
+[OK]   Connection::session (vendor/zbus/src/connection/mod.rs:1577)
+[OK]   proxy::Builder::new (vendor/zbus/src/proxy/builder.rs:192)
+[OK]   proxy::Builder::destination (vendor/zbus/src/proxy/builder.rs:62)
+[OK]   proxy::Builder::path (vendor/zbus/src/proxy/builder.rs:79)
+[OK]   proxy::Builder::interface (vendor/zbus/src/proxy/builder.rs:96)
+[OK]   proxy::Builder::cache_properties (vendor/zbus/src/proxy/builder.rs:111)
+[OK]   proxy::Builder::build (vendor/zbus/src/proxy/builder.rs:158)
+[OK]   CacheProperties::No (vendor/zbus/src/proxy/builder.rs:18)
+[OK]   Proxy::get_property (vendor/zbus/src/proxy/mod.rs:780)
+[OK]   Proxy::call (vendor/zbus/src/proxy/mod.rs:848)
+[OK]   shellkit_state::brightness (crates/shellkit-state/src/lib.rs:25) — linha desatualizada no ledger
+[OK]   shellkit_state::connectivity (crates/shellkit-state/src/lib.rs:36) — linha desatualizada no ledger
+[OK]   shellkit_state::audio (crates/shellkit-state/src/lib.rs:46) — linha desatualizada no ledger
+[OK]   shellkit_state::bridge (crates/shellkit-state/src/lib.rs:228) — linha desatualizada no ledger
+[OK]   shellkit_state::empty_snapshot (crates/shellkit-state/src/lib.rs:244) — linha desatualizada no ledger
+[OK]   shellkit_state::wifi (crates/shellkit-state/src/lib.rs:56) — linha desatualizada no ledger
+[OK]   shellkit_state::power (crates/shellkit-state/src/lib.rs:105) — linha desatualizada no ledger
+[OK]   shellkit_services::battery_state_label (crates/shellkit-services/src/lib.rs:769) — linha desatualizada no ledger
+[OK]   ShellState::snapshot (crates/shellkit-web/src/shell_protocol.rs:187) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: services.snapshot (RPC)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ações de escrita unsupported em crates/shellkitd/src/main.rs
+[OK]   ações de escrita unsupported (crates/shellkitd/src/main.rs:2817) — linha desatualizada no ledger
+[OK]   rpc_service_tests (crates/shellkitd/src/main.rs:4653) — linha desatualizada no ledger
+[OK]   Connection::request_name (vendor/zbus/src/connection/mod.rs:783)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Connection::request_name_with_flags em vendor/zbus/src/connection/mod.rs
+[OK]   Connection::request_name_with_flags (vendor/zbus/src/connection/mod.rs:893)
+[OK]   Connection::object_server (vendor/zbus/src/connection/mod.rs:1206)
+[OK]   ObjectServer::at (vendor/zbus/src/object_server/mod.rs:152)
+[OK]   ConnectionBuilder::serve_at (vendor/zbus/src/connection/builder.rs:509)
+[OK]   SignalEmitter::new (vendor/zbus/src/object_server/signal_emitter.rs:21)
+[OK]   SignalEmitter::emit (vendor/zbus/src/object_server/signal_emitter.rs:45)
+[OK]   Proxy::receive_signal (vendor/zbus/src/proxy/mod.rs:922)
+[WARN] símbolo sem identificador: zbus::interface (macro de servidor)
+[OK]   Connection::unique_name (vendor/zbus/src/connection/mod.rs:1112)
+[WARN] símbolo sem identificador: zbus::fdo::Error (variantes)
+[OK]   ConnectionBuilder::session (vendor/zbus/src/connection/builder.rs:136)
+[OK]   ConnectionBuilder::name (vendor/zbus/src/connection/builder.rs:557)
+[OK]   shellkit_services::serve (crates/shellkit-services/src/notifications.rs:251) — linha desatualizada no ledger
+[OK]   shellkit_services::start_notifications_service (crates/shellkit-services/src/notifications.rs:273) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): NotificationsService em crates/shellkit-services/src/notifications.rs
+[OK]   NotificationsService (crates/shellkit-services/src/notifications.rs:273) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: NotificationsServer::{active,dnd,set_dnd}
+[OK]   shellkit_state::notifications (crates/shellkit-state/src/lib.rs:137) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: thread de serviços (notificações)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): TrayWatcher em crates/shellkit-services/src/tray.rs
+[OK]   TrayWatcher (crates/shellkit-services/src/tray.rs:51) — linha desatualizada no ledger
+[OK]   address (crates/shellkit-services/src/tray.rs:59) — linha desatualizada no ledger
+[OK]   TrayWatcher::read_items (crates/shellkit-services/src/tray.rs:91) — linha desatualizada no ledger
+[OK]   TrayService::read_items (crates/shellkit-services/src/tray.rs:91) — linha desatualizada no ledger
+[OK]   start_tray_service (crates/shellkit-services/src/tray.rs:426) — linha desatualizada no ledger
+[OK]   shellkit_state::tray (crates/shellkit-state/src/lib.rs:178) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: read_tray (nome corrigido)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): GetLayout em docs/evidence/M5/tray-sources-20261214.txt
+[OK]   GetLayout (docs/evidence/M5/tray-sources-20261214.txt:36) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): AboutToShow em docs/evidence/M5/tray-sources-20261214.txt
+[OK]   AboutToShow (docs/evidence/M5/tray-sources-20261214.txt:42) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Event (clique)
+[WARN] símbolo sem identificador: Variant::try_from(&OwnedVariant)
+[WARN] símbolo sem identificador: Variant::{Structure,Dict,Array} (enum público)
+[OK]   Variant::try_to_owned (vendor/zbus/src/wire/variant.rs:269)
+[OK]   Proxy::call_noreply (vendor/zbus/src/proxy/mod.rs:904)
+[WARN] símbolo sem identificador: SelectionHandler (trait)
+[OK]   SelectionTarget (referecias/smithay/src/wayland/selection/mod.rs:37) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): set_data_device_selection em referecias/smithay/src/wayland/selection/data_device/mod.rs
+[OK]   set_data_device_selection (referecias/smithay/src/wayland/selection/data_device/mod.rs:648)
+[OK]   clear_data_device_selection (referecias/smithay/src/wayland/selection/data_device/mod.rs:746)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): CompositorSelectionProvider em referecias/smithay/src/wayland/selection/source.rs
+[OK]   CompositorSelectionProvider (referecias/smithay/src/wayland/selection/source.rs:101)
+[OK]   SelectionSource::mime_types (referecias/smithay/src/wayland/selection/source.rs:25)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Proxy::new em vendor/zbus/src/proxy/mod.rs
+[OK]   Proxy::new (vendor/zbus/src/proxy/mod.rs:265) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): zbus::Error::NameTaken em vendor/zbus/src/error.rs
+[OK]   zbus::Error::NameTaken (vendor/zbus/src/error.rs:95)
+[OK]   Header::sender (vendor/zbus/src/message/header.rs:393)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): OwnedVariant em vendor/zbus/src/wire/owned_variant.rs
+[OK]   OwnedVariant (vendor/zbus/src/wire/owned_variant.rs:46) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: org.kde.StatusNotifierWatcher (interface)
+[WARN] símbolo sem identificador: org.kde.StatusNotifierItem (leitura)
+[OK]   Shell::root_snapshot (crates/shellkitd/src/main.rs:622) — linha desatualizada no ledger
+[OK]   Shell::drain_services (crates/shellkitd/src/main.rs:660) — linha desatualizada no ledger
+[OK]   leitura de serviços em thread própria (crates/shellkitd/src/main.rs:600) — linha desatualizada no ledger
+[OK]   OwnedObjectPath (vendor/zbus/src/wire/object_path.rs:271) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: zbus::OwnedObjectPath (reexport)
+[OK]   GetDevices (docs/evidence/M5/dbus-types-20261214.txt:53)
+[OK]   AccessPoints / ActiveAccessPoint (docs/evidence/M5/dbus-types-20261214.txt:56) — linha desatualizada no ledger
+[OK]   Ssid / Strength / Flags / WpaFlags / RsnFlags (docs/evidence/M5/dbus-types-20261214.txt:59) — linha desatualizada no ledger
+[OK]   GetDisplayDevice (docs/evidence/M5/dbus-types-20261214.txt:4) — linha desatualizada no ledger
+[OK]   Percentage / State / TimeToEmpty / TimeToFull / Type (docs/evidence/M5/dbus-types-20261214.txt:29)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): set_data_device_focus em third_party/smithay/src/wayland/selection/data_device/mod.rs
+[OK]   set_data_device_focus (third_party/smithay/src/wayland/selection/data_device/mod.rs:628)
+[OK]   set_primary_focus (third_party/smithay/src/wayland/selection/primary_selection/mod.rs:176)
+[WARN] símbolo sem identificador: SeatHandler::focus_changed (fork)
+[WARN] símbolo sem identificador: anvil (referência de uso)
+[OK]   DisplayHandle::get_client (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-server-0.31.14/src/display.rs:115)
+[OK]   Connection::connect_to_env (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/conn.rs:46)
+[OK]   Connection::display (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/conn.rs:100)
+[OK]   Connection::prepare_read (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/conn.rs:137)
+[OK]   ReadEventsGuard::read (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-backend-0.3.17/src/client_api.rs:346)
+[OK]   EventQueue::dispatch_pending (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/event_queue.rs:387)
+[WARN] símbolo sem identificador: wl_data_offer.receive (cliente)
+[WARN] símbolo sem identificador: event_created_child!
+[OK]   EVT_{EVENT}_OPCODE (vendor/wayland-scanner/src/common.rs:128) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: copyToClipboard / clipboard.copy (payload)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): useClipboard em packages/react/src/hooks.ts
+[OK]   useClipboard (packages/react/src/hooks.ts:461)
+[WARN] símbolo sem identificador: org.gnome.SettingsDaemon.Color (propriedades)
+[WARN] símbolo sem identificador: org.gnome.desktop.interface (gsettings)
+[WARN] símbolo sem identificador: org.gnome.settings-daemon.plugins.color (gsettings)
+[WARN] símbolo sem identificador: Proxy::get_property (reuso)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WaylandDndGrabHandler::dnd_requested em third_party/smithay/src/wayland/selection/data_device/mod.rs
+[OK]   WaylandDndGrabHandler::dnd_requested (third_party/smithay/src/wayland/selection/data_device/mod.rs:143)
+[OK]   GrabType (third_party/smithay/src/input/dnd/grab.rs:34)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DnDGrab::new_pointer em third_party/smithay/src/input/dnd/grab.rs
+[OK]   DnDGrab::new_pointer (third_party/smithay/src/input/dnd/grab.rs:86)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DnDGrab::new_touch em third_party/smithay/src/input/dnd/grab.rs
+[OK]   DnDGrab::new_touch (third_party/smithay/src/input/dnd/grab.rs:113)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): DndGrabHandler em third_party/smithay/src/input/dnd/grab.rs
+[OK]   DndGrabHandler (third_party/smithay/src/input/dnd/grab.rs:193)
+[OK]   PointerHandle::set_grab (third_party/smithay/src/input/pointer/mod.rs:172)
+[OK]   PointerHandle::grab_start_data (third_party/smithay/src/input/pointer/mod.rs:218)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PointerHandle::motion em third_party/smithay/src/input/pointer/mod.rs
+[OK]   PointerHandle::motion (third_party/smithay/src/input/pointer/mod.rs:107) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Focus / ButtonEvent em third_party/smithay/src/input/pointer/mod.rs
+[OK]   Focus / ButtonEvent (third_party/smithay/src/input/pointer/mod.rs:111) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WlDataDeviceManager::create_data_source em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   WlDataDeviceManager::create_data_source (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:1094)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WlDataDevice::start_drag em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   WlDataDevice::start_drag (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:854) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): wl_data_source::Event::Send em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   wl_data_source::Event::Send (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:806) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): wl_data_device.enter em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   wl_data_device.enter (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:678) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): wl_data_offer.offer em ~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml
+[OK]   wl_data_offer.offer (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:571) — linha desatualizada no ledger
+[OK]   PointerHandle::is_grabbed (third_party/smithay/src/input/pointer/mod.rs:213)
+[OK]   DndGrabHandler::cancelled (third_party/smithay/src/input/dnd/grab.rs:214)
+[OK]   PointerHandle::unset_grab (third_party/smithay/src/input/pointer/mod.rs:193)
+[OK]   trait Source (third_party/smithay/src/input/dnd/mod.rs:54)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): struct SourceMetadata em third_party/smithay/src/input/dnd/mod.rs
+[OK]   struct SourceMetadata (third_party/smithay/src/input/dnd/mod.rs:37)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): enum DndAction em third_party/smithay/src/input/dnd/mod.rs
+[OK]   enum DndAction (third_party/smithay/src/input/dnd/mod.rs:23)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): trait IsAlive em third_party/smithay/src/utils/alive_tracker.rs
+[OK]   trait IsAlive (third_party/smithay/src/utils/alive_tracker.rs:38)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): struct GrabStartData em third_party/smithay/src/input/pointer/grab.rs
+[OK]   struct GrabStartData (third_party/smithay/src/input/pointer/grab.rs:178)
+[OK]   static SERIAL_COUNTER (third_party/smithay/src/utils/serial.rs:6)
+[OK]   wl_data_source::Event::cancelled (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/wayland.xml:605)
+[OK]   smallvec (Cargo.lock:1094)
+[OK]   Compositor::start_server_drag (crates/shellkit-compositor/src/lib.rs:835) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Connection::emit_signal em vendor/zbus/src/connection/mod.rs
+[OK]   Connection::emit_signal (vendor/zbus/src/connection/mod.rs:641)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Proxy::set_property em vendor/zbus/src/proxy/mod.rs
+[OK]   Proxy::set_property (vendor/zbus/src/proxy/mod.rs:798)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Proxy::get_property em vendor/zbus/src/proxy/mod.rs
+[OK]   Proxy::get_property (vendor/zbus/src/proxy/mod.rs:780)
+[OK]   fdo::Error::InvalidArgs (vendor/zbus/src/fdo/error.rs:66)
+[OK]   net.hadess.PowerProfiles.ActiveProfile (docs/evidence/M5/service-actions-20261215.md:5) — linha desatualizada no ledger
+[OK]   futures-util (crates/shellkit-services/Cargo.toml:17) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: NotificationsServer (métodos do shell)
+[WARN] símbolo sem identificador: set_power_profile/active_power_profile (+_blocking)
+[OK]   ObjectServer::at (vendor/zbus/src/object_server/mod.rs:152)
+[OK]   ObjectServer::remove (vendor/zbus/src/object_server/mod.rs:318)
+[OK]   Connection::request_name_with_flags (vendor/zbus/src/connection/mod.rs:893) — linha desatualizada no ledger
+[OK]   futures_channel::oneshot::channel (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/oneshot.rs:104)
+[OK]   Url::from_file_path (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/url-2.5.9/src/lib.rs:2552)
+[WARN] símbolo sem identificador: org.freedesktop.impl.portal.FileChooser (OpenFile/SaveFile/SaveFiles)
+[WARN] símbolo sem identificador: org.freedesktop.impl.portal.Request (Close)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PortalQueue/FileChooser/start_portal_service em crates/shellkit-services/src/portals.rs
+[OK]   PortalQueue/FileChooser/start_portal_service (crates/shellkit-services/src/portals.rs:355) — linha desatualizada no ledger
+[OK]   request_owned_name (crates/shellkit-services/src/lib.rs:31) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): PortalQueue::set_listener + FileChooserRequest em crates/shellkit-services/src/portals.rs
+[OK]   PortalQueue::set_listener + FileChooserRequest (crates/shellkit-services/src/portals.rs:60) — linha desatualizada no ledger
+[OK]   Receiver::try_recv (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-channel-0.3.34/src/oneshot.rs:241) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): RPC portal.answer + evento portal.request em crates/shellkitd/src/main.rs
+[OK]   RPC portal.answer + evento portal.request (crates/shellkitd/src/main.rs:290) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: TryFrom<Variant> for (T0,…)
+[WARN] símbolo sem identificador: TryFrom<OwnedVariant> for (T0,…)
+[WARN] símbolo sem identificador: TryFrom<Variant> for Vec<T>
+[WARN] símbolo sem identificador: TryFrom<OwnedVariant> for Vec<T>
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): From<T: Into<Structure>> for Variant em vendor/zbus/src/wire/into_variant.rs
+[OK]   From<T: Into<Structure>> for Variant (vendor/zbus/src/wire/into_variant.rs:90) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): From<(T0,…)> for Structure em vendor/zbus/src/wire/structure.rs
+[OK]   From<(T0,…)> for Structure (vendor/zbus/src/wire/structure.rs:71) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: filters/current_filter (FileChooser)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): FileFilter + PortalQueue::set_withdraw_listener em crates/shellkit-services/src/portals.rs
+[OK]   FileFilter + PortalQueue::set_withdraw_listener (crates/shellkit-services/src/portals.rs:141) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: org.freedesktop.impl.portal.Settings (interface)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ObjectServer::interface em vendor/zbus/src/object_server/mod.rs
+[OK]   ObjectServer::interface (vendor/zbus/src/object_server/mod.rs:537)
+[OK]   InterfaceRef::get_mut / signal_emitter (vendor/zbus/src/object_server/interface/interface_ref.rs:88) — linha desatualizada no ledger
+[OK]   fdo::Error::UnknownProperty (vendor/zbus/src/fdo/error.rs:84)
+[WARN] símbolo sem identificador: nome de property zbus (armadilha)
+[WARN] símbolo sem identificador: SettingsPortal + update_settings(_async)
+[OK]   app_command env XDG_CURRENT_DESKTOP=shellkit (crates/shellkitd/src/apps.rs:14) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: roteamento portals.conf/.portal (semântica)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ImageCopyCaptureState::new / handler em referecias/smithay/src/wayland/image_copy_capture/mod.rs
+[OK]   ImageCopyCaptureState::new / handler (referecias/smithay/src/wayland/image_copy_capture/mod.rs:78) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Session (Drop = stopped — armadilha)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Frame::success em referecias/smithay/src/wayland/image_copy_capture/mod.rs
+[OK]   Frame::success (referecias/smithay/src/wayland/image_copy_capture/mod.rs:711)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): OutputCaptureSourceState::new em referecias/smithay/src/wayland/image_capture_source/mod.rs
+[OK]   OutputCaptureSourceState::new (referecias/smithay/src/wayland/image_capture_source/mod.rs:208) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): ShmState::new em referecias/smithay/src/wayland/shm/mod.rs
+[OK]   ShmState::new (referecias/smithay/src/wayland/shm/mod.rs:143)
+[WARN] símbolo sem identificador: ext_image_copy_capture_frame_v1 (cliente)
+[OK]   Compositor::take_pending_captures + capture_sessions (crates/shellkit-compositor/src/lib.rs:242) — linha desatualizada no ledger
+[OK]   Connection::from_socket (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/conn.rs:94)
+[OK]   EventQueue::roundtrip (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wayland-client-0.31.15/src/event_queue.rs:420)
+[OK]   futures_util::future::select (~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34/src/future/select.rs:83)
+[WARN] símbolo sem identificador: org.freedesktop.impl.portal.Screenshot (interface)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): capture::spawn_capture em crates/shellkitd/src/capture.rs
+[OK]   capture::spawn_capture (crates/shellkitd/src/capture.rs:34) — linha desatualizada no ledger
+[OK]   fill_capture_frame (crates/shellkitd/src/main.rs:3096) — linha desatualizada no ledger
+[WARN] símbolo sem identificador: Screenshot (backend)
+[WARN] símbolo sem identificador: org.freedesktop.portal.FileChooser.OpenFile (frontend)
+[WARN] símbolo sem identificador: portal_frontend_proof (ferramenta)
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): org.freedesktop.Notifications.NotificationClosed em referecias/domicile/platform/core/compositor/src/notifications.rs
+[OK]   org.freedesktop.Notifications.NotificationClosed (referecias/domicile/platform/core/compositor/src/notifications.rs:10) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): NotificationCenter em packages/react/src/presets.ts
+[OK]   NotificationCenter (packages/react/src/presets.ts:549) — linha desatualizada no ledger
+[OK]   notification_frontend_proof (crates/shellkit-services/examples/notification_frontend_proof.rs:4) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): run_notification_proof + notification-proof.sh em crates/shellkitd/src/main.rs
+[OK]   run_notification_proof + notification-proof.sh (crates/shellkitd/src/main.rs:2) — linha desatualizada no ledger
+[OK]   NetworkManager.WirelessEnabled (docs/evidence/M5/network-nm-root-introspection-20261215.log:43) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Device.Wireless.RequestScan em referecias/domicile/platform/system/network/src/networkmanager-wifi.ts
+[OK]   Device.Wireless.RequestScan (referecias/domicile/platform/system/network/src/networkmanager-wifi.ts:85) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): NetworkActionError + ações Wi-Fi em crates/shellkit-services/src/lib.rs
+[OK]   NetworkActionError + ações Wi-Fi (crates/shellkit-services/src/lib.rs:19) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): RPC wifi.setEnabled/wifi.scan em crates/shellkitd/src/main.rs
+[OK]   RPC wifi.setEnabled/wifi.scan (crates/shellkitd/src/main.rs:3464) — linha desatualizada no ledger
+[OK]   QuickSettings Wi-Fi (packages/react/src/presets.ts:277) — linha desatualizada no ledger
+[OK]   AccessPoint.Strength (docs/evidence/M5/network-ap-types-20261215.log:1) — linha desatualizada no ledger
+[OK]   read_wifi tolerância a AP obsoleto (crates/shellkit-services/src/lib.rs:473) — linha desatualizada no ledger
+[OK]   Settings.ListConnections (docs/evidence/M5/network-settings-introspection-20261215.log:6) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Settings.Connection.GetSettings em docs/evidence/M5/network-settings-getsettings-20261215.log
+[OK]   Settings.Connection.GetSettings (docs/evidence/M5/network-settings-getsettings-20261215.log:1) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): Device.Disconnect / ActivateConnection / AddAndActivateConnection em referecias/domicile/platform/system/network/src/networkmanager-wifi.ts
+[OK]   Device.Disconnect / ActivateConnection / AddAndActivateConnection (referecias/domicile/platform/system/network/src/networkmanager-wifi.ts:102) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): RPC wifi.connect / wifi.disconnect em crates/shellkitd/src/main.rs
+[OK]   RPC wifi.connect / wifi.disconnect (crates/shellkitd/src/main.rs:2501) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): run_wifi_connect_proof em crates/shellkitd/src/main.rs
+[OK]   run_wifi_connect_proof (crates/shellkitd/src/main.rs:2504) — linha desatualizada no ledger
+[OK]   Settings.Connection.Delete (docs/evidence/M5/network-settings-connection-delete-20261215.log:3) — linha desatualizada no ledger
+[OK]   saved_wifi_entries / forget_wifi (crates/shellkit-services/src/lib.rs:741) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): WifiReading.saved / bridge known em crates/shellkit-services/src/lib.rs
+[OK]   WifiReading.saved / bridge known (crates/shellkit-services/src/lib.rs:26) — linha desatualizada no ledger
+[OK]   RPC wifi.forget (crates/shellkitd/src/main.rs:3446) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): QuickSettings senha/Esquecer em packages/react/src/presets.ts
+[OK]   QuickSettings senha/Esquecer (packages/react/src/presets.ts:515) — linha desatualizada no ledger
+[OK]   ObjectManager.GetManagedObjects (docs/evidence/M5/bluetooth-object-manager-20261215.log:2) — linha desatualizada no ledger
+[OK]   Adapter1.StartDiscovery / StopDiscovery (docs/evidence/M5/bluetooth-adapter-introspection-20261215.log:6) — linha desatualizada no ledger
+[WARN] assinatura literal não encontrada (multilinha ou mudou?): bluetooth_objects / read_bluetooth em crates/shellkit-services/src/lib.rs
+[OK]   bluetooth_objects / read_bluetooth (crates/shellkit-services/src/lib.rs:828) — linha desatualizada no ledger
+[OK]   set_bluetooth_powered / start_bluetooth_discovery / stop_bluetooth_discovery (crates/shellkit-services/src/lib.rs:941) — linha desatualizada no ledger
+[OK]   QuickSettings Bluetooth (packages/react/src/presets.ts:18) — linha desatualizada no ledger
+[OK]   bluetooth_adapter_action / publish_bluetooth_field (crates/shellkitd/src/main.rs:3175) — linha desatualizada no ledger
+[OK]   discoveryTarget / estado visual (packages/react/src/presets.ts:102) — linha desatualizada no ledger
+
+-- correções de linha (aplicar no ledger; coluna é informativa) --
+Servo::initialize_gl_accelerated_media: 1167 -> 1201
+Servo::spin_event_loop: 1176 -> 339
+Servo::setup_logging: 1180 -> 1214
+reexport do crate servo WindowRenderingContext: 82 -> 21
+Painter::update_images: 1165 -> 1135
+Painter::new: 155 -> 122
+impl WebRenderExternalImageApi for WebGLExternalImages: 82 -> 26
+impl WebRenderExternalImageApi for GLPlayerExternalImages: 214 -> 205
+impl WebRenderExternalImageApi for WebGpuExternalImages: 323 -> 266
+display_list::visit_image: 933 -> 1048
+ImageFragment.image_key: 150 -> 156
+LayoutNode::as_canvas / as_video: 650 -> 528
+HTMLCanvasElement: ? -> 37
+webgl_thread::external_image_data: 1005 -> 1001
+smithay EGLDisplay has_import_dmabuf: ? -> 123
+struct Servo: 995 -> 1014
+struct ServoBuilder: 1557 -> 1593
+ServoBuilder::build: 1576 -> 1612
+ServoBuilder::event_loop_waker: 1590 -> 1626
+ServoBuilder::protocol_registry: 1595 -> 1631
+ServoBuilder::opts / preferences: 1580 -> 1621
+struct WebView: 87 -> 90
+WebView::set_focused: 437 -> 482
+WebView::resize: 473 -> 518
+WebView::show / hide: 508 -> 561
+WebView::notify_theme_change: 524 -> 569
+WebView::load: 537 -> 582
+WebView::notify_scroll_event: 622 -> 667
+WebView::notify_input_event: 634 -> 679
+WebView::paint: 739 -> 784
+WebView::evaluate_javascript: 750 -> 795
+WebView::take_screenshot: 779 -> 824
+struct WebViewBuilder: 1132 -> 1177
+trait WebViewDelegate: 931 -> 932
+trait EventLoopWaker: 241 -> 263
+trait RefreshDriver: 289 -> 311
+enum InputEvent: 53 -> 59
+enum ImeEvent: 431 -> 445
+calloop LoopSignal: 819 -> 641
+calloop EventLoop::try_new: 404 -> 408
+calloop Ping::ping: 177 -> 179
+gatilho de notify_crashed: 939 -> 963
+rustls provider default: 44 -> 45
+enum BodyChunkRequest / BodyChunkResponse: 354 -> 339
+EGLContext::display: 445 -> 133
+EGLContext::pixel_format: 469 -> 445
+GlesRenderer::with_context: 562 -> 1980
+GlesFrame::render_texture_from_to: 2768 -> 2508
+WinitGraphicsBackend::renderer: 309 -> 308
+WinitGraphicsBackend::bind: 107 -> 315
+WinitGraphicsBackend::window_size: 229 -> 292
+glow::PixelPackData::Slice: 109 -> 111
+winit::event_loop::pump_events::PumpStatus: 112 -> 106
+struct Response / campo body: 97 -> 44
+enum ResponseBody: 8 -> 47
+WebViewDelegate::request_navigation: 998 -> 1002
+struct NavigationRequest: 32 -> 33
+ShellStore: 190 -> 60
+shellActions: 280 -> 285
+Desktop: 109 -> 15
+Tray: 110 -> 88
+cloneElement: 533 -> 498
+isValidElement: ? -> 722
+trait EmbedderExternalImageProvider: 576 -> 607
+enum WebRenderImageHandlerType: 560 -> 591
+Paint::embedder_external_image_provider: 371 -> 372
+ServoBuilder::embedder_external_image_provider: 1750 -> 1766
+Servo::paint_proxy: 1337 -> 1344
+Window::webview_id: 537 -> 2077
+Window::image_cache: 666 -> 57
+Window::send_to_embedder: 3924 -> 961
+VirtualMethods::bind_to_tree / unbind_from_tree: 151 -> 160
+BindContext / UnbindContext: 8 -> 58
+EmbedderExternalImageProvider::registered / unregistered: 585 -> 625
+CrossProcessPaintApi::update_image: 411 -> 423
+Paint::webrender_external_image_id_manager: 366 -> 367
+Servo::register_canvas_external_image: 1342 -> 557
+Servo::unregister_canvas_external_image: 1353 -> 627
+ServoBuilder::embedder_external_image_provider: 1750 -> 1766
+reexport ExternalImageId do crate servo: 115 -> 42
+euclid::default::Size2D: 105 -> 31
+DeviceIntSize: 32 -> 370
+ExternalImageId: 93 -> 128
+InputEvent: 48 -> 79
+KeyboardEvent::new_without_event: 165 -> 171
+MouseButtonEvent::new: 206 -> 21
+MouseMoveEvent::new: 293 -> 21
+MouseButton / MouseButtonAction: 234 -> 212
+reexports Servo de teclado/CSS: 70 -> 104
+WebView::notify_input_event: 634 -> 679
+WebView::set_focused: 437 -> 482
+WebViewDelegate::notify_cursor_changed: 957 -> 958
+Cursor: 198 -> 39
+winit::cursor::Cursor / CursorIcon: 10 -> 32
+PointerHandle::motion/button/frame: 266 -> 113
+KeyboardHandle::set_focus/input: 421 -> 687
+WebView::reload: 560 -> 605
+PhysicalKeyExtScancode::to_scancode: 14 -> 17
+ShellState::register_method: 41 -> 97
+ProtocolRegistry::with_internal_protocols/register + ServoBuilder::protocol_registry: 217 -> 22
+Display::new / Display::handle: 143 -> 14
+CompositorState::new: 146 -> 55
+ShmState::new: 147 -> 55
+SeatState::new / new_wl_seat: 148 -> 149
+XdgShellState::new: 154 -> 55
+DataDeviceState::new: 157 -> 55
+ListeningSocket::bind / accept: 162 -> 239
+Display::insert_client: 242 -> 244
+Display::dispatch_clients / flush_clients: 249 -> 250
+traits CompositorHandler/ShmHandler/XdgShellHandler/SeatHandler/DataDeviceHandler/BufferHandler: 44 -> 22
+on_commit_buffer_handler: 97 -> 14
+with_surface_tree_downward / send_frames_surface_tree: ? -> 259
+Seat::add_keyboard / KeyboardHandle::input / set_focus: ? -> 194
+WinitEvent::Input / InputEvent: 176 -> 6
+DmabufState::new: 584 -> 319
+trait ImportDma: 665 -> 618
+impl ImportDma for GlesRenderer: 1277 -> 461
+RendererSurfaceState::buffer: 316 -> 89
+Display::as_fd / Backend::poll_fd: 73 -> 27
+calloop Generic::new: 189 -> 67
+BorrowedFd::try_clone_to_owned: 502 -> 882
+MetadataExt::rdev: 173 -> 182
+setfacl -m/-x: 1 -> 3
+trait ImportAll::import_buffer: 705 -> 696
+buffer_type / BufferType: 887 -> 904
+Seat::add_pointer / PointerHandle::motion / PointerHandle::frame: 464 -> 113
+pointer::MotionEvent: 922 -> 105
+ImageDescriptor: 281 -> 266
+servo_base::Epoch: 91 -> 100
+PointerConstraintsHandler: 267 -> 30
+wayland_server::Resource::id: ? -> 147
+ImageDescriptor::new: 303 -> 38
+LibSeatSession::new / Session::{seat,open,change_vt,is_active} / SessionEvent: 62 -> 26
+primary_gpu / all_gpus / UdevBackend::new / UdevEvent: 92 -> 11
+DrmDevice::new / create_surface / pause / activate / reset_state / DrmEvent: 108 -> 492
+EventMetadata / Time: 490 -> 6
+Events::next / PageFlipEvent: 1127 -> 1110
+property::Info::mutable: 57 -> 84
+property::Info::name: 57 -> 74
+drm_property_change_valid_get: 1019 -> 11
+drm_atomic_connector_set_property: 688 -> 70
+struct LegacyDrmDevice: 14 -> 12
+AtomicCommitFlags::ALLOW_MODESET: 1521 -> 1533
+Device::release_master_lock: 113 -> 114
+LibSeatSessionNotifier / LibSeatSession.internal: 30 -> 46
+AtomicDrmSurface::drop: 166 -> 1050
+LoopHandle::remove / RegistrationToken: 30 -> 176
+property::ValueType: 98 -> 79
+log_enabled: 391 -> 368
+DRM_IOCTL_AUTH_MAGIC: 458 -> 7
+Mode::{size,vrefresh,mode_type} / ModeTypeFlags::PREFERRED: 1274 -> 1356
+DrmScanner::new / scan_connectors / DrmScanEvent::Connected / SimpleCrtcMapper: 38 -> 4
+EGLDisplay::new / EGLContext::new / dmabuf_render_formats: 243 -> 626
+GbmBufferedSurface::new / next_buffer / queue_buffer / frame_submitted: 58 -> 325
+LibinputInputBackend::new / LibinputSessionInterface: 26 -> 681
+KeyboardKeyEvent::key_code / PointerButtonEvent::button_code / PointerMotionEvent::delta: 113 -> 275
+AbsolutePositionEvent::position_transformed: 499 -> 519
+CursorTheme::load / load_icon: 45 -> 64
+parse_xcursor / parser::Image: 18 -> 82
+ImportMem::import_memory / Fourcc::Argb8888: 1027 -> 1030
+LoadXCursorTheme / ParseXCursorFile: 128 -> 138
+DrmCursorFactory::GetTurnedDefaultCursor: 54 -> 62
+Transform::Flipped180: 179 -> 190
+DrmCanvas::PresentCanvas: 79 -> 112
+Output::new / create_global / change_current_state / set_preferred: 115 -> 294
+OutputManagerState::new / OutputHandler: 124 -> 26
+PointerHandle::button / ButtonEvent: 304 -> 111
+ButtonState / KeyState: 123 -> 144
+Keycode::new: 72 -> 266
+wl_surface.frame / wl_callback.done / wl_buffer.release: 180 -> 62
+wl_surface.damage_buffer: 102 -> 106
+CrossProcessPaintApi::update_external_image: 436 -> 438
+ImageUpdate::UpdateExternalImage: 801 -> 448
+PipelineDetails::installed_display_list_epoch: 69 -> 75
+Painter::root_display_list_has_reached / apply_deferred_external_images: 1186 -> 1207
+Painter::take_installed_root_epochs: 1675 -> 1668
+WebViewDelegate::notify_display_list_installed: 964 -> 963
+ToplevelStateSet::contains / set / unset: 915 -> 937
+ToplevelSurface::send_close / send_configure / wl_surface / with_pending_state: 1678 -> 1700
+smithay::backend::allocator::Format: 38 -> 56
+UserDataMap::get: 126 -> 78
+CreateShellOptions.autoPoll: 36 -> 37
+ShellHandle.close: 29 -> 31
+ShellState::new_embedded: 70 -> 73
+shellkitd::parse_args / Cli: 1690 -> 4033
+ShellDelegate::request_navigation: 142 -> 290
+BuildOptions.lib / LibraryOptions: ? -> 2653
+DesktopEntry::id / name / comment / icon / exec: 233 -> 305
+DesktopEntry::categories / hidden / no_display / terminal / path / type_: 322 -> 416
+AppCatalog::discover / launch / spawn_app: 28 -> 152
+setpriv --reuid --regid --init-groups: 9 -> 21
+std::os::unix::fs::chown: 140 -> 141
+JSValue: 1063 -> 1103
+euclid::rect: 687 -> 282
+XdgShellHandler::move_request / resize_request: 1110 -> 1114
+XdgShellHandler::ack_configure / Configure::Toplevel: 1161 -> 29
+ToplevelSurface::send_configure / send_pending_configure: 1464 -> 1472
+PointerHandle::has_grab / grab_start_data / unset_grab: 191 -> 193
+Element::SetPointerCapture / ReleasePointerCapture: 4718 -> 4768
+Pointer events React: 105 -> 87
+InputRouter::set_titlebar_height: 246 -> 287
+InputRouter::clear_titlebar_height: 254 -> 295
+windows.setTitlebarHeight: 558 -> 782
+nextMoveRect / useMoveDrag: 72 -> 98
+shellkit_state::brightness: 22 -> 25
+shellkit_state::connectivity: 33 -> 36
+shellkit_state::audio: 43 -> 46
+shellkit_state::bridge: 113 -> 228
+shellkit_state::empty_snapshot: 125 -> 244
+shellkit_state::wifi: 53 -> 56
+shellkit_state::power: 80 -> 105
+shellkit_services::battery_state_label: 335 -> 769
+ShellState::snapshot: 192 -> 187
+ações de escrita unsupported: 2877 -> 2817
+rpc_service_tests: 3464 -> 4653
+shellkit_services::serve: 160 -> 251
+shellkit_services::start_notifications_service: 181 -> 273
+NotificationsService: 173 -> 273
+shellkit_state::notifications: 114 -> 137
+TrayWatcher: 39 -> 51
+address: 45 -> 59
+TrayWatcher::read_items: 67 -> 91
+TrayService::read_items: 189 -> 91
+start_tray_service: 198 -> 426
+shellkit_state::tray: 155 -> 178
+GetLayout: 24 -> 36
+AboutToShow: 21 -> 42
+SelectionTarget: 57 -> 37
+Proxy::new: 579 -> 265
+OwnedVariant: 26 -> 46
+Shell::root_snapshot: 609 -> 622
+Shell::drain_services: 644 -> 660
+leitura de serviços em thread própria: 3133 -> 600
+OwnedObjectPath: 242 -> 271
+AccessPoints / ActiveAccessPoint: 54 -> 56
+Ssid / Strength / Flags / WpaFlags / RsnFlags: 57 -> 59
+GetDisplayDevice: 16 -> 4
+EVT_{EVENT}_OPCODE: 140 -> 128
+PointerHandle::motion: 275 -> 107
+Focus / ButtonEvent: 913 -> 111
+WlDataDevice::start_drag: 933 -> 854
+wl_data_source::Event::Send: 804 -> 806
+wl_data_device.enter: 999 -> 678
+wl_data_offer.offer: 641 -> 571
+Compositor::start_server_drag: 716 -> 835
+net.hadess.PowerProfiles.ActiveProfile: ? -> 5
+futures-util: ? -> 17
+Connection::request_name_with_flags: ? -> 893
+PortalQueue/FileChooser/start_portal_service: ? -> 355
+request_owned_name: ? -> 31
+PortalQueue::set_listener + FileChooserRequest: ? -> 60
+Receiver::try_recv: 450 -> 241
+RPC portal.answer + evento portal.request: ? -> 290
+From<T: Into<Structure>> for Variant: 86 -> 90
+From<(T0,…)> for Structure: 322 -> 71
+FileFilter + PortalQueue::set_withdraw_listener: ? -> 141
+InterfaceRef::get_mut / signal_emitter: 78 -> 88
+app_command env XDG_CURRENT_DESKTOP=shellkit: ? -> 14
+ImageCopyCaptureState::new / handler: 905 -> 78
+OutputCaptureSourceState::new: 366 -> 208
+Compositor::take_pending_captures + capture_sessions: ? -> 242
+capture::spawn_capture: ? -> 34
+fill_capture_frame: ? -> 3096
+org.freedesktop.Notifications.NotificationClosed: 949 -> 10
+NotificationCenter: ? -> 549
+notification_frontend_proof: ? -> 4
+run_notification_proof + notification-proof.sh: ? -> 2
+NetworkManager.WirelessEnabled: ? -> 43
+Device.Wireless.RequestScan: 78 -> 85
+NetworkActionError + ações Wi-Fi: ? -> 19
+RPC wifi.setEnabled/wifi.scan: ? -> 3464
+QuickSettings Wi-Fi: ? -> 277
+AccessPoint.Strength: ? -> 1
+read_wifi tolerância a AP obsoleto: ? -> 473
+Settings.ListConnections: ? -> 6
+Settings.Connection.GetSettings: ? -> 1
+Device.Disconnect / ActivateConnection / AddAndActivateConnection: 101 -> 102
+RPC wifi.connect / wifi.disconnect: ? -> 2501
+run_wifi_connect_proof: ? -> 2504
+Settings.Connection.Delete: ? -> 3
+saved_wifi_entries / forget_wifi: ? -> 741
+WifiReading.saved / bridge known: ? -> 26
+RPC wifi.forget: ? -> 3446
+QuickSettings senha/Esquecer: ? -> 515
+ObjectManager.GetManagedObjects: ? -> 2
+Adapter1.StartDiscovery / StopDiscovery: ? -> 6
+bluetooth_objects / read_bluetooth: ? -> 828
+set_bluetooth_powered / start_bluetooth_discovery / stop_bluetooth_discovery: ? -> 941
+QuickSettings Bluetooth: ? -> 18
+bluetooth_adapter_action / publish_bluetooth_field: ? -> 3175
+discoveryTarget / estado visual: ? -> 102
+api-check: 496 ok, 257 aviso(s), 0 falha(s)
