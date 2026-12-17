@@ -68,9 +68,14 @@ Gates:
 - `audio-profiles-api-check-20261217.log`: 529 ok, 0 falhas.
 - `audio-profiles-diff-check-20261217.log`: sem saída, exit 0.
 
+## Aceite
+
+O dono retestou o bundle reconstruído (`audio-profiles-final-20261217.log`) e
+aprovou: **“agora está aprovado”** (`audio-profiles-approval-20261217.txt`).
+Isso cobre as quatro saídas com nomes amigáveis, o ✓ único e o slider sem tremor.
+
 ## Honesto
 
-A correção do ✓ único foi feita depois que o bundle foi carregado; o log acima
-é da rodada anterior. O reteste manual com o bundle reconstruído está pendente.
-Nenhum comando `set-card-profile` não idempotente foi executado: o teste RPC
-reaplicou somente o perfil já ativo.
+Nenhum comando `set-card-profile` não idempotente foi executado pelo agente: o
+teste RPC reaplicou somente o perfil já ativo. A troca efetiva de perfil cabe ao
+dono pela UI; o aceite registrado é visual/funcional da lista e do seletor.

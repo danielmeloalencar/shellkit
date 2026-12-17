@@ -9,10 +9,11 @@ mas reportou que o `<select>` nativo não abria, que o slider disparava um RPC
 por movimento e que apenas dois sinks brutos apareciam, sem os nomes amigáveis
 do GNOME. Corrigido com seletor em botões, commit do volume só no release e
 perfil de placa por porta (`HDMI / DisplayPort — GA106…`, `Saída de linha —
-Starship…`), usando `pactl -f json list cards` e `set-card-profile`. Nenhuma
-crate de áudio foi adicionada e nenhum hardware foi ativado para testes.
-Backlight permanece `supported:false` porque `/sys/class/backlight` está vazio.
-**M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (reteste manual dos perfis pendente).
+Starship…`), usando `pactl -f json list cards` e `set-card-profile`. O dono
+retestou o bundle final e aprovou: “agora está aprovado”. Nenhuma crate de áudio
+foi adicionada e nenhum hardware foi ativado para testes. Backlight permanece
+`supported:false` porque `/sys/class/backlight` está vazio. **M4 PULADO — NÃO
+GO; M5 EM ANDAMENTO** (brilho sem dispositivo; demais pendências registradas).
 
 ## Tarefa atual
 
@@ -35,17 +36,16 @@ Energia e destaque ativo: `docs/evidence/M5/power-profiles-20261216.md`.
 Áudio: `docs/evidence/M5/audio-20261217.md` (OQ-10 resolvida; leitura/ação
 idempotente reais), `docs/evidence/M5/audio-ui-fix-20261217.md` (seletor e
 slider) e `docs/evidence/M5/audio-profiles-20261217.md` (perfis/portas com
-nomes amigáveis). Pendências do M5: reteste manual dos perfis de placa; brilho
-só poderá ser escrito quando houver dispositivo.
+nomes amigáveis, **aceite manual APROVADO — `audio-profiles-approval-20261217.txt`**).
+Pendências do M5: brilho só poderá ser escrito quando houver dispositivo.
 Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Abrir a instância nested com o bundle reconstruído para o dono retestar as
-quatro saídas com nomes amigáveis e o slider (um `audio.setVolume` por soltura).
-A
-implementação já passou por leitura real, sete RPCs reaplicando o estado atual e
+Áudio FECHADO com aceite manual. Próximo trabalho do M5: brilho real quando
+houver `/sys/class/backlight`, ou fechar as dívidas de cliente. A implementação
+de áudio passou por leitura real, sete RPCs reaplicando o estado atual e
 releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
 aprovação. Brilho permanece somente
 leitura/supported:false nesta máquina. Testes de hardware verificam suas
