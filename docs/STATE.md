@@ -17,10 +17,17 @@ por movimento e que apenas dois sinks brutos apareciam, sem os nomes amigáveis
 do GNOME. Corrigido com seletor em botões, commit do volume só no release e
 perfil de placa por porta (`HDMI / DisplayPort — GA106…`, `Saída de linha —
 Starship…`), usando `pactl -f json list cards` e `set-card-profile`. O dono
-retestou o bundle final e aprovou: “agora está aprovado”. Nenhuma crate de áudio
+retestou o bundle final e aprovou: "agora está aprovado". Nenhuma crate de áudio
 foi adicionada e nenhum hardware foi ativado para testes. Backlight permanece
 `supported:false` porque `/sys/class/backlight` está vazio. **M4 PULADO — NÃO
 GO; M5 EM ANDAMENTO** (brilho sem dispositivo; demais pendências registradas).
+**Startup TTY corrigido (2026-12-18):** removido `collect()` síncrono do thread
+principal que travava ~51 s no timeout de ativação D-Bus do `org.bluez`
+(`service_start_timeout=25000ms`). Adicionado `Snapshot::loading()` em
+`shellkit-services` e usado no `shellkitd` como estado inicial. Thread de
+serviços faz a primeira leitura real assincronamente. Evidência:
+`docs/evidence/M5/tty-startup-fix-20261218.md`. Startup nested: 0,2 s
+(`load_status@203 HeadParsed` vs 51 s antes).
 
 ## Tarefa atual
 
@@ -308,6 +315,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   desloga do GNOME, loga no getty e roda `./tools/test-tty-quick.sh` sem sudo).
   Evidência: `docs/adr/0026-sessao-tty-usuario-logind.md`; as runs root que
   motivaram o pivot em `docs/evidence/M4/tty-20261217-02021*`/`-02044*`.
+- **M5 TTY — STARTUP NÃO BLOQUEANTE (2026-12-18).** Removido `shellkit_services::collect()`
+  síncrono do thread principal que travava ~51 s no timeout de ativação D-Bus
+  do `org.bluez` (`service_start_timeout=25000ms`, `Exec=/bin/false` no
+  systemd). Adicionado `Snapshot::loading()` em `shellkit-services` (todos
+  serviços `unavailable` com razão "não carregado") e usado no `shellkitd` como
+  estado inicial. A thread de serviços (já existente) faz a primeira leitura real
+  assincronamente e envia pelo canal. Startup nested: 0,2 s (`load_status@203
+  HeadParsed`) vs 51 s antes. Gates: workspace 158/158 testes, sdk-ci VERDE,
+  ledger 530 ok/0 falhas, no-readback VERDE, fmt/clippy limpos. Evidência:
+  `docs/evidence/M5/tty-startup-fix-20261218.md`.
 - **M5 TTY — ÁUDIO E NOTIFICAÇÕES DO QUICK SETTINGS CORRIGIDOS NA SESSÃO TTY
   (2026-12-17, ADR-0025).** Na sessão TTY o `shellkitd` roda como root: o
   `pactl` era recusado pelo `XDG_RUNTIME_DIR` de outro uid (áudio morto) e o
@@ -322,11 +339,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   identidade do `spawn_app`); nested segue direto. Gates: `cargo test -p
   shellkit-services --lib pactl` 4/4, suíte do crate 36/36, clippy do escopo
   limpo, `bash -n` dos launchers, mecânica do bus validada (endereço + socket
-  dono do uid). **End-to-end `owned=true` pendente**: a run nested de validação
-  travou no `collect()` inicial porque **`bluetoothd` está `inactive`**
-  (ambiental — as runs das 23:08 tinham bluetooth `ready`); restaurar o
-  bluetooth e rodar `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` na tty3.
-  Evidência: `docs/evidence/M5/tty-private-bus-20261217.md`; ADR em
+  dono do uid). **End-to-end `owned=true` pendente na TTY root (ADR-0025)**:
+  a run nested de validação travou no `collect()` inicial porque **`bluetoothd`
+  está `inactive`** (timeout 25 s). **RESOLVIDO em 2026-12-18 pelo ADR-0026**:
+  o `collect()` síncrono foi removido do thread principal (pivot para usuário
+  sem privilégio + `Snapshot::loading()`). Evidência:
+  `docs/evidence/M5/tty-private-bus-20261217.md`; ADR em
   `docs/adr/0025-bus-privado-e-identidade-de-servicos-no-tty.md`.
 - **M5 ÁUDIO — PERFIS DE PLACA COM NOMES AMIGÁVEIS (2026-12-17).** O dono
   mostrou que o GNOME lista quatro saídas (`HDMI / DisplayPort`,

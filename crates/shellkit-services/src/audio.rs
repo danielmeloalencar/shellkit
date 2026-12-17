@@ -302,12 +302,15 @@ fn profile_nodes(cards: &[CardReading]) -> Vec<AudioNodeReading> {
     cards.sort_by_key(|card| card.index);
     for card in cards {
         let card_name = display_name(
-            card.properties.get("device.description").map(String::as_str),
+            card.properties
+                .get("device.description")
+                .map(String::as_str),
             &card.name,
         );
         let mut ports: Vec<(&String, &CardPortReading)> = card.ports.iter().collect();
         ports.sort_by(|left, right| {
-            right.1
+            right
+                .1
                 .priority
                 .cmp(&left.1.priority)
                 .then(left.0.cmp(right.0))
@@ -325,7 +328,11 @@ fn profile_nodes(cards: &[CardReading]) -> Vec<AudioNodeReading> {
                 })
                 .collect();
             candidates.sort_by(|left, right| {
-                right.1.priority.cmp(&left.1.priority).then(left.0.cmp(right.0))
+                right
+                    .1
+                    .priority
+                    .cmp(&left.1.priority)
+                    .then(left.0.cmp(right.0))
             });
             let Some((profile_name, _)) = candidates.first() else {
                 continue;
@@ -970,24 +977,12 @@ mod tests {
             .filter(|node| node.kind == "profile")
             .collect();
         assert_eq!(profiles.len(), 4);
-        assert_eq!(
-            profiles[0].name,
-            "HDMI / DisplayPort — HDMI Card"
-        );
+        assert_eq!(profiles[0].name, "HDMI / DisplayPort — HDMI Card");
         assert!(profiles[0].default);
-        assert_eq!(
-            profiles[1].name,
-            "HDMI / DisplayPort 2 — HDMI Card"
-        );
-        assert_eq!(
-            profiles[2].name,
-            "Saída de linha — Analog Card"
-        );
+        assert_eq!(profiles[1].name, "HDMI / DisplayPort 2 — HDMI Card");
+        assert_eq!(profiles[2].name, "Saída de linha — Analog Card");
         assert!(profiles[2].default);
-        assert_eq!(
-            profiles[3].name,
-            "Saída digital (S/PDIF) — Analog Card"
-        );
+        assert_eq!(profiles[3].name, "Saída digital (S/PDIF) — Analog Card");
     }
 
     #[test]

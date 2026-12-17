@@ -310,6 +310,27 @@ pub struct Snapshot {
     pub apps: Service<AppsSnapshot>,
 }
 
+impl Snapshot {
+    /// Snapshot inicial com todos os serviços indisponíveis — usado no
+    /// boot para não bloquear o loop principal em `collect()` síncrono.
+    /// A thread de serviços preenche com dados reais logo depois.
+    pub fn loading() -> Self {
+        Self {
+            network: Service::unavailable("não carregado"),
+            bluetooth: Service::unavailable("não carregado"),
+            power: Service::unavailable("não carregado"),
+            brightness: Service::unavailable("não carregado"),
+            night_light: Service::unavailable("não carregado"),
+            theme: Service::unavailable("não carregado"),
+            session: Service::unavailable("não carregado"),
+            notifications: Service::unavailable("não carregado"),
+            tray: Service::unavailable("não carregado"),
+            audio: Service::unavailable("não carregado"),
+            apps: Service::unavailable("não carregado"),
+        }
+    }
+}
+
 /// Build an uncached proxy: cached properties would freeze values from a
 /// service that does not emit `PropertiesChanged` (domicile decision, S5 plan).
 async fn uncached<'a>(

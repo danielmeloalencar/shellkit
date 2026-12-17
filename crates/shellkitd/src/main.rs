@@ -4498,9 +4498,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             })
             .collect(),
     );
-    // M5 passo 3: leitura inicial síncrona para que o próprio `shell.hello`
-    // já traga os domínios observados; atualizações seguem num thread próprio.
-    let initial_services = shellkit_services::collect();
+    // M5 passo 3: snapshot inicial não bloqueante; a thread de serviços
+    // faz a primeira leitura real e envia pelo canal. Isso evita travar
+    // o boot em timeouts de ativação D-Bus (ex.: org.bluez 25 s).
+    let initial_services = shellkit_services::Snapshot::loading();
     let (service_tx, service_rx) = mpsc::channel();
     let (capture_tx, capture_rx) = mpsc::channel::<shellkit_services::CaptureRequest>();
     let tray_for_thread = tray_cell.clone();
@@ -5071,7 +5072,11 @@ mod rpc_service_tests {
             println!("SKIP audio: servidor PulseAudio/PipeWire indisponível");
             return;
         };
-        let Some(output) = audio.nodes.iter().find(|node| node.kind == "output" && node.default) else {
+        let Some(output) = audio
+            .nodes
+            .iter()
+            .find(|node| node.kind == "output" && node.default)
+        else {
             println!("SKIP audio: nenhuma saída no snapshot");
             return;
         };
@@ -5106,7 +5111,11 @@ mod rpc_service_tests {
                 )
                 .expect("perfil ativo da placa reaplicado");
         }
-        if let Some(input) = audio.nodes.iter().find(|node| node.kind == "input" && node.default) {
+        if let Some(input) = audio
+            .nodes
+            .iter()
+            .find(|node| node.kind == "input" && node.default)
+        {
             state
                 .dispatch(
                     "audio.setDefaultInput",

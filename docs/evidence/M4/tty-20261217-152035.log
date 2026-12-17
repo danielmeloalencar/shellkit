@@ -1,0 +1,54 @@
+[15:20:35] === shellkit M4 — teste manual ===
+[15:20:35] Data: 2026-12-17T15:20:35-03:00
+[15:20:35] Usuário: daniel (uid=1000)
+[15:20:35] Terminal: /dev/tty3
+[15:20:35] Repositório: /home/daniel/shellkit
+[15:20:35] Git: eb5b51fda7bc8a3cb903c1dce054ca83014f1249
+[15:20:35] Desktop: minimal; modo: nested
+[15:20:35] Log: /home/daniel/shellkit/docs/evidence/M4/tty-20261217-152035.log
+[15:20:35] Rebuild JS: npm --prefix /home/daniel/shellkit/crates/shellkitd/shell-ui run build
+
+> shellkitd-integration-ui@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.64 kB │ gzip: 77.42 kB
+✓ built in 533ms
+[15:20:36] Rebuild JS: npm --prefix /home/daniel/shellkit/examples/minimal run build
+
+> shellkit-example-minimal@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  264.79 kB │ gzip: 82.16 kB
+✓ built in 550ms
+[15:20:37] Rebuild JS: npm --prefix /home/daniel/shellkit/examples/from-scratch run build
+
+> shellkit-example-from-scratch@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.32 kB │ gzip: 77.02 kB
+✓ built in 543ms
+[15:20:37] Binário: /home/daniel/.cache/shellkit/shellkit-target/debug/shellkitd
+[15:20:38] SHA256 do binário: 4d9f3e5db4642d8c5239f198613d3ea8cba4f3fc046f330c7d90fc63b8d0fa40
+[15:20:38] RUST_LOG: desdefinido
+[15:20:38] SHELLKIT_DRM_DEBUG: 0
+[15:20:38] SHELLKIT_TRACE_IOCTL: desdefinido
+[15:20:38] Desktop dist: /home/daniel/shellkit/examples/minimal/dist
+[15:20:38] SHA256 do desktop shell.js: ac1fffb9d7c21617b8b9816e9cceb69256f814e2960a796e2fdb909ed3d11075
+[15:20:38] === NESTED: janela na sessão gráfica atual; não é DRM/KMS ===
+[15:20:38] ERRO: Nenhum display gráfico válido detectado. Rode nested num terminal do GNOME/KDE, ou use session logado numa TTY (getty, ADR-0026).
+[15:20:38] === Fim do teste (exit code: 1) ===
