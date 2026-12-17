@@ -1,51 +1,28 @@
 #!/usr/bin/env bash
-# Atalho para a rodada de verificação do M4 em TTY real (60 s por padrão).
+# Sessão TTY como usuário + logind (ADR-0026).
 #
-# Uso:
-#   ./tools/test-tty-quick.sh
+# O shellkitd da sessão roda como o usuário que logou na VT (getty); o
+# libseat/logind concede DRM master, o VT e o input. Não há mais sudo/openvt
+# (o ADR-0025, que contornava o root com bus privado + setpriv, foi
+# superseded pelo ADR-0026).
+#
+# Fluxo: deslogue do GNOME, Ctrl+Alt+F<n> para a VT do getty, login, e rode:
+#   ./tools/test-tty-quick.sh                 # desktop minimal
 #   ./tools/test-tty-quick.sh from-scratch
-#   SHELLKIT_SECONDS=10 ./tools/test-tty-quick.sh
-#   SHELLKIT_SECONDS=10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
-#   SHELLKIT_SECONDS=3 RUST_LOG=smithay::backend::drm::device::atomic=trace ./tools/test-tty-quick.sh
-#   SHELLKIT_SECONDS=5 SHELLKIT_DRM_DEBUG=0x10 SHELLKIT_TRACE_IOCTL=1 ./tools/test-tty-quick.sh
+#   SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh   # encerra após 120 s
 #
-# RUST_LOG, quando definido, também atravessa o sudo e chega ao shellkitd.
-# O modo opcional SHELLKIT_TRACE_IOCTL=1 grava os ioctls da thread principal
-# em docs/evidence/M4/tty-*.ioctl.strace, sem alterar o binário do compositor.
-# SHELLKIT_DRM_DEBUG=0x10 ativa o trace atomic do kernel, preserva dmesg e
-# restaura drm.debug=0 no trap. O launcher rebuilda os três bundles JS e
-# registra os hashes antes de qualquer troca de VT.
+# Ctrl+Shift+Q encerra o shell; ao sair, o logind devolve a VT ao prompt de
+# login do getty. RUST_LOG e SHELLKITD_BIN são repassados se já estiverem no
+# ambiente.
 #
-# Equivale a:
-#   sudo env SHELLKIT_DEBUG_DRM=1 SHELLKIT_SECONDS=60 \
-#     ./tools/test-tty.sh minimal session
-
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if [[ ${EUID:-$(id -u)} -ne 0 ]]; then
-    forwarded_environment=()
-    for name in XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH XDG_DATA_HOME XDG_DATA_DIRS; do
-        [[ ! -v $name ]] || forwarded_environment+=("$name=${!name}")
-    done
-    [[ ! -v RUST_LOG ]] || forwarded_environment+=("RUST_LOG=$RUST_LOG")
-    [[ ! -v SHELLKITD_BIN ]] || forwarded_environment+=("SHELLKITD_BIN=$SHELLKITD_BIN")
-    exec sudo env \
-        "HOME=$HOME" \
-        "PATH=$PATH" \
-        "SHELLKIT_DEBUG_DRM=${SHELLKIT_DEBUG_DRM:-1}" \
-        "SHELLKIT_SECONDS=${SHELLKIT_SECONDS:-60}" \
-        "SHELLKIT_DRM_TRANSFORM=${SHELLKIT_DRM_TRANSFORM:-0}" \
-        "SHELLKIT_DRM_DEBUG=${SHELLKIT_DRM_DEBUG:-0}" \
-        "SHELLKIT_TRACE_IOCTL=${SHELLKIT_TRACE_IOCTL:-0}" \
-        "${forwarded_environment[@]}" \
-        bash "$0" "$@"
-fi
+forwarded_environment=()
+for name in XCURSOR_THEME XCURSOR_SIZE XCURSOR_PATH XDG_DATA_HOME XDG_DATA_DIRS RUST_LOG SHELLKITD_BIN; do
+    [[ ! -v $name ]] || forwarded_environment+=("$name=${!name}")
+done
 
-export SHELLKIT_DEBUG_DRM="${SHELLKIT_DEBUG_DRM:-1}"
-export SHELLKIT_SECONDS="${SHELLKIT_SECONDS:-60}"
-export SHELLKIT_DRM_TRANSFORM="${SHELLKIT_DRM_TRANSFORM:-0}"
-export SHELLKIT_DRM_DEBUG="${SHELLKIT_DRM_DEBUG:-0}"
-export SHELLKIT_TRACE_IOCTL="${SHELLKIT_TRACE_IOCTL:-0}"
-exec bash "$SCRIPT_DIR/test-tty.sh" "${1:-minimal}" session
+exec env "${forwarded_environment[@]}" \
+    bash "$SCRIPT_DIR/test-tty.sh" "${1:-minimal}" session

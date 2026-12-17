@@ -217,12 +217,14 @@ fn run_setfacl(args: &[String]) -> Result<(), String> {
 
 /// Concede ao usuário dos clientes acesso de leitura/escrita ao render node.
 ///
-/// No TTY a sessão ativa é a do compositor (root, via sudo/openvt) e o logind
-/// entrega o ACL dos devices a ela; os clientes rodam sem privilégio
-/// (`setpriv` com `SUDO_UID`, `apps.rs`) e sem o acesso o Mesa deles cai para
-/// llvmpipe — `libEGL warning: failed to open /dev/dri/renderD128: Permissão
-/// negada` (run `tty-20261211-173009`). A concessão replica o que o logind
-/// faria ao usuário da sessão de desktop; é revogada no encerramento.
+/// Somente quando há `SUDO_UID` (sessão elevada por sudo, caminho antigo do
+/// M4). No modelo ADR-0026 o `shellkitd` já roda como o usuário logado no
+/// getty, então o logind entrega o ACL dos devices a ele próprio e esta
+/// concessão é um no-op (`SUDO_UID` ausente ⇒ `None`). Mantida para o caminho
+/// elevado legado: os clientes rodam sem privilégio (`setpriv` com `SUDO_UID`,
+/// `apps.rs`) e sem o acesso o Mesa deles cai para llvmpipe —
+/// `libEGL warning: failed to open /dev/dri/renderD128: Permissão negada`
+/// (run `tty-20261211-173009`). É revogada no encerramento.
 fn grant_render_node_access(render_node: &Path) {
     let Some(uid) = acl_client_uid(std::env::var_os("SUDO_UID").as_deref()) else {
         crate::log!(
