@@ -1,7 +1,11 @@
 # ADR-0025: Bus de sessão privado e identidade de serviços na sessão TTY
 
-Status: PROPOSTO (2026-12-17). Dono decidiu a opção A ("vamos diretamente
-implementar A"). Evidência da falha: `docs/evidence/M4/tty-20261217-230805.log`
+Status: **SUPERSEDIDO pelo ADR-0026** (sessão TTY como usuário + logind).
+Registrado como PROPOSTO (2026-12-17) sob a opção A ("vamos diretamente
+implementar A"); a implementação revelou que contornava a causa raiz (o
+compositor root não era o dono da sessão), então o ADR-0026 pivota para rodar o
+compositor como o usuário. Mantido como contexto. Evidência da falha original:
+`docs/evidence/M4/tty-20261217-230805.log`
 (cabeçalho `Usuário: root (uid=0)`), reproduzida em todos os ciclos da run.
 
 Contexto: no modo `session` o `shellkitd` roda como **root** (o launcher sobe
