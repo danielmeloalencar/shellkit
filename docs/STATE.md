@@ -1,13 +1,16 @@
 # STATE
 
 Atualizado: 2026-12-17 (UTC) · Sessão: **OQ-10 resolvida; áudio `pactl`
-implementado com leitura rica, sete ações, watcher e UI**. O backend escolhido
-foi CLI `pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por
-canal e releitura do Domicile `0acdbada…`; o servidor efetivo é
-`pipewire-pulse 1.4.2`. Nenhuma crate de áudio foi adicionada e nenhum hardware
-foi ativado para testes. Backlight permanece `supported:false` porque
+implementado e UI corrigida após aceite manual**. O backend escolhido foi CLI
+`pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por canal e
+releitura do Domicile `0acdbada…`; o servidor efetivo é `pipewire-pulse 1.4.2`.
+O dono aprovou o funcionamento no nested com `--desktop examples/minimal/dist`,
+mas reportou que o `<select>` nativo não abria e que o slider disparava um RPC
+por movimento, fazendo o painel tremer. Corrigido com seletor em botões e
+commit do volume só no release. Nenhuma crate de áudio foi adicionada e nenhum
+hardware foi ativado para testes. Backlight permanece `supported:false` porque
 `/sys/class/backlight` está vazio. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO**
-(aceite manual do áudio pendente).
+(reteste manual da UI pendente).
 
 ## Tarefa atual
 
@@ -28,17 +31,19 @@ a prova física sem GNOME e a conexão persistente estão em
 e `docs/evidence/M5/bluetooth-unpair-20261216.md` (RemoveDevice e objeto ausente).
 Energia e destaque ativo: `docs/evidence/M5/power-profiles-20261216.md`.
 Áudio: `docs/evidence/M5/audio-20261217.md` (OQ-10 resolvida; leitura/ação
-idempotente reais; transição física não executada). Pendências do M5: aceite
-manual do áudio; brilho só poderá ser escrito quando houver dispositivo.
+idempotente reais) e `docs/evidence/M5/audio-ui-fix-20261217.md` (seletor e
+slider corrigidos após o aceite manual). Pendências do M5: reteste manual da UI
+de áudio; brilho só poderá ser escrito quando houver dispositivo.
 Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Abrir a instância nested com o bundle atual para o dono testar manualmente os
-controles de áudio. A implementação já passou por leitura real, sete RPCs
-reaplicando o estado atual e releitura; nenhuma alteração audível/roteamento
-não idempotente foi executada sem aprovação. Brilho permanece somente
+Abrir a instância nested com o bundle reconstruído para o dono retestar o seletor
+de saída e o slider (um `audio.setVolume` por soltura, não por movimento). A
+implementação já passou por leitura real, sete RPCs reaplicando o estado atual e
+releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
+aprovação. Brilho permanece somente
 leitura/supported:false nesta máquina. Testes de hardware verificam suas
 pré-condições: etapas Wi-Fi dependentes de rádio/AP fazem SKIP honesto, sem
 ligar dispositivos; o workspace passa sem flags de skip.
@@ -267,6 +272,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 ÁUDIO — UI CORRIGIDA APÓS ACEITE MANUAL (2026-12-17).** O dono aprovou
+  o nested com `--desktop examples/minimal/dist`, mas o `<select>` nativo não
+  abria no Servo e cada movimento do slider disparava `audio.setVolume`, com a
+  releitura reposicionando o controle (`docs/evidence/M5/audio-manual-desktop-20261217.log:514-566`).
+  O Quick Settings agora usa botão + lista própria para escolher saída e mantém
+  o volume local durante o arraste, enviando o RPC só em `pointerup`/`keyup`/`blur`;
+  rótulo com `tabular-nums` e largura fixa. React 21/21 e sdk-ci VERDE.
+  Evidência: `docs/evidence/M5/audio-ui-fix-20261217.md`. Reteste manual pendente.
 - **M5 ÁUDIO — OQ-10 RESOLVIDA; `pactl` RICO E SETE AÇÕES IMPLEMENTADOS
   (2026-12-17).** Humano decidiu CLI `pactl`
   (`pulseaudio-utils 17.0+dfsg1-2+b1`), reutilizando o modelo do Domicile

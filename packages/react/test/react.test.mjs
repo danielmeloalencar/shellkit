@@ -231,6 +231,16 @@ test("QuickSettings mostra saída default, volume e mudo do snapshot", () => {
   assert.match(html, /Mudo/);
 });
 
+test("QuickSettings usa seletor próprio e slider com commit explícito", () => {
+  const html = renderWith(() => createElement(sdk.QuickSettings));
+  assert.doesNotMatch(html, /<select/i);
+  assert.match(html, /data-shellkit-audio-output-toggle="true"/);
+  assert.match(html, /data-shellkit-audio-output-list="true"/);
+  assert.match(html, /data-shellkit-audio-output-option="output:hdmi"/);
+  assert.match(html, /data-shellkit-audio-volume-commit="true"/);
+  assert.match(html, /font-variant-numeric:tabular-nums/);
+});
+
 test("nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala", () => {
   const start = { x: 40, y: 60, width: 480, height: 320 };
   assert.deepEqual(nextMoveRect(start, 180, 140, 100, 100), {

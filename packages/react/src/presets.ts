@@ -8,6 +8,7 @@ import {
   createElement,
   isValidElement,
   useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type ReactElement,
@@ -138,6 +139,11 @@ export function QuickSettings(props: PresetProps) {
   const [powerTarget, setPowerTarget] = useState<string | null>(null);
   const [powerError, setPowerError] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [audioListOpen, setAudioListOpen] = useState(false);
+  const [audioVolume, setAudioVolume] = useState<number | null>(null);
+  const audioVolumeRef = useRef<number | null>(null);
+  const audioPendingRef = useRef<number | null>(null);
+  const audioDraggingRef = useRef(false);
   useEffect(() => {
     if (discoveryTarget === null) return;
     if (bluetooth.discovering === discoveryTarget) {
@@ -307,6 +313,32 @@ export function QuickSettings(props: PresetProps) {
   const outputs = audio.nodes.filter((node) => node.kind === "output");
   const output =
     outputs.find((node) => node.default) ?? outputs[0] ?? null;
+  useEffect(() => {
+    if (!output) {
+      setAudioVolume(null);
+      audioVolumeRef.current = null;
+      return;
+    }
+    // Enquanto o ponteiro está no slider, a releitura do RPC não pode
+    // sobrescrever o valor local — era isso que fazia o painel tremer.
+    if (audioDraggingRef.current) return;
+    setAudioVolume(output.volume);
+    audioVolumeRef.current = output.volume;
+  }, [output?.id, output?.volume]);
+  const changeAudioVolume = (value: number) => {
+    audioDraggingRef.current = true;
+    audioVolumeRef.current = value;
+    audioPendingRef.current = value;
+    setAudioVolume(value);
+  };
+  const commitAudioVolume = () => {
+    audioDraggingRef.current = false;
+    const value = audioPendingRef.current;
+    audioPendingRef.current = null;
+    if (value === null || !output) return;
+    if (Math.abs(value - output.volume) < 0.000_5) return;
+    runAudio(() => audio.setVolume(output.id, value));
+  };
   const batteryPercent = power.battery?.percent ?? null;
   const powerProfileLabel = (profile: string) =>
     profile === "power-saver"
@@ -528,34 +560,72 @@ export function QuickSettings(props: PresetProps) {
           },
           outputs.length > 1
             ? createElement(
-                "select",
-                {
-                  key: "output",
-                  "aria-label": "Saída de áudio",
-                  "data-shellkit-audio-output": true,
-                  value: output.id,
-                  onChange: (event: { target: { value: string } }) =>
-                    runAudio(() => audio.setDefaultOutput(event.target.value)),
-                },
-                ...outputs.map((node) =>
-                  createElement("option", { key: node.id, value: node.id }, node.name),
+                "div",
+                { key: "output-picker" },
+                createElement(
+                  "button",
+                  {
+                    key: "output-toggle",
+                    "aria-label": "Escolher saída de áudio",
+                    "aria-expanded": audioListOpen,
+                    "data-shellkit-audio-output-toggle": true,
+                    onClick: () => setAudioListOpen((open) => !open),
+                  },
+                  `Saída: ${output.name}`,
+                ),
+                createElement(
+                  "div",
+                  {
+                    key: "output-list",
+                    hidden: !audioListOpen,
+                    "data-shellkit-audio-output-list": true,
+                    style: {
+                      display: audioListOpen ? "flex" : "none",
+                      flexDirection: "column",
+                      gap: 4,
+                    },
+                  },
+                  ...outputs.map((node) =>
+                    createElement(
+                      "button",
+                      {
+                        key: node.id,
+                        "aria-pressed": node.default,
+                        "data-shellkit-audio-output-option": node.id,
+                        onClick: () => {
+                          setAudioListOpen(false);
+                          runAudio(() => audio.setDefaultOutput(node.id));
+                        },
+                      },
+                      `${node.default ? "✓ " : ""}${node.name}`,
+                    ),
+                  ),
                 ),
               )
             : createElement("strong", { key: "output-name" }, output.name),
           createElement(
             "label",
             { key: "volume", style: { display: "flex", gap: 8, alignItems: "center" } },
-            `Volume ${Math.round(output.volume * 100)}%`,
+            createElement(
+              "span",
+              { key: "volume-label", style: { minWidth: 52, fontVariantNumeric: "tabular-nums" } },
+              `Volume ${Math.round((audioVolume ?? output.volume) * 100)}%`,
+            ),
             createElement("input", {
               "aria-label": "Volume",
               "data-shellkit-audio-volume": true,
+              "data-shellkit-audio-volume-commit": true,
               type: "range",
               min: 0,
               max: 1,
               step: 0.01,
-              value: output.volume,
+              value: audioVolume ?? output.volume,
               onChange: (event: { target: { value: string } }) =>
-                runAudio(() => audio.setVolume(output.id, Number(event.target.value))),
+                changeAudioVolume(Number(event.target.value)),
+              onPointerUp: commitAudioVolume,
+              onPointerCancel: commitAudioVolume,
+              onKeyUp: commitAudioVolume,
+              onBlur: commitAudioVolume,
             }),
           ),
           createElement(
