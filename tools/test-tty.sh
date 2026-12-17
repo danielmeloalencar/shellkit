@@ -35,6 +35,8 @@ DMESG_BEFORE_FILE=""
 DMESG_FILE=""
 DRM_DEBUG_FILE=""
 DRM_DEBUG_ACTIVE=0
+PRIVATE_BUS_ADDRESS=""
+PRIVATE_BUS_PID=""
 
 # Descobre o target sem invocar Cargo em runtime. O caminho vem do config
 # versionado; SHELLKITD_BIN continua disponível para um binário explicitamente
@@ -161,6 +163,47 @@ configure_drm_debug() {
     log "drm.debug efetivo=$active (solicitado=$requested)"
 }
 
+# ADR-0025: bus de sessão privado, DONO do usuário que invocou a sessão
+# (SUDO_UID/SUDO_GID), para que os apps lançados pelo shell o alcancem; o
+# shellkitd root também conecta (root ignora permissões de socket). O zbus do
+# shellkitd lê DBUS_SESSION_BUS_ADDRESS a cada Connection::session(), então
+# basta exportar no ambiente do shellkitd — nenhum código Rust muda. Sem
+# SUDO_UID (não houve elevação), não há bus privado e seguimos com o bus da
+# sessão do dono. Falha na criação é degradada com aviso, nunca derruba a run.
+start_private_bus() {
+    if [[ -z "${SUDO_UID:-}" || -z "${SUDO_GID:-}" ]]; then
+        warn "SUDO_UID/SUDO_GID ausentes; sem bus privado (ADR-0025 inativo)."
+        return 0
+    fi
+    command -v setpriv >/dev/null 2>&1 || { warn "setpriv ausente; sem bus privado."; return 0; }
+    [[ -x /usr/bin/dbus-daemon ]] || { warn "/usr/bin/dbus-daemon ausente; sem bus privado."; return 0; }
+    local addr_file waited
+    addr_file="$(mktemp)"
+    # --nofork mantém o daemon em primeiro plano; --print-address=1 grava o
+    # endereço em fd1 e --print-pid=2 em fd2. setpriv faz exec, então $! já é o
+    # pid do dbus-daemon. O socket fica em caminho temporário próprio (não
+    # colide com o /run/user/<uid>/bus do GNOME).
+    setpriv --reuid "$SUDO_UID" --regid "$SUDO_GID" --init-groups \
+        /usr/bin/dbus-daemon --session --print-address=1 --print-pid=2 --nofork --nopidfile \
+        >"$addr_file" 2>/dev/null &
+    PRIVATE_BUS_PID=$!
+    for waited in $(seq 1 50); do
+        [[ -s "$addr_file" ]] && break
+        kill -0 "$PRIVATE_BUS_PID" 2>/dev/null || break
+        sleep 0.1
+    done
+    PRIVATE_BUS_ADDRESS="$(tr -d '\n' < "$addr_file")"
+    rm -f "$addr_file"
+    if [[ -z "$PRIVATE_BUS_ADDRESS" ]] || ! kill -0 "$PRIVATE_BUS_PID" 2>/dev/null; then
+        warn "Falha ao subir o bus privado D-Bus; seguindo com o bus da sessão."
+        kill "$PRIVATE_BUS_PID" 2>/dev/null || true
+        PRIVATE_BUS_PID=""
+        PRIVATE_BUS_ADDRESS=""
+        return 0
+    fi
+    log "Bus privado D-Bus (ADR-0025): $PRIVATE_BUS_ADDRESS (pid $PRIVATE_BUS_PID, uid $SUDO_UID)"
+}
+
 cleanup() {
     local exit_code=$?
     trap - EXIT INT TERM
@@ -183,6 +226,22 @@ cleanup() {
             kill -KILL "$CHILD_PID" 2>/dev/null || true
         fi
     fi
+    if [[ -n "$PRIVATE_BUS_PID" ]] && kill -0 "$PRIVATE_BUS_PID" 2>/dev/null; then
+        log "Encerrando bus privado D-Bus (pid $PRIVATE_BUS_PID)..."
+        kill -TERM "$PRIVATE_BUS_PID" 2>/dev/null || true
+        for _ in 1 2 3 4 5; do
+            kill -0 "$PRIVATE_BUS_PID" 2>/dev/null || break
+            sleep 0.2
+        done
+        kill -KILL "$PRIVATE_BUS_PID" 2>/dev/null || true
+        # Remove o socket do bus (endereço unix:path=<caminho>,guid=...).
+        if [[ "$PRIVATE_BUS_ADDRESS" == unix:path=* ]]; then
+            local bus_socket="${PRIVATE_BUS_ADDRESS#unix:path=}"
+            bus_socket="${bus_socket%%,*}"
+            rm -f "$bus_socket" 2>/dev/null || true
+        fi
+    fi
+    PRIVATE_BUS_PID=""
     if [[ -n "$VT_LAUNCH_PID" ]]; then
         wait "$VT_LAUNCH_PID" 2>/dev/null || true
     fi
@@ -335,6 +394,10 @@ run_session() {
         export XDG_RUNTIME_DIR="/run/user/$SUDO_UID"
     fi
 
+    # ADR-0025: sobe o bus de sessão privado antes do shellkitd (degrada com
+    # aviso se não houver SUDO_UID ou se a criação falhar).
+    start_private_bus
+
     PID_FILE="$LOG_DIR/tty-$DATE_STAMP.shellkitd.pid"
     STATUS_FILE="$LOG_DIR/tty-$DATE_STAMP.shellkitd.exit"
     mkdir -p "$(dirname "$PID_FILE")"
@@ -352,6 +415,8 @@ run_session() {
         [[ ! -v $name ]] || environment+=("$name=${!name}")
     done
     [[ -z "${XDG_RUNTIME_DIR:-}" ]] || environment+=("XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR")
+    # ADR-0025: shellkitd e os apps que ele lança usam o bus privado.
+    [[ -z "${PRIVATE_BUS_ADDRESS:-}" ]] || environment+=("DBUS_SESSION_BUS_ADDRESS=$PRIVATE_BUS_ADDRESS")
     [[ -z "${SHELLKIT_SECONDS:-}" ]] || environment+=("SHELLKIT_SECONDS=$SHELLKIT_SECONDS")
     [[ -z "${SHELLKIT_DEBUG_DRM:-}" ]] || environment+=("SHELLKIT_DEBUG_DRM=$SHELLKIT_DEBUG_DRM")
     [[ -z "${SHELLKIT_DRM_TRANSFORM:-}" ]] || environment+=("SHELLKIT_DRM_TRANSFORM=$SHELLKIT_DRM_TRANSFORM")
