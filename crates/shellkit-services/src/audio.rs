@@ -6,6 +6,7 @@
 //! WirePlumber remains responsible for graph policy.
 
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsString;
 use std::io::BufRead;
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock, mpsc::Sender};
@@ -422,14 +423,58 @@ fn loudest(volume: &HashMap<String, ChannelVolume>) -> f64 {
         / NORMAL
 }
 
+/// Identidade do usuário que invocou a sessão elevada por sudo. Mesma origem e
+/// mesma regra do `spawn_app` no shellkitd: `SUDO_UID`/`SUDO_GID` precisam
+/// existir juntos, ser numéricos e não-root. `None` ⇒ `pactl` roda direto
+/// (nested, ou sessão que já não é root).
+fn pactl_identity_from(uid: Option<OsString>, gid: Option<OsString>) -> Option<(u32, u32)> {
+    fn id(value: Option<OsString>) -> Option<u32> {
+        value
+            .and_then(|value| value.into_string().ok())
+            .and_then(|value| value.parse::<u32>().ok())
+            .filter(|id| *id != 0)
+    }
+    match (id(uid), id(gid)) {
+        (Some(uid), Some(gid)) => Some((uid, gid)),
+        _ => None,
+    }
+}
+
+/// Constrói o comando `pactl`. Com identidade de sudo, envolve com
+/// `setpriv --reuid --regid --init-groups` (flags já no ledger) para o cliente
+/// PulseAudio falar com o pipewire do usuário: root é recusado quando o
+/// `XDG_RUNTIME_DIR` pertence a outro uid. `setpriv` faz `exec`, então o
+/// `kill`/`wait` do watcher continua valendo para o `pactl`.
+fn pactl_command(identity: Option<(u32, u32)>, args: &[&str]) -> Command {
+    let mut command = match identity {
+        Some((uid, gid)) => {
+            let mut wrapped = Command::new("/usr/bin/setpriv");
+            wrapped
+                .arg("--reuid")
+                .arg(uid.to_string())
+                .arg("--regid")
+                .arg(gid.to_string())
+                .arg("--init-groups")
+                .arg("--")
+                .arg("pactl");
+            wrapped
+        }
+        None => Command::new("pactl"),
+    };
+    command.env("LC_ALL", "C").args(args);
+    command
+}
+
+fn audio_identity() -> Option<(u32, u32)> {
+    pactl_identity_from(std::env::var_os("SUDO_UID"), std::env::var_os("SUDO_GID"))
+}
+
 fn run_pactl(args: &[&str]) -> Result<String, AudioActionError> {
     let _command_lock = AUDIO_COMMAND_LOCK
         .get_or_init(|| Mutex::new(()))
         .lock()
         .expect("fila de comandos pactl");
-    let output = Command::new("pactl")
-        .env("LC_ALL", "C")
-        .args(args)
+    let output = pactl_command(audio_identity(), args)
         .output()
         .map_err(|error| AudioActionError::Unavailable(format!("pactl indisponível: {error}")))?;
     if !output.status.success() {
@@ -658,9 +703,7 @@ pub fn set_audio_stream_mute(
 /// Starts the single Domicile-style watcher. Client events are ignored because
 /// a `pactl` read is itself a client; relevant events wake the service thread.
 pub fn start_audio_watcher(tx: Sender<u64>) -> Result<(), AudioActionError> {
-    let mut child = Command::new("pactl")
-        .env("LC_ALL", "C")
-        .args(["--", "-f", "json", "subscribe"])
+    let mut child = pactl_command(audio_identity(), &["--", "-f", "json", "subscribe"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -839,6 +882,59 @@ fn bool_flag(value: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pactl_roda_direto_sem_identidade_de_sudo() {
+        let command = pactl_command(None, &["-f", "json", "info"]);
+        assert_eq!(command.get_program(), std::ffi::OsStr::new("pactl"));
+        let args: Vec<String> = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(args, ["-f", "json", "info"]);
+    }
+
+    #[test]
+    fn pactl_rebaixa_para_o_usuario_com_setpriv_quando_ha_sudo_uid() {
+        let command = pactl_command(
+            Some((1000, 1000)),
+            &["--", "set-sink-volume", "output:out-a", "65536"],
+        );
+        assert_eq!(
+            command.get_program(),
+            std::ffi::OsStr::new("/usr/bin/setpriv")
+        );
+        let args: Vec<String> = command
+            .get_args()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            args,
+            [
+                "--reuid",
+                "1000",
+                "--regid",
+                "1000",
+                "--init-groups",
+                "--",
+                "pactl",
+                "--",
+                "set-sink-volume",
+                "output:out-a",
+                "65536"
+            ]
+        );
+    }
+
+    #[test]
+    fn pactl_identity_exige_uid_gid_numericos_e_nao_root() {
+        let value = |raw: Option<&str>| raw.map(OsString::from);
+        assert!(pactl_identity_from(value(Some("1000")), value(Some("1000"))).is_some());
+        assert!(pactl_identity_from(value(Some("0")), value(Some("1000"))).is_none());
+        assert!(pactl_identity_from(value(Some("1000")), value(Some("0"))).is_none());
+        assert!(pactl_identity_from(value(Some("1000")), None).is_none());
+        assert!(pactl_identity_from(value(Some("abc")), value(Some("1000"))).is_none());
+    }
 
     const INFO: &str = r#"{"server_name":"PulseAudio (on PipeWire 1.4.2)","server_version":"15.0.0","user_name":"daniel","default_sink_name":"out-a","default_source_name":"in-a"}"#;
     const LIST: &str = r#"{"sinks":[{"index":1,"name":"out-a","description":"(null)","mute":false,"volume":{"front-left":{"value":32768}}},{"index":2,"name":"out-b","description":"Fones","mute":true,"volume":{"front-left":{"value":65536}}}],"sources":[{"index":3,"name":"in-a","description":"Microfone","mute":false,"volume":{"mono":{"value":65536}}}],"sink_inputs":[{"index":7,"sink":1,"mute":false,"volume":{"mono":{"value":16384}},"properties":{"application.name":"Firefox","application.process.binary":"firefox","media.name":"(null)"}}],"source_outputs":[],"cards":[{"index":48,"name":"card.hdmi","properties":{"device.description":"HDMI Card"},"active_profile":"output:hdmi-stereo","profiles":{"output:hdmi-stereo":{"description":"HDMI stereo","priority":5900,"available":true,"sinks":1},"output:hdmi-stereo-extra1":{"description":"HDMI stereo 2","priority":5700,"available":true,"sinks":1},"off":{"description":"Off","priority":0,"available":true,"sinks":0}},"ports":{"hdmi-output-0":{"name":"hdmi-output-0","description":"HDMI / DisplayPort","type":"HDMI","availability":"available","profiles":["output:hdmi-stereo"],"priority":5900},"hdmi-output-1":{"name":"hdmi-output-1","description":"HDMI / DisplayPort 2","type":"HDMI","availability":"available","profiles":["output:hdmi-stereo-extra1"],"priority":5800}}},{"index":49,"name":"card.analog","properties":{"device.description":"Analog Card"},"active_profile":"output:analog-stereo+input:analog-stereo","profiles":{"output:analog-stereo+input:analog-stereo":{"description":"Analog stereo","priority":6565,"available":true,"sinks":1},"output:iec958-stereo+input:analog-stereo":{"description":"Digital","priority":5565,"available":true,"sinks":1}},"ports":{"analog-output-lineout":{"name":"analog-output-lineout","description":null,"type":"Line","availability":"available","profiles":["output:analog-stereo+input:analog-stereo"],"priority":9000},"iec958-stereo-output":{"name":"iec958-stereo-output","description":null,"type":"SPDIF","availability":"availability unknown","profiles":["output:iec958-stereo+input:analog-stereo"],"priority":0}}}]}"#;
