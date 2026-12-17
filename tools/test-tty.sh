@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# tools/test-tty.sh — launcher manual M4 para nested e TTY/DRM real.
+# tools/test-tty.sh — launcher manual para nested e TTY/DRM real.
 #
-# Nested (sem sudo, dentro da sessão gráfica):
+# Nested (dentro da sessão gráfica, como o usuário):
 #   ./tools/test-tty.sh minimal nested
-# TTY real (uma VT livre; o binário usa libseat/DRM/KMS):
-#   sudo ./tools/test-tty.sh minimal session
+# TTY real (ADR-0026: o shellkitd roda como o usuário logado no getty desta VT;
+# o libseat/logind concede DRM master, o VT e o input — sem sudo/openvt):
+#   ./tools/test-tty.sh minimal session
 #
 # O launcher não compila Rust, não instala pacotes e não inicia outro
 # compositor. Ele rebuilda os bundles JS em toda execução para impedir aceite
-# com assets antigos. Em session, openvt apenas aloca/seleciona a VT inicial;
-# o daemon devolve a VT por libseat e o trap usa chvt só como emergência.
+# com assets antigos. Em session, o shellkitd assume a VT atual via libseat e o
+# logind devolve a VT ao getty ao encerrar.
 
 set -uo pipefail
 
@@ -275,7 +276,7 @@ graphical_session_available() {
 run_nested() {
     log "=== NESTED: janela na sessão gráfica atual; não é DRM/KMS ==="
     if ! graphical_session_available; then
-        die "Nenhum display gráfico válido detectado. Rode nested num terminal do GNOME/KDE, ou use session numa TTY com sudo."
+        die "Nenhum display gráfico válido detectado. Rode nested num terminal do GNOME/KDE, ou use session logado numa TTY (getty, ADR-0026)."
     fi
     export SHELLKIT_SOCKET="${SHELLKIT_SOCKET:-shellkit-nested-0}"
     log "Atalhos: Ctrl+Shift+Q encerra; Ctrl+Shift+E reinicia a UI; Ctrl+Shift+U alterna a emergência."
