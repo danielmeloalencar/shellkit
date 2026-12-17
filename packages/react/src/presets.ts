@@ -137,6 +137,7 @@ export function QuickSettings(props: PresetProps) {
   const [bluetoothPairingResponse, setBluetoothPairingResponse] = useState(false);
   const [powerTarget, setPowerTarget] = useState<string | null>(null);
   const [powerError, setPowerError] = useState<string | null>(null);
+  const [audioError, setAudioError] = useState<string | null>(null);
   useEffect(() => {
     if (discoveryTarget === null) return;
     if (bluetooth.discovering === discoveryTarget) {
@@ -215,6 +216,12 @@ export function QuickSettings(props: PresetProps) {
         setPowerError(error instanceof Error ? error.message : String(error));
       })
       .finally(() => setPowerTarget(null));
+  };
+  const runAudio = (action: () => Promise<unknown>) => {
+    setAudioError(null);
+    void action().catch((error: unknown) => {
+      setAudioError(error instanceof Error ? error.message : String(error));
+    });
   };
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
   const [wifiJoining, setWifiJoining] = useState<string | null>(null);
@@ -297,10 +304,9 @@ export function QuickSettings(props: PresetProps) {
   const forgetWifi = (ssid: string) => {
     runWifi("forget", () => wifi.forget(ssid));
   };
+  const outputs = audio.nodes.filter((node) => node.kind === "output");
   const output =
-    audio.nodes.find((node) => node.kind === "output" && node.default) ??
-    audio.nodes.find((node) => node.kind === "output") ??
-    null;
+    outputs.find((node) => node.default) ?? outputs[0] ?? null;
   const batteryPercent = power.battery?.percent ?? null;
   const powerProfileLabel = (profile: string) =>
     profile === "power-saver"
@@ -514,19 +520,61 @@ export function QuickSettings(props: PresetProps) {
       : null,
     output
       ? createElement(
-          "label",
-          { key: "volume", style: { display: "flex", gap: 8, alignItems: "center" } },
-          `Volume ${Math.round(output.volume * 100)}%`,
-          createElement("input", {
-            "aria-label": "Volume",
-            type: "range",
-            min: 0,
-            max: 1,
-            step: 0.01,
-            value: output.volume,
-            onChange: (event: { target: { value: string } }) =>
-              void audio.setVolume(output.id, Number(event.target.value)),
-          }),
+          "section",
+          {
+            key: "audio",
+            "data-shellkit-audio": true,
+            style: { display: "flex", flexDirection: "column", gap: 6 },
+          },
+          outputs.length > 1
+            ? createElement(
+                "select",
+                {
+                  key: "output",
+                  "aria-label": "Saída de áudio",
+                  "data-shellkit-audio-output": true,
+                  value: output.id,
+                  onChange: (event: { target: { value: string } }) =>
+                    runAudio(() => audio.setDefaultOutput(event.target.value)),
+                },
+                ...outputs.map((node) =>
+                  createElement("option", { key: node.id, value: node.id }, node.name),
+                ),
+              )
+            : createElement("strong", { key: "output-name" }, output.name),
+          createElement(
+            "label",
+            { key: "volume", style: { display: "flex", gap: 8, alignItems: "center" } },
+            `Volume ${Math.round(output.volume * 100)}%`,
+            createElement("input", {
+              "aria-label": "Volume",
+              "data-shellkit-audio-volume": true,
+              type: "range",
+              min: 0,
+              max: 1,
+              step: 0.01,
+              value: output.volume,
+              onChange: (event: { target: { value: string } }) =>
+                runAudio(() => audio.setVolume(output.id, Number(event.target.value))),
+            }),
+          ),
+          createElement(
+            "button",
+            {
+              key: "mute",
+              "aria-pressed": output.muted,
+              "data-shellkit-audio-mute": true,
+              onClick: () => runAudio(() => audio.mute(output.id, !output.muted)),
+            },
+            output.muted ? "Som ligado" : "Mudo",
+          ),
+        )
+      : null,
+    audioError
+      ? createElement(
+          "span",
+          { key: "audio-error", role: "alert", "data-shellkit-audio-error": true },
+          audioError,
         )
       : null,
     nightLight.supported

@@ -1,12 +1,13 @@
 # STATE
 
-Atualizado: 2026-12-16 (UTC) · Sessão: **ciclo Bluetooth e perfis de energia
-aprovados; áudio depende da OQ-10**. PPD 0.30 publica power-saver/balanced/
-performance no system bus; a escrita é relida e o perfil ativo ganha destaque
-visual baseado apenas no snapshot, inclusive para mudanças externas. O dono
-aprovou troca e marcação, com retorno a `performance`. Backlight permanece
-`supported:false` porque `/sys/class/backlight` está vazio. **M4 PULADO — NÃO
-GO; M5 EM ANDAMENTO** (backend de áudio é a decisão restante).
+Atualizado: 2026-12-17 (UTC) · Sessão: **OQ-10 resolvida; áudio `pactl`
+implementado com leitura rica, sete ações, watcher e UI**. O backend escolhido
+foi CLI `pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por
+canal e releitura do Domicile `0acdbada…`; o servidor efetivo é
+`pipewire-pulse 1.4.2`. Nenhuma crate de áudio foi adicionada e nenhum hardware
+foi ativado para testes. Backlight permanece `supported:false` porque
+`/sys/class/backlight` está vazio. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO**
+(aceite manual do áudio pendente).
 
 ## Tarefa atual
 
@@ -26,18 +27,21 @@ a prova física sem GNOME e a conexão persistente estão em
 `docs/evidence/M5/bluetooth-pairing-20261216.md` (Agent1, aceite físico e layout)
 e `docs/evidence/M5/bluetooth-unpair-20261216.md` (RemoveDevice e objeto ausente).
 Energia e destaque ativo: `docs/evidence/M5/power-profiles-20261216.md`.
-Pendências do M5: backend de áudio condicionado à OQ-10; brilho só poderá ser
-escrito quando houver dispositivo. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+Áudio: `docs/evidence/M5/audio-20261217.md` (OQ-10 resolvida; leitura/ação
+idempotente reais; transição física não executada). Pendências do M5: aceite
+manual do áudio; brilho só poderá ser escrito quando houver dispositivo.
+Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Resolver a **OQ-10 (backend de áudio)** com decisão humana entre crate PipeWire,
-protocolo PulseAudio ou CLI, então implementar leitura rica e ações de áudio com
-teste real. Até lá, `audio.setVolume` continua `unsupported`. Brilho permanece
-somente leitura/supported:false nesta máquina. Testes de hardware verificam
-suas pré-condições: etapas Wi-Fi dependentes de rádio/AP fazem SKIP honesto,
-sem ligar dispositivos; o workspace passa sem flags de skip.
+Abrir a instância nested com o bundle atual para o dono testar manualmente os
+controles de áudio. A implementação já passou por leitura real, sete RPCs
+reaplicando o estado atual e releitura; nenhuma alteração audível/roteamento
+não idempotente foi executada sem aprovação. Brilho permanece somente
+leitura/supported:false nesta máquina. Testes de hardware verificam suas
+pré-condições: etapas Wi-Fi dependentes de rádio/AP fazem SKIP honesto, sem
+ligar dispositivos; o workspace passa sem flags de skip.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -263,6 +267,21 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 ÁUDIO — OQ-10 RESOLVIDA; `pactl` RICO E SETE AÇÕES IMPLEMENTADOS
+  (2026-12-17).** Humano decidiu CLI `pactl`
+  (`pulseaudio-utils 17.0+dfsg1-2+b1`), reutilizando o modelo do Domicile
+  `0acdbada…`: IDs `output:`/`input:`/`playback:`/`recording:`, normalização
+  pelo maior canal e releitura obrigatória após escrita. `read_audio` usa
+  `pactl -f json info/list`; `shellkit_state` publica nós e streams reais; sete
+  RPCs `audio.*` foram registrados; Quick Settings mostra saída default, volume
+  e mudo sem mudança otimista. O watcher mantém um `pactl -f json subscribe`
+  único e ignora eventos `client`; o polling de 3 s continua como fallback.
+  Gates: workspace 0 falhas, targeted 3+1, React 20/20, core 21/21, clippy do
+  escopo, fmt, ledger 524/0, no-readback estático e diff-check. Evidência:
+  `docs/evidence/M5/audio-20261217.md`. **Honesto:** as ações foram provadas
+  reaplicando o estado atual (idempotente), não por transição audível; volume
+  usa o maior canal como leitura do Domicile e não há coalescência de pedidos
+  enfileirados, apenas serialização. Aceite manual pendente.
 - **M5 QUICK SETTINGS WI-FI — AÇÕES ENTREGUES; SCAN FÍSICO PROVADO
   (2026-12-15).** `wifi.setEnabled` grava `WirelessEnabled` no daemon
   real e foi provado idempotente (`true→true` + releitura), sem transição de

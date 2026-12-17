@@ -104,7 +104,17 @@ const state = {
   },
   ethernet: null,
   bluetooth: null,
-  audio: null,
+  audio: {
+    present: true,
+    nodes: [
+      { id: "output:speakers", name: "Caixas", kind: "output", volume: 0.42, muted: false, default: true },
+      { id: "output:hdmi", name: "HDMI", kind: "output", volume: 0.7, muted: true, default: false },
+      { id: "input:mic", name: "Microfone", kind: "input", volume: 0.8, muted: false, default: true },
+    ],
+    streams: [
+      { id: "playback:42", app_id: "firefox", name: "Firefox", volume: 0.65, muted: false, node_id: "output:speakers" },
+    ],
+  },
   power: null,
   notifications: { list: [], dnd: false },
   tray: { items: [] },
@@ -175,6 +185,50 @@ test("ações do useWindows chamam RPC tipado (mock grava)", async () => {
     "windows.minimize",
     "windows.raise",
   ]);
+});
+
+test("useAudio publica snapshot rico e chama os sete RPCs de áudio", async () => {
+  let captured;
+  let client;
+  function Probe() {
+    captured = useAudio();
+    client = useShell();
+    return null;
+  }
+  renderWith(Probe);
+  await tick();
+  assert.equal(captured.present, true);
+  assert.deepEqual(captured.nodes.map((node) => node.id), [
+    "output:speakers",
+    "output:hdmi",
+    "input:mic",
+  ]);
+  assert.equal(captured.streams[0].node_id, "output:speakers");
+  await captured.setVolume("output:speakers", 0.5);
+  await captured.mute("output:speakers", true);
+  await captured.setDefaultOutput("output:hdmi");
+  await captured.setDefaultInput("input:mic");
+  await captured.moveStream("playback:42", "output:hdmi");
+  await captured.setStreamVolume("playback:42", 0.6);
+  await captured.setStreamMute("playback:42", true);
+  assert.deepEqual(rpcCalls(client), [
+    { method: "audio.setVolume", params: { node: "output:speakers", volume: 0.5 } },
+    { method: "audio.mute", params: { node: "output:speakers", muted: true } },
+    { method: "audio.setDefaultOutput", params: { node: "output:hdmi" } },
+    { method: "audio.setDefaultInput", params: { node: "input:mic" } },
+    { method: "audio.moveStream", params: { stream: "playback:42", node: "output:hdmi" } },
+    { method: "audio.setStreamVolume", params: { stream: "playback:42", volume: 0.6 } },
+    { method: "audio.setStreamMute", params: { stream: "playback:42", muted: true } },
+  ]);
+});
+
+test("QuickSettings mostra saída default, volume e mudo do snapshot", () => {
+  const html = renderWith(() => createElement(sdk.QuickSettings));
+  assert.match(html, /data-shellkit-audio="true"/);
+  assert.match(html, /Caixas/);
+  assert.match(html, /Volume 42%/);
+  assert.match(html, /data-shellkit-audio-mute="true"/);
+  assert.match(html, /Mudo/);
 });
 
 test("nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala", () => {

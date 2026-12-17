@@ -10,15 +10,15 @@
 use std::collections::BTreeMap;
 
 use shellkit_protocol::domain::{
-    AppsState, AudioState, BatteryState, BluetoothDevice, BluetoothPairingState, BluetoothState,
-    BrightnessState,
-    ConnectivityState, Notification, NotificationAction, NotificationsState, NightLightState,
-    PowerState, SessionSnapshot, ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem,
-    TrayMenuEntry, TrayState, WifiNetwork, WifiState,
+    AppsState, AudioNode, AudioState, AudioStream, BatteryState, BluetoothDevice,
+    BluetoothPairingState, BluetoothState, BrightnessState, ConnectivityState, NightLightState,
+    Notification, NotificationAction, NotificationsState, PowerState, SessionSnapshot,
+    ShellSnapshot, ThemeState, TrayItem as ProtocolTrayItem, TrayMenuEntry, TrayState, WifiNetwork,
+    WifiState,
 };
 use shellkit_services::{
-    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NightLightSnapshot,
-    NotificationSnapshot, PowerSnapshot, Service, ThemeSnapshot, TraySnapshot,
+    AudioSnapshot, BrightnessSnapshot, NetworkSnapshot, NightLightSnapshot, NotificationSnapshot,
+    PowerSnapshot, Service, ThemeSnapshot, TraySnapshot,
 };
 
 /// Brightness: the S5 reading has a level, but no per-output mapping.
@@ -42,13 +42,35 @@ pub fn connectivity(service: &Service<NetworkSnapshot>) -> Option<ConnectivitySt
     })
 }
 
-/// Audio: a PipeWire server was detected. Its nodes and streams were not read
-/// in S5, so the lists stay empty; `present` reflects the detected server.
+/// Audio: devices and streams read from the PulseAudio-compatible server.
+/// An unknown server remains present only when `pactl` actually reports it.
 pub fn audio(service: &Service<AudioSnapshot>) -> Option<AudioState> {
     service.data.as_ref().map(|data| AudioState {
         present: data.server == "pipewire" || data.server == "pulseaudio",
-        nodes: Vec::new(),
-        streams: Vec::new(),
+        nodes: data
+            .nodes
+            .iter()
+            .map(|node| AudioNode {
+                id: node.id.clone(),
+                name: node.name.clone(),
+                kind: node.kind.clone(),
+                volume: node.volume,
+                muted: node.muted,
+                default: node.default,
+            })
+            .collect(),
+        streams: data
+            .streams
+            .iter()
+            .map(|stream| AudioStream {
+                id: stream.id.clone(),
+                app_id: stream.app_id.clone(),
+                name: stream.name.clone(),
+                volume: stream.volume,
+                muted: stream.muted,
+                node_id: stream.node_id.clone(),
+            })
+            .collect(),
     })
 }
 
@@ -288,6 +310,7 @@ mod tests {
     use shellkit_services::{
         BatteryReading, BluetoothSnapshot, PowerSnapshot, ServiceStatus, WifiNetworkReading,
         WifiReading,
+        AudioNodeReading, AudioSnapshot as ServiceAudioSnapshot, AudioStreamReading,
     };
 
     fn services() -> shellkit_services::Snapshot {
@@ -401,12 +424,28 @@ mod tests {
             audio: Service {
                 status: ServiceStatus::Ready,
                 supported: true,
-                data: Some(AudioSnapshot {
+                data: Some(ServiceAudioSnapshot {
                     server: "pipewire".to_owned(),
-                    version: Some("1.4.2".to_owned()),
+                    version: Some("15.0.0".to_owned()),
                     user_name: Some("daniel".to_owned()),
                 }),
                 reason: None,
+                    nodes: vec![AudioNodeReading {
+                        id: "output:speakers".to_owned(),
+                        name: "Speakers".to_owned(),
+                        kind: "output".to_owned(),
+                        volume: 0.5,
+                        muted: false,
+                        default: true,
+                    }],
+                    streams: vec![AudioStreamReading {
+                        id: "playback:42".to_owned(),
+                        app_id: Some("firefox".to_owned()),
+                        name: "Firefox".to_owned(),
+                        volume: 0.75,
+                        muted: false,
+                        node_id: "output:speakers".to_owned(),
+                    }],
             },
             apps: shellkit_services::Service {
                 status: ServiceStatus::Ready,
@@ -429,8 +468,12 @@ mod tests {
         assert_eq!(connectivity.kind, "unknown");
         let audio = snapshot.audio.expect("audio bridged");
         assert!(audio.present);
-        assert!(audio.nodes.is_empty());
-        assert!(audio.streams.is_empty());
+        assert_eq!(audio.nodes[0].id, "output:speakers");
+        assert_eq!(audio.nodes[0].volume, 0.5);
+        assert!(audio.nodes[0].default);
+        assert_eq!(audio.streams[0].id, "playback:42");
+        assert_eq!(audio.streams[0].app_id.as_deref(), Some("firefox"));
+        assert_eq!(audio.streams[0].node_id, "output:speakers");
         let wifi = snapshot.wifi.expect("wi-fi bridged");
         assert!(wifi.present);
         assert_eq!(wifi.networks[0].ssid, "shellkit-test");

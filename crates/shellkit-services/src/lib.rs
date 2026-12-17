@@ -4,6 +4,7 @@
 //! APIs used here are listed in `docs/API-LEDGER.md` (section S5) and were
 //! verified against the zbus 6.6.0 source vendorized from `Cargo.lock` (R1/R9).
 
+pub mod audio;
 pub mod bluetooth;
 pub mod notifications;
 pub mod portals;
@@ -11,6 +12,11 @@ pub mod screenshot;
 pub mod settings_portal;
 pub mod tray;
 
+pub use audio::{
+    AudioActionError, AudioNodeReading, AudioSnapshot, AudioStreamReading, move_audio_stream,
+    read_audio, set_audio_default_input, set_audio_default_output, set_audio_mute,
+    set_audio_stream_mute, set_audio_stream_volume, set_audio_volume, start_audio_watcher,
+};
 pub use bluetooth::{
     BluetoothPairingAgent, BluetoothPairingRequest, AGENT_CAPABILITY as BLUETOOTH_AGENT_CAPABILITY,
     AGENT_PATH as BLUETOOTH_AGENT_PATH,
@@ -52,7 +58,6 @@ pub use tray::{
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 
 use serde::Serialize;
@@ -282,13 +287,6 @@ pub struct TraySnapshot {
     pub owned_by_shellkit: bool,
     /// Itens lidos do NOSSO watcher; vazio quando não somos o dono.
     pub items: Vec<tray::TrayItemRecord>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-pub struct AudioSnapshot {
-    pub server: String,
-    pub version: Option<String>,
-    pub user_name: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1434,36 +1432,6 @@ async fn read_tray(conn: &Result<Connection, zbus::Error>) -> Service<TraySnapsh
     }
 }
 
-/// `pw-cli` is the available PipeWire CLI on this machine. `pactl` (domicile's
-/// choice) is not installed — see OQ-10. No library API is assumed here.
-fn read_audio() -> Service<AudioSnapshot> {
-    let output = match Command::new("pw-cli").args(["info", "0"]).output() {
-        Ok(output) => output,
-        Err(error) => return failed("pw-cli info 0", error),
-    };
-    if !output.status.success() {
-        return Service::unavailable("pw-cli info 0 failed");
-    }
-    let text = String::from_utf8_lossy(&output.stdout);
-    if !text.contains("type: PipeWire:Interface:Core") {
-        return Service::unavailable("pw-cli did not report a PipeWire core");
-    }
-    // `pw-cli info` uses `: ` for the core fields and ` = ` for properties.
-    let field = |keys: &[&str]| -> Option<String> {
-        text.lines().find_map(|line| {
-            let line = line.trim();
-            keys.iter()
-                .find_map(|key| line.strip_prefix(key))
-                .map(|value| value.trim().trim_matches('"').to_owned())
-        })
-    };
-    Service::ready(AudioSnapshot {
-        server: "pipewire".to_owned(),
-        version: field(&["version:", "version ="]),
-        user_name: field(&["user-name:", "user-name ="]),
-    })
-}
-
 fn read_apps() -> Service<AppsSnapshot> {
     let home = std::env::var("HOME").unwrap_or_default();
     let mut dirs = vec![Path::new("/usr/share/applications").to_path_buf()];
@@ -1518,7 +1486,7 @@ pub fn collect() -> Snapshot {
             session: read_session(&system).await,
             notifications: read_notifications(&session).await,
             tray: read_tray(&session).await,
-            audio: read_audio(),
+            audio: audio::read_audio(),
             apps: read_apps(),
         }
     })

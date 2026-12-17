@@ -958,3 +958,26 @@ Smithay pinado (`src/wayland/image_copy_capture/mod.rs`,
 | `Adapter1.RemoveDevice` | BlueZ vivo + Context7 `/bluez/bluez` | docs/evidence/M5/bluetooth-adapter-introspection-20261215.log | `RemoveDevice(o) -> ()`; remove Device1 e bonding; chamado no adaptador prefixo do path validado | 3 | `org.bluez.Adapter.rst` + introspecção viva + aceite físico e objeto ausente (`bluetooth-unpair-20261216.md`) | 2026-12-16 |
 | `forget_bluetooth_device` / RPC `bluetooth.forget` | shellkit@local | crates/shellkit-services/src/lib.rs | exige Device1 real no ObjectManager, deriva Adapter1 do prefixo `/dev_`, chama RemoveDevice; retorno RPC é apenas `requested=true` | — | parâmetros inválidos testados sem remover dispositivo; SDK 21/21 | 2026-12-16 |
 | Botão `Desparear` | shellkit@local | packages/react/src/presets.ts | visível somente com `paired=true`; chama `bluetooth.forget(id)` no clique e mostra `Despareando…`; ausente em não pareados | — | React 17/17 + aceite físico (`bluetooth-unpair-20261216.md`) | 2026-12-16 |
+
+## M5 áudio — OQ-10 `pactl` e leitura/escrita rica (verificado 2026-12-17)
+
+Decisão humana registrada na conversa: backend **CLI `pactl`** (pacote
+`pulseaudio-utils 17.0+dfsg1-2+b1`), reaproveitando o mecanismo do Domicile
+`@0acdbada6a2d76916dd06fa93cd1546a4c943ed0`. O servidor efetivo é
+`pipewire-pulse 1.4.2`; nenhuma crate de áudio foi adicionada.
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `default_sink_name` | PulseAudio 17.0+dfsg1-2+b1 / pipewire-pulse 1.4.2 | docs/evidence/M5/audio-info-20261217.json | saída de `pactl -f json info`; também traz `default_source_name` | 1 | comando real + Context7 `/pulseaudio/pulseaudio` | 2026-12-17 |
+| `pactl -f json list` | PulseAudio 17.0+dfsg1-2+b1 / pipewire-pulse 1.4.2 | docs/evidence/M5/audio-list-20261217.json | JSON com `sinks`, `sources`, `sink_inputs` e `source_outputs`; volume por canal com `value` | 1 | comando real + Context7 + Domicile `reading.ts:50-107` | 2026-12-17 |
+| `targetId` / `parseId` | Domicile@0acdbada | referecias/domicile/platform/system/audio/src/ids.ts | `output:<nome>`, `input:<nome>`, `playback:<índice>`, `recording:<índice>`; stream só aceita índice decimal | 23 | codegraph explore da referência | 2026-12-17 |
+| `NORMAL` / `loudest` | Domicile@0acdbada | referecias/domicile/platform/system/audio/src/reading.ts | `NORMAL=65536`; leitura usa o maior canal finite / NORMAL | 260 | codegraph explore da referência + Context7 | 2026-12-17 |
+| `argv` / `words` | Domicile@0acdbada | referecias/domicile/platform/system/audio/src/request.ts | `set-{sink,source}-volume/mute`, `set-default-{sink,source}`, `move-sink-input`, `move-source-output`; argumentos precedidos por `--` | 58 | codegraph explore da referência + Context7 | 2026-12-17 |
+| `watchAudio` / `readServer` | Domicile@0acdbada | referecias/domicile/platform/system/audio/src/watch-audio.ts | um `pactl -f json subscribe`; releitura de `info/list` após a rajada | 102 | codegraph explore da referência | 2026-12-17 |
+| `announcesAChange` | Domicile@0acdbada | referecias/domicile/platform/system/audio/src/subscription.ts | eventos `client` são ignorados; aceitos sink/source/sink-input/source-output/card/server | 20 | codegraph explore da referência | 2026-12-17 |
+| `read_audio` / `parse_audio` | shellkit@local | crates/shellkit-services/src/audio.rs | `pub fn read_audio() -> Service<AudioSnapshot>`; parser puro usa os IDs e o maior canal do Domicile; servidor ausente/mal-formado ⇒ `supported:false` | 161 | escrita própria + parser testado + saída JSON real | 2026-12-17 |
+| `set_audio_*` / `move_audio_stream` | shellkit@local | crates/shellkit-services/src/audio.rs | validam ID/direção/volume, verificam alvo no snapshot atual, executam um comando pactl serializado e **relêm** antes de retornar; mismatch ⇒ erro tipado | 418 | escrita própria + teste real idempotente `audio_acoes_reaplicam_estado_atual_e_relê` | 2026-12-17 |
+| `start_audio_watcher` | shellkit@local | crates/shellkit-services/src/audio.rs | `pub fn start_audio_watcher(Sender<u64>) -> Result<(), AudioActionError>`; mantém um único `pactl subscribe`, ignora `client`, dorme 30 ms e acord a thread de serviços | 517 | escrita própria + teste puro de filtro + run nested | 2026-12-17 |
+| `audio.setVolume` | shellkit@local | crates/shellkitd/src/main.rs | também registra `mute`, `setDefaultOutput`, `setDefaultInput`, `moveStream`, `setStreamVolume` e `setStreamMute`; Invalid→`invalid_params`, NotFound→`not_found`, Unavailable→`unsupported`, Refused→`internal`; publica `state.set` somente com áudio relido | 3525 | escrita própria + teste RPC idempotente real | 2026-12-17 |
+| `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | converte leituras ricas em `AudioNode`/`AudioStream`; sem mudança no contrato protocolar existente | 47 | escrita própria + teste de bridge | 2026-12-17 |
+| `QuickSettings` áudio | shellkit@local | packages/react/src/presets.ts | saída default, slider e mudo baseados no snapshot; erros tipados aparecem como `role=alert`; nenhuma mudança otimista | 534 | escrita própria + React 20/20 | 2026-12-17 |

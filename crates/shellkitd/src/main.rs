@@ -3233,6 +3233,34 @@ fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> Rpc
         NetworkActionError::NoActiveConnection => {
             RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
         }
+fn audio_action_rpc_error(error: shellkit_services::AudioActionError) -> RpcErr {
+    use shellkit_services::AudioActionError;
+    match error {
+        AudioActionError::Invalid(message) => RpcErr::new("invalid_params", message),
+        AudioActionError::NotFound(message) => RpcErr::new("not_found", message),
+        AudioActionError::Unavailable(message) => RpcErr::new("unsupported", message),
+        AudioActionError::Refused(message) => RpcErr::new("internal", message),
+    }
+}
+
+/// Publica o domínio de áudio relido depois de uma escrita. A web nunca usa o
+/// valor pedido como estado autoritativo; o servidor é relido pelo provider.
+fn publish_audio_snapshot(
+    state: &ShellState,
+    service: &shellkit_services::Service<shellkit_services::AudioSnapshot>,
+) {
+    let mut snapshot = state.snapshot();
+    let audio = shellkit_state::audio(service);
+    snapshot["audio"] = serde_json::to_value(&audio).expect("audio serializável");
+    state.set_snapshot(snapshot.clone());
+    if let Some(audio) = audio {
+        state.push_event(
+            "state.set",
+            serde_json::json!({ "op": "set", "path": ["audio"], "value": audio }),
+        );
+    }
+}
+
         NetworkActionError::NoSavedProfile(ssid) => RpcErr::new(
             "not_found",
             format!("nenhum perfil salvo nem rede visível para {ssid}"),
@@ -3472,11 +3500,109 @@ fn register_rpc(
             }))
         }),
     );
-    for method in [
-        "bluetooth.connect",
+    shell_state.register_method(
         "audio.setVolume",
         "audio.mute",
-        "audio.setDefault",
+        Arc::new(move |state, params| {
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.mute exige node"))?;
+            let muted = bool_param(&params, "muted", true);
+            let applied =
+                shellkit_services::set_audio_mute(node, muted).map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.mute aplicado e relido: node={node} muted={muted}");
+            Ok(serde_json::json!({ "node": node, "muted": muted }))
+        }),
+    );
+    shell_state.register_method(
+        "audio.setDefaultOutput",
+        Arc::new(move |state, params| {
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| {
+                    RpcErr::new("invalid_params", "audio.setDefaultOutput exige node")
+                })?;
+            let applied = shellkit_services::set_audio_default_output(node)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setDefaultOutput aplicado e relido: node={node}");
+            Ok(serde_json::json!({ "node": node }))
+        }),
+    );
+    shell_state.register_method(
+        "audio.setDefaultInput",
+        Arc::new(move |state, params| {
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setDefaultInput exige node"))?;
+            let applied =
+                shellkit_services::set_audio_default_input(node).map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setDefaultInput aplicado e relido: node={node}");
+            Ok(serde_json::json!({ "node": node }))
+        }),
+    );
+    shell_state.register_method(
+        "audio.moveStream",
+        Arc::new(move |state, params| {
+            let stream = params
+                .get("stream")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.moveStream exige stream"))?;
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.moveStream exige node"))?;
+            let applied = shellkit_services::move_audio_stream(stream, node)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.moveStream aplicado e relido: stream={stream} node={node}");
+            Ok(serde_json::json!({ "stream": stream, "node": node }))
+        }),
+    );
+    shell_state.register_method(
+        "audio.setStreamVolume",
+        Arc::new(move |state, params| {
+            let stream = params
+                .get("stream")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| {
+                    RpcErr::new("invalid_params", "audio.setStreamVolume exige stream")
+                })?;
+            let volume = params
+                .get("volume")
+                .and_then(|value| value.as_f64())
+                .ok_or_else(|| {
+                    RpcErr::new("invalid_params", "audio.setStreamVolume exige volume")
+                })?;
+            let applied = shellkit_services::set_audio_stream_volume(stream, volume)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setStreamVolume aplicado e relido: stream={stream} volume={volume}");
+            Ok(serde_json::json!({ "stream": stream, "volume": volume }))
+        }),
+    );
+    shell_state.register_method(
+        "audio.setStreamMute",
+        Arc::new(move |state, params| {
+            let stream = params
+                .get("stream")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setStreamMute exige stream"))?;
+            let muted = bool_param(&params, "muted", true);
+            let applied = shellkit_services::set_audio_stream_mute(stream, muted)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setStreamMute aplicado e relido: stream={stream} muted={muted}");
+            Ok(serde_json::json!({ "stream": stream, "muted": muted }))
+        }),
+    );
+    for method in [
+        "bluetooth.connect",
         "brightness.set",
         "nightLight.set",
         "theme.setScheme",
@@ -3486,7 +3612,7 @@ fn register_rpc(
             Arc::new(move |_state, _params| {
                 Err(RpcErr::new(
                     "unsupported",
-                    "escrita de serviço não implementada no M5 passo 4 (OQ-10 e passos seguintes)",
+                    "escrita de serviço não implementada no M5 passo 4",
                 ))
             }),
         );
@@ -3496,6 +3622,23 @@ fn register_rpc(
     shell_state.register_method(
         "wifi.setEnabled",
         Arc::new(move |state, params| {
+        Arc::new(move |state, params| {
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige node"))?;
+            let volume = params
+                .get("volume")
+                .and_then(|value| value.as_f64())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige volume"))?;
+            let applied = shellkit_services::set_audio_volume(node, volume)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setVolume aplicado e relido: node={node} volume={volume}");
+            Ok(serde_json::json!({ "node": node, "volume": volume }))
+        }),
+    );
+    shell_state.register_method(
             let Some(enabled) = params.get("enabled").and_then(|value| value.as_bool()) else {
                 return Err(RpcErr::new(
                     "invalid_params",
@@ -4364,6 +4507,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         };
         *tray_for_thread.lock().expect("célula do tray") = tray.clone();
+    let (audio_refresh_tx, audio_refresh_rx) = mpsc::channel::<u64>();
+    match shellkit_services::start_audio_watcher(audio_refresh_tx.clone()) {
+        Ok(()) => log!("[m5] audio watcher: pactl subscribe ativo"),
+        Err(error) => log!("[m5] audio watcher indisponível: {error}"),
+    }
         // ADR-0023: backend de portais na sessão. Só publica requisições
         // (evento `portal.request` para a web) quando o nome do backend é
         // nosso; sem ele, nenhum diálogo chega (no-op honesto). O canal de
@@ -4476,6 +4624,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pressed_buttons: BTreeSet::new(),
         repeat_key: None,
         repeat_next: Instant::now(),
+            // O watcher de áudio acelera a próxima leitura após mudanças reais;
+            // o timeout de 3 s continua como ressincronização se `subscribe` cair.
+            if audio_refresh_rx.try_iter().next().is_some() {
+                continue;
+            }
         last_pointer: None,
         pending_pointer: None,
         pointer_over_client: false,
@@ -4847,9 +5000,9 @@ mod rpc_service_tests {
     #[test]
     fn acoes_de_escrita_rejeitam_com_unsupported() {
         let state = state_with_services();
-        // notificações, power e ações Wi-Fi de toggle/scan/connect/disconnect
-        // saíram desta lista: têm handler próprio (testes abaixo).
-        for method in ["brightness.set", "audio.setVolume"] {
+        // Áudio saiu desta lista: OQ-10 escolheu `pactl` e os sete métodos
+        // têm handler próprio abaixo.
+        for method in ["brightness.set"] {
             let error = state
                 .dispatch(method, serde_json::json!({}))
                 .expect_err("ação de escrita deve recusar");
@@ -4909,6 +5062,72 @@ mod rpc_service_tests {
 
         let result = state
             .dispatch("notifications.setDnd", serde_json::json!({"dnd": true}))
+    /// Reaplica exatamente o estado atual de dispositivos e streams e exige a
+    /// releitura em cada RPC. Sem servidor, registra SKIP honesto e não inicia
+    /// nenhum serviço nem muda áudio.
+    #[test]
+    fn audio_acoes_reaplicam_estado_atual_e_relê() {
+        let Some(audio) = shellkit_services::read_audio().data else {
+            println!("SKIP audio: servidor PulseAudio/PipeWire indisponível");
+            return;
+        };
+        let Some(output) = audio.nodes.iter().find(|node| node.kind == "output" && node.default) else {
+            println!("SKIP audio: nenhuma saída no snapshot");
+            return;
+        };
+        let state = state_with_services();
+        state
+            .dispatch(
+                "audio.setVolume",
+                serde_json::json!({ "node": output.id, "volume": output.volume }),
+            )
+            .expect("volume atual reaplicado");
+        state
+            .dispatch(
+                "audio.mute",
+                serde_json::json!({ "node": output.id, "muted": output.muted }),
+            )
+            .expect("mudo atual reaplicado");
+        state
+            .dispatch(
+                "audio.setDefaultOutput",
+                serde_json::json!({ "node": output.id }),
+            )
+            .expect("saída atual redefinida");
+        if let Some(input) = audio.nodes.iter().find(|node| node.kind == "input" && node.default) {
+            state
+                .dispatch(
+                    "audio.setDefaultInput",
+                    serde_json::json!({ "node": input.id }),
+                )
+                .expect("entrada atual redefinida");
+        }
+        if let Some(stream) = audio
+            .streams
+            .iter()
+            .find(|stream| !stream.node_id.is_empty())
+        {
+            state
+                .dispatch(
+                    "audio.setStreamVolume",
+                    serde_json::json!({ "stream": stream.id, "volume": stream.volume }),
+                )
+                .expect("volume do stream reaplicado");
+            state
+                .dispatch(
+                    "audio.setStreamMute",
+                    serde_json::json!({ "stream": stream.id, "muted": stream.muted }),
+                )
+                .expect("mudo do stream reaplicado");
+            state
+                .dispatch(
+                    "audio.moveStream",
+                    serde_json::json!({ "stream": stream.id, "node": stream.node_id }),
+                )
+                .expect("rota atual do stream reaplicada");
+        }
+    }
+
             .expect("setDnd");
         assert_eq!(result["dnd"], true);
         assert!(server.dnd());

@@ -171,6 +171,27 @@ Limitações observadas:
   por `git am` no preflight (`preflight-run9.log`). Um `git diff` direto não
   serve para `git am`.
 
+## M5 áudio — `pactl` (validados em 2026-12-17)
+
+- `pactl --version` → `pactl 17.0`, libpulse 17.0.0; pacote
+  `pulseaudio-utils 17.0+dfsg1-2+b1` confirmado com `dpkg -s`.
+- `pactl -f json info` e `pactl -f json list` · JSON real de
+  `pipewire-pulse 1.4.2`; saídas e hashes em
+  `docs/evidence/M5/audio-{info,list}-20261217.*`. `list` pode imprimir
+  avisos de character set no stderr e ainda produzir JSON válido/exit 0.
+- `pactl -- set-{sink,source}-volume/mute`,
+  `set-default-{sink,source}`, `move-{sink-input,source-output}`,
+  `set-{sink-input,source-output}-volume/mute` · argumentos de dispositivo/índice
+  vêm depois do verbo; o código antepõe `--` e relê `info/list` após cada escrita.
+- `pactl -- -f json subscribe` · usado pelo watcher único; eventos
+  `sink/source/sink-input/source-output/card/server` acordam a thread, `client`
+  é ignorado. Sem prova manual separada de queda/reconexão.
+- `sha256sum` · hashes das duas saídas JSON em
+  `docs/evidence/M5/audio-sources-20261217.txt`.
+- Context7 `/pulseaudio/pulseaudio` + Domicile
+  `0acdbada6a2d76916dd06fa93cd1546a4c943ed0` · IDs, maior canal, comandos e
+  assinatura; registradas em `docs/API-LEDGER.md`.
+
 ## Move/resize (validados em 2026-12-10; gate de primeiro frame em 2026-12-11)
 
 - `npm --prefix crates/shellkitd/shell-ui run build` · gera o IIFE usado pela prova.
