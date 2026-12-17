@@ -1,10 +1,14 @@
 # STATE
 
-Atualizado: 2026-12-17 (UTC) · Sessão: **ADR-0025 — áudio e notificações do
-Quick Settings corrigidos na TTY (bus D-Bus privado dono do usuário + `pactl`
-rebaixado via `setpriv`); end-to-end pendente de run TTY do dono**. Sessão
-anterior: OQ-10 resolvida; áudio `pactl` implementado e UI corrigida após aceite
-manual. O backend escolhido foi CLI
+Atualizado: 2026-12-18 (UTC) · Sessão: **ADR-0026 — pivot da sessão TTY para
+usuário + logind: o `shellkitd` roda como o usuário logado no getty (sem
+sudo/openvt), o libseat/logind concede DRM master/VT/input, e o shellkit é o
+dono de `org.freedesktop.Notifications`. O ADR-0025 (bus privado + `setpriv`)
+foi superseded e seu código removido. Pendente: re-validação física do caminho
+KMS sem privilégio na tty3 + confirmação de `owned=true`**. Sessão anterior:
+ADR-0025 — áudio e notificações do Quick Settings corrigidos na TTY (bus D-Bus
+privado dono do usuário + `pactl` rebaixado via `setpriv`); end-to-end pendente
+de run TTY do dono. O backend escolhido foi CLI
 `pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por canal e
 releitura do Domicile `0acdbada…`; o servidor efetivo é `pipewire-pulse 1.4.2`.
 O dono aprovou o funcionamento no nested com `--desktop examples/minimal/dist`,
@@ -46,12 +50,17 @@ deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Validar na TTY o ADR-0025: restaurar o bluetooth (`bluetoothd` está `inactive` e
-segura o `collect()` inicial do `shellkitd`) e rodar
-`SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` na tty3 — o log deve mostrar
-`notifications`/`tray`/`portal` com `owned=true` e o áudio `ready`. Depois,
-próximo trabalho do M5: brilho real quando
-houver `/sys/class/backlight`, ou fechar as dívidas de cliente. A implementação
+Validar na TTY o ADR-0026 (sessão usuário+logind). Fluxo: **deslogar do GNOME**
+(deixar a tela de login do GDM na tty2, para o `gnome-shell` soltar o nome de
+notificações), `Ctrl+Alt+F3` → login do getty → `./tools/test-tty-quick.sh`
+**sem sudo**. O log (`docs/evidence/M4/tty-<timestamp>.log`) deve mostrar
+`[m5] notifications server: owned=true`, `tray watcher: owned=true`,
+`portal backend: owned=true` e áudio `ready`; um `notify-send` num app lançado
+pelo shell deve aparecer no Quick Settings. Isso também **re-valida o caminho
+KMS sem privilégio** (master, modeset, troca de VT, teardown, input), antes
+root. Se o logind não conceder master ao usuário, vamos investigar libseat/logind
+antes de qualquer fallback. Depois: brilho real quando houver
+`/sys/class/backlight`, ou fechar as dívidas de cliente. A implementação
 de áudio passou por leitura real, sete RPCs reaplicando o estado atual e
 releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
 aprovação. Brilho permanece somente
@@ -283,6 +292,22 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 TTY — SESSÃO USUÁRIO+LOGIND (2026-12-18, ADR-0026, supersede o 0025).**
+  A sessão TTY passa a rodar o `shellkitd` como o **usuário logado no getty**,
+  sem `sudo`/`openvt`: o libseat/logind concede DRM master, o VT e o input, e o
+  shellkit é o dono de `org.freedesktop.Notifications`/tray/portais no bus de
+  sessão do usuário. Removidos o bus privado e o `setpriv` do `pactl` do
+  ADR-0025 (código morto) e a mecânica root-only do launcher (`openvt`/`chvt`/
+  `configure_drm_debug`/PID-status). `session.rs` já tolerava o caminho sem
+  privilégio (`grant_render_node_access` no-op sem `SUDO_UID`; `return_vt`
+  opcional); só o comment obsoleto "root via sudo/openvt" foi corrigido. Gates:
+  `cargo build -p shellkitd` exit 0, `cargo test -p shellkitd --bin shellkitd`
+  52/52, clippy do escopo limpo, `bash -n` dos dois launchers, `session.rs`
+  fmt-clean (os 2 diffs de fmt em `main.rs` são pré-existentes). **Pendente:
+  re-validação física do KMS sem privilégio + `owned=true` na tty3** (o dono
+  desloga do GNOME, loga no getty e roda `./tools/test-tty-quick.sh` sem sudo).
+  Evidência: `docs/adr/0026-sessao-tty-usuario-logind.md`; as runs root que
+  motivaram o pivot em `docs/evidence/M4/tty-20261217-02021*`/`-02044*`.
 - **M5 TTY — ÁUDIO E NOTIFICAÇÕES DO QUICK SETTINGS CORRIGIDOS NA SESSÃO TTY
   (2026-12-17, ADR-0025).** Na sessão TTY o `shellkitd` roda como root: o
   `pactl` era recusado pelo `XDG_RUNTIME_DIR` de outro uid (áudio morto) e o
