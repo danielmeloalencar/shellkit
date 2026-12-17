@@ -985,3 +985,18 @@ Decisão humana registrada na conversa: backend **CLI `pactl`** (pacote
 | `audio.setVolume` | shellkit@local | crates/shellkitd/src/main.rs | também registra `mute`, `setDefaultOutput`, `setDefaultInput`, `moveStream`, `setStreamVolume` e `setStreamMute`; Invalid→`invalid_params`, NotFound→`not_found`, Unavailable→`unsupported`, Refused→`internal`; publica `state.set` somente com áudio relido | 3525 | escrita própria + teste RPC idempotente real | 2026-12-17 |
 | `shellkit_state::audio` | shellkit@local | crates/shellkit-state/src/lib.rs | converte leituras ricas em `AudioNode`/`AudioStream`; sem mudança no contrato protocolar existente | 47 | escrita própria + teste de bridge | 2026-12-17 |
 | `QuickSettings` áudio | shellkit@local | packages/react/src/presets.ts | seletor de saída em botões com perfis de placa rotulados por porta (`HDMI / DisplayPort — GA106…`, `Saída de linha — Starship…`); sem `<select>` nativo; volume local durante o arraste e RPC `audio.setVolume` somente no release; mudo e erros tipados vêm do snapshot/`role=alert`; somente o perfil da placa do sink default recebe ✓ | 588 | escrita própria + React 21/21 + sdk-ci VERDE (`audio-profiles-*`) | 2026-12-17 |
+
+## M5 TTY — bus de sessão privado e `pactl` como usuário (ADR-0025, verificado 2026-12-17)
+
+Decisão humana: opção A — o launcher `session` sobe um bus D-Bus privado dono do
+usuário que invocou a sessão, e o `pactl` da camada de serviços roda como esse
+usuário quando a sessão é elevada. Evidência da falha original:
+`docs/evidence/M4/tty-20261217-230805.log` (root + `XDG_RUNTIME_DIR` de outro
+uid ⇒ áudio recusado; session bus do GNOME ⇒ notificações `unavailable`).
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `dbus-daemon --session --print-address=1 --print-pid=2 --nofork --nopidfile` | D-Bus 1.16.6 (`/usr/bin/dbus-daemon`) | tools/test-tty.sh | sobe um bus de sessão privado; `--print-address=1` grava o endereço em fd1, `--print-pid=2` o pid em fd2, `--nofork` mantém em primeiro plano, `--nopidfile` suprime o pidfile; endereço resultante `unix:path=<tmpdir>/dbus-XXXX,guid=…` (não colide com `/run/user/<uid>/bus`) | flags | `dbus-daemon --help` + execução real (`/tmp/opencode/bus-sanity2.sh`: bus sobe, socket dono do uid, cliente conecta) | 2026-12-17 |
+| `setpriv --reuid --regid --init-groups` (reuso para `pactl`) | util-linux local (`/usr/bin/setpriv`) | crates/shellkit-services/src/audio.rs | envolve o `pactl` quando `SUDO_UID`/`SUDO_GID` existem e são não-root; mesma identidade do `spawn_app`; `setpriv` faz `exec`, então `kill`/`wait` do watcher seguem válidos para o `pactl` | 448 | entrada do ledger de 2026-12-11 (`setpriv --reuid --regid --init-groups`) + teste puro `pactl_rebaixa_para_o_usuario_com_setpriv_quando_ha_sudo_uid` | 2026-12-17 |
+| `pactl_command` / `pactl_identity_from` / `audio_identity` | shellkit@local | crates/shellkit-services/src/audio.rs | `pactl_command(Option<(u32,u32)>, &[&str]) -> Command`; identidade só com uid/gid numéricos não-root; sem identidade, `pactl` roda direto (nested / sessão já não-root) | 430-471 | escrita própria + 3 testes puros (`cargo test -p shellkit-services --lib pactl`, 4/4) | 2026-12-17 |
+| `DBUS_SESSION_BUS_ADDRESS` (leitura por conexão) | zbus 6.6.0 (Cargo.lock) | vendor/zbus/src/address/mod.rs | `Address::session()` lê `DBUS_SESSION_BUS_ADDRESS` a cada `Connection::session()`; sem a variável cai em `unix:path=$XDG_RUNTIME_DIR/bus`. Por isso basta o launcher exportar no ambiente do `shellkitd` | 71-100 | leitura da fonte vendorizada na versão do lock | 2026-12-17 |

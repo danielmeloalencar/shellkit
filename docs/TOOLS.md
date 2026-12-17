@@ -198,6 +198,29 @@ Limitações observadas:
   `0acdbada6a2d76916dd06fa93cd1546a4c943ed0` · IDs, maior canal, comandos e
   assinatura; registradas em `docs/API-LEDGER.md`.
 
+## M5 TTY — bus de sessão privado e `pactl` como usuário (ADR-0025, validados em 2026-12-17)
+
+- `/usr/bin/dbus-daemon --session --print-address=1 --print-pid=2 --nofork
+  --nopidfile` · sobe um bus de sessão privado; imprime o endereço em fd1 e o pid
+  em fd2. O launcher `session` o executa via
+  `setpriv --reuid <uid> --regid <gid> --init-groups` para o bus ser dono do
+  usuário que invocou a sessão. Validado com `/tmp/opencode/bus-sanity2.sh`: o
+  bus sobe com endereço `unix:path=/tmp/dbus-…,guid=…`, o socket fica com o dono
+  do uid e um cliente conecta. `dbus-daemon --help` (D-Bus 1.16.6) confirma as
+  flags. O `zbus` lê `DBUS_SESSION_BUS_ADDRESS` a cada `Connection::session()`
+  (`vendor/zbus/src/address/mod.rs:71-100`), então basta exportar no ambiente do
+  `shellkitd`.
+- `setpriv --reuid --regid --init-groups -- pactl …` · o `pactl` da camada de
+  serviços roda como o usuário quando `SUDO_UID` está definido (no launcher
+  `session` o processo é root e o cliente PulseAudio é recusado pelo
+  `XDG_RUNTIME_DIR` de outro uid). Mesma identidade do `spawn_app`. Teste:
+  `cargo test -p shellkit-services --lib pactl` (4/4, including
+  `pactl_rebaixa_para_o_usuario_com_setpriv_quando_ha_sudo_uid`).
+- Limite observado (ambiental, não é do launcher): com `bluetoothd` `inactive`,
+  `org.bluez` não responde (`busctl --system tree org.bluez` dá timeout) e o
+  `collect()` inicial do `shellkitd` fica no timeout D-Bus antes da thread de
+  serviços subir. Restaurar o bluetooth antes de julgar uma run TTY.
+
 ## Move/resize (validados em 2026-12-10; gate de primeiro frame em 2026-12-11)
 
 - `npm --prefix crates/shellkitd/shell-ui run build` · gera o IIFE usado pela prova.
