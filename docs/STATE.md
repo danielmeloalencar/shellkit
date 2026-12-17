@@ -1,7 +1,10 @@
 # STATE
 
-Atualizado: 2026-12-17 (UTC) · Sessão: **OQ-10 resolvida; áudio `pactl`
-implementado e UI corrigida após aceite manual**. O backend escolhido foi CLI
+Atualizado: 2026-12-17 (UTC) · Sessão: **ADR-0025 — áudio e notificações do
+Quick Settings corrigidos na TTY (bus D-Bus privado dono do usuário + `pactl`
+rebaixado via `setpriv`); end-to-end pendente de run TTY do dono**. Sessão
+anterior: OQ-10 resolvida; áudio `pactl` implementado e UI corrigida após aceite
+manual. O backend escolhido foi CLI
 `pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por canal e
 releitura do Domicile `0acdbada…`; o servidor efetivo é `pipewire-pulse 1.4.2`.
 O dono aprovou o funcionamento no nested com `--desktop examples/minimal/dist`,
@@ -43,7 +46,11 @@ deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Áudio FECHADO com aceite manual. Próximo trabalho do M5: brilho real quando
+Validar na TTY o ADR-0025: restaurar o bluetooth (`bluetoothd` está `inactive` e
+segura o `collect()` inicial do `shellkitd`) e rodar
+`SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` na tty3 — o log deve mostrar
+`notifications`/`tray`/`portal` com `owned=true` e o áudio `ready`. Depois,
+próximo trabalho do M5: brilho real quando
 houver `/sys/class/backlight`, ou fechar as dívidas de cliente. A implementação
 de áudio passou por leitura real, sete RPCs reaplicando o estado atual e
 releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
@@ -276,6 +283,26 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 TTY — ÁUDIO E NOTIFICAÇÕES DO QUICK SETTINGS CORRIGIDOS NA SESSÃO TTY
+  (2026-12-17, ADR-0025).** Na sessão TTY o `shellkitd` roda como root: o
+  `pactl` era recusado pelo `XDG_RUNTIME_DIR` de outro uid (áudio morto) e o
+  launcher não repassava `DBUS_SESSION_BUS_ADDRESS`, então a camada de serviços
+  caía no bus do GNOME (notificações/tray/portais `unavailable`; `notify-send`
+  ia pro GNOME). Decisão humana: opção A. Entregue: (1) `test-tty.sh` (session)
+  sobe um `dbus-daemon --session` **dono do usuário** via `setpriv` e exporta
+  `DBUS_SESSION_BUS_ADDRESS` para o `shellkitd` e os apps (o zbus lê a variável a
+  cada conexão — nenhum código Rust do shell mudou para o bus); o `cleanup()`
+  mata o bus. (2) `run_pactl`/`start_audio_watcher` envolvem o `pactl` com
+  `setpriv --reuid/--regid/--init-groups` quando `SUDO_UID` existe (mesma
+  identidade do `spawn_app`); nested segue direto. Gates: `cargo test -p
+  shellkit-services --lib pactl` 4/4, suíte do crate 36/36, clippy do escopo
+  limpo, `bash -n` dos launchers, mecânica do bus validada (endereço + socket
+  dono do uid). **End-to-end `owned=true` pendente**: a run nested de validação
+  travou no `collect()` inicial porque **`bluetoothd` está `inactive`**
+  (ambiental — as runs das 23:08 tinham bluetooth `ready`); restaurar o
+  bluetooth e rodar `SHELLKIT_SECONDS=60 ./tools/test-tty-quick.sh` na tty3.
+  Evidência: `docs/evidence/M5/tty-private-bus-20261217.md`; ADR em
+  `docs/adr/0025-bus-privado-e-identidade-de-servicos-no-tty.md`.
 - **M5 ÁUDIO — PERFIS DE PLACA COM NOMES AMIGÁVEIS (2026-12-17).** O dono
   mostrou que o GNOME lista quatro saídas (`HDMI / DisplayPort`,
   `HDMI / DisplayPort 2`, `Saída de linha`, `Saída digital (S/PDIF)`) enquanto o
