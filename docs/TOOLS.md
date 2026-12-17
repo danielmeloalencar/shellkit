@@ -280,6 +280,18 @@ externo para o Smithay, que não versiona `Cargo.lock`).
   (`aa{sv}`) antes de registrar a escrita no ledger; `busctl call ...
   org.freedesktop.UPower GetProfiles` falhou com "Método inexistente" —
   UPower 1.90.9 não expõe perfis; a escrita é no power-profiles-daemon.
+- `busctl --system introspect net.hadess.PowerProfiles /net/hadess/PowerProfiles` ·
+  em 2026-12-16 confirmou PPD 0.30 vivo no **system bus**, ActiveProfile
+  `performance` e os três perfis reais; o `--user` atual falha porque o nome não
+  pertence à sessão (`power-profiles-introspection-20261216.log`).
+- `cargo test -p shellkitd --bin shellkitd
+  power_set_profile_aplica_no_daemon_quando_presente -- --nocapture` · grava só
+  o perfil já ativo, relê e verifica `state.set`; verde com
+  `profile=performance`, sem mudança efetiva de energia.
+- `cargo test --workspace` · em 2026-12-16 passou sem flags de skip após os
+  testes Wi-Fi ganharem pré-condições reais: dispositivo/rádio/AP ausente gera
+  SKIP apenas na etapa dependente; nenhum teste liga hardware para se ativar
+  (`power-profiles-workspace-20261216.log`).
   Saída bruta e o estado posterior (daemon perdeu o nome do bus) em
   `docs/evidence/M5/service-actions-20261215.md`.
 - `cargo test -p shellkit-services notifications` · listener real no bus da

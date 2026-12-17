@@ -343,7 +343,11 @@ mod tests {
                         time_to_full_min: None,
                         ac_online: false,
                     }),
-                    profiles: Vec::new(),
+                    profiles: vec![
+                        "power-saver".to_owned(),
+                        "balanced".to_owned(),
+                        "performance".to_owned(),
+                    ],
                 }),
                 reason: None,
             },
@@ -435,6 +439,10 @@ mod tests {
         assert_eq!(wifi.saved, vec!["shellkit-test".to_owned()]);
         let power = snapshot.power.expect("power bridged");
         assert_eq!(power.profile, "performance");
+        assert_eq!(
+            power.profiles,
+            vec!["power-saver", "balanced", "performance"]
+        );
         assert_eq!(power.battery.percent, Some(0.62));
         // Domains whose readings are still incomplete stay absent.
         assert!(snapshot.ethernet.is_none());

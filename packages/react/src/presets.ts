@@ -135,6 +135,8 @@ export function QuickSettings(props: PresetProps) {
   const [bluetoothPairingTarget, setBluetoothPairingTarget] = useState<string | null>(null);
   const [bluetoothForgetTarget, setBluetoothForgetTarget] = useState<string | null>(null);
   const [bluetoothPairingResponse, setBluetoothPairingResponse] = useState(false);
+  const [powerTarget, setPowerTarget] = useState<string | null>(null);
+  const [powerError, setPowerError] = useState<string | null>(null);
   useEffect(() => {
     if (discoveryTarget === null) return;
     if (bluetooth.discovering === discoveryTarget) {
@@ -202,6 +204,17 @@ export function QuickSettings(props: PresetProps) {
         setBluetoothError(error instanceof Error ? error.message : String(error));
       })
       .finally(() => setBluetoothPairingResponse(false));
+  };
+  const choosePowerProfile = (profile: string) => {
+    if (powerTarget !== null) return;
+    setPowerTarget(profile);
+    setPowerError(null);
+    void power
+      .setProfile(profile)
+      .catch((error: unknown) => {
+        setPowerError(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => setPowerTarget(null));
   };
   const [wifiTarget, setWifiTarget] = useState<boolean | null>(null);
   const [wifiJoining, setWifiJoining] = useState<string | null>(null);
@@ -289,6 +302,14 @@ export function QuickSettings(props: PresetProps) {
     audio.nodes.find((node) => node.kind === "output") ??
     null;
   const batteryPercent = power.battery?.percent ?? null;
+  const powerProfileLabel = (profile: string) =>
+    profile === "power-saver"
+      ? "Economia"
+      : profile === "balanced"
+        ? "Equilibrado"
+        : profile === "performance"
+          ? "Desempenho"
+          : profile;
   const pairingRequest = bluetooth.pairing;
   const pairingName = pairingRequest
     ? (bluetooth.devices.find((device) => device.id === pairingRequest.device)?.name ??
@@ -643,6 +664,47 @@ export function QuickSettings(props: PresetProps) {
           "span",
           { key: "wifi-error", role: "alert", "data-shellkit-wifi-error": true },
           wifiError,
+        )
+      : null,
+    power.profiles.length > 0
+      ? createElement(
+          "section",
+          { key: "power-profiles", "data-shellkit-power-profiles": true },
+          createElement("strong", { key: "title" }, "Perfil de energia"),
+          createElement(
+            "div",
+            { key: "options", style: { display: "flex", gap: 4, flexWrap: "wrap" } },
+            power.profiles.map((profile) => {
+              const active = power.profile === profile;
+              return createElement(
+                "button",
+                {
+                  key: profile,
+                  "data-shellkit-power-profile": profile,
+                  "data-shellkit-power-active": active,
+                  "aria-pressed": active,
+                  disabled: powerTarget !== null,
+                  onClick: () => choosePowerProfile(profile),
+                  style: {
+                    background: active ? "#2563eb" : "#e5e7eb",
+                    color: active ? "#ffffff" : "#111827",
+                    border: active ? "1px solid #93c5fd" : "1px solid transparent",
+                    fontWeight: active ? 700 : 400,
+                  },
+                },
+                powerTarget === profile
+                  ? "Aplicando…"
+                  : `${active ? "✓ " : ""}${powerProfileLabel(profile)}`,
+              );
+            }),
+          ),
+        )
+      : null,
+    powerError
+      ? createElement(
+          "span",
+          { key: "power-error", role: "alert", "data-shellkit-power-error": true },
+          powerError,
         )
       : null,
     power.hasBattery && batteryPercent !== null

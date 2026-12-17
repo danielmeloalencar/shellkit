@@ -197,6 +197,13 @@ novo estado — a web nunca mantém cópia autoritativa.
    SetProfile — introspecção viva na evidência); end-to-end **NÃO
    EXECUTADO** (o daemon perdeu o nome do bus na máquina; SKIP honesto no
    teste). Evidência: `service-actions-20261215.md`.
+    **Energia aprovada (2026-12-16):** PPD 0.30 recuperado no system bus;
+    `Profiles` real alimenta o QuickSettings e `ActiveProfile` é relido após a
+    escrita. Perfil ativo ganha marca visual baseada somente no snapshot.
+    Aceite físico com três perfis e retorno a performance; React 18/18.
+    Backlight não implementado por ausência de dispositivo. Evidência:
+    `power-profiles-20261216.md`. Testes Wi-Fi dependentes de rádio/AP agora
+    registram SKIP honesto por pré-condição; workspace verde sem flags de skip.
    **Prova integrada com nome próprio: CONCLUÍDA (2026-12-15).** O wrapper
    `tools/evidence/notification-proof.sh` usa `dbus-run-session` para isolar o
    barramento (sem disputar o GNOME), o `shellkitd` obtém

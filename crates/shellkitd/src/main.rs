@@ -3200,6 +3200,19 @@ fn publish_bluetooth_field(state: &ShellState, field: &str, value: bool) {
     );
 }
 
+fn publish_power_profile(state: &ShellState, profile: &str) {
+    let mut snapshot = state.snapshot();
+    let Some(power) = snapshot.get_mut("power").and_then(|value| value.as_object_mut()) else {
+        return;
+    };
+    power.insert("profile".to_string(), serde_json::json!(profile));
+    state.set_snapshot(snapshot);
+    state.push_event(
+        "state.set",
+        serde_json::json!({"op": "set", "path": ["power", "profile"], "value": profile}),
+    );
+}
+
 fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
     use shellkit_services::NetworkActionError;
     match error {
@@ -3833,14 +3846,15 @@ fn register_rpc(
         // depois que o daemon aceita.
         shell_state.register_method(
             "power.setProfile",
-            Arc::new(|_state, params| {
+            Arc::new(|state, params| {
                 let Some(profile) = params.get("profile").and_then(|value| value.as_str()) else {
                     return Err(RpcErr::new("invalid_params", "profile ausente"));
                 };
                 match shellkit_services::set_power_profile_blocking(profile) {
-                    Ok(()) => {
-                        log!("[m5] power.setProfile aplicado profile={profile}");
-                        Ok(serde_json::json!({ "accepted": true }))
+                    Ok(applied) => {
+                        log!("[m5] power.setProfile aplicado e relido profile={applied}");
+                        publish_power_profile(state, &applied);
+                        Ok(serde_json::json!({ "accepted": true, "profile": applied }))
                     }
                     Err(shellkit_services::PowerProfileError::Refused(message)) => Err(RpcErr::new(
                         "not_found",
@@ -4958,6 +4972,12 @@ mod rpc_service_tests {
             .expect("rede continua legível");
         assert_eq!(after.wireless_enabled, enabled);
         eprintln!("WirelessEnabled idempotente confirmado: {enabled}");
+        if !enabled {
+            eprintln!(
+                "SKIP RequestScan: rádio desligado; parâmetros e toggle idempotente já verificados"
+            );
+            return;
+        }
 
         let no_device = network
             .wifi
@@ -5110,9 +5130,23 @@ mod rpc_service_tests {
         };
         let state = state_with_services();
         let result = state
-            .dispatch("power.setProfile", serde_json::json!({"profile": current}))
+            .dispatch(
+                "power.setProfile",
+                serde_json::json!({"profile": current.clone()}),
+            )
             .expect("set idempotente do perfil ativo");
         assert_eq!(result["accepted"], true);
+        assert_eq!(result["profile"], current);
+        state.set_snapshot(serde_json::json!({
+            "power": {"profile": "placeholder", "profiles": []}
+        }));
+        super::publish_power_profile(&state, &current);
+        assert_eq!(state.snapshot()["power"]["profile"], current);
+        assert!(state.events_since(0).iter().any(|event| {
+            event.kind == "state.set"
+                && event.payload["path"] == serde_json::json!(["power", "profile"])
+                && event.payload["value"] == current
+        }));
         let error = state
             .dispatch(
                 "power.setProfile",

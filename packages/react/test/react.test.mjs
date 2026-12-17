@@ -446,6 +446,43 @@ test("descoberta Bluetooth mostra estado de busca quando o daemon confirma", () 
   assert.match(html, /Buscando dispositivos…/);
 });
 
+test("quick settings lista perfis reais e destaca o ativo do snapshot", () => {
+  const html = renderToString(
+    createElement(
+      MockDesktop,
+      {
+        state: {
+          ...state,
+          power: {
+            profile: "balanced",
+            profiles: ["power-saver", "balanced", "performance"],
+            battery: {
+              present: false,
+              percent: null,
+              state: "unknown",
+              time_to_empty_min: null,
+              time_to_full_min: null,
+              ac_online: true,
+            },
+          },
+        },
+      },
+      createElement(sdk.QuickSettings),
+    ),
+  );
+  assert.match(html, /data-shellkit-power-profile="power-saver" data-shellkit-power-active="false"/);
+  assert.match(
+    html,
+    /data-shellkit-power-profile="balanced" data-shellkit-power-active="true" aria-pressed="true"/,
+  );
+  assert.match(html, /data-shellkit-power-profile="performance" data-shellkit-power-active="false"/);
+  assert.match(html, /✓ Equilibrado/);
+  assert.match(html, /background:#2563eb/);
+  assert.match(html, /font-weight:700/);
+  assert.match(html, /Economia/);
+  assert.match(html, /Desempenho/);
+});
+
 test("GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop", () => {
   assert.equal(requiredHooks.length, 23);
   const seen = {};

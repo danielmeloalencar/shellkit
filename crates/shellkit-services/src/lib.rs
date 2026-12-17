@@ -1146,9 +1146,21 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
     )
     .await
     .ok();
-    let active_profile = match profiles {
-        Some(proxy) => proxy.get_property("ActiveProfile").await.ok(),
-        None => None,
+    let (active_profile, available_profiles) = match profiles {
+        Some(proxy) => {
+            let active = proxy.get_property("ActiveProfile").await.ok();
+            let entries: Vec<HashMap<String, OwnedVariant>> = proxy
+                .get_property("Profiles")
+                .await
+                .unwrap_or_default();
+            let names = entries
+                .iter()
+                .filter_map(|entry| entry.get("Profile"))
+                .filter_map(string_variant)
+                .collect();
+            (active, names)
+        }
+        None => (None, Vec::new()),
     };
     Service::ready(PowerSnapshot {
         on_battery,
@@ -1156,7 +1168,7 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
         upower_version: version,
         active_profile,
         battery: read_battery(conn, on_battery).await,
-        profiles: Vec::new(),
+        profiles: available_profiles,
     })
 }
 
@@ -1168,10 +1180,10 @@ pub enum PowerProfileError {
     Refused(String),
 }
 
-/// Perfil ativo em `net.hadess.PowerProfiles.ActiveProfile` (o S5 já lê
-/// daqui); `Ok(None)` quando o daemon não existe na sessão.
+/// Perfil ativo em `net.hadess.PowerProfiles.ActiveProfile` no system bus,
+/// o mesmo usado pela leitura agregada. Ausência do daemon vira erro tipado.
 pub async fn active_power_profile() -> Result<Option<String>, PowerProfileError> {
-    let conn = Connection::session()
+    let conn = Connection::system()
         .await
         .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
     let proxy = zbus::Proxy::new(
@@ -1188,10 +1200,10 @@ pub async fn active_power_profile() -> Result<Option<String>, PowerProfileError>
     }
 }
 
-/// Define `ActiveProfile`. O daemon é a fonte de verdade dos perfis: o nome
-/// não é filtrado aqui — o que ele não conhece ele recusa (`InvalidArgs`).
-pub async fn set_power_profile(profile: &str) -> Result<(), PowerProfileError> {
-    let conn = Connection::session()
+/// Define `ActiveProfile` no system bus e relê o valor. O daemon é a fonte de
+/// verdade: nome desconhecido é recusado por ele; sucesso só após confirmação.
+pub async fn set_power_profile(profile: &str) -> Result<String, PowerProfileError> {
+    let conn = Connection::system()
         .await
         .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
     let proxy = zbus::Proxy::new(
@@ -1206,15 +1218,28 @@ pub async fn set_power_profile(profile: &str) -> Result<(), PowerProfileError> {
         .set_property("ActiveProfile", profile.to_owned())
         .await
         .map_err(|error| match error {
-            zbus::fdo::Error::InvalidArgs(message) => PowerProfileError::Refused(message),
+            zbus::fdo::Error::InvalidArgs(message) | zbus::fdo::Error::Failed(message) => {
+                PowerProfileError::Refused(message)
+            }
             other => PowerProfileError::Unavailable(other.to_string()),
-        })
+        })?;
+    let applied: String = proxy
+        .get_property("ActiveProfile")
+        .await
+        .map_err(|error| PowerProfileError::Unavailable(error.to_string()))?;
+    if applied == profile {
+        Ok(applied)
+    } else {
+        Err(PowerProfileError::Refused(format!(
+            "daemon confirmou '{applied}' em vez de '{profile}'"
+        )))
+    }
 }
 
 /// Variantes bloqueantes para chamadores fora de runtime async (loop
 /// principal do `shellkitd` e testes): no máximo 1–2 idas e voltas D-Bus,
 /// disparadas por ação do usuário.
-pub fn set_power_profile_blocking(profile: &str) -> Result<(), PowerProfileError> {
+pub fn set_power_profile_blocking(profile: &str) -> Result<String, PowerProfileError> {
     zbus::block_on(set_power_profile(profile))
 }
 
@@ -1544,7 +1569,14 @@ mod tests {
             eprintln!("SKIP: sem dispositivo Wi-Fi nesta máquina");
             return;
         }
-        assert!(!wifi.networks.is_empty(), "APs legíveis devem permanecer");
+        if !network.wireless_enabled || !wifi.enabled {
+            eprintln!("SKIP: Wi-Fi desligado; leitura de APs não é pré-condição válida");
+            return;
+        }
+        if wifi.networks.is_empty() {
+            eprintln!("SKIP: nenhum AP real visível para exercitar objetos obsoletos");
+            return;
+        }
         eprintln!("Wi-Fi presente; {} APs legíveis", wifi.networks.len());
     }
 

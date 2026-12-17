@@ -1,12 +1,12 @@
 # STATE
 
-Atualizado: 2026-12-16 (UTC) · Sessão: **ciclo Bluetooth completo e aprovado;
-brilho/energia são as próximas ações**. Descoberta própria sem GNOME,
-pareamento com Agent1 `DisplayYesNo` e despareamento por
-`Adapter1.RemoveDevice` foram validados no Infinix SMART 8 com cliques do dono.
-Após Desparear, o ObjectManager não contém mais o Device1. QuickSettings e
-notificações não se sobrepõem, e passkeys são redigidos nos logs. **M4 PULADO —
-NÃO GO; M5 EM ANDAMENTO** (demais ações de serviço/quick settings; áudio OQ-10).
+Atualizado: 2026-12-16 (UTC) · Sessão: **ciclo Bluetooth e perfis de energia
+aprovados; áudio depende da OQ-10**. PPD 0.30 publica power-saver/balanced/
+performance no system bus; a escrita é relida e o perfil ativo ganha destaque
+visual baseado apenas no snapshot, inclusive para mudanças externas. O dono
+aprovou troca e marcação, com retorno a `performance`. Backlight permanece
+`supported:false` porque `/sys/class/backlight` está vazio. **M4 PULADO — NÃO
+GO; M5 EM ANDAMENTO** (backend de áudio é a decisão restante).
 
 ## Tarefa atual
 
@@ -25,17 +25,19 @@ a prova física sem GNOME e a conexão persistente estão em
 `docs/evidence/M5/bluetooth-discovery-persistent-20261216.md` e
 `docs/evidence/M5/bluetooth-pairing-20261216.md` (Agent1, aceite físico e layout)
 e `docs/evidence/M5/bluetooth-unpair-20261216.md` (RemoveDevice e objeto ausente).
-Pendências do M5: ações reais de brilho/energia onde houver dispositivo; áudio
-continua condicionado à OQ-10. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
+Energia e destaque ativo: `docs/evidence/M5/power-profiles-20261216.md`.
+Pendências do M5: backend de áudio condicionado à OQ-10; brilho só poderá ser
+escrito quando houver dispositivo. Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Continuar os quick settings de **brilho/energia** onde houver dispositivo real.
-Antes de implementar, reler backlight e power-profiles-daemon e registrar o que
-está disponível; hardware ausente permanece `supported:false`. Áudio permanece
-fora até a OQ-10. power.setProfile continua pendente do PPD recuperar o nome no
-bus. O teste Wi-Fi que exige APs segue bloqueado enquanto `WirelessEnabled=false`.
+Resolver a **OQ-10 (backend de áudio)** com decisão humana entre crate PipeWire,
+protocolo PulseAudio ou CLI, então implementar leitura rica e ações de áudio com
+teste real. Até lá, `audio.setVolume` continua `unsupported`. Brilho permanece
+somente leitura/supported:false nesta máquina. Testes de hardware verificam
+suas pré-condições: etapas Wi-Fi dependentes de rádio/AP fazem SKIP honesto,
+sem ligar dispositivos; o workspace passa sem flags de skip.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -278,6 +280,14 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   implementados com perfil salvo ou senha efêmera; prova física PROVADA
   (`wifi-connect-physical-20261215.log`) com Snapshot ativo e depois nulo, sem
   senha em logs.
+- **M5 ENERGIA — PERFIS E DESTAQUE ATIVO APROVADOS (2026-12-16).**
+  PPD 0.30 no system bus publica três perfis reais; `read_power` expõe a lista,
+  `set_power_profile` grava/relê e `publish_power_profile` emite `state.set`.
+  QuickSettings mostra Economia/Equilibrado/Desempenho e marca o ativo por
+  `power.profile`, independente do último clique. Aceite físico com retorno a
+  performance; teste RPC idempotente e React 18/18. Backlight não implementado:
+  `/sys/class/backlight` vazio. Evidência:
+  `docs/evidence/M5/power-profiles-20261216.md`.
 - **M5 BLUETOOTH — DESPAREAMENTO APROVADO (2026-12-16).**
   `bluetooth.forget` valida Device1 e chama `Adapter1.RemoveDevice` no adaptador
   do path. Botão Desparear só em pareados; ação física ocorreu por clique do
