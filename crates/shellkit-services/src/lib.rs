@@ -18,21 +18,21 @@ pub use audio::{
     set_audio_stream_mute, set_audio_stream_volume, set_audio_volume, start_audio_watcher,
 };
 pub use bluetooth::{
-    BluetoothPairingAgent, BluetoothPairingRequest, AGENT_CAPABILITY as BLUETOOTH_AGENT_CAPABILITY,
-    AGENT_PATH as BLUETOOTH_AGENT_PATH,
+    AGENT_CAPABILITY as BLUETOOTH_AGENT_CAPABILITY, AGENT_PATH as BLUETOOTH_AGENT_PATH,
+    BluetoothPairingAgent, BluetoothPairingRequest,
 };
 pub use notifications::{
-    serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
-    start_notifications_service, NotificationRecord, NotificationsServer, NotificationsService,
-    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH,
+    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH, NotificationRecord, NotificationsServer,
+    NotificationsService, serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
+    start_notifications_service,
 };
 pub use portals::{
-    start_portal_service, start_portal_service_with_capture, CaptureRequest, FileAnswer,
-    FileChooser, FileChooserMode, FileChooserRequest, FileFilter, PortalQueue, PortalRequest,
-    PortalService, BACKEND_NAME, OBJECT_PATH,
+    BACKEND_NAME, CaptureRequest, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest,
+    FileFilter, OBJECT_PATH, PortalQueue, PortalRequest, PortalService, start_portal_service,
+    start_portal_service_with_capture,
 };
 pub use screenshot::Screenshot;
-pub use settings_portal::{update_settings, update_settings_async, SettingsPortal};
+pub use settings_portal::{SettingsPortal, update_settings, update_settings_async};
 
 /// Posse estrita de nome well-known (padrão do bloco de portais, ADR-0023):
 /// `DO_NOT_QUEUE` (nunca toma o nome de ninguém) e somente `PrimaryOwner`
@@ -51,8 +51,7 @@ pub async fn request_owned_name(conn: &Connection, name: &str) -> zbus::Result<b
     }
 }
 pub use tray::{
-    start_tray_service, TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher,
-    WATCHER_NAME,
+    TrayItemRecord, TrayMenuEntryRecord, TrayService, TrayWatcher, WATCHER_NAME, start_tray_service,
 };
 
 use std::collections::HashMap;
@@ -357,14 +356,7 @@ async fn read_network(conn: &Result<Connection, zbus::Error>) -> Service<Network
         Ok(conn) => conn,
         Err(error) => return failed("system bus", error),
     };
-    let proxy = match uncached(
-        conn,
-        NM,
-        NM_ROOT,
-        NM,
-    )
-    .await
-    {
+    let proxy = match uncached(conn, NM, NM_ROOT, NM).await {
         Ok(proxy) => proxy,
         Err(error) => return failed("NetworkManager proxy", error),
     };
@@ -441,11 +433,7 @@ async fn saved_wifi_entries(
 
 /// Wi-Fi device and access points, following domicile's NetworkManager
 /// reading (`networkmanager-wifi.ts:243-347`). No scan or write is issued.
-async fn read_wifi(
-    conn: &Connection,
-    root: &Proxy<'_>,
-    enabled: bool,
-) -> Option<WifiReading> {
+async fn read_wifi(conn: &Connection, root: &Proxy<'_>, enabled: bool) -> Option<WifiReading> {
     let saved = saved_wifi_entries(conn)
         .await
         .unwrap_or_default()
@@ -471,7 +459,9 @@ async fn read_wifi(
             saved,
         });
     };
-    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS).await.ok()?;
+    let wireless = uncached(conn, NM, device.as_str(), NM_WIRELESS)
+        .await
+        .ok()?;
     let points: Vec<OwnedObjectPath> = wireless.get_property("AccessPoints").await.ok()?;
     let active_ap: OwnedObjectPath = wireless.get_property("ActiveAccessPoint").await.ok()?;
     let mut networks = Vec::new();
@@ -714,8 +704,7 @@ pub async fn connect_wifi(
         let mut security = HashMap::new();
         security.insert(
             "key-mgmt".to_string(),
-            OwnedVariant::try_from(Variant::from("wpa-psk"))
-                .expect("variante de string sem fds"),
+            OwnedVariant::try_from(Variant::from("wpa-psk")).expect("variante de string sem fds"),
         );
         security.insert(
             "psk".to_string(),
@@ -728,7 +717,10 @@ pub async fn connect_wifi(
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
     let (active, _profile): (OwnedObjectPath, OwnedObjectPath) = root
-        .call("AddAndActivateConnection", &(settings, device, access_point))
+        .call(
+            "AddAndActivateConnection",
+            &(settings, device, access_point),
+        )
         .await
         .map_err(|error| NetworkActionError::Rejected(error.to_string()))?;
     Ok(active)
@@ -839,10 +831,7 @@ async fn bluetooth_connection() -> zbus::Result<&'static Connection> {
             .await?;
         let manager = uncached(&conn, BLUEZ, "/org/bluez", BLUEZ_AGENT_MANAGER).await?;
         let _: () = manager
-            .call(
-                "RegisterAgent",
-                &(agent_path, BLUETOOTH_AGENT_CAPABILITY),
-            )
+            .call("RegisterAgent", &(agent_path, BLUETOOTH_AGENT_CAPABILITY))
             .await?;
         Ok::<(), zbus::Error>(())
     }
@@ -917,7 +906,10 @@ async fn read_bluetooth() -> Service<BluetoothSnapshot> {
         .and_then(|interfaces| interfaces.get(BLUEZ_ADAPTER))
         .map(|adapter| {
             (
-                adapter.get("Powered").and_then(bool_variant).unwrap_or(false),
+                adapter
+                    .get("Powered")
+                    .and_then(bool_variant)
+                    .unwrap_or(false),
                 adapter
                     .get("Discovering")
                     .and_then(bool_variant)
@@ -962,9 +954,7 @@ async fn read_bluetooth() -> Service<BluetoothSnapshot> {
     })
 }
 
-async fn bluetooth_adapter_action(
-    method: &str,
-) -> Result<bool, NetworkActionError> {
+async fn bluetooth_adapter_action(method: &str) -> Result<bool, NetworkActionError> {
     let conn = bluetooth_connection()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
@@ -1042,10 +1032,7 @@ pub async fn pair_bluetooth_device(id: &str) -> Result<bool, NetworkActionError>
 }
 
 /// Responde à pergunta do nosso Agent1; não chama Pair uma segunda vez.
-pub async fn respond_bluetooth_pairing(
-    id: &str,
-    accepted: bool,
-) -> Result<(), NetworkActionError> {
+pub async fn respond_bluetooth_pairing(id: &str, accepted: bool) -> Result<(), NetworkActionError> {
     bluetooth_connection()
         .await
         .map_err(|error| NetworkActionError::Unavailable(error.to_string()))?;
@@ -1147,10 +1134,8 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
     let (active_profile, available_profiles) = match profiles {
         Some(proxy) => {
             let active = proxy.get_property("ActiveProfile").await.ok();
-            let entries: Vec<HashMap<String, OwnedVariant>> = proxy
-                .get_property("Profiles")
-                .await
-                .unwrap_or_default();
+            let entries: Vec<HashMap<String, OwnedVariant>> =
+                proxy.get_property("Profiles").await.unwrap_or_default();
             let names = entries
                 .iter()
                 .filter_map(|entry| entry.get("Profile"))
@@ -1260,7 +1245,13 @@ const BACKLIGHT_KINDS: [&str; 3] = ["firmware", "platform", "raw"];
 /// Parse one device. Invalid or zero-max devices are skipped, as in domicile.
 fn read_backlight_device(dir: &Path) -> Option<BacklightDevice> {
     let name = dir.file_name()?.to_str()?.to_owned();
-    let read = |file: &str| fs::read_to_string(dir.join(file)).ok()?.trim().parse::<u64>().ok();
+    let read = |file: &str| {
+        fs::read_to_string(dir.join(file))
+            .ok()?
+            .trim()
+            .parse::<u64>()
+            .ok()
+    };
     let kind = fs::read_to_string(dir.join("type")).ok()?.trim().to_owned();
     let max = read("max_brightness")?;
     let raw = read("brightness")?;
@@ -1380,7 +1371,9 @@ async fn read_session(conn: &Result<Connection, zbus::Error>) -> Service<Session
     }
 }
 
-async fn read_notifications(conn: &Result<Connection, zbus::Error>) -> Service<NotificationSnapshot> {
+async fn read_notifications(
+    conn: &Result<Connection, zbus::Error>,
+) -> Service<NotificationSnapshot> {
     let conn = match conn {
         Ok(conn) => conn,
         Err(error) => return failed("session bus", error),

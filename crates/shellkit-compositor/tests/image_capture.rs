@@ -19,8 +19,6 @@ use smithay::utils::Transform;
 use smithay::wayland::image_copy_capture::CaptureFailureReason;
 use smithay::wayland::shm::with_buffer_contents_mut;
 use wayland_client as wlc;
-use wlc::protocol::{wl_buffer, wl_output, wl_registry, wl_shm, wl_shm_pool};
-use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 use wayland_protocols::ext::image_capture_source::v1::client::{
     ext_image_capture_source_v1, ext_output_image_capture_source_manager_v1,
 };
@@ -28,6 +26,8 @@ use wayland_protocols::ext::image_copy_capture::v1::client::{
     ext_image_copy_capture_frame_v1, ext_image_copy_capture_manager_v1,
     ext_image_copy_capture_session_v1,
 };
+use wlc::protocol::{wl_buffer, wl_output, wl_registry, wl_shm, wl_shm_pool};
+use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 
 use shellkit_compositor::Compositor;
 
@@ -89,30 +89,90 @@ impl Dispatch<wl_registry::WlRegistry, ()> for CaptureState {
 }
 
 impl Dispatch<wl_shm::WlShm, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_shm::WlShm, _: wl_shm::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_shm::WlShm,
+        _: wl_shm::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_shm_pool::WlShmPool, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_shm_pool::WlShmPool, _: wl_shm_pool::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_shm_pool::WlShmPool,
+        _: wl_shm_pool::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_buffer::WlBuffer, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_buffer::WlBuffer, _: wl_buffer::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_buffer::WlBuffer,
+        _: wl_buffer::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_output::WlOutput, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_output::WlOutput, _: wl_output::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_output::WlOutput,
+        _: wl_output::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1, ()>
     for CaptureState
 {
-    fn event(_: &mut Self, _: &ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1, _: ext_output_image_capture_source_manager_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1,
+        _: ext_output_image_capture_source_manager_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<ext_image_capture_source_v1::ExtImageCaptureSourceV1, ()> for CaptureState {
-    fn event(_: &mut Self, _: &ext_image_capture_source_v1::ExtImageCaptureSourceV1, _: ext_image_capture_source_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &ext_image_capture_source_v1::ExtImageCaptureSourceV1,
+        _: ext_image_capture_source_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
-impl Dispatch<ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, ()> for CaptureState {
-    fn event(_: &mut Self, _: &ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, _: ext_image_copy_capture_manager_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+impl Dispatch<ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, ()>
+    for CaptureState
+{
+    fn event(
+        _: &mut Self,
+        _: &ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1,
+        _: ext_image_copy_capture_manager_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 
-impl Dispatch<ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1, ()> for CaptureState {
+impl Dispatch<ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1, ()>
+    for CaptureState
+{
     fn event(
         state: &mut Self,
         _: &ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1,
@@ -355,14 +415,22 @@ fn captura_da_saida_entrega_pixels_no_buffer_do_cliente() {
         until(&mut comp, &mut client, |s| s.ready || s.failed.is_some()),
         "ready/failed não chegou"
     );
-    assert!(client.state.ready, "captura falhou: {:?}", client.state.failed);
+    assert!(
+        client.state.ready,
+        "captura falhou: {:?}",
+        client.state.failed
+    );
 
     // Os pixels escritos pelo compositor estão no buffer do cliente.
     use std::io::{Read, Seek, SeekFrom};
     file.seek(SeekFrom::Start(0)).expect("seek");
     let mut pixel = [0u8; 4];
     file.read_exact(&mut pixel).expect("ler pixel");
-    assert_eq!(pixel, [255, 0, 0, 255], "vermelho sólido em Abgr8888 (R,G,B,A)");
+    assert_eq!(
+        pixel,
+        [255, 0, 0, 255],
+        "vermelho sólido em Abgr8888 (R,G,B,A)"
+    );
     let _ = size;
     std::env::remove_var("WAYLAND_DISPLAY");
 }

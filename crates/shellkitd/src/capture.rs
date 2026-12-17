@@ -19,8 +19,6 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use wayland_client as wlc;
-use wlc::protocol::{wl_buffer, wl_output, wl_registry, wl_shm, wl_shm_pool};
-use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 use wayland_protocols::ext::image_capture_source::v1::client::{
     ext_image_capture_source_v1, ext_output_image_capture_source_manager_v1,
 };
@@ -28,6 +26,8 @@ use wayland_protocols::ext::image_copy_capture::v1::client::{
     ext_image_copy_capture_frame_v1, ext_image_copy_capture_manager_v1,
     ext_image_copy_capture_session_v1,
 };
+use wlc::protocol::{wl_buffer, wl_output, wl_registry, wl_shm, wl_shm_pool};
+use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 
 /// Spawna a thread de captura; a resposta (PNG ou erro) volta pelo oneshot.
 /// Se a thread não nascer, o sender cai e o backend responde 2 (honesto).
@@ -118,30 +118,90 @@ impl Dispatch<wl_registry::WlRegistry, ()> for CaptureState {
 }
 
 impl Dispatch<wl_shm::WlShm, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_shm::WlShm, _: wl_shm::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_shm::WlShm,
+        _: wl_shm::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_shm_pool::WlShmPool, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_shm_pool::WlShmPool, _: wl_shm_pool::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_shm_pool::WlShmPool,
+        _: wl_shm_pool::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_buffer::WlBuffer, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_buffer::WlBuffer, _: wl_buffer::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_buffer::WlBuffer,
+        _: wl_buffer::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<wl_output::WlOutput, ()> for CaptureState {
-    fn event(_: &mut Self, _: &wl_output::WlOutput, _: wl_output::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &wl_output::WlOutput,
+        _: wl_output::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1, ()>
     for CaptureState
 {
-    fn event(_: &mut Self, _: &ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1, _: ext_output_image_capture_source_manager_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &ext_output_image_capture_source_manager_v1::ExtOutputImageCaptureSourceManagerV1,
+        _: ext_output_image_capture_source_manager_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 impl Dispatch<ext_image_capture_source_v1::ExtImageCaptureSourceV1, ()> for CaptureState {
-    fn event(_: &mut Self, _: &ext_image_capture_source_v1::ExtImageCaptureSourceV1, _: ext_image_capture_source_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(
+        _: &mut Self,
+        _: &ext_image_capture_source_v1::ExtImageCaptureSourceV1,
+        _: ext_image_capture_source_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
-impl Dispatch<ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, ()> for CaptureState {
-    fn event(_: &mut Self, _: &ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, _: ext_image_copy_capture_manager_v1::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {}
+impl Dispatch<ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1, ()>
+    for CaptureState
+{
+    fn event(
+        _: &mut Self,
+        _: &ext_image_copy_capture_manager_v1::ExtImageCopyCaptureManagerV1,
+        _: ext_image_copy_capture_manager_v1::Event,
+        _: &(),
+        _: &Connection,
+        _: &QueueHandle<Self>,
+    ) {
+    }
 }
 
-impl Dispatch<ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1, ()> for CaptureState {
+impl Dispatch<ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1, ()>
+    for CaptureState
+{
     fn event(
         state: &mut Self,
         _: &ext_image_copy_capture_session_v1::ExtImageCopyCaptureSessionV1,
@@ -212,15 +272,20 @@ fn wait_for(
 /// (nunca o loop principal). Sem `dev-screenshot` o compositor falha o
 /// frame e o erro volta honesto.
 fn capture_to_png(socket_name: &str) -> Result<PathBuf, String> {
-    let runtime = std::env::var_os("XDG_RUNTIME_DIR")
-        .ok_or("XDG_RUNTIME_DIR ausente")?;
+    let runtime = std::env::var_os("XDG_RUNTIME_DIR").ok_or("XDG_RUNTIME_DIR ausente")?;
     let path = PathBuf::from(runtime).join(socket_name);
     let stream = UnixStream::connect(&path).map_err(|e| format!("conectar {path:?}: {e}"))?;
     let conn = Connection::from_socket(stream).map_err(|e| format!("from_socket: {e}"))?;
     let mut queue = conn.new_event_queue();
     let mut state = CaptureState::default();
     conn.display().get_registry(&queue.handle(), ());
-    if !wait_for(&conn, &mut queue, &mut state, |s| s.globals_ready(), Duration::from_secs(3)) {
+    if !wait_for(
+        &conn,
+        &mut queue,
+        &mut state,
+        |s| s.globals_ready(),
+        Duration::from_secs(3),
+    ) {
         return Err("globals de captura não anunciados".into());
     }
     let qh = queue.handle();
@@ -234,7 +299,13 @@ fn capture_to_png(socket_name: &str) -> Result<PathBuf, String> {
         &qh,
         (),
     );
-    if !wait_for(&conn, &mut queue, &mut state, |s| s.constraints_done, Duration::from_secs(3)) {
+    if !wait_for(
+        &conn,
+        &mut queue,
+        &mut state,
+        |s| s.constraints_done,
+        Duration::from_secs(3),
+    ) {
         return Err("constraints da sessão não chegaram".into());
     }
     let (w, h) = state.buffer_size.ok_or("sem buffer_size")?;
@@ -243,10 +314,8 @@ fn capture_to_png(socket_name: &str) -> Result<PathBuf, String> {
     }
     let (w, h) = (w as i32, h as i32);
     let stride = w * 4;
-    let shm_path = std::env::temp_dir().join(format!(
-        "shellkit-capture-{}.shm",
-        std::process::id()
-    ));
+    let shm_path =
+        std::env::temp_dir().join(format!("shellkit-capture-{}.shm", std::process::id()));
     let file = std::fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -328,9 +397,7 @@ mod tests {
                 comp.accept_clients();
                 comp.dispatch().expect("dispatch");
                 for (_session, frame) in comp.take_pending_captures() {
-                    frame.fail(
-                        smithay::wayland::image_copy_capture::CaptureFailureReason::Unknown,
-                    );
+                    frame.fail(smithay::wayland::image_copy_capture::CaptureFailureReason::Unknown);
                 }
                 std::thread::sleep(Duration::from_millis(2));
             }

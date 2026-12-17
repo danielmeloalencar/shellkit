@@ -17,15 +17,15 @@ use std::io::{Read, Seek, SeekFrom};
 use std::os::fd::AsFd;
 use std::time::{Duration, Instant};
 
+use smithay::utils::Serial;
 use wayland_client as wlc;
+use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
 use wlc::protocol::{
     wl_compositor, wl_data_device, wl_data_device_manager, wl_data_offer, wl_registry, wl_seat,
     wl_surface,
 };
-use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 use wlc::Proxy;
-use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
-use smithay::utils::Serial;
+use wlc::{Connection, Dispatch, EventQueue, QueueHandle};
 
 use shellkit_compositor::{Compositor, CLIPBOARD_MIME_TYPES};
 
@@ -61,7 +61,12 @@ impl Dispatch<wl_registry::WlRegistry, ()> for ClientState {
         _: &Connection,
         qh: &QueueHandle<Self>,
     ) {
-        let wl_registry::Event::Global { name, interface, version } = event else {
+        let wl_registry::Event::Global {
+            name,
+            interface,
+            version,
+        } = event
+        else {
             return;
         };
         match interface.as_str() {
@@ -186,11 +191,8 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for ClientState {
             }
             wl_data_device::Event::Selection { id: Some(offer) } => {
                 let empty = Vec::new();
-                state.selection_mimes = state
-                    .offer_mimes
-                    .get(&offer.id())
-                    .unwrap_or(&empty)
-                    .clone();
+                state.selection_mimes =
+                    state.offer_mimes.get(&offer.id()).unwrap_or(&empty).clone();
                 state.selection_offer = Some(offer);
                 state.selection_count += 1;
             }
@@ -278,7 +280,10 @@ fn clipboard_oferta_chega_ao_cliente_com_foco() {
             &conn,
             &mut queue,
             &mut state,
-            |s| s.seat.is_some() && s.manager.is_some() && s.compositor.is_some() && s.wm_base.is_some(),
+            |s| s.seat.is_some()
+                && s.manager.is_some()
+                && s.compositor.is_some()
+                && s.wm_base.is_some(),
             Duration::from_secs(5),
         ),
         "cliente não recebeu globals (seat/manager/compositor/wm_base)"
@@ -318,8 +323,11 @@ fn clipboard_oferta_chega_ao_cliente_com_foco() {
     // ---- Ordem 1 (cenário do dono): copiar ANTES de focar o app ----
     comp.set_clipboard(format!("{TEXTO}-1"));
 
-    comp.keyboard
-        .set_focus(&mut comp.state, Some(server_surface.clone()), Serial::from(1));
+    comp.keyboard.set_focus(
+        &mut comp.state,
+        Some(server_surface.clone()),
+        Serial::from(1),
+    );
     comp.flush();
 
     let chega = pump(
@@ -353,15 +361,23 @@ fn clipboard_oferta_chega_ao_cliente_com_foco() {
         .open(&path)
         .expect("arquivo temporário");
     let offer = state.selection_offer.clone().expect("oferta");
-    offer.receive(
-        CLIPBOARD_MIME_TYPES[0].to_string(),
-        file.as_fd(),
+    offer.receive(CLIPBOARD_MIME_TYPES[0].to_string(), file.as_fd());
+    pump(
+        &mut comp,
+        &conn,
+        &mut queue,
+        &mut state,
+        ClientState::pronto,
+        Duration::from_secs(5),
     );
-    pump(&mut comp, &conn, &mut queue, &mut state, ClientState::pronto, Duration::from_secs(5));
     file.seek(SeekFrom::Start(0)).expect("seek");
     let mut conteudo = String::new();
     file.read_to_string(&mut conteudo).expect("ler conteúdo");
-    assert_eq!(conteudo, format!("{TEXTO}-1"), "conteúdo colado difere do copiado");
+    assert_eq!(
+        conteudo,
+        format!("{TEXTO}-1"),
+        "conteúdo colado difere do copiado"
+    );
 
     // ---- Ordem 2: copiar DEPOIS de focar (app já aberto e focado) ----
     comp.set_clipboard(format!("{TEXTO}-2"));
@@ -374,8 +390,12 @@ fn clipboard_oferta_chega_ao_cliente_com_foco() {
         |s| s.selection_count > antes,
         Duration::from_secs(5),
     );
-    assert!(segunda, "segunda cópia (app já focado) não entregou nova oferta");
-    let path2 = std::env::temp_dir().join(format!("shellkit-clip-test2-{}.txt", std::process::id()));
+    assert!(
+        segunda,
+        "segunda cópia (app já focado) não entregou nova oferta"
+    );
+    let path2 =
+        std::env::temp_dir().join(format!("shellkit-clip-test2-{}.txt", std::process::id()));
     let mut file2 = std::fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -385,11 +405,24 @@ fn clipboard_oferta_chega_ao_cliente_com_foco() {
         .expect("arquivo temporário 2");
     let offer2 = state.selection_offer.clone().expect("oferta 2");
     offer2.receive(CLIPBOARD_MIME_TYPES[0].to_string(), file2.as_fd());
-    pump(&mut comp, &conn, &mut queue, &mut state, |s| s.selection_count > antes, Duration::from_secs(5));
+    pump(
+        &mut comp,
+        &conn,
+        &mut queue,
+        &mut state,
+        |s| s.selection_count > antes,
+        Duration::from_secs(5),
+    );
     file2.seek(SeekFrom::Start(0)).expect("seek 2");
     let mut conteudo2 = String::new();
-    file2.read_to_string(&mut conteudo2).expect("ler conteúdo 2");
-    assert_eq!(conteudo2, format!("{TEXTO}-2"), "conteúdo da segunda cópia difere");
+    file2
+        .read_to_string(&mut conteudo2)
+        .expect("ler conteúdo 2");
+    assert_eq!(
+        conteudo2,
+        format!("{TEXTO}-2"),
+        "conteúdo da segunda cópia difere"
+    );
 
     let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_file(&path2);

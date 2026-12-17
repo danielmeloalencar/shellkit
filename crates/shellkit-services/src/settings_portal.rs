@@ -20,7 +20,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use zbus::object_server::SignalEmitter;
-use zbus::{interface, OwnedVariant, Variant};
+use zbus::{OwnedVariant, Variant, interface};
 
 /// Namespace padrão que os toolkits leem para o esquema de cores.
 const APPEARANCE: &str = "org.freedesktop.appearance";
@@ -65,16 +65,11 @@ fn values(scheme: Option<&str>) -> Vec<Setting> {
         _ => (0u32, "default"),
     };
     vec![
-        (
-            APPEARANCE,
-            COLOR_SCHEME,
-            OwnedVariant::from(portal_value),
-        ),
+        (APPEARANCE, COLOR_SCHEME, OwnedVariant::from(portal_value)),
         (
             INTERFACE,
             COLOR_SCHEME,
-            OwnedVariant::try_from(Variant::from(gtk_value))
-                .expect("string não carrega fds"),
+            OwnedVariant::try_from(Variant::from(gtk_value)).expect("string não carrega fds"),
         ),
     ]
 }
@@ -104,10 +99,7 @@ impl SettingsPortal {
     }
 
     /// Todas as configurações dos namespaces pedidos (prefixo pontilhado).
-    fn read_all(
-        &self,
-        namespaces: Vec<String>,
-    ) -> HashMap<String, HashMap<String, OwnedVariant>> {
+    fn read_all(&self, namespaces: Vec<String>) -> HashMap<String, HashMap<String, OwnedVariant>> {
         let scheme = self.scheme.lock().expect("settings portal").clone();
         let mut read: HashMap<String, HashMap<String, OwnedVariant>> = HashMap::new();
         for (namespace, key, value) in values(scheme.as_deref()) {
@@ -255,7 +247,11 @@ mod tests {
         let interface = settings.read_all(vec![INTERFACE.to_owned()]);
         assert_eq!(interface.len(), 1);
         assert_eq!(
-            String::try_from(interface[INTERFACE][COLOR_SCHEME].try_clone().expect("clone")),
+            String::try_from(
+                interface[INTERFACE][COLOR_SCHEME]
+                    .try_clone()
+                    .expect("clone")
+            ),
             Ok("prefer-dark".to_owned())
         );
     }
@@ -282,10 +278,7 @@ mod tests {
         use futures_util::StreamExt;
         zbus::block_on(async {
             let connection = zbus::connection::Builder::session()
-                .serve_at(
-                    crate::portals::OBJECT_PATH,
-                    SettingsPortal::default(),
-                )
+                .serve_at(crate::portals::OBJECT_PATH, SettingsPortal::default())
                 .build()
                 .await
                 .expect("conexão do backend");
@@ -305,7 +298,10 @@ mod tests {
             )
             .await
             .expect("proxy");
-            assert_eq!(proxy.get_property::<u32>("version").await.expect("version"), 2);
+            assert_eq!(
+                proxy.get_property::<u32>("version").await.expect("version"),
+                2
+            );
 
             let mut signals = proxy
                 .receive_signal("SettingChanged")

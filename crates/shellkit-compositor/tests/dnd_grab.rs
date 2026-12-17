@@ -24,12 +24,12 @@ use smithay::backend::input::{ButtonState, InputTime};
 use smithay::input::pointer::{ButtonEvent, MotionEvent};
 use smithay::utils::{Point, Serial};
 use wayland_client as wlc;
+use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
 use wlc::protocol::{
     wl_compositor, wl_data_device, wl_data_device_manager, wl_data_offer, wl_data_source,
     wl_registry, wl_seat, wl_surface,
 };
 use wlc::{Connection, Dispatch, EventQueue, Proxy, QueueHandle};
-use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
 
 use shellkit_compositor::{Compositor, Event};
 
@@ -66,7 +66,12 @@ impl Dispatch<wl_registry::WlRegistry, ()> for DndState {
         _: &Connection,
         qh: &QueueHandle<Self>,
     ) {
-        let wl_registry::Event::Global { name, interface, version } = event else {
+        let wl_registry::Event::Global {
+            name,
+            interface,
+            version,
+        } = event
+        else {
             return;
         };
         match interface.as_str() {
@@ -74,9 +79,7 @@ impl Dispatch<wl_registry::WlRegistry, ()> for DndState {
             "wl_data_device_manager" => {
                 state.manager = Some(registry.bind(name, version.min(3), qh, ()))
             }
-            "wl_compositor" => {
-                state.compositor = Some(registry.bind(name, version.min(6), qh, ()))
-            }
+            "wl_compositor" => state.compositor = Some(registry.bind(name, version.min(6), qh, ())),
             "xdg_wm_base" => state.wm_base = Some(registry.bind(name, version.min(6), qh, ())),
             _ => {}
         }
@@ -130,11 +133,7 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for DndState {
                 id: Some(offer), ..
             } => {
                 let empty = Vec::new();
-                state.enter_mimes = state
-                    .offer_mimes
-                    .get(&offer.id())
-                    .unwrap_or(&empty)
-                    .clone();
+                state.enter_mimes = state.offer_mimes.get(&offer.id()).unwrap_or(&empty).clone();
                 state.enter_offer = Some(offer);
                 state.entered = true;
             }
@@ -269,7 +268,12 @@ fn step(comp: &mut Compositor, clients: &mut [&mut Client]) {
     }
 }
 
-fn until(comp: &mut Compositor, a: &mut Client, b: &mut Client, done: impl Fn(&DndState) -> bool) -> bool {
+fn until(
+    comp: &mut Compositor,
+    a: &mut Client,
+    b: &mut Client,
+    done: impl Fn(&DndState) -> bool,
+) -> bool {
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     loop {
         step(comp, &mut [a, b]);
@@ -331,7 +335,12 @@ fn arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop() {
 
     // Origem oferece o MIME e inicia o arraste com o serial do botão.
     let qh = origem.queue.handle();
-    let source = origem.state.manager.clone().expect("manager").create_data_source(&qh, ());
+    let source = origem
+        .state
+        .manager
+        .clone()
+        .expect("manager")
+        .create_data_source(&qh, ());
     source.offer(MIME.to_owned());
     origem.state.source = Some(source.clone());
     let dd = origem.state.data_device.clone().expect("data device");
@@ -384,7 +393,9 @@ fn arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop() {
         },
     );
     assert!(
-        until(&mut comp, &mut origem, &mut alvo, |s| s.send_requested.is_some()),
+        until(&mut comp, &mut origem, &mut alvo, |s| s
+            .send_requested
+            .is_some()),
         "drop não pediu o conteúdo da origem"
     );
     assert_eq!(origem.state.send_requested.as_deref(), Some(MIME));
@@ -394,7 +405,10 @@ fn arrastar_de_um_cliente_para_outro_entrega_o_conteudo_no_drop() {
     file.seek(SeekFrom::Start(0)).expect("seek");
     let mut conteudo = String::new();
     file.read_to_string(&mut conteudo).expect("ler conteúdo");
-    assert_eq!(conteudo, PAYLOAD, "conteúdo entregue no drop difere do arrastado");
+    assert_eq!(
+        conteudo, PAYLOAD,
+        "conteúdo entregue no drop difere do arrastado"
+    );
 
     let _ = std::fs::remove_file(&path);
     // Restaura o WAYLAND_DISPLAY do processo, como no teste de clipboard.
@@ -435,10 +449,14 @@ fn headless(name: &str) -> Compositor {
 static DND_SERIAL: Mutex<()> = Mutex::new(());
 
 fn serial_guard() -> std::sync::MutexGuard<'static, ()> {
-    DND_SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    DND_SERIAL
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-fn toplevel_surfaces(comp: &mut Compositor) -> Vec<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface> {
+fn toplevel_surfaces(
+    comp: &mut Compositor,
+) -> Vec<smithay::reexports::wayland_server::protocol::wl_surface::WlSurface> {
     comp.take_events()
         .into_iter()
         .filter_map(|event| match event {
@@ -480,7 +498,12 @@ fn cancelar_arraste_encerra_o_grab_e_cancela_a_fonte() {
     );
     comp.flush();
     let qh = origem.queue.handle();
-    let source = origem.state.manager.clone().expect("manager").create_data_source(&qh, ());
+    let source = origem
+        .state
+        .manager
+        .clone()
+        .expect("manager")
+        .create_data_source(&qh, ());
     source.offer(MIME.to_owned());
     origem.state.source = Some(source.clone());
     let dd = origem.state.data_device.clone().expect("data device");
@@ -524,7 +547,10 @@ fn arraste_sintetizado_do_desktop_entrega_texto_no_drop() {
         comp.start_server_drag(PAYLOAD.to_owned(), Point::new(10.0, 10.0)),
         "arraste do desktop não instalou o grab"
     );
-    assert!(comp.state.dnd_active, "arraste do desktop não marcou dnd_active");
+    assert!(
+        comp.state.dnd_active,
+        "arraste do desktop não marcou dnd_active"
+    );
 
     // O ponteiro entra na superfície do cliente: `enter` com a oferta chega.
     comp.pointer.motion(

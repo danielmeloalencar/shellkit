@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
 use zbus::object_server::SignalEmitter;
-use zbus::{interface, Connection, OwnedVariant};
+use zbus::{Connection, OwnedVariant, interface};
 
 pub const NOTIFICATIONS_NAME: &str = "org.freedesktop.Notifications";
 pub const NOTIFICATIONS_PATH: &str = "/org/freedesktop/Notifications";
@@ -61,7 +61,11 @@ pub struct NotificationsServer {
 impl NotificationsServer {
     /// Notificações ativas agora (para publicar no snapshot da web).
     pub fn active(&self) -> Vec<NotificationRecord> {
-        self.state.active.lock().expect("lista de notificações").clone()
+        self.state
+            .active
+            .lock()
+            .expect("lista de notificações")
+            .clone()
     }
 
     pub fn dnd(&self) -> bool {
@@ -106,7 +110,12 @@ impl NotificationsServer {
     /// Emite `NotificationClosed(id, reason=2)` no bus da sessão para uma
     /// dispensa/limpeza pelo usuário. Sem conexão é no-op com sucesso.
     pub async fn emit_closed(&self, id: u32) -> zbus::Result<()> {
-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+        let Some(connection) = self
+            .state
+            .connection
+            .lock()
+            .expect("slot de conexão")
+            .clone()
         else {
             return Ok(());
         };
@@ -125,7 +134,12 @@ impl NotificationsServer {
     /// aperta o botão e o servidor avisa o app; a notificação NÃO é
     /// removida (o spec do freedesktop mantém a viva até `Close`).
     pub async fn emit_action(&self, id: u32, action: &str) -> zbus::Result<()> {
-        let Some(connection) = self.state.connection.lock().expect("slot de conexão").clone()
+        let Some(connection) = self
+            .state
+            .connection
+            .lock()
+            .expect("slot de conexão")
+            .clone()
         else {
             return Ok(());
         };
@@ -378,9 +392,7 @@ mod tests {
                 .expect("notify replace");
             assert_eq!(replaced, 1);
 
-            let closed: zbus::Result<()> = proxy
-                .call("CloseNotification", &(1u32,))
-                .await;
+            let closed: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
             assert!(closed.is_ok(), "close real deve ter sucesso");
 
             let missing: zbus::Result<()> = proxy.call("CloseNotification", &(1u32,)).await;
@@ -436,13 +448,17 @@ mod tests {
                 .expect("conexão do servidor");
             // `serve_at` registra o objeto; a conexão viva é ligada depois
             // (mesmo estado compartilhado por Arc).
-            *server.state.connection.lock().expect("slot de conexão") =
-                Some(connection.clone());
+            *server.state.connection.lock().expect("slot de conexão") = Some(connection.clone());
             let listener = Connection::session().await.expect("conexão do listener");
             let destination = connection.unique_name().expect("nome único").clone();
-            let proxy = Proxy::new(&listener, destination, NOTIFICATIONS_PATH, NOTIFICATIONS_NAME)
-                .await
-                .expect("proxy do listener");
+            let proxy = Proxy::new(
+                &listener,
+                destination,
+                NOTIFICATIONS_PATH,
+                NOTIFICATIONS_NAME,
+            )
+            .await
+            .expect("proxy do listener");
             let mut closed = proxy
                 .receive_signal("NotificationClosed")
                 .await
@@ -454,21 +470,22 @@ mod tests {
             let id = server.push("app", "T", "B", Vec::new());
             server.remove(id).expect("remove");
             server.emit_closed(id).await.expect("emit closed");
-            server.emit_action(id, "default").await.expect("emit action");
+            server
+                .emit_action(id, "default")
+                .await
+                .expect("emit action");
             let signal = closed.next().await.expect("sinal NotificationClosed");
-            let (closed_id, reason): (u32, u32) =
-                signal.body().deserialize().expect("body closed");
+            let (closed_id, reason): (u32, u32) = signal.body().deserialize().expect("body closed");
             assert_eq!((closed_id, reason), (id, 2));
             let signal = invoked.next().await.expect("sinal ActionInvoked");
-            let (invoked_id, key): (u32, String) = signal.body().deserialize().expect("body action");
+            let (invoked_id, key): (u32, String) =
+                signal.body().deserialize().expect("body action");
             assert_eq!((invoked_id, key.as_str()), (id, "default"));
 
             // O fechamento pedido pelo aplicativo usa reason=3, não a razão
             // de dispensa pelo usuário emitida pelas ações do shell.
             let from_app = server.push("app", "Fecha pelo app", "B", Vec::new());
-            let result: zbus::Result<()> = proxy
-                .call("CloseNotification", &(from_app,))
-                .await;
+            let result: zbus::Result<()> = proxy.call("CloseNotification", &(from_app,)).await;
             result.expect("CloseNotification");
             let signal = closed.next().await.expect("closed pelo aplicativo");
             let (closed_id, reason): (u32, u32) =

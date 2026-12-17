@@ -8,8 +8,8 @@
 //! - Suporte a 1 e 2 saídas
 
 use std::io::Write;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Amostra de jitter: diferença entre horário previsto do vblank e horário real do present.

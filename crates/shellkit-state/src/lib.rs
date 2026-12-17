@@ -102,7 +102,9 @@ pub fn wifi(service: &Service<NetworkSnapshot>) -> Option<WifiState> {
 }
 
 /// Bluetooth: adapter and devices actually reported by BlueZ ObjectManager.
-pub fn bluetooth(service: &Service<shellkit_services::BluetoothSnapshot>) -> Option<BluetoothState> {
+pub fn bluetooth(
+    service: &Service<shellkit_services::BluetoothSnapshot>,
+) -> Option<BluetoothState> {
     let data = service.data.as_ref()?;
     Some(BluetoothState {
         present: data.present,
@@ -308,9 +310,9 @@ pub fn empty_snapshot() -> ShellSnapshot {
 mod tests {
     use super::*;
     use shellkit_services::{
+        AudioNodeReading, AudioSnapshot as ServiceAudioSnapshot, AudioStreamReading,
         BatteryReading, BluetoothSnapshot, PowerSnapshot, ServiceStatus, WifiNetworkReading,
         WifiReading,
-        AudioNodeReading, AudioSnapshot as ServiceAudioSnapshot, AudioStreamReading,
     };
 
     fn services() -> shellkit_services::Snapshot {
@@ -428,8 +430,6 @@ mod tests {
                     server: "pipewire".to_owned(),
                     version: Some("15.0.0".to_owned()),
                     user_name: Some("daniel".to_owned()),
-                }),
-                reason: None,
                     nodes: vec![AudioNodeReading {
                         id: "output:speakers".to_owned(),
                         name: "Speakers".to_owned(),
@@ -446,6 +446,8 @@ mod tests {
                         muted: false,
                         node_id: "output:speakers".to_owned(),
                     }],
+                }),
+                reason: None,
             },
             apps: shellkit_services::Service {
                 status: ServiceStatus::Ready,

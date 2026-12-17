@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
 use zbus::zvariant::Type;
-use zbus::{interface, Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant};
+use zbus::{Connection, OwnedObjectPath, OwnedVariant, Proxy, Variant, interface};
 
 pub const WATCHER_NAME: &str = "org.kde.StatusNotifierWatcher";
 pub const WATCHER_PATH: &str = "/StatusNotifierWatcher";
@@ -94,10 +94,7 @@ impl TrayWatcher {
             let properties = match get_all(connection, &bus, &path) {
                 Ok(properties) => properties,
                 Err(_) => {
-                    self.items
-                        .lock()
-                        .expect("itens do tray")
-                        .remove(&bus);
+                    self.items.lock().expect("itens do tray").remove(&bus);
                     continue;
                 }
             };
@@ -131,12 +128,7 @@ impl TrayWatcher {
     /// clique nunca espera o aplicativo. Origem (0, 0): clientes Wayland não
     /// posicionam janelas (decisão domicile). `Err` = item inexistente ou
     /// falha D-Bus.
-    pub fn activate(
-        &self,
-        connection: &Connection,
-        id: &str,
-        action: &str,
-    ) -> zbus::Result<()> {
+    pub fn activate(&self, connection: &Connection, id: &str, action: &str) -> zbus::Result<()> {
         let Some((bus, path)) = self.ids.lock().expect("ids do tray").get(id).cloned() else {
             return Err(zbus::Error::Failure(format!("item {id} inexistente")));
         };
@@ -158,10 +150,7 @@ impl TrayWatcher {
             return;
         };
         let (bus, path) = address(service, sender.as_str());
-        self.items
-            .lock()
-            .expect("itens do tray")
-            .insert(bus, path);
+        self.items.lock().expect("itens do tray").insert(bus, path);
     }
 
     /// Ignora outros hosts: este compositor é o único tray da sessão.
@@ -248,11 +237,7 @@ struct MenuLayout {
 /// achatando a árvore na ordem de leitura (domicile `dbusmenu.ts:204-240`).
 /// Entrada invisível sai; separador não vira entrada clicável. `None` é
 /// falha de leitura (item morto ou menu quebrado): o item fica sem menu.
-fn read_menu(
-    connection: &Connection,
-    bus: &str,
-    path: &str,
-) -> Option<Vec<TrayMenuEntryRecord>> {
+fn read_menu(connection: &Connection, bus: &str, path: &str) -> Option<Vec<TrayMenuEntryRecord>> {
     zbus::block_on(async {
         let proxy = Proxy::new(connection, bus, path, DBUSMENU_INTERFACE).await?;
         let changed: bool = proxy.call("AboutToShow", &(0i32,)).await?;
@@ -262,10 +247,7 @@ fn read_menu(
         let root = if changed {
             // O aplicativo disse que mudou: releia (uma vez por ciclo).
             proxy
-                .call::<_, _, (u32, MenuLayout)>(
-                    "GetLayout",
-                    &(0i32, -1i32, Vec::<String>::new()),
-                )
+                .call::<_, _, (u32, MenuLayout)>("GetLayout", &(0i32, -1i32, Vec::<String>::new()))
                 .await?
                 .1
         } else {
@@ -284,11 +266,7 @@ const DBUSMENU_INTERFACE: &str = "com.canonical.dbusmenu";
 /// pode travar o ciclo de serviços.
 const MENU_MAX_DEPTH: usize = 8;
 
-fn collect_entries(
-    children: &[OwnedVariant],
-    out: &mut Vec<TrayMenuEntryRecord>,
-    depth: usize,
-) {
+fn collect_entries(children: &[OwnedVariant], out: &mut Vec<TrayMenuEntryRecord>, depth: usize) {
     if depth > MENU_MAX_DEPTH {
         return;
     }
@@ -354,18 +332,14 @@ fn collect_entry(value: &Variant<'_>, out: &mut Vec<TrayMenuEntryRecord>, depth:
     if !visible {
         return;
     }
-    if !separator
-        && let Some(label) = label
-    {
+    if !separator && let Some(label) = label {
         out.push(TrayMenuEntryRecord {
             id: id.to_string(),
             label: unescape_label(&label),
             enabled,
         });
     }
-    if submenu
-        && let Variant::Array(children) = &fields[2]
-    {
+    if submenu && let Variant::Array(children) = &fields[2] {
         let owned: Vec<OwnedVariant> = children
             .iter()
             .filter_map(|child| child.try_to_owned().ok())
@@ -520,9 +494,12 @@ mod tests {
                 .as_str()
                 .to_owned();
             let item_connection = zbus::connection::Builder::session()
-                .serve_at(ITEM_PATH, TestItem {
-                    activated: counter.clone(),
-                })
+                .serve_at(
+                    ITEM_PATH,
+                    TestItem {
+                        activated: counter.clone(),
+                    },
+                )
                 .name(test_name("item."))
                 .build()
                 .await
@@ -541,10 +518,12 @@ mod tests {
             assert!(registered.is_ok(), "registro do item");
         });
 
-        assert!(watcher
-            .registered()
-            .iter()
-            .any(|(bus, path)| bus == &item_name && path == ITEM_PATH));
+        assert!(
+            watcher
+                .registered()
+                .iter()
+                .any(|(bus, path)| bus == &item_name && path == ITEM_PATH)
+        );
         let items = watcher.read_items(&client);
         assert_eq!(items.len(), 1, "um item legível");
         assert_eq!(items[0].id, "teste");

@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use futures_channel::oneshot;
 use serde::Serialize;
-use zbus::{interface, OwnedObjectPath};
+use zbus::{OwnedObjectPath, interface};
 
 pub const AGENT_PATH: &str = "/org/shellkit/BluetoothAgent";
 pub const AGENT_CAPABILITY: &str = "DisplayYesNo";
@@ -80,17 +80,20 @@ impl BluetoothPairingAgent {
         respond: bool,
     ) -> Option<oneshot::Receiver<bool>> {
         let (sender, receiver) = respond.then(oneshot::channel).unzip();
-        self.pending.lock().expect("solicitações de pareamento").insert(
-            device.as_str().to_owned(),
-            PendingPairing {
-                request: BluetoothPairingRequest {
-                    device: device.as_str().to_owned(),
-                    passkey,
-                    response_required: respond,
+        self.pending
+            .lock()
+            .expect("solicitações de pareamento")
+            .insert(
+                device.as_str().to_owned(),
+                PendingPairing {
+                    request: BluetoothPairingRequest {
+                        device: device.as_str().to_owned(),
+                        passkey,
+                        response_required: respond,
+                    },
+                    response: sender,
                 },
-                response: sender,
-            },
-        );
+            );
         receiver
     }
 
@@ -139,10 +142,7 @@ impl BluetoothPairingAgent {
         self.insert(&device, Some(format!("{passkey:06}")), false);
     }
 
-    async fn request_authorization(
-        &self,
-        device: OwnedObjectPath,
-    ) -> Result<(), AgentError> {
+    async fn request_authorization(&self, device: OwnedObjectPath) -> Result<(), AgentError> {
         self.wait(&device, None).await
     }
 
@@ -159,8 +159,7 @@ mod tests {
     use super::*;
 
     fn device() -> OwnedObjectPath {
-        OwnedObjectPath::try_from("/org/bluez/hci0/dev_98_B7_1E_58_81_08")
-            .expect("path de teste")
+        OwnedObjectPath::try_from("/org/bluez/hci0/dev_98_B7_1E_58_81_08").expect("path de teste")
     }
 
     #[test]

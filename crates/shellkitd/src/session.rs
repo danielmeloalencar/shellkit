@@ -10,14 +10,14 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use cursor_icon::CursorIcon;
 use dpi::PhysicalSize;
-use smithay::backend::allocator::Fourcc;
 use smithay::backend::allocator::gbm::{GbmAllocator, GbmBufferFlags, GbmDevice};
+use smithay::backend::allocator::Fourcc;
 use smithay::backend::drm::{
     DrmDevice, DrmDeviceFd, DrmEvent, DrmEventMetadata, DrmEventTime, DrmNode, GbmBufferedSurface,
     NodeType,
@@ -29,10 +29,10 @@ use smithay::backend::renderer::gles::{GlesRenderer, GlesTexture};
 use smithay::backend::renderer::{Bind, Frame, ImportMem, Renderer};
 use smithay::backend::session::libseat::LibSeatSession;
 use smithay::backend::session::{Event as SessionEvent, Session};
-use smithay::backend::udev::{UdevBackend, UdevEvent, all_gpus, primary_gpu};
+use smithay::backend::udev::{all_gpus, primary_gpu, UdevBackend, UdevEvent};
 use smithay::reexports::calloop::{LoopHandle, RegistrationToken};
-use smithay::reexports::drm::control::ModeTypeFlags;
 use smithay::reexports::drm::control::crtc;
+use smithay::reexports::drm::control::ModeTypeFlags;
 use smithay::reexports::input::Libinput;
 use smithay::reexports::rustix::fs::OFlags;
 use smithay::utils::{
@@ -40,9 +40,9 @@ use smithay::utils::{
 };
 use smithay_drm_extras::drm_scanner::{DrmScanEvent, DrmScanner, SimpleCrtcMapper};
 
-use crate::HostInput;
 use crate::cursor::{CursorCacheKey, XCursor};
 use crate::metrics::MetricsCollector;
+use crate::HostInput;
 
 type Surface = GbmBufferedSurface<GbmAllocator<DrmDeviceFd>, PendingPresent>;
 
@@ -1050,10 +1050,10 @@ impl Drop for DrmBackend {
 #[cfg(test)]
 mod tests {
     use super::{
-        SessionDevices, TeardownStep, acl_client_uid, activate_session, choose_gpu_path,
-        complete_present, configured_transform, ordered_teardown, pause_session,
-        pipeline_has_capacity, refresh_interval_ns, reserve_present, setfacl_grant_args,
-        setfacl_revoke_args, should_produce_frames, shutdown_session,
+        acl_client_uid, activate_session, choose_gpu_path, complete_present, configured_transform,
+        ordered_teardown, pause_session, pipeline_has_capacity, refresh_interval_ns,
+        reserve_present, setfacl_grant_args, setfacl_revoke_args, should_produce_frames,
+        shutdown_session, SessionDevices, TeardownStep,
     };
     use smithay::utils::Transform;
     use std::cell::RefCell;

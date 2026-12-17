@@ -15,9 +15,9 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use futures_channel::oneshot::{channel, Sender};
+use futures_channel::oneshot::{Sender, channel};
 use zbus::object_server::ObjectServer;
-use zbus::{interface, OwnedObjectPath, OwnedVariant, Variant};
+use zbus::{OwnedObjectPath, OwnedVariant, Variant, interface};
 
 use crate::portals::CaptureRequest;
 
@@ -68,7 +68,10 @@ impl Screenshot {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
         let (reply_tx, reply_rx) = channel::<Result<PathBuf, String>>();
         let (cancel_tx, cancel_rx) = channel::<()>();
-        self.pending.lock().expect("screenshot").insert(id, cancel_tx);
+        self.pending
+            .lock()
+            .expect("screenshot")
+            .insert(id, cancel_tx);
         let _ = server
             .at(
                 handle.clone(),
@@ -165,7 +168,12 @@ mod tests {
                 proxy
                     .call(
                         "Screenshot",
-                        &(handle, "org.example.App".to_string(), String::new(), options),
+                        &(
+                            handle,
+                            "org.example.App".to_string(),
+                            String::new(),
+                            options,
+                        ),
                     )
                     .await
                     .expect("screenshot respondido")
@@ -178,7 +186,8 @@ mod tests {
     #[test]
     fn screenshot_com_seam_responde_uri() {
         let (tx, rx) = std::sync::mpsc::channel::<CaptureRequest>();
-        let png = std::env::temp_dir().join(format!("shellkit-shot-test-{}.png", std::process::id()));
+        let png =
+            std::env::temp_dir().join(format!("shellkit-shot-test-{}.png", std::process::id()));
         std::fs::write(&png, b"png-fake-do-teste").expect("arquivo de teste");
         let png_thread = png.clone();
         let capture = std::thread::spawn(move || {
@@ -195,7 +204,10 @@ mod tests {
         capture.join().expect("thread de captura");
         assert_eq!(response, 0);
         let uri = String::try_from(results["uri"].try_clone().expect("clone")).expect("uri");
-        assert_eq!(uri, url::Url::from_file_path(&png).expect("url").to_string());
+        assert_eq!(
+            uri,
+            url::Url::from_file_path(&png).expect("url").to_string()
+        );
         let _ = std::fs::remove_file(&png);
     }
 

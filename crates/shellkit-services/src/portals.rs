@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
-use futures_channel::oneshot::{channel, Receiver};
+use futures_channel::oneshot::{Receiver, channel};
 use zbus::object_server::ObjectServer;
 use zbus::{Connection, OwnedObjectPath, OwnedVariant, Variant};
 
@@ -156,7 +156,10 @@ impl PortalQueue {
         }
         let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
         let (sender, receiver) = channel();
-        self.pending.lock().expect("fila de portais").insert(id, sender);
+        self.pending
+            .lock()
+            .expect("fila de portais")
+            .insert(id, sender);
         eprintln!(
             "[shellkit-services] portal: file-chooser pedido id={id} app={app_id} modo={mode:?} título={title:?} filtros={}",
             filters.len()
@@ -203,7 +206,12 @@ impl PortalQueue {
 
     /// Ids aguardando resposta (gate e depuração).
     pub fn pending_ids(&self) -> Vec<u32> {
-        self.pending.lock().expect("fila de portais").keys().copied().collect()
+        self.pending
+            .lock()
+            .expect("fila de portais")
+            .keys()
+            .copied()
+            .collect()
     }
 }
 
@@ -242,8 +250,15 @@ impl FileChooser {
         title: String,
         options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::Open, &title, &options)
-            .await
+        self.choose(
+            server,
+            handle,
+            app_id,
+            FileChooserMode::Open,
+            &title,
+            &options,
+        )
+        .await
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -256,8 +271,15 @@ impl FileChooser {
         title: String,
         options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::Save, &title, &options)
-            .await
+        self.choose(
+            server,
+            handle,
+            app_id,
+            FileChooserMode::Save,
+            &title,
+            &options,
+        )
+        .await
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -270,8 +292,15 @@ impl FileChooser {
         title: String,
         options: HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
-        self.choose(server, handle, app_id, FileChooserMode::SaveFiles, &title, &options)
-            .await
+        self.choose(
+            server,
+            handle,
+            app_id,
+            FileChooserMode::SaveFiles,
+            &title,
+            &options,
+        )
+        .await
     }
 }
 
@@ -286,8 +315,9 @@ impl FileChooser {
         options: &HashMap<String, OwnedVariant>,
     ) -> (u32, HashMap<String, OwnedVariant>) {
         let (filters, current_filter) = parse_filters(options);
-        let Some((id, answered)) =
-            self.queue.submit(&app_id, mode, title, filters, current_filter)
+        let Some((id, answered)) = self
+            .queue
+            .submit(&app_id, mode, title, filters, current_filter)
         else {
             // Ninguém escutando: recusa na hora (domicile queue.rs:257-260).
             return (2, HashMap::new());
@@ -368,9 +398,12 @@ pub fn start_portal_service_with_capture(
         let queue = Arc::new(PortalQueue::default());
         let server = connection.object_server();
         server
-            .at(OBJECT_PATH, FileChooser {
-                queue: queue.clone(),
-            })
+            .at(
+                OBJECT_PATH,
+                FileChooser {
+                    queue: queue.clone(),
+                },
+            )
             .await?;
         server
             .at(OBJECT_PATH, crate::SettingsPortal::default())
@@ -407,9 +440,12 @@ mod tests {
             let queue = Arc::new(PortalQueue::default());
             queue.set_listening(listening);
             let connection = zbus::connection::Builder::session()
-                .serve_at(OBJECT_PATH, FileChooser {
-                    queue: queue.clone(),
-                })
+                .serve_at(
+                    OBJECT_PATH,
+                    FileChooser {
+                        queue: queue.clone(),
+                    },
+                )
                 .build()
                 .await
                 .expect("conexão do backend");
@@ -495,7 +531,15 @@ mod tests {
     #[test]
     fn escolha_do_shell_responde_com_uris_file() {
         let (connection, queue) = served(true);
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/1".to_owned(), HashMap::new());
+        let call = calling(
+            connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned(),
+            "/org/freedesktop/portal/desktop/request/test/1".to_owned(),
+            HashMap::new(),
+        );
         let id = wait_pending(&queue);
         assert!(queue.answer(id, FileAnswer::Chosen(vec!["/tmp/a.txt".to_owned()], None)));
         let (response, results) = call.join().expect("chamada");
@@ -510,7 +554,15 @@ mod tests {
     fn close_da_aplicacao_cancela_com_resposta_2() {
         let (connection, queue) = served(true);
         let handle = "/org/freedesktop/portal/desktop/request/test/2";
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), handle.to_owned(), HashMap::new());
+        let call = calling(
+            connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned(),
+            handle.to_owned(),
+            HashMap::new(),
+        );
         wait_pending(&queue);
         zbus::block_on(async {
             let client = Connection::session().await.expect("conexão do cliente");
@@ -534,7 +586,11 @@ mod tests {
     fn sem_escuta_recusa_na_hora_com_resposta_2() {
         let (connection, _queue) = served(false);
         let (response, results) = calling(
-            connection.unique_name().expect("nome único").as_str().to_owned(),
+            connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned(),
             "/org/freedesktop/portal/desktop/request/test/3".to_owned(),
             HashMap::new(),
         )
@@ -547,9 +603,20 @@ mod tests {
     #[test]
     fn caminhos_relativos_sao_recusados() {
         let (connection, queue) = served(true);
-        let call = calling(connection.unique_name().expect("nome único").as_str().to_owned(), "/org/freedesktop/portal/desktop/request/test/4".to_owned(), HashMap::new());
+        let call = calling(
+            connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned(),
+            "/org/freedesktop/portal/desktop/request/test/4".to_owned(),
+            HashMap::new(),
+        );
         let id = wait_pending(&queue);
-        assert!(queue.answer(id, FileAnswer::Chosen(vec!["relativo.txt".to_owned()], None)));
+        assert!(queue.answer(
+            id,
+            FileAnswer::Chosen(vec!["relativo.txt".to_owned()], None)
+        ));
         let (response, _) = call.join().expect("chamada");
         assert_eq!(response, 2);
     }
@@ -571,7 +638,9 @@ mod tests {
                 None,
             )
             .expect("escuta ativa");
-        let published = rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento");
+        let published = rx
+            .recv_timeout(std::time::Duration::from_secs(2))
+            .expect("evento");
         assert_eq!(published.id, id);
         assert_eq!(published.app_id, "org.example.App");
         assert_eq!(published.mode, FileChooserMode::Save);
@@ -591,11 +660,17 @@ mod tests {
             tx.send(request).expect("publicado");
         })));
         let call = calling(
-            connection.unique_name().expect("nome único").as_str().to_owned(),
+            connection
+                .unique_name()
+                .expect("nome único")
+                .as_str()
+                .to_owned(),
             "/org/freedesktop/portal/desktop/request/test/5".to_owned(),
             options_com_filtros(),
         );
-        let published = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("evento");
+        let published = rx
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .expect("evento");
         assert_eq!(published.filters.len(), 2);
         assert_eq!(published.filters[0].name, "Textos");
         assert_eq!(
@@ -631,14 +706,24 @@ mod tests {
             .submit("app", FileChooserMode::Open, "Abrir", Vec::new(), None)
             .expect("escuta ativa");
         queue.withdraw(id);
-        assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(2)).expect("evento"), id);
+        assert_eq!(
+            rx.recv_timeout(std::time::Duration::from_secs(2))
+                .expect("evento"),
+            id
+        );
         assert!(matches!(
-            answered.try_recv().expect("sem cancelamento").expect("resposta"),
+            answered
+                .try_recv()
+                .expect("sem cancelamento")
+                .expect("resposta"),
             FileAnswer::Withdrawn
         ));
         // Segundo Close: nada pendente ⇒ sem evento duplicado.
         queue.withdraw(id);
-        assert!(rx.recv_timeout(std::time::Duration::from_millis(100)).is_err());
+        assert!(
+            rx.recv_timeout(std::time::Duration::from_millis(100))
+                .is_err()
+        );
     }
 
     /// Parse direto das options construídas (sem bus): isola construção

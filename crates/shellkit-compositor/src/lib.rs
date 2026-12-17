@@ -28,26 +28,20 @@ use smithay::backend::renderer::utils::{
     on_commit_buffer_handler, with_renderer_surface_state, Buffer as SurfaceBuffer,
 };
 use smithay::backend::renderer::{buffer_type, BufferType, ImportAll};
-use smithay::input::dnd::{DndAction, DndGrabHandler, DnDGrab, GrabType, Source, SourceMetadata};
+use smithay::input::dnd::{DnDGrab, DndAction, DndGrabHandler, GrabType, Source, SourceMetadata};
 use smithay::input::keyboard::KeyboardHandle;
 use smithay::input::pointer::{Focus, GrabStartData, PointerHandle};
 use smithay::input::{Seat, SeatHandler, SeatState};
 use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
 use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
 use smithay::reexports::wayland_server::backend::{ClientData, ClientId, DisconnectReason};
-use smithay::reexports::wayland_server::protocol::{wl_buffer, wl_seat, wl_shm, wl_surface::WlSurface};
+use smithay::reexports::wayland_server::protocol::{
+    wl_buffer, wl_seat, wl_shm, wl_surface::WlSurface,
+};
 use smithay::reexports::wayland_server::{
     Client, Display, DisplayHandle, ListeningSocket, Resource,
 };
 use smithay::utils::{IsAlive, Logical, Physical, Point, Rectangle, Serial, Size, SERIAL_COUNTER};
-use smithay::wayland::image_capture_source::{
-    ImageCaptureSource, ImageCaptureSourceHandler, OutputCaptureSourceHandler,
-    OutputCaptureSourceState,
-};
-use smithay::wayland::image_copy_capture::{
-    BufferConstraints, Frame, FrameRef, ImageCopyCaptureHandler, ImageCopyCaptureState, Session,
-    SessionRef,
-};
 use smithay::wayland::buffer::BufferHandler;
 use smithay::wayland::compositor::{
     with_states, with_surface_tree_downward, CompositorClientState, CompositorHandler,
@@ -56,14 +50,22 @@ use smithay::wayland::compositor::{
 use smithay::wayland::dmabuf::{
     DmabufFeedback, DmabufGlobal, DmabufHandler, DmabufState, ImportNotifier,
 };
+use smithay::wayland::image_capture_source::{
+    ImageCaptureSource, ImageCaptureSourceHandler, OutputCaptureSourceHandler,
+    OutputCaptureSourceState,
+};
+use smithay::wayland::image_copy_capture::{
+    BufferConstraints, Frame, FrameRef, ImageCopyCaptureHandler, ImageCopyCaptureState, Session,
+    SessionRef,
+};
 use smithay::wayland::output::{OutputHandler, OutputManagerState};
 use smithay::wayland::pointer_constraints::PointerConstraintsHandler;
 use smithay::wayland::selection::data_device::{
-    clear_data_device_selection, set_data_device_focus, set_data_device_selection, DataDeviceHandler,
-    DataDeviceState, WaylandDndGrabHandler,
+    clear_data_device_selection, set_data_device_focus, set_data_device_selection,
+    DataDeviceHandler, DataDeviceState, WaylandDndGrabHandler,
 };
-use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::selection::SelectionHandler;
+use smithay::wayland::selection::SelectionTarget;
 use smithay::wayland::shell::xdg::{
     Configure, PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
     XdgToplevelSurfaceData,
@@ -274,8 +276,7 @@ impl ImageCopyCaptureHandler for State {
             .upgrade()?;
         let mode = output.current_mode()?;
         // Escala 1, sem transform: o mode físico já é o tamanho do buffer.
-        let size =
-            Size::<i32, smithay::utils::Buffer>::from((mode.size.w, mode.size.h));
+        let size = Size::<i32, smithay::utils::Buffer>::from((mode.size.w, mode.size.h));
         Some(BufferConstraints {
             size,
             shm: vec![wl_shm::Format::Abgr8888, wl_shm::Format::Xrgb8888],
@@ -301,7 +302,8 @@ impl ImageCopyCaptureHandler for State {
     }
 
     fn frame_aborted(&mut self, frame: FrameRef) {
-        self.pending_captures.retain(|(_, pending)| *pending != frame);
+        self.pending_captures
+            .retain(|(_, pending)| *pending != frame);
     }
 
     fn session_destroyed(&mut self, session: SessionRef) {
@@ -433,7 +435,10 @@ impl IsAlive for DesktopTextSource {
 impl Source for DesktopTextSource {
     fn metadata(&self) -> Option<SourceMetadata> {
         Some(SourceMetadata {
-            mime_types: CLIPBOARD_MIME_TYPES.iter().map(|mime| mime.to_string()).collect(),
+            mime_types: CLIPBOARD_MIME_TYPES
+                .iter()
+                .map(|mime| mime.to_string())
+                .collect(),
             dnd_actions: smallvec::smallvec![DndAction::Copy],
         })
     }
@@ -492,7 +497,10 @@ impl SelectionHandler for State {
         };
         let mut file = std::fs::File::from(fd);
         match file.write_all(text.as_bytes()) {
-            Ok(()) => log!("[comp] clipboard: seleção entregue mime={mime_type} bytes={}", text.len()),
+            Ok(()) => log!(
+                "[comp] clipboard: seleção entregue mime={mime_type} bytes={}",
+                text.len()
+            ),
             Err(error) => log!("[comp] clipboard: falha ao escrever seleção: {error}"),
         }
     }
@@ -515,7 +523,10 @@ impl DndGrabHandler for State {
         _seat: Seat<Self>,
         _location: smithay::utils::Point<f64, smithay::utils::Logical>,
     ) {
-        log!("[comp] dnd: drop validated={validated} alvo={}", target.is_some());
+        log!(
+            "[comp] dnd: drop validated={validated} alvo={}",
+            target.is_some()
+        );
         self.events.push(Event::DndFinished {
             validated,
             had_target: target.is_some(),
@@ -813,7 +824,10 @@ impl Compositor {
         set_data_device_selection::<State>(
             &dh,
             &self.state.seat,
-            CLIPBOARD_MIME_TYPES.iter().map(|mime| mime.to_string()).collect(),
+            CLIPBOARD_MIME_TYPES
+                .iter()
+                .map(|mime| mime.to_string())
+                .collect(),
             data,
         );
     }
