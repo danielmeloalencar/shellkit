@@ -69,7 +69,7 @@ use shellkit_web::input_router::{
     SurfacePlacement,
 };
 use shellkit_web::render::{EglRenderingContext, WinitFrameClock};
-use shellkit_web::shell_protocol::{ShellProtocolHandler, ShellState, escape_js_line_separators};
+use shellkit_web::shell_protocol::{escape_js_line_separators, ShellProtocolHandler, ShellState};
 use smithay::backend::egl::EGLDevice;
 use smithay::backend::input::{
     AbsolutePositionEvent, ButtonState, InputEvent, InputTime, KeyState, KeyboardKeyEvent, Keycode,
@@ -80,8 +80,8 @@ use smithay::backend::renderer::{Frame, ImportDma, Renderer};
 use smithay::backend::winit::{self, WinitEvent};
 use smithay::input::keyboard::FilterResult;
 use smithay::input::pointer::{ButtonEvent, MotionEvent};
-use smithay::reexports::wayland_server::Resource;
 use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
+use smithay::reexports::wayland_server::Resource;
 use smithay::utils::{Physical, Rectangle, Serial, Size, Transform};
 use smithay::wayland::dmabuf::{DmabufFeedback, DmabufFeedbackBuilder};
 use windows::WindowModel;
@@ -221,13 +221,20 @@ enum WebCommand {
     Maximize(String, bool),
     Placement(SurfacePlacement),
     Restart,
-    RetainChild { app_id: String, child: Child },
+    RetainChild {
+        app_id: String,
+        child: Child,
+    },
     /// M5 passo 7: a web copiou texto — o compositor vira fonte da seleção.
-    ClipboardCopy { text: String },
+    ClipboardCopy {
+        text: String,
+    },
     /// M5 passo 7: a web pediu para limpar a seleção.
     ClipboardClear,
     /// ADR-0022: a web pediu um arraste do desktop para apps (só texto).
-    ServerDrag { text: String },
+    ServerDrag {
+        text: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -852,7 +859,10 @@ impl Shell {
                     self.children.push(child);
                 }
                 WebCommand::ClipboardCopy { text } => {
-                    log!("[m5] clipboard.copy aplicado bytes={} (conteúdo não logado)", text.len());
+                    log!(
+                        "[m5] clipboard.copy aplicado bytes={} (conteúdo não logado)",
+                        text.len()
+                    );
                     self.compositor.set_clipboard(text.clone());
                     self.clipboard_content = Some(text);
                     self.mark_dirty();
@@ -3124,7 +3134,11 @@ fn fill_capture_frame(shell: &mut Shell, frame: smithay::wayland::image_copy_cap
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap_or_default();
             frame.success(Transform::Normal, None, presented);
-            log!("[m5] capture: frame preenchido ({}x{})", size.width, size.height);
+            log!(
+                "[m5] capture: frame preenchido ({}x{})",
+                size.width,
+                size.height
+            );
         }
         Err(error) => {
             log!("[m5] capture: buffer inacessível ({error:?}) — frame falho");
@@ -3173,7 +3187,10 @@ fn redact_pairing_secret(value: &mut serde_json::Value) {
 
 fn publish_wifi_enabled(state: &ShellState, enabled: bool) {
     let mut snapshot = state.snapshot();
-    let Some(wifi) = snapshot.get_mut("wifi").and_then(|value| value.as_object_mut()) else {
+    let Some(wifi) = snapshot
+        .get_mut("wifi")
+        .and_then(|value| value.as_object_mut())
+    else {
         return; // sem domínio não criamos hardware nem estado otimista
     };
     wifi.insert("enabled".to_string(), serde_json::json!(enabled));
@@ -3202,7 +3219,10 @@ fn publish_bluetooth_field(state: &ShellState, field: &str, value: bool) {
 
 fn publish_power_profile(state: &ShellState, profile: &str) {
     let mut snapshot = state.snapshot();
-    let Some(power) = snapshot.get_mut("power").and_then(|value| value.as_object_mut()) else {
+    let Some(power) = snapshot
+        .get_mut("power")
+        .and_then(|value| value.as_object_mut())
+    else {
         return;
     };
     power.insert("profile".to_string(), serde_json::json!(profile));
@@ -3213,26 +3233,6 @@ fn publish_power_profile(state: &ShellState, profile: &str) {
     );
 }
 
-fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
-    use shellkit_services::NetworkActionError;
-    match error {
-        NetworkActionError::Unavailable(message) => RpcErr::new("unsupported", message),
-        NetworkActionError::NoWirelessDevice => {
-            RpcErr::new("not_found", "nenhum dispositivo Wi-Fi encontrado")
-        }
-        NetworkActionError::NoBluetoothAdapter => {
-            RpcErr::new("not_found", "nenhum adaptador Bluetooth encontrado")
-        }
-        NetworkActionError::NoBluetoothDevice(id) => {
-            RpcErr::new("not_found", format!("dispositivo Bluetooth não encontrado: {id}"))
-        }
-        NetworkActionError::NoPairingRequest(id) => RpcErr::new(
-            "not_found",
-            format!("nenhuma confirmação de pareamento pendente para: {id}"),
-        ),
-        NetworkActionError::NoActiveConnection => {
-            RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
-        }
 fn audio_action_rpc_error(error: shellkit_services::AudioActionError) -> RpcErr {
     use shellkit_services::AudioActionError;
     match error {
@@ -3261,6 +3261,27 @@ fn publish_audio_snapshot(
     }
 }
 
+fn network_action_rpc_error(error: shellkit_services::NetworkActionError) -> RpcErr {
+    use shellkit_services::NetworkActionError;
+    match error {
+        NetworkActionError::Unavailable(message) => RpcErr::new("unsupported", message),
+        NetworkActionError::NoWirelessDevice => {
+            RpcErr::new("not_found", "nenhum dispositivo Wi-Fi encontrado")
+        }
+        NetworkActionError::NoBluetoothAdapter => {
+            RpcErr::new("not_found", "nenhum adaptador Bluetooth encontrado")
+        }
+        NetworkActionError::NoBluetoothDevice(id) => RpcErr::new(
+            "not_found",
+            format!("dispositivo Bluetooth não encontrado: {id}"),
+        ),
+        NetworkActionError::NoPairingRequest(id) => RpcErr::new(
+            "not_found",
+            format!("nenhuma confirmação de pareamento pendente para: {id}"),
+        ),
+        NetworkActionError::NoActiveConnection => {
+            RpcErr::new("not_found", "nenhuma conexão Wi-Fi ativa")
+        }
         NetworkActionError::NoSavedProfile(ssid) => RpcErr::new(
             "not_found",
             format!("nenhum perfil salvo nem rede visível para {ssid}"),
@@ -3502,6 +3523,23 @@ fn register_rpc(
     );
     shell_state.register_method(
         "audio.setVolume",
+        Arc::new(move |state, params| {
+            let node = params
+                .get("node")
+                .and_then(|value| value.as_str())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige node"))?;
+            let volume = params
+                .get("volume")
+                .and_then(|value| value.as_f64())
+                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige volume"))?;
+            let applied = shellkit_services::set_audio_volume(node, volume)
+                .map_err(audio_action_rpc_error)?;
+            publish_audio_snapshot(state, &applied);
+            log!("[m5] audio.setVolume aplicado e relido: node={node} volume={volume}");
+            Ok(serde_json::json!({ "node": node, "volume": volume }))
+        }),
+    );
+    shell_state.register_method(
         "audio.mute",
         Arc::new(move |state, params| {
             let node = params
@@ -3622,23 +3660,6 @@ fn register_rpc(
     shell_state.register_method(
         "wifi.setEnabled",
         Arc::new(move |state, params| {
-        Arc::new(move |state, params| {
-            let node = params
-                .get("node")
-                .and_then(|value| value.as_str())
-                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige node"))?;
-            let volume = params
-                .get("volume")
-                .and_then(|value| value.as_f64())
-                .ok_or_else(|| RpcErr::new("invalid_params", "audio.setVolume exige volume"))?;
-            let applied = shellkit_services::set_audio_volume(node, volume)
-                .map_err(audio_action_rpc_error)?;
-            publish_audio_snapshot(state, &applied);
-            log!("[m5] audio.setVolume aplicado e relido: node={node} volume={volume}");
-            Ok(serde_json::json!({ "node": node, "volume": volume }))
-        }),
-    );
-    shell_state.register_method(
             let Some(enabled) = params.get("enabled").and_then(|value| value.as_bool()) else {
                 return Err(RpcErr::new(
                     "invalid_params",
@@ -3804,8 +3825,10 @@ fn register_rpc(
         shell_state.register_method(
             "notifications.notify",
             Arc::new(move |_state, params| {
-                let Some((server, owned)) =
-                    notifications.lock().expect("célula de notificações").clone()
+                let Some((server, owned)) = notifications
+                    .lock()
+                    .expect("célula de notificações")
+                    .clone()
                 else {
                     return Err(RpcErr::new(
                         "unsupported",
@@ -3864,8 +3887,10 @@ fn register_rpc(
                 let Some(id) = params.get("id").and_then(|value| value.as_u64()) else {
                     return Err(RpcErr::new("invalid_params", "id ausente"));
                 };
-                let Some((server, owned)) =
-                    notifications.lock().expect("célula de notificações").clone()
+                let Some((server, owned)) = notifications
+                    .lock()
+                    .expect("célula de notificações")
+                    .clone()
                 else {
                     return Err(RpcErr::new(
                         "unsupported",
@@ -3898,8 +3923,10 @@ fn register_rpc(
                 let Some(action) = params.get("action").and_then(|value| value.as_str()) else {
                     return Err(RpcErr::new("invalid_params", "action ausente"));
                 };
-                let Some((server, owned)) =
-                    notifications.lock().expect("célula de notificações").clone()
+                let Some((server, owned)) = notifications
+                    .lock()
+                    .expect("célula de notificações")
+                    .clone()
                 else {
                     return Err(RpcErr::new(
                         "unsupported",
@@ -3926,8 +3953,10 @@ fn register_rpc(
         shell_state.register_method(
             "notifications.clear",
             Arc::new(move |_state, _params| {
-                let Some((server, owned)) =
-                    notifications.lock().expect("célula de notificações").clone()
+                let Some((server, owned)) = notifications
+                    .lock()
+                    .expect("célula de notificações")
+                    .clone()
                 else {
                     return Err(RpcErr::new(
                         "unsupported",
@@ -3957,8 +3986,10 @@ fn register_rpc(
                 let Some(dnd) = params.get("dnd").and_then(|value| value.as_bool()) else {
                     return Err(RpcErr::new("invalid_params", "dnd ausente"));
                 };
-                let Some((server, owned)) =
-                    notifications.lock().expect("célula de notificações").clone()
+                let Some((server, owned)) = notifications
+                    .lock()
+                    .expect("célula de notificações")
+                    .clone()
                 else {
                     return Err(RpcErr::new(
                         "unsupported",
@@ -3999,16 +4030,18 @@ fn register_rpc(
                         publish_power_profile(state, &applied);
                         Ok(serde_json::json!({ "accepted": true, "profile": applied }))
                     }
-                    Err(shellkit_services::PowerProfileError::Refused(message)) => Err(RpcErr::new(
-                        "not_found",
-                        format!("power-profiles-daemon recusou o perfil: {message}"),
-                    )),
-                    Err(shellkit_services::PowerProfileError::Unavailable(message)) => Err(
-                        RpcErr::new(
+                    Err(shellkit_services::PowerProfileError::Refused(message)) => {
+                        Err(RpcErr::new(
+                            "not_found",
+                            format!("power-profiles-daemon recusou o perfil: {message}"),
+                        ))
+                    }
+                    Err(shellkit_services::PowerProfileError::Unavailable(message)) => {
+                        Err(RpcErr::new(
                             "unsupported",
                             format!("power-profiles-daemon indisponível: {message}"),
-                        ),
-                    ),
+                        ))
+                    }
                 }
             }),
         );
@@ -4156,10 +4189,7 @@ fn register_rpc(
                     .to_string();
                 let guard = tray.lock().expect("célula do tray");
                 let Some(service) = guard.as_ref() else {
-                    return Err(RpcErr::new(
-                        "unsupported",
-                        "sem host de tray nesta sessão",
-                    ));
+                    return Err(RpcErr::new("unsupported", "sem host de tray nesta sessão"));
                 };
                 if !service.owned {
                     return Err(RpcErr::new(
@@ -4477,6 +4507,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let notifications_for_thread = notifications_cell.clone();
     let portal_for_thread = portal_cell.clone();
     let shell_state_for_portal = shell_state.clone();
+    let (audio_refresh_tx, audio_refresh_rx) = mpsc::channel::<u64>();
+    match shellkit_services::start_audio_watcher(audio_refresh_tx.clone()) {
+        Ok(()) => log!("[m5] audio watcher: pactl subscribe ativo"),
+        Err(error) => log!("[m5] audio watcher indisponível: {error}"),
+    }
     std::thread::spawn(move || {
         // Servidor de notificações na sessão (M5 passo 6). Se o nome já tem
         // dono (GNOME em dev), `owned=false` e o domínio segue indisponível
@@ -4493,7 +4528,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         // As ações de notificação (RPCs) usam o MESMO estado por Arc; a
         // célula também diz se o nome é nosso (`owned`).
-        *notifications_for_thread.lock().expect("célula de notificações") = notifications
+        *notifications_for_thread
+            .lock()
+            .expect("célula de notificações") = notifications
             .as_ref()
             .map(|service| (service.server.clone(), service.owned));
         let tray = match shellkit_services::start_tray_service() {
@@ -4507,11 +4544,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         };
         *tray_for_thread.lock().expect("célula do tray") = tray.clone();
-    let (audio_refresh_tx, audio_refresh_rx) = mpsc::channel::<u64>();
-    match shellkit_services::start_audio_watcher(audio_refresh_tx.clone()) {
-        Ok(()) => log!("[m5] audio watcher: pactl subscribe ativo"),
-        Err(error) => log!("[m5] audio watcher indisponível: {error}"),
-    }
         // ADR-0023: backend de portais na sessão. Só publica requisições
         // (evento `portal.request` para a web) quando o nome do backend é
         // nosso; sem ele, nenhum diálogo chega (no-op honesto). O canal de
@@ -4520,12 +4552,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(service) if service.owned => {
                 service.queue.set_listening(true);
                 let shell_state_for_withdraw = shell_state_for_portal.clone();
-                service.queue.set_withdraw_listener(Some(Box::new(move |id| {
-                    shell_state_for_withdraw.push_event(
-                        "portal.withdraw",
-                        serde_json::json!({ "id": id }),
-                    );
-                })));
+                service
+                    .queue
+                    .set_withdraw_listener(Some(Box::new(move |id| {
+                        shell_state_for_withdraw
+                            .push_event("portal.withdraw", serde_json::json!({ "id": id }));
+                    })));
                 service.queue.set_listener(Some(Box::new(move |request| {
                     shell_state_for_portal.push_event(
                         "portal.request",
@@ -4580,11 +4612,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             // emite SettingChanged só das chaves que se moveram. Tema
             // indisponível ⇒ esquema None (nenhuma chave servida).
             if let Some(service) = &portal {
-                let scheme = snapshot
-                    .theme
-                    .data
-                    .as_ref()
-                    .map(|data| data.scheme.clone());
+                let scheme = snapshot.theme.data.as_ref().map(|data| data.scheme.clone());
                 if scheme != last_scheme {
                     match shellkit_services::update_settings(&service.settings, scheme.clone()) {
                         Ok(()) => log!("[m5] settings portal: scheme={scheme:?}"),
@@ -4595,6 +4623,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             if service_tx.send(snapshot).is_err() {
                 break; // canal fechado: o processo está saindo
+            }
+            // O watcher de áudio acelera a próxima leitura após mudanças reais;
+            // o timeout de 3 s continua como ressincronização se `subscribe` cair.
+            if audio_refresh_rx.try_iter().next().is_some() {
+                continue;
             }
             std::thread::sleep(Duration::from_secs(3));
         }
@@ -4624,11 +4657,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         pressed_buttons: BTreeSet::new(),
         repeat_key: None,
         repeat_next: Instant::now(),
-            // O watcher de áudio acelera a próxima leitura após mudanças reais;
-            // o timeout de 3 s continua como ressincronização se `subscribe` cair.
-            if audio_refresh_rx.try_iter().next().is_some() {
-                continue;
-            }
         last_pointer: None,
         pending_pointer: None,
         pointer_over_client: false,
@@ -4834,7 +4862,7 @@ mod presentation_tests {
 
 #[cfg(test)]
 mod cli_tests {
-    use super::{Cli, drm_render_node_dev, parse_args};
+    use super::{drm_render_node_dev, parse_args, Cli};
     use std::path::Path;
     use std::path::PathBuf;
 
@@ -4899,7 +4927,15 @@ mod rpc_service_tests {
         let notifications: NotificationsCell = Arc::new(Mutex::new(None));
         let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
             Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications, portal);
+        register_rpc(
+            &state,
+            &commands,
+            &catalog,
+            "shellkit-test",
+            tray,
+            notifications,
+            portal,
+        );
         state.set_snapshot(serde_json::json!({
             "audio": { "present": true, "nodes": [], "streams": [] },
             "brightness": null,
@@ -4922,7 +4958,15 @@ mod rpc_service_tests {
         let notifications: NotificationsCell = Arc::new(Mutex::new(None));
         let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
             Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications.clone(), portal);
+        register_rpc(
+            &state,
+            &commands,
+            &catalog,
+            "shellkit-test",
+            tray,
+            notifications.clone(),
+            portal,
+        );
         (state, notifications)
     }
 
@@ -4936,7 +4980,15 @@ mod rpc_service_tests {
         let notifications: NotificationsCell = Arc::new(Mutex::new(None));
         let portal: Arc<Mutex<Option<Arc<shellkit_services::PortalQueue>>>> =
             Arc::new(Mutex::new(None));
-        register_rpc(&state, &commands, &catalog, "shellkit-test", tray, notifications, portal.clone());
+        register_rpc(
+            &state,
+            &commands,
+            &catalog,
+            "shellkit-test",
+            tray,
+            notifications,
+            portal.clone(),
+        );
         let queue = Arc::new(shellkit_services::PortalQueue::default());
         queue.set_listening(true);
         *portal.lock().expect("célula de portal") = Some(queue.clone());
@@ -5010,6 +5062,84 @@ mod rpc_service_tests {
         }
     }
 
+    /// Reaplica exatamente o estado atual de dispositivos e streams e exige a
+    /// releitura em cada RPC. Sem servidor, registra SKIP honesto e não inicia
+    /// nenhum serviço nem muda áudio.
+    #[test]
+    fn audio_acoes_reaplicam_estado_atual_e_relê() {
+        let Some(audio) = shellkit_services::read_audio().data else {
+            println!("SKIP audio: servidor PulseAudio/PipeWire indisponível");
+            return;
+        };
+        let Some(output) = audio.nodes.iter().find(|node| node.kind == "output" && node.default) else {
+            println!("SKIP audio: nenhuma saída no snapshot");
+            return;
+        };
+        let state = state_with_services();
+        state
+            .dispatch(
+                "audio.setVolume",
+                serde_json::json!({ "node": output.id, "volume": output.volume }),
+            )
+            .expect("volume atual reaplicado");
+        state
+            .dispatch(
+                "audio.mute",
+                serde_json::json!({ "node": output.id, "muted": output.muted }),
+            )
+            .expect("mudo atual reaplicado");
+        state
+            .dispatch(
+                "audio.setDefaultOutput",
+                serde_json::json!({ "node": output.id }),
+            )
+            .expect("saída atual redefinida");
+        if let Some(profile) = audio
+            .nodes
+            .iter()
+            .find(|node| node.kind == "profile" && node.default)
+        {
+            state
+                .dispatch(
+                    "audio.setDefaultOutput",
+                    serde_json::json!({ "node": profile.id }),
+                )
+                .expect("perfil ativo da placa reaplicado");
+        }
+        if let Some(input) = audio.nodes.iter().find(|node| node.kind == "input" && node.default) {
+            state
+                .dispatch(
+                    "audio.setDefaultInput",
+                    serde_json::json!({ "node": input.id }),
+                )
+                .expect("entrada atual redefinida");
+        }
+        if let Some(stream) = audio
+            .streams
+            .iter()
+            .find(|stream| !stream.node_id.is_empty())
+        {
+            state
+                .dispatch(
+                    "audio.setStreamVolume",
+                    serde_json::json!({ "stream": stream.id, "volume": stream.volume }),
+                )
+                .expect("volume do stream reaplicado");
+            state
+                .dispatch(
+                    "audio.setStreamMute",
+                    serde_json::json!({ "stream": stream.id, "muted": stream.muted }),
+                )
+                .expect("mudo do stream reaplicado");
+            state
+                .dispatch(
+                    "audio.moveStream",
+                    serde_json::json!({ "stream": stream.id, "node": stream.node_id }),
+                )
+                .expect("rota atual do stream reaplicada");
+        }
+    }
+
     /// Sem servidor na célula (nested de dev: GNOME é o dono do nome), as
     /// cinco ações de notificação recusam com `unsupported` honesto.
     #[test]
@@ -5052,82 +5182,22 @@ mod rpc_service_tests {
         assert_eq!(server.active()[0].actions, vec!["ok", "OK"]);
 
         let result = state
-            .dispatch("notifications.invoke", serde_json::json!({"id": id, "action": "ok"}))
+            .dispatch(
+                "notifications.invoke",
+                serde_json::json!({"id": id, "action": "ok"}),
+            )
             .expect("invoke");
         assert_eq!(result["accepted"], true);
         let error = state
-            .dispatch("notifications.invoke", serde_json::json!({"id": 99, "action": "ok"}))
+            .dispatch(
+                "notifications.invoke",
+                serde_json::json!({"id": 99, "action": "ok"}),
+            )
             .expect_err("id inexistente");
         assert_eq!(error.error.code, "not_found");
 
         let result = state
             .dispatch("notifications.setDnd", serde_json::json!({"dnd": true}))
-    /// Reaplica exatamente o estado atual de dispositivos e streams e exige a
-    /// releitura em cada RPC. Sem servidor, registra SKIP honesto e não inicia
-    /// nenhum serviço nem muda áudio.
-    #[test]
-    fn audio_acoes_reaplicam_estado_atual_e_relê() {
-        let Some(audio) = shellkit_services::read_audio().data else {
-            println!("SKIP audio: servidor PulseAudio/PipeWire indisponível");
-            return;
-        };
-        let Some(output) = audio.nodes.iter().find(|node| node.kind == "output" && node.default) else {
-            println!("SKIP audio: nenhuma saída no snapshot");
-            return;
-        };
-        let state = state_with_services();
-        state
-            .dispatch(
-                "audio.setVolume",
-                serde_json::json!({ "node": output.id, "volume": output.volume }),
-            )
-            .expect("volume atual reaplicado");
-        state
-            .dispatch(
-                "audio.mute",
-                serde_json::json!({ "node": output.id, "muted": output.muted }),
-            )
-            .expect("mudo atual reaplicado");
-        state
-            .dispatch(
-                "audio.setDefaultOutput",
-                serde_json::json!({ "node": output.id }),
-            )
-            .expect("saída atual redefinida");
-        if let Some(input) = audio.nodes.iter().find(|node| node.kind == "input" && node.default) {
-            state
-                .dispatch(
-                    "audio.setDefaultInput",
-                    serde_json::json!({ "node": input.id }),
-                )
-                .expect("entrada atual redefinida");
-        }
-        if let Some(stream) = audio
-            .streams
-            .iter()
-            .find(|stream| !stream.node_id.is_empty())
-        {
-            state
-                .dispatch(
-                    "audio.setStreamVolume",
-                    serde_json::json!({ "stream": stream.id, "volume": stream.volume }),
-                )
-                .expect("volume do stream reaplicado");
-            state
-                .dispatch(
-                    "audio.setStreamMute",
-                    serde_json::json!({ "stream": stream.id, "muted": stream.muted }),
-                )
-                .expect("mudo do stream reaplicado");
-            state
-                .dispatch(
-                    "audio.moveStream",
-                    serde_json::json!({ "stream": stream.id, "node": stream.node_id }),
-                )
-                .expect("rota atual do stream reaplicada");
-        }
-    }
-
             .expect("setDnd");
         assert_eq!(result["dnd"], true);
         assert!(server.dnd());
@@ -5169,10 +5239,7 @@ mod rpc_service_tests {
             }
         }));
         let result = state
-            .dispatch(
-                "wifi.setEnabled",
-                serde_json::json!({"enabled": enabled}),
-            )
+            .dispatch("wifi.setEnabled", serde_json::json!({"enabled": enabled}))
             .expect("set idempotente de WirelessEnabled");
         assert_eq!(result["enabled"], enabled);
         assert_eq!(state.snapshot()["wifi"]["enabled"], enabled);
@@ -5386,7 +5453,10 @@ mod rpc_service_tests {
     fn portal_answer_rota_respostas_e_erros() {
         let state = state_with_services();
         let error = state
-            .dispatch("portal.answer", serde_json::json!({"id": 1, "paths": ["/tmp/a"]}))
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({"id": 1, "paths": ["/tmp/a"]}),
+            )
             .expect_err("sem backend");
         assert_eq!(error.error.code, "unsupported");
 
@@ -5401,10 +5471,17 @@ mod rpc_service_tests {
             )
             .expect("escuta");
         let result = state
-            .dispatch("portal.answer", serde_json::json!({"id": id, "paths": ["/tmp/a.txt"]}))
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({"id": id, "paths": ["/tmp/a.txt"]}),
+            )
             .expect("responder escolha");
         assert_eq!(result["accepted"], true);
-        match answered.try_recv().expect("sem cancelamento").expect("resposta já enviada") {
+        match answered
+            .try_recv()
+            .expect("sem cancelamento")
+            .expect("resposta já enviada")
+        {
             shellkit_services::FileAnswer::Chosen(paths, filter) => {
                 assert_eq!(paths, vec!["/tmp/a.txt"]);
                 assert!(filter.is_none());
@@ -5432,7 +5509,11 @@ mod rpc_service_tests {
                 }),
             )
             .expect("responder com filtro");
-        match answered_f.try_recv().expect("sem cancelamento").expect("resposta já enviada") {
+        match answered_f
+            .try_recv()
+            .expect("sem cancelamento")
+            .expect("resposta já enviada")
+        {
             shellkit_services::FileAnswer::Chosen(paths, Some(filter)) => {
                 assert_eq!(paths, vec!["/tmp/a.png"]);
                 assert_eq!(filter.name, "Imagens");
@@ -5470,15 +5551,24 @@ mod rpc_service_tests {
             )
             .expect("escuta");
         state
-            .dispatch("portal.answer", serde_json::json!({"id": id2, "cancel": true}))
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({"id": id2, "cancel": true}),
+            )
             .expect("cancelar");
         assert!(matches!(
-            answered2.try_recv().expect("sem cancelamento").expect("resposta já enviada"),
+            answered2
+                .try_recv()
+                .expect("sem cancelamento")
+                .expect("resposta já enviada"),
             shellkit_services::FileAnswer::Canceled
         ));
 
         let error = state
-            .dispatch("portal.answer", serde_json::json!({"id": 999, "paths": ["/tmp/a"]}))
+            .dispatch(
+                "portal.answer",
+                serde_json::json!({"id": 999, "paths": ["/tmp/a"]}),
+            )
             .expect_err("id inexistente");
         assert_eq!(error.error.code, "not_found");
 

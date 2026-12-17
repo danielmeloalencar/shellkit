@@ -5,12 +5,14 @@ implementado e UI corrigida após aceite manual**. O backend escolhido foi CLI
 `pactl` (`pulseaudio-utils 17.0`), reaproveitando IDs, normalização por canal e
 releitura do Domicile `0acdbada…`; o servidor efetivo é `pipewire-pulse 1.4.2`.
 O dono aprovou o funcionamento no nested com `--desktop examples/minimal/dist`,
-mas reportou que o `<select>` nativo não abria e que o slider disparava um RPC
-por movimento, fazendo o painel tremer. Corrigido com seletor em botões e
-commit do volume só no release. Nenhuma crate de áudio foi adicionada e nenhum
-hardware foi ativado para testes. Backlight permanece `supported:false` porque
-`/sys/class/backlight` está vazio. **M4 PULADO — NÃO GO; M5 EM ANDAMENTO**
-(reteste manual da UI pendente).
+mas reportou que o `<select>` nativo não abria, que o slider disparava um RPC
+por movimento e que apenas dois sinks brutos apareciam, sem os nomes amigáveis
+do GNOME. Corrigido com seletor em botões, commit do volume só no release e
+perfil de placa por porta (`HDMI / DisplayPort — GA106…`, `Saída de linha —
+Starship…`), usando `pactl -f json list cards` e `set-card-profile`. Nenhuma
+crate de áudio foi adicionada e nenhum hardware foi ativado para testes.
+Backlight permanece `supported:false` porque `/sys/class/backlight` está vazio.
+**M4 PULADO — NÃO GO; M5 EM ANDAMENTO** (reteste manual dos perfis pendente).
 
 ## Tarefa atual
 
@@ -31,16 +33,18 @@ a prova física sem GNOME e a conexão persistente estão em
 e `docs/evidence/M5/bluetooth-unpair-20261216.md` (RemoveDevice e objeto ausente).
 Energia e destaque ativo: `docs/evidence/M5/power-profiles-20261216.md`.
 Áudio: `docs/evidence/M5/audio-20261217.md` (OQ-10 resolvida; leitura/ação
-idempotente reais) e `docs/evidence/M5/audio-ui-fix-20261217.md` (seletor e
-slider corrigidos após o aceite manual). Pendências do M5: reteste manual da UI
-de áudio; brilho só poderá ser escrito quando houver dispositivo.
+idempotente reais), `docs/evidence/M5/audio-ui-fix-20261217.md` (seletor e
+slider) e `docs/evidence/M5/audio-profiles-20261217.md` (perfis/portas com
+nomes amigáveis). Pendências do M5: reteste manual dos perfis de placa; brilho
+só poderá ser escrito quando houver dispositivo.
 Dívidas de cliente: GTK4 congela (TextEditor) e renderização
 deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Abrir a instância nested com o bundle reconstruído para o dono retestar o seletor
-de saída e o slider (um `audio.setVolume` por soltura, não por movimento). A
+Abrir a instância nested com o bundle reconstruído para o dono retestar as
+quatro saídas com nomes amigáveis e o slider (um `audio.setVolume` por soltura).
+A
 implementação já passou por leitura real, sete RPCs reaplicando o estado atual e
 releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
 aprovação. Brilho permanece somente
@@ -272,6 +276,16 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 ÁUDIO — PERFIS DE PLACA COM NOMES AMIGÁVEIS (2026-12-17).** O dono
+  mostrou que o GNOME lista quatro saídas (`HDMI / DisplayPort`,
+  `HDMI / DisplayPort 2`, `Saída de linha`, `Saída digital (S/PDIF)`) enquanto o
+  Quick Settings mostrava só dois sinks brutos. `read_audio` agora lê
+  `pactl -f json list cards`, escolhe o melhor perfil de saída por porta
+  disponível e publica escolhas `profile:<card>:<profile>` com rótulo
+  `porta — placa`; `audio.setDefaultOutput` aceita esse ID e chama
+  `pactl -- set-card-profile` com releitura. React 21/21, services 3/3, RPC
+  idempotente do perfil ativo. Evidência: `docs/evidence/M5/audio-profiles-20261217.md`.
+  Reteste manual pendente.
 - **M5 ÁUDIO — UI CORRIGIDA APÓS ACEITE MANUAL (2026-12-17).** O dono aprovou
   o nested com `--desktop examples/minimal/dist`, mas o `<select>` nativo não
   abria no Servo e cada movimento do slider disparava `audio.setVolume`, com a

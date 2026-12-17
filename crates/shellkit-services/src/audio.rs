@@ -5,7 +5,7 @@
 //! `NORMAL`, and mandatory re-reads after writes. The daemon itself is PipeWire;
 //! WirePlumber remains responsible for graph policy.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, OnceLock, mpsc::Sender};
@@ -63,6 +63,8 @@ enum Target {
     Input,
     Playback,
     Recording,
+    /// A card profile, which enables a different output port on the same card.
+    CardProfile,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,6 +133,8 @@ struct ChannelVolume {
 #[derive(Deserialize)]
 struct ListReading {
     #[serde(default)]
+    cards: Vec<CardReading>,
+    #[serde(default)]
     sinks: Vec<DeviceReading>,
     #[serde(default)]
     sources: Vec<DeviceReading>,
@@ -138,6 +142,44 @@ struct ListReading {
     sink_inputs: Vec<StreamReading>,
     #[serde(default)]
     source_outputs: Vec<StreamReading>,
+}
+
+#[derive(Deserialize)]
+struct CardReading {
+    #[serde(default)]
+    index: u32,
+    name: String,
+    #[serde(default)]
+    properties: HashMap<String, String>,
+    #[serde(default)]
+    profiles: HashMap<String, CardProfileReading>,
+    #[serde(default)]
+    ports: HashMap<String, CardPortReading>,
+    #[serde(default)]
+    active_profile: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct CardProfileReading {
+    #[serde(default)]
+    priority: i64,
+    available: bool,
+    #[serde(default)]
+    sinks: u32,
+}
+
+#[derive(Deserialize)]
+struct CardPortReading {
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(rename = "type", default)]
+    port_type: Option<String>,
+    #[serde(default)]
+    availability: Option<String>,
+    #[serde(default)]
+    profiles: Vec<String>,
+    #[serde(default)]
+    priority: i64,
 }
 
 /// Reads the whole audio state through one `pactl` JSON read pass. A missing
@@ -184,6 +226,7 @@ pub fn parse_audio(info: &str, list: &str) -> Result<AudioSnapshot, String> {
         )
         .collect::<Vec<_>>();
     nodes.sort_by(|left, right| left.id.cmp(&right.id));
+    nodes.extend(profile_nodes(&list.cards));
 
     let mut streams = list
         .sink_inputs
@@ -247,6 +290,78 @@ fn node(device: &DeviceReading, target: Target, default_name: Option<&str>) -> A
     }
 }
 
+/// One human-readable output choice per connected card port. PulseAudio only
+/// exposes the sinks enabled by the active profile; GNOME lists the ports a
+/// card can switch to, so we read `card.profiles`/`card.ports` and offer the
+/// best output profile for each available port (Domicile's card model).
+fn profile_nodes(cards: &[CardReading]) -> Vec<AudioNodeReading> {
+    let mut seen = HashSet::new();
+    let mut result = Vec::new();
+    let mut cards: Vec<&CardReading> = cards.iter().collect();
+    cards.sort_by_key(|card| card.index);
+    for card in cards {
+        let card_name = display_name(
+            card.properties.get("device.description").map(String::as_str),
+            &card.name,
+        );
+        let mut ports: Vec<(&String, &CardPortReading)> = card.ports.iter().collect();
+        ports.sort_by(|left, right| {
+            right.1
+                .priority
+                .cmp(&left.1.priority)
+                .then(left.0.cmp(right.0))
+        });
+        for (port_name, port) in ports {
+            if port.availability.as_deref() == Some("not available") {
+                continue;
+            }
+            let mut candidates: Vec<(&String, &CardProfileReading)> = port
+                .profiles
+                .iter()
+                .filter_map(|name| card.profiles.get_key_value(name))
+                .filter(|(name, profile)| {
+                    profile.available && profile.sinks > 0 && name.contains("output:")
+                })
+                .collect();
+            candidates.sort_by(|left, right| {
+                right.1.priority.cmp(&left.1.priority).then(left.0.cmp(right.0))
+            });
+            let Some((profile_name, _)) = candidates.first() else {
+                continue;
+            };
+            let id = format!("profile:{}:{}", card.name, profile_name);
+            if !seen.insert(id.clone()) {
+                continue;
+            }
+            result.push(AudioNodeReading {
+                id,
+                name: format!("{} — {}", port_label(port, port_name), card_name),
+                kind: "profile".to_owned(),
+                // Profiles have no volume of their own; the slider stays bound
+                // to the real sink and ignores these fields.
+                volume: 0.0,
+                muted: false,
+                default: card.active_profile.as_deref() == Some(profile_name.as_str()),
+            });
+        }
+    }
+    result
+}
+
+fn port_label(port: &CardPortReading, name: &str) -> String {
+    match display_name(port.description.as_deref(), "") {
+        "" => match port.port_type.as_deref() {
+            Some("Line") => "Saída de linha".to_owned(),
+            Some("SPDIF") => "Saída digital (S/PDIF)".to_owned(),
+            Some("HDMI") => "HDMI / DisplayPort".to_owned(),
+            Some("Headphones") => "Fones de ouvido".to_owned(),
+            Some("Speaker") => "Alto-falantes".to_owned(),
+            _ => name.to_owned(),
+        },
+        description => description.to_owned(),
+    }
+}
+
 fn stream_reading(
     stream: &StreamReading,
     target: Target,
@@ -286,6 +401,7 @@ fn target_id(target: Target, key: &str) -> String {
         Target::Input => "input",
         Target::Playback => "playback",
         Target::Recording => "recording",
+        Target::CardProfile => "profile",
     };
     format!("{prefix}:{key}")
 }
@@ -408,7 +524,34 @@ fn set_audio_default(id: &str, kind: Target) -> Result<Service<AudioSnapshot>, A
 }
 
 pub fn set_audio_default_output(id: &str) -> Result<Service<AudioSnapshot>, AudioActionError> {
-    set_audio_default(id, Target::Output)
+    match parse_target(id)? {
+        Target::Output => set_audio_default(id, Target::Output),
+        Target::CardProfile => set_card_profile(id),
+        _ => Err(AudioActionError::Invalid(format!(
+            "id não é saída nem perfil de placa: {id}"
+        ))),
+    }
+}
+
+/// Switches a sound card to a different output profile. The profile id carries
+/// the card and the profile name separated by the first colon after `profile:`.
+fn set_card_profile(id: &str) -> Result<Service<AudioSnapshot>, AudioActionError> {
+    let (card, profile) = id
+        .strip_prefix("profile:")
+        .and_then(|rest| rest.split_once(':'))
+        .filter(|(card, profile)| !card.is_empty() && !profile.is_empty())
+        .ok_or_else(|| AudioActionError::Invalid(format!("perfil de placa inválido: {id}")))?;
+    let current = current_snapshot()?;
+    require_node(&current, id)?;
+    run_pactl(&["--", "set-card-profile", card, profile])?;
+    let applied = current_snapshot()?;
+    let node = find_node(&applied, id).ok_or_else(|| not_found(id))?;
+    if !node.default {
+        return Err(AudioActionError::Refused(format!(
+            "releitura não marcou o perfil {id} como ativo"
+        )));
+    }
+    Ok(applied)
 }
 
 pub fn set_audio_default_input(id: &str) -> Result<Service<AudioSnapshot>, AudioActionError> {
@@ -578,6 +721,7 @@ fn parse_target(id: &str) -> Result<Target, AudioActionError> {
         (Target::Input, "input:"),
         (Target::Playback, "playback:"),
         (Target::Recording, "recording:"),
+        (Target::CardProfile, "profile:"),
     ] {
         if let Some(key) = id.strip_prefix(prefix) {
             if key.is_empty() {
@@ -586,6 +730,9 @@ fn parse_target(id: &str) -> Result<Target, AudioActionError> {
             if matches!(target, Target::Playback | Target::Recording)
                 && !key.bytes().all(|byte| byte.is_ascii_digit())
             {
+                break;
+            }
+            if target == Target::CardProfile && !key.contains(':') {
                 break;
             }
             return Ok(target);
@@ -694,7 +841,7 @@ mod tests {
     use super::*;
 
     const INFO: &str = r#"{"server_name":"PulseAudio (on PipeWire 1.4.2)","server_version":"15.0.0","user_name":"daniel","default_sink_name":"out-a","default_source_name":"in-a"}"#;
-    const LIST: &str = r#"{"sinks":[{"index":1,"name":"out-a","description":"(null)","mute":false,"volume":{"front-left":{"value":32768}}},{"index":2,"name":"out-b","description":"Fones","mute":true,"volume":{"front-left":{"value":65536}}}],"sources":[{"index":3,"name":"in-a","description":"Microfone","mute":false,"volume":{"mono":{"value":65536}}}],"sink_inputs":[{"index":7,"sink":1,"mute":false,"volume":{"mono":{"value":16384}},"properties":{"application.name":"Firefox","application.process.binary":"firefox","media.name":"(null)"}}],"source_outputs":[]}"#;
+    const LIST: &str = r#"{"sinks":[{"index":1,"name":"out-a","description":"(null)","mute":false,"volume":{"front-left":{"value":32768}}},{"index":2,"name":"out-b","description":"Fones","mute":true,"volume":{"front-left":{"value":65536}}}],"sources":[{"index":3,"name":"in-a","description":"Microfone","mute":false,"volume":{"mono":{"value":65536}}}],"sink_inputs":[{"index":7,"sink":1,"mute":false,"volume":{"mono":{"value":16384}},"properties":{"application.name":"Firefox","application.process.binary":"firefox","media.name":"(null)"}}],"source_outputs":[],"cards":[{"index":48,"name":"card.hdmi","properties":{"device.description":"HDMI Card"},"active_profile":"output:hdmi-stereo","profiles":{"output:hdmi-stereo":{"description":"HDMI stereo","priority":5900,"available":true,"sinks":1},"output:hdmi-stereo-extra1":{"description":"HDMI stereo 2","priority":5700,"available":true,"sinks":1},"off":{"description":"Off","priority":0,"available":true,"sinks":0}},"ports":{"hdmi-output-0":{"name":"hdmi-output-0","description":"HDMI / DisplayPort","type":"HDMI","availability":"available","profiles":["output:hdmi-stereo"],"priority":5900},"hdmi-output-1":{"name":"hdmi-output-1","description":"HDMI / DisplayPort 2","type":"HDMI","availability":"available","profiles":["output:hdmi-stereo-extra1"],"priority":5800}}},{"index":49,"name":"card.analog","properties":{"device.description":"Analog Card"},"active_profile":"output:analog-stereo+input:analog-stereo","profiles":{"output:analog-stereo+input:analog-stereo":{"description":"Analog stereo","priority":6565,"available":true,"sinks":1},"output:iec958-stereo+input:analog-stereo":{"description":"Digital","priority":5565,"available":true,"sinks":1}},"ports":{"analog-output-lineout":{"name":"analog-output-lineout","description":null,"type":"Line","availability":"available","profiles":["output:analog-stereo+input:analog-stereo"],"priority":9000},"iec958-stereo-output":{"name":"iec958-stereo-output","description":null,"type":"SPDIF","availability":"availability unknown","profiles":["output:iec958-stereo+input:analog-stereo"],"priority":0}}}]}"#;
 
     #[test]
     fn parse_audio_uses_domicile_ids_loudest_channel_and_defaults() {
@@ -721,6 +868,30 @@ mod tests {
         assert_eq!(audio.streams[0].app_id.as_deref(), Some("firefox"));
         assert_eq!(audio.streams[0].node_id, "output:out-a");
         assert_eq!(audio.streams[0].volume, 0.25);
+        let profiles: Vec<_> = audio
+            .nodes
+            .iter()
+            .filter(|node| node.kind == "profile")
+            .collect();
+        assert_eq!(profiles.len(), 4);
+        assert_eq!(
+            profiles[0].name,
+            "HDMI / DisplayPort — HDMI Card"
+        );
+        assert!(profiles[0].default);
+        assert_eq!(
+            profiles[1].name,
+            "HDMI / DisplayPort 2 — HDMI Card"
+        );
+        assert_eq!(
+            profiles[2].name,
+            "Saída de linha — Analog Card"
+        );
+        assert!(profiles[2].default);
+        assert_eq!(
+            profiles[3].name,
+            "Saída digital (S/PDIF) — Analog Card"
+        );
     }
 
     #[test]
@@ -730,6 +901,8 @@ mod tests {
         assert!(validate_volume(1.6).is_err());
         assert!(parse_target("sink:out").is_err());
         assert!(parse_target("playback:not-index").is_err());
+        assert!(parse_target("profile:card-without-profile").is_err());
+        assert!(parse_target("profile:card:output:stereo").is_ok());
     }
 
     #[test]

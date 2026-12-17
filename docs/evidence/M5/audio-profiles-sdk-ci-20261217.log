@@ -1,0 +1,145 @@
+== @shellkit/core: typecheck, testes e gate negativo ==
+
+> @shellkit/core@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/core@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ getters de apps leem o snapshot; search filtra; launch chama RPC (21.322535ms)
+✔ janelas: getWindows/focus/setGeometry sobre o mesmo store do snapshot (0.778819ms)
+✔ has* honestos e domínios ausentes devolvem vazio/null, nunca lançam (0.54217ms)
+✔ ações Wi-Fi usam os métodos RPC registrados pelo shellkitd (0.97843ms)
+✔ ações Bluetooth usam os métodos RPC do SDK (0.95666ms)
+✔ registerShortcut registra no Rust e dispara por shortcut.fired (0.920389ms)
+✔ sem shell padrão configurado o erro é claro (0.38389ms)
+✔ copyToClipboard envia content+mimetype (contrato lido pelo Rust) (0.40926ms)
+✔ startDrag envia text (contrato lido pelo Rust, ADR-0022) (0.37101ms)
+✔ estado inicial é loading, imutável e com identidade estável (0.97938ms)
+✔ hydrate congela o snapshot, copia a entrada e notifica uma vez (0.85487ms)
+✔ patch set/remove cria novo snapshot sem mutar o anterior (0.64975ms)
+✔ replace troca a raiz e ignora arrays/campos ausentes com erro tipado (0.33628ms)
+✔ eventos de domínio avançam o seq sem mudar o snapshot (0.19306ms)
+✔ duplicata/atrasado é ignorado; lacuna marca unavailable e pede snapshot (0.2455ms)
+✔ erros de payload e seq não lançam no produtor do evento (0.22457ms)
+✔ evento antes do handshake é recusado sem corromper o loading (0.17527ms)
+✔ subscribeSelected notifica só quando o recorte muda (0.30113ms)
+✔ patchFromEvent ignora domínio e valida a forma do payload (0.38192ms)
+✔ pollEvents ignora duplicata já entregue pelo push e só processa o evento novo (19.460365ms)
+✔ createShell inicia poll após hello e reidrata por handshake numa lacuna real (5.765298ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.216421
+
+> @shellkit/core@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(12,7): error TS2322: Type 'Promise<unknown>' is not assignable to type 'number'.
+src/__typecheck__/bad.ts(15,12): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(19,9): error TS2322: Type 'number' is not assignable to type 'string'.
+src/__typecheck__/bad.ts(25,25): error TS2339: Property 'naoExiste' does not exist on type 'ShellEvent'.
+[OK] gate negativo rejeitou tipos inválidos: packages/core
+== @shellkit/react: typecheck, paridade, testes e gate negativo ==
+
+> @shellkit/react@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (20.886944ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.0852ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (2.701089ms)
+✔ useAudio publica snapshot rico e chama os sete RPCs de áudio (1.70612ms)
+✔ QuickSettings mostra saída default, volume e mudo do snapshot (5.026048ms)
+✔ QuickSettings usa seletor próprio e slider com commit explícito (1.28134ms)
+✔ nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala (0.10914ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (1.06725ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (4.534939ms)
+✔ quick settings só mostra ações Wi-Fi com dispositivo presente (2.050799ms)
+✔ quick settings mostra descoberta e dispositivo Bluetooth real (1.04889ms)
+✔ pareamento Bluetooth mostra código real e resposta explícita (1.064679ms)
+✔ descoberta Bluetooth mostra estado de busca quando o daemon confirma (0.94215ms)
+✔ quick settings lista perfis reais e destaca o ativo do snapshot (1.15079ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.499009ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (8.820418ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (1.29938ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.26225ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.181919ms)
+✔ hooks refletem o snapshot real da ponte M5 sem inventar valores (0.3459ms)
+✔ ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado (0.59964ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.605456
+
+> @shellkit/react@0.1.0 typecheck:bad
+> tsc --noEmit -p tsconfig.bad.json
+
+src/__typecheck__/bad.ts(8,17): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(10,29): error TS2345: Argument of type 'string' is not assignable to parameter of type 'WindowGeometry'.
+src/__typecheck__/bad.ts(13,15): error TS2345: Argument of type 'AppEntry[]' is not assignable to parameter of type 'string'.
+src/__typecheck__/bad.ts(15,24): error TS2345: Argument of type '{}' is not assignable to parameter of type 'WindowSurfaceProps'.
+  Property 'id' is missing in type '{}' but required in type 'WindowSurfaceProps'.
+[OK] gate negativo rejeitou tipos inválidos: packages/react
+== Examples: builds de produção ==
+
+> shellkit-example-minimal@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  264.79 kB │ gzip: 82.16 kB
+✓ built in 850ms
+
+> shellkit-example-from-scratch@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.32 kB │ gzip: 77.02 kB
+✓ built in 635ms
+
+> shellkitd-integration-ui@0.0.0 build
+> vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 39 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/shell.js  246.64 kB │ gzip: 77.42 kB
+✓ built in 628ms
+[OK] examples/minimal: index clássico + shell.js IIFE, sem mock
+[OK] examples/from-scratch: index clássico + shell.js IIFE, sem mock
+[OK] crates/shellkitd/shell-ui: index clássico + shell.js IIFE, sem mock
+sdk-bundle-gate: VERDE
+== Imports públicos e renderização real dos examples ==
+== (a) examples importam só @shellkit/react (+ react/react-dom) ==
+  [OK] nenhum import interno/fora do catálogo
+== (b) from-scratch: zero componentes prontos ==
+  [OK] from-scratch só com funções/hooks + componentes próprios
+
+sdk-import-lint: VERDE
+[sdk-render] minimal OK (preset com componentes prontos)
+[sdk-render] from-scratch OK (zero componentes prontos)
+sdk-render-gate: VERDE
+== Higiene do diff ==
+sdk-ci: VERDE

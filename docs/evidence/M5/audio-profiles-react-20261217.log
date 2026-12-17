@@ -1,0 +1,33 @@
+
+> @shellkit/react@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ useWindows ordena por z e filtra por workspace real do snapshot (27.326943ms)
+✔ useApps({query,category}) filtra sobre a mesma store (1.37671ms)
+✔ ações do useWindows chamam RPC tipado (mock grava) (4.840159ms)
+✔ useAudio publica snapshot rico e chama os sete RPCs de áudio (3.302089ms)
+✔ QuickSettings mostra saída default, volume e mudo do snapshot (5.049878ms)
+✔ QuickSettings usa seletor próprio e slider com commit explícito (1.26183ms)
+✔ nextMoveRect aplica o delta do ponteiro à caixa inicial sem escala (0.10963ms)
+✔ WindowSurface renderiza canvas com o gancho e a geometria autoritativa (1.07003ms)
+✔ componentes §4 são finos, opcionais e renderizam inclusive com asChild (6.339808ms)
+✔ quick settings só mostra ações Wi-Fi com dispositivo presente (2.450819ms)
+✔ quick settings mostra descoberta e dispositivo Bluetooth real (1.44144ms)
+✔ pareamento Bluetooth mostra código real e resposta explícita (1.657289ms)
+✔ descoberta Bluetooth mostra estado de busca quando o daemon confirma (1.23973ms)
+✔ quick settings lista perfis reais e destaca o ativo do snapshot (1.2346ms)
+✔ GATE DE PARIDADE: todos os hooks A–I do §3 existem e rodam no MockDesktop (1.307009ms)
+✔ GATE DE PARIDADE: toda função do catálogo §3 roda no MockDesktop (9.296858ms)
+✔ dois ShellProviders isolam leituras e ações sem shell padrão (2.201929ms)
+✔ useShell sem provider nem shell padrão lança erro claro (0.32929ms)
+✔ useWindows com handshake pendente mantém recorte estável (React #185) (0.24053ms)
+✔ hooks refletem o snapshot real da ponte M5 sem inventar valores (0.43939ms)
+✔ ações de escrita de serviço mapeiam o unsupported do Rust para erro tipado (0.63426ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.438507

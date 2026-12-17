@@ -311,8 +311,27 @@ export function QuickSettings(props: PresetProps) {
     runWifi("forget", () => wifi.forget(ssid));
   };
   const outputs = audio.nodes.filter((node) => node.kind === "output");
+  const profiles = audio.nodes.filter((node) => node.kind === "profile");
+  // Card profiles describe every connected port GNOME shows. Plain ALSA sinks
+  // are the same choices under raw names, so hide them when profiles exist.
+  const outputChoices = profiles.length > 0
+    ? [...profiles, ...outputs.filter((node) => !node.id.startsWith("output:alsa_output."))]
+    : outputs;
   const output =
     outputs.find((node) => node.default) ?? outputs[0] ?? null;
+  const cardKey = (id: string) => id.split(":")[1]?.replace(/^alsa_card\./, "") ?? "";
+  const activeProfile =
+    profiles.find(
+      (node) =>
+        node.default && output && output.id.includes(cardKey(node.id)),
+    ) ??
+    profiles.find((node) => node.default) ??
+    null;
+  const selectedChoice =
+    activeProfile ??
+    outputChoices.find((node) => node.default) ??
+    outputChoices[0] ??
+    null;
   useEffect(() => {
     if (!output) {
       setAudioVolume(null);
@@ -558,7 +577,7 @@ export function QuickSettings(props: PresetProps) {
             "data-shellkit-audio": true,
             style: { display: "flex", flexDirection: "column", gap: 6 },
           },
-          outputs.length > 1
+          outputChoices.length > 1
             ? createElement(
                 "div",
                 { key: "output-picker" },
@@ -571,7 +590,7 @@ export function QuickSettings(props: PresetProps) {
                     "data-shellkit-audio-output-toggle": true,
                     onClick: () => setAudioListOpen((open) => !open),
                   },
-                  `Saída: ${output.name}`,
+                  `Saída: ${selectedChoice?.name ?? output.name}`,
                 ),
                 createElement(
                   "div",
@@ -585,19 +604,25 @@ export function QuickSettings(props: PresetProps) {
                       gap: 4,
                     },
                   },
-                  ...outputs.map((node) =>
+                  ...outputChoices.map((node) =>
                     createElement(
                       "button",
                       {
                         key: node.id,
-                        "aria-pressed": node.default,
+                        "aria-pressed": node.id === selectedChoice?.id,
                         "data-shellkit-audio-output-option": node.id,
                         onClick: () => {
                           setAudioListOpen(false);
                           runAudio(() => audio.setDefaultOutput(node.id));
                         },
+                        style: {
+                          maxWidth: "100%",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        },
                       },
-                      `${node.default ? "✓ " : ""}${node.name}`,
+                      `${node.id === selectedChoice?.id ? "✓ " : ""}${node.name}`,
                     ),
                   ),
                 ),

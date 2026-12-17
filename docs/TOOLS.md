@@ -183,6 +183,12 @@ Limitações observadas:
   `set-default-{sink,source}`, `move-{sink-input,source-output}`,
   `set-{sink-input,source-output}-volume/mute` · argumentos de dispositivo/índice
   vêm depois do verbo; o código antepõe `--` e relê `info/list` após cada escrita.
+- `pactl -f json list cards` · `cards[].profiles` e `cards[].ports` explicam
+  por que `list sinks` mostra só os dispositivos ativos; saída real em
+  `docs/evidence/M5/audio-cards-20261217.json`.
+- `pactl -- set-card-profile <card> <profile>` · troca o perfil ativo da placa
+  (ex.: `output:hdmi-stereo-extra1`); o código relê `info/list` e exige o novo
+  perfil ativo antes de responder.
 - `pactl -- -f json subscribe` · usado pelo watcher único; eventos
   `sink/source/sink-input/source-output/card/server` acordam a thread, `client`
   é ignorado. Sem prova manual separada de queda/reconexão.

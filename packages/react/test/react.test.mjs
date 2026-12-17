@@ -110,6 +110,10 @@ const state = {
       { id: "output:speakers", name: "Caixas", kind: "output", volume: 0.42, muted: false, default: true },
       { id: "output:hdmi", name: "HDMI", kind: "output", volume: 0.7, muted: true, default: false },
       { id: "input:mic", name: "Microfone", kind: "input", volume: 0.8, muted: false, default: true },
+      { id: "profile:card.hdmi:output:hdmi-stereo", name: "HDMI / DisplayPort — GA106 High Definition Audio Controller", kind: "profile", volume: 0, muted: false, default: true },
+      { id: "profile:card.hdmi:output:hdmi-stereo-extra1", name: "HDMI / DisplayPort 2 — GA106 High Definition Audio Controller", kind: "profile", volume: 0, muted: false, default: false },
+      { id: "profile:card.analog:output:analog-stereo+input:analog-stereo", name: "Saída de linha — Starship/Matisse HD Audio Controller", kind: "profile", volume: 0, muted: false, default: false },
+      { id: "profile:card.analog:output:iec958-stereo+input:analog-stereo", name: "Saída digital (S/PDIF) — Starship/Matisse HD Audio Controller", kind: "profile", volume: 0, muted: false, default: false },
     ],
     streams: [
       { id: "playback:42", app_id: "firefox", name: "Firefox", volume: 0.65, muted: false, node_id: "output:speakers" },
@@ -202,6 +206,10 @@ test("useAudio publica snapshot rico e chama os sete RPCs de áudio", async () =
     "output:speakers",
     "output:hdmi",
     "input:mic",
+    "profile:card.hdmi:output:hdmi-stereo",
+    "profile:card.hdmi:output:hdmi-stereo-extra1",
+    "profile:card.analog:output:analog-stereo+input:analog-stereo",
+    "profile:card.analog:output:iec958-stereo+input:analog-stereo",
   ]);
   assert.equal(captured.streams[0].node_id, "output:speakers");
   await captured.setVolume("output:speakers", 0.5);
@@ -236,7 +244,13 @@ test("QuickSettings usa seletor próprio e slider com commit explícito", () => 
   assert.doesNotMatch(html, /<select/i);
   assert.match(html, /data-shellkit-audio-output-toggle="true"/);
   assert.match(html, /data-shellkit-audio-output-list="true"/);
-  assert.match(html, /data-shellkit-audio-output-option="output:hdmi"/);
+  assert.match(html, /HDMI \/ DisplayPort — GA106 High Definition Audio Controller/);
+  assert.match(html, /Saída de linha — Starship\/Matisse HD Audio Controller/);
+  assert.match(html, /Saída digital \(S\/PDIF\) — Starship\/Matisse HD Audio Controller/);
+  assert.match(
+    html,
+    /data-shellkit-audio-output-option="profile:card\.hdmi:output:hdmi-stereo-extra1"/,
+  );
   assert.match(html, /data-shellkit-audio-volume-commit="true"/);
   assert.match(html, /font-variant-numeric:tabular-nums/);
 });
