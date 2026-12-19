@@ -71,16 +71,21 @@ deslocada; gedit nativo — follow-up separado.
 **ADR-0026 já validado** (`tty-20261219-021022.log`: `owned=true` nos três
 nomes, áudio `ready`, KMS sem privilégio/teardown). Próximo passo agora é a
 **re-validação física da Fase 1** com o binário novo SHA-256
-`51929a7145b2212af974a37e53910029847d9a88a428bd3241db69338c99bfb1`
-(contém `service domain published`): deslogar do GNOME, `Ctrl+Alt+F3`, login do
-getty e `SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh`
-**sem sudo**. Conferir no log `docs/evidence/M4/tty-<timestamp>.log`:
+`8094df318f5a79019ed3dee9c1440a2bb38323213e2022f35938bdd32e16db9b`
+(contém `blocking()` + `[m5] notifications latency ms`): deslogar do GNOME,
+`Ctrl+Alt+F3`, login do getty e
+`SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh`
+**sem sudo**. A run anterior (`tty-20261219-023355.log`, binário `51929a71…b1`)
+provou boot/portal/paralelismo, mas registrou `audio ms=23.032` travando o
+executor e jogando `connectivity`/`wifi`/`power` para `null` — corrigido em
+`3500fb6` e documentado em `docs/evidence/M5/fase1-tty-validation-20261219.md`.
+Conferir agora no log `docs/evidence/M4/tty-<timestamp>.log`:
 `[m5] settings portal boot: scheme=Some("dark")` antes do primeiro
-`service domain published`, domínios publicados em < 1 s, nenhum bloco de
-~50 s, `notify-send` visível no Quick Settings em < 300 ms, Quick Settings
-populado na primeira abertura e portais/áudio sem regressão. Medição local já
-mostra `total=24,4 ms`; a prova visual/tty3 das novas rotas é **NÃO
-EXECUTADA**. Depois, se os apps GTK4/Qt continuarem sem abrir, seguir a Fase 2
+`service domain published`, nenhum ciclo acima de 5 s, nenhum domínio caindo a
+`null` por timeout, `[m5] notifications latency ms` < 300 após `notify-send`,
+Quick Settings populado na primeira abertura e portais/áudio sem regressão.
+Medição local pós-correção: `total=13,15 ms`. A prova visual/tty3 da correção
+é **NÃO EXECUTADA**. Depois, se os apps GTK4/Qt continuarem sem abrir, seguir a Fase 2
 (com `WAYLAND_DEBUG=1`, `tools/portal-routing.sh status` e A/B de ambiente;
 mudança do modelo de sessão exige ADR). Brilho permanece somente
 leitura/supported:false nesta máquina; testes de hardware continuam com SKIP
@@ -321,11 +326,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   `state.set` por domínio (boot segue `state.replace`), (e) listener de
   notificações publicando no ato do `Notify`/`Close`/DND, (f) gsettings lido
   antes do primeiro `collect()` para o portal Settings responder desde o
-  boot. Medição local pós-fix `total=24,4 ms`; 174 testes, clippy, fmt-gate,
-  ledger 537/0, sdk-ci, no-readback estático e diff-check verdes. Evidência:
-  `docs/evidence/M5/phase0-timing-20261218.md` e
-  `docs/evidence/M5/fase1-gates-20261219.md`. **Não executado:** prova visual
-  na tty3 com o binário novo (`51929a71…b1`), gate de < 300 ms fim-a-fim e
+  boot. Primeira revalidação na tty3
+  (`docs/evidence/M4/tty-20261219-023355.log`): **PARCIAL** — boot em 81,9 ms,
+  portal respondendo antes da primeira publicação e nenhum bloco de 50 s, mas
+  `pactl` bloqueou o executor por 23 s e jogou três domínios a `null`.
+  Corrigido em `3500fb6` com `blocking()` para leituras síncronas (thread
+  comum, sem runtime novo) e log `[m5] notifications latency ms`; medição
+  local final `total=13,15 ms`. 175 testes, clippy, fmt-gate, ledger 538/0,
+  sdk-ci, no-readback estático e diff-check verdes. Evidência:
+  `docs/evidence/M5/phase0-timing-20261218.md`,
+  `docs/evidence/M5/fase1-gates-20261219.md` e
+  `docs/evidence/M5/fase1-tty-validation-20261219.md`. **Não executado:** prova
+  visual na tty3 com o binário `8094df31…9b`, gate de < 300 ms fim-a-fim e
   revalidação dos apps/portais.
 - **M5 FASE 2 — INVESTIGAÇÃO ESTÁTICA DO AMBIENTE DE APPS (2026-12-19).**
   Causa apontada (sem launch físico): `crates/shellkitd/src/apps.rs:110-116`

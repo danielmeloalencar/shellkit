@@ -90,7 +90,7 @@ usuário e o D-Bus, não de mudar quem concede DRM master/VT (ADR-0026) nem de
 alterar gates. Se a prova física exigir mudar o modelo de sessão (por exemplo,
 rodar um `gnome-session` compatível), aí sim abrir ADR novo antes de agir.
 
-## O que falta para fechar (dono, na tty3 com o binário `51929a71…b1`)
+## O que falta para fechar (dono, na tty3 com o binário `8094df31…9b`)
 
 - `WAYLAND_DEBUG=1 gnome-text-editor` e `WAYLAND_DEBUG=1 gnome-clocks`:
   registrar onde o cliente para (antes do `wl_registry`, no `GApplication`
