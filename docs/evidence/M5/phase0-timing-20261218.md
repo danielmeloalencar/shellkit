@@ -78,7 +78,57 @@ EXIT real: `0`. Saída bruta:
 - Correção de comando do briefing: `busctl --system cat ...` **não existe**
   (`Unknown command verb 'cat'`); a leitura foi feita com `cat` direto.
 
-## Preparação para a medição na tty3 (pendente pelo dono)
+## Medição na tty3 — EXECUTADA pelo dono (2026-12-19)
+
+Log: `docs/evidence/M4/tty-20261219-021022.log`. O launcher registrou
+`SHA256 do binário: 715c350b5dc7cffba3c7195b42da20697d68d46de1ccde767c6875b5a6e81772`
+— exatamente o binário instrumentado preparado. `owned=true` nos três nomes
+(`[m5] notifications server: owned=true`, `[m5] tray watcher: owned=true`,
+`[shellkit-services] portal backend: owned=true`) e
+`[m5] audio watcher: pactl subscribe ativo` no boot.
+
+Saída bruta (`grep '\[m5-svc\]'` no log):
+
+```
+[m5-svc] dominio=network ms=3.8146999999999998
+[m5-svc] dominio=bluetooth ms=50000.12046
+[m5-svc] dominio=power ms=3.09306
+[m5-svc] dominio=brightness ms=0.0261
+[m5-svc] dominio=night_light ms=0.19714
+[m5-svc] dominio=theme ms=5.711219
+[m5-svc] dominio=session ms=0.5205299999999999
+[m5-svc] dominio=notifications ms=0.15018
+[m5-svc] dominio=tray ms=0.14621
+[m5-svc] dominio=audio ms=311.86135199999995
+[m5-svc] dominio=apps ms=3.4034899999999997
+[m5-svc] dominio=total ms=50329.85489
+```
+
+| Domínio | tty3 ms | agente ms |
+|---|---:|---:|
+| network | 3,8 | 3,6 |
+| **bluetooth** | **50.000,1** | **50.009,8** |
+| power | 3,1 | 3,1 |
+| brightness | 0,03 | 0,02 |
+| night_light | 0,20 | 0,8 |
+| theme | 5,7 | 5,5 |
+| session | 0,52 | 0,51 |
+| notifications | 0,15 | 0,16 |
+| tray | 0,15 | 0,25 |
+| audio | 311,9 | 41,0 |
+| apps | 3,4 | 3,1 |
+| **total** | **50.329,9** | **50.069,1** |
+
+O domínio que publicou primeiro teve <1 s (todos exceto bluetooth terminaram
+em ≤ 311,9 ms); `[m5] settings portal: scheme=Some("dark")` e
+`[m5] services changed` aparecem só depois dos 50 s do ciclo sequencial.
+Nenhum outro domínio mostrou timeout de ativação — a hipótese do briefing
+confirma-se sem contradição. Justificativa do timeout de 2 s da Fase 1: o
+domínio sadio mais lento medido foi 311,9 ms (≈6× de margem), contra
+25.000 ms de ativação do `org.bluez` — 2 s é ~40× o pior sadio e metade do
+timeout do D-Bus, sem mascarar leituras reais.
+
+## Preparação para a medição na tty3 (executada; registro histórico)
 
 `tools/test-tty.sh` **não compila Rust**: usa
 `~/.cache/shellkit/shellkit-target/debug/shellkitd`. O binário foi recompilado
@@ -105,4 +155,5 @@ Esta execução ocorreu no ambiente do agente (sem tty, sem sessão gráfica),
 usando o system bus e `DBUS_SESSION_BUS_ADDRESS=/run/user/1000/bus`. Ela **NÃO**
 substitui a medição pedida na tty3 sem sudo: `tty` aqui responde
 `não é um tty`, e o agente não pode deslogar o GNOME/trocar de VT. O run tty3
-está **NÃO EXECUTADO** e deve ser feito pelo dono antes de avançar para a Fase 1.
+foi **EXECUTADO pelo dono na tty3** (seção acima); a medição do agente é
+apenas o pré-run que preparou o binário e a instrumentação.
