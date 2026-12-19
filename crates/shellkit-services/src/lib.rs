@@ -360,6 +360,12 @@ async fn list_names(conn: &Connection) -> zbus::Result<Vec<String>> {
     dbus.call("ListNames", &()).await
 }
 
+/// Guarda de presença: `ListNames` não ativa serviço. Chamada antes de qualquer
+/// método em um nome que pode estar ausente (Fase 1a/M5).
+async fn name_present(conn: &Connection, name: &str) -> zbus::Result<bool> {
+    Ok(list_names(conn).await?.iter().any(|entry| entry == name))
+}
+
 /// Connectivity value from `NMConnectivityState` (domicile `connectivityOf`).
 pub fn connectivity_label(value: u32) -> &'static str {
     match value {
@@ -377,6 +383,11 @@ async fn read_network(conn: &Result<Connection, zbus::Error>) -> Service<Network
         Ok(conn) => conn,
         Err(error) => return failed("system bus", error),
     };
+    match name_present(conn, NM).await {
+        Ok(true) => {}
+        Ok(false) => return Service::unavailable("NetworkManager ausente no system bus"),
+        Err(error) => return failed("ListNames", error),
+    }
     let proxy = match uncached(conn, NM, NM_ROOT, NM).await {
         Ok(proxy) => proxy,
         Err(error) => return failed("NetworkManager proxy", error),
@@ -844,6 +855,17 @@ async fn bluetooth_connection() -> zbus::Result<&'static Connection> {
         return Ok(conn);
     }
     let conn = Connection::system().await?;
+    // Fase 1a: `RegisterAgent` em um nome ausente custa 25 s de ativação D-Bus
+    // (`Exec=/bin/false`). `ListNames` não ativa — falha imediata e honesta.
+    match name_present(&conn, BLUEZ).await {
+        Ok(true) => {}
+        Ok(false) => {
+            return Err(zbus::Error::Failure(format!(
+                "{BLUEZ} ausente no system bus"
+            )));
+        }
+        Err(error) => return Err(error),
+    }
     let agent = BluetoothPairingAgent::default();
     let agent_path = OwnedObjectPath::try_from(BLUETOOTH_AGENT_PATH).expect("path fixo válido");
     let registration = async {
@@ -915,7 +937,16 @@ fn bluetooth_device(
         .ok_or_else(|| NetworkActionError::NoBluetoothDevice(id.to_owned()))
 }
 
-async fn read_bluetooth() -> Service<BluetoothSnapshot> {
+async fn read_bluetooth(conn: &Result<Connection, zbus::Error>) -> Service<BluetoothSnapshot> {
+    let conn = match conn {
+        Ok(conn) => conn,
+        Err(error) => return failed("system bus", error),
+    };
+    match name_present(conn, BLUEZ).await {
+        Ok(true) => {}
+        Ok(false) => return Service::unavailable("org.bluez ausente no system bus"),
+        Err(error) => return failed("ListNames", error),
+    }
     let objects = match bluetooth_objects().await {
         Ok(objects) => objects,
         Err(error) => return failed("BlueZ ObjectManager", error),
@@ -1121,6 +1152,11 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
         Ok(conn) => conn,
         Err(error) => return failed("system bus", error),
     };
+    match name_present(conn, UPOWER).await {
+        Ok(true) => {}
+        Ok(false) => return Service::unavailable("UPower ausente no system bus"),
+        Err(error) => return failed("ListNames", error),
+    }
     let upower = match uncached(
         conn,
         "org.freedesktop.UPower",
@@ -1144,14 +1180,18 @@ async fn read_power(conn: &Result<Connection, zbus::Error>) -> Service<PowerSnap
         Ok(value) => value,
         Err(error) => return failed("DaemonVersion", error),
     };
-    let profiles = uncached(
-        conn,
-        "net.hadess.PowerProfiles",
-        "/net/hadess/PowerProfiles",
-        "net.hadess.PowerProfiles",
-    )
-    .await
-    .ok();
+    let profiles = match name_present(conn, "net.hadess.PowerProfiles").await {
+        Ok(true) => uncached(
+            conn,
+            "net.hadess.PowerProfiles",
+            "/net/hadess/PowerProfiles",
+            "net.hadess.PowerProfiles",
+        )
+        .await
+        .ok(),
+        Ok(false) => None, // perfil é opcional; ausência não invalida a leitura
+        Err(_) => None,
+    };
     let (active_profile, available_profiles) = match profiles {
         Some(proxy) => {
             let active = proxy.get_property("ActiveProfile").await.ok();
@@ -1368,6 +1408,11 @@ async fn read_session(conn: &Result<Connection, zbus::Error>) -> Service<Session
         Ok(conn) => conn,
         Err(error) => return failed("system bus", error),
     };
+    match name_present(conn, "org.freedesktop.login1").await {
+        Ok(true) => {}
+        Ok(false) => return Service::unavailable("logind ausente no system bus"),
+        Err(error) => return failed("ListNames", error),
+    }
     let proxy = match uncached(
         conn,
         "org.freedesktop.login1",
@@ -1521,7 +1566,7 @@ pub fn collect() -> Snapshot {
         };
         let bluetooth = {
             let _t = guard("bluetooth");
-            read_bluetooth().await
+            read_bluetooth(&system).await
         };
         let power = {
             let _t = guard("power");
@@ -1658,6 +1703,22 @@ mod tests {
         assert_eq!(unknown.scheme, "auto");
         assert!(unknown.follow_system);
         assert!(unknown.accent.is_none());
+    }
+
+    /// `ListNames` não ativa: nome inexistente responde `false` na hora, sem
+    /// depender de `service_start_timeout` (Fase 1a/M5).
+    #[test]
+    fn guarda_de_nome_nao_ativa_servico_ausente() {
+        zbus::block_on(async {
+            let conn = Connection::session().await.expect("conexão de sessão");
+            let inexistente = format!("org.shellkit.test.ausente.p{}", std::process::id());
+            assert!(!name_present(&conn, &inexistente).await.expect("ListNames"));
+            assert!(
+                name_present(&conn, "org.freedesktop.DBus")
+                    .await
+                    .expect("ListNames")
+            );
+        });
     }
 
     /// Posse estrita de nome: livre ⇒ `PrimaryOwner`; com dono alheio ⇒

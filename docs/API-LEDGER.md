@@ -999,3 +999,10 @@ uid ⇒ áudio recusado; session bus do GNOME ⇒ notificações `unavailable`).
 | `setpriv --reuid --regid --init-groups` (reuso para `pactl`) | util-linux local (`/usr/bin/setpriv`) | crates/shellkit-services/src/audio.rs | envolve o `pactl` quando `SUDO_UID`/`SUDO_GID` existem e são não-root; mesma identidade do `spawn_app`; `setpriv` faz `exec`, então `kill`/`wait` do watcher seguem válidos para o `pactl` | 448 | entrada do ledger de 2026-12-11 (`setpriv --reuid --regid --init-groups`) + teste puro `pactl_rebaixa_para_o_usuario_com_setpriv_quando_ha_sudo_uid` | 2026-12-17 |
 | `pactl_command` / `pactl_identity_from` / `audio_identity` | shellkit@local | crates/shellkit-services/src/audio.rs | `pactl_command(Option<(u32,u32)>, &[&str]) -> Command`; identidade só com uid/gid numéricos não-root; sem identidade, `pactl` roda direto (nested / sessão já não-root) | 430-471 | escrita própria + 3 testes puros (`cargo test -p shellkit-services --lib pactl`, 4/4) | 2026-12-17 |
 | `DBUS_SESSION_BUS_ADDRESS` (leitura por conexão) | zbus 6.6.0 (Cargo.lock) | vendor/zbus/src/address/mod.rs | `Address::session()` lê `DBUS_SESSION_BUS_ADDRESS` a cada `Connection::session()`; sem a variável cai em `unix:path=$XDG_RUNTIME_DIR/bus`. Por isso basta o launcher exportar no ambiente do `shellkitd` | 71-100 | leitura da fonte vendorizada na versão do lock | 2026-12-17 |
+
+## M5 Fase 1 — snapshot incremental e não bloqueante (2026-12-19)
+
+| símbolo | projeto@SHA | arquivo | assinatura normalizada | linha | consulta | verificado em |
+|---|---|---|---|---|---|---|
+| `name_present` | shellkit@local | crates/shellkit-services/src/lib.rs | `async fn name_present(conn: &Connection, name: &str) -> zbus::Result<bool>` — `ListNames` nunca ativa o dono do nome; ausência ⇒ `unavailable` imediato | 366 | escrita própria + teste `guarda_de_nome_nao_ativa_servico_ausente` | 2026-12-19 |
+| `zbus::Error::Failure` | zbus@6.6.0 (Cargo.lock) | vendor/zbus/src/error.rs | variante `Failure(String)` — erro genérico devolvido por `bluetooth_connection` quando `org.bluez` está ausente (sem ativação) | 21 | grep -n + leitura da fonte vendorizada | 2026-12-19 |
