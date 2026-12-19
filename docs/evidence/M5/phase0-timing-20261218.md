@@ -78,11 +78,31 @@ EXIT real: `0`. Saída bruta:
 - Correção de comando do briefing: `busctl --system cat ...` **não existe**
   (`Unknown command verb 'cat'`); a leitura foi feita com `cat` direto.
 
+## Preparação para a medição na tty3 (pendente pelo dono)
+
+`tools/test-tty.sh` **não compila Rust**: usa
+`~/.cache/shellkit/shellkit-target/debug/shellkitd`. O binário foi recompilado
+com a instrumentação e contém o marcador `[m5-svc] dominio=` (`strings | grep -c`
+→ 1). SHA-256:
+
+```
+715c350b5dc7cffba3c7195b42da20697d68d46de1ccde767c6875b5a6e81772
+```
+
+Comando (tty3, sem sudo, após login do getty):
+
+```bash
+SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh
+```
+
+`tools/test-tty-quick.sh` chama `env` **sem `-i`**, então a variável chega ao
+`shellkitd`. O log sai em `docs/evidence/M4/tty-<timestamp>.log` e o launcher
+registra o SHA do binário — conferir que bate com o hash acima.
+
 ## Limite honesto da evidência
 
 Esta execução ocorreu no ambiente do agente (sem tty, sem sessão gráfica),
 usando o system bus e `DBUS_SESSION_BUS_ADDRESS=/run/user/1000/bus`. Ela **NÃO**
 substitui a medição pedida na tty3 sem sudo: `tty` aqui responde
 `não é um tty`, e o agente não pode deslogar o GNOME/trocar de VT. O run tty3
-com o binário instrumentado (`SHELLKIT_SVC_TIMING=1 ./tools/test-tty-quick.sh`)
 está **NÃO EXECUTADO** e deve ser feito pelo dono antes de avançar para a Fase 1.
