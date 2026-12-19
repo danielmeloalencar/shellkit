@@ -71,7 +71,7 @@ deslocada; gedit nativo — follow-up separado.
 **ADR-0026 já validado** (`tty-20261219-021022.log`: `owned=true` nos três
 nomes, áudio `ready`, KMS sem privilégio/teardown). Próximo passo agora é a
 **re-validação física da Fase 1** com o binário novo SHA-256
-`bbc72f86d30314df065943157ab8ad5ea1c7be88c28b7c967304dacef358b9ca`
+`51929a7145b2212af974a37e53910029847d9a88a428bd3241db69338c99bfb1`
 (contém `service domain published`): deslogar do GNOME, `Ctrl+Alt+F3`, login do
 getty e `SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh`
 **sem sudo**. Conferir no log `docs/evidence/M4/tty-<timestamp>.log`:
@@ -325,7 +325,7 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   ledger 537/0, sdk-ci, no-readback estático e diff-check verdes. Evidência:
   `docs/evidence/M5/phase0-timing-20261218.md` e
   `docs/evidence/M5/fase1-gates-20261219.md`. **Não executado:** prova visual
-  na tty3 com o binário novo (`bbc72f86…ca`), gate de < 300 ms fim-a-fim e
+  na tty3 com o binário novo (`51929a71…b1`), gate de < 300 ms fim-a-fim e
   revalidação dos apps/portais.
 - **M5 FASE 2 — INVESTIGAÇÃO ESTÁTICA DO AMBIENTE DE APPS (2026-12-19).**
   Causa apontada (sem launch físico): `crates/shellkitd/src/apps.rs:110-116`

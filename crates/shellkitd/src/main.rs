@@ -4567,16 +4567,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // pelo mesmo canal de atualizações — o loop principal aplica no
         // próximo frame, sem esperar o ciclo de 3 s do `collect()`.
         if let Some(service) = &notifications {
-            let tx = service_tx.clone();
-            let owner = service.owner.clone();
-            let server = service.server.clone();
-            service.server.set_change_listener(Some(Arc::new(move || {
-                let _ = tx.send(shellkit_services::ServiceUpdate::notifications(
-                    owner.clone(),
-                    server.active(),
-                    server.dnd(),
-                ));
-            })));
+            if service.owned {
+                let tx = service_tx.clone();
+                let owner = service.owner.clone();
+                let server = service.server.clone();
+                service.server.set_change_listener(Some(Arc::new(move || {
+                    let _ = tx.send(shellkit_services::ServiceUpdate::notifications(
+                        owner.clone(),
+                        server.active(),
+                        server.dnd(),
+                    ));
+                })));
+            } else {
+                log!("[m5] notifications listener desligado: nome não é nosso");
+            }
         }
         let tray = match shellkit_services::start_tray_service() {
             Ok(service) => {
