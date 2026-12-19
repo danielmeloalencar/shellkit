@@ -1529,6 +1529,41 @@ fn read_apps() -> Service<AppsSnapshot> {
     }
 }
 
+/// Limite por domínio (Fase 1b/M5). Fase 0 mediu 311,9 ms no domínio sadio
+/// mais lento na tty3 contra 25.000 ms de ativação do `org.bluez`; 2 s dá
+/// ~6× de margem sem esconder leitura real nem exigir runtime novo.
+const DOMAIN_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// Corta uma leitura que não responde no prazo. Um único `zbus::block_on`
+/// continua dirigindo todos os domínios; o timer é um `oneshot` acordado por
+/// uma thread que só dorme (não é runtime nem conexão nova por domínio).
+fn bounded_with<T>(
+    timeout: std::time::Duration,
+    domain: &'static str,
+    future: impl std::future::Future<Output = Service<T>>,
+) -> impl std::future::Future<Output = Service<T>> {
+    let (tx, rx) = futures_channel::oneshot::channel::<()>();
+    std::thread::spawn(move || {
+        std::thread::sleep(timeout);
+        let _ = tx.send(());
+    });
+    async move {
+        match futures_util::future::select(Box::pin(future), rx).await {
+            futures_util::future::Either::Left((service, _)) => service,
+            futures_util::future::Either::Right((_, _)) => {
+                Service::unavailable(format!("timeout de {} s em {domain}", timeout.as_secs()))
+            }
+        }
+    }
+}
+
+fn bounded<T>(
+    domain: &'static str,
+    future: impl std::future::Future<Output = Service<T>>,
+) -> impl std::future::Future<Output = Service<T>> {
+    bounded_with(DOMAIN_TIMEOUT, domain, future)
+}
+
 /// Medição da Fase 0/M5: tempo por domínio em `collect()`. Só emite quando
 /// `SHELLKIT_SVC_TIMING` está definido; a imprecisão é a de `Instant` (nanos).
 struct TimingGuard {
@@ -1562,47 +1597,47 @@ pub fn collect() -> Snapshot {
         let session = Connection::session().await;
         let network = {
             let _t = guard("network");
-            read_network(&system).await
+            bounded("network", read_network(&system)).await
         };
         let bluetooth = {
             let _t = guard("bluetooth");
-            read_bluetooth(&system).await
+            bounded("bluetooth", read_bluetooth(&system)).await
         };
         let power = {
             let _t = guard("power");
-            read_power(&system).await
+            bounded("power", read_power(&system)).await
         };
         let brightness = {
             let _t = guard("brightness");
-            read_brightness()
+            bounded("brightness", async { read_brightness() }).await
         };
         let night_light = {
             let _t = guard("night_light");
-            read_night_light(&session).await
+            bounded("night_light", read_night_light(&session)).await
         };
         let theme = {
             let _t = guard("theme");
-            read_theme()
+            bounded("theme", async { read_theme() }).await
         };
         let session_domain = {
             let _t = guard("session");
-            read_session(&system).await
+            bounded("session", read_session(&system)).await
         };
         let notifications = {
             let _t = guard("notifications");
-            read_notifications(&session).await
+            bounded("notifications", read_notifications(&session)).await
         };
         let tray = {
             let _t = guard("tray");
-            read_tray(&session).await
+            bounded("tray", read_tray(&session)).await
         };
         let audio = {
             let _t = guard("audio");
-            audio::read_audio()
+            bounded("audio", async { audio::read_audio() }).await
         };
         let apps = {
             let _t = guard("apps");
-            read_apps()
+            bounded("apps", async { read_apps() }).await
         };
         Snapshot {
             network,
@@ -1703,6 +1738,21 @@ mod tests {
         assert_eq!(unknown.scheme, "auto");
         assert!(unknown.follow_system);
         assert!(unknown.accent.is_none());
+    }
+
+    /// Estouro vira `unavailable` com razão "timeout", nunca `Err`/throw
+    /// (SPEC 7.3). O prazo curto é só do teste; produção usa 2 s.
+    #[test]
+    fn timeout_por_dominio_devolve_unavailable_com_razao() {
+        let service = zbus::block_on(bounded_with::<()>(
+            std::time::Duration::from_millis(20),
+            "teste",
+            futures_util::future::pending(),
+        ));
+        assert_eq!(service.status, ServiceStatus::Unavailable);
+        assert!(!service.supported);
+        assert!(service.data.is_none());
+        assert_eq!(service.reason.as_deref(), Some("timeout de 0 s em teste"));
     }
 
     /// `ListNames` não ativa: nome inexistente responde `false` na hora, sem
