@@ -1595,50 +1595,66 @@ pub fn collect() -> Snapshot {
         let _total = guard("total");
         let system = Connection::system().await;
         let session = Connection::session().await;
-        let network = {
-            let _t = guard("network");
-            bounded("network", read_network(&system)).await
-        };
-        let bluetooth = {
-            let _t = guard("bluetooth");
-            bounded("bluetooth", read_bluetooth(&system)).await
-        };
-        let power = {
-            let _t = guard("power");
-            bounded("power", read_power(&system)).await
-        };
-        let brightness = {
-            let _t = guard("brightness");
-            bounded("brightness", async { read_brightness() }).await
-        };
-        let night_light = {
-            let _t = guard("night_light");
-            bounded("night_light", read_night_light(&session)).await
-        };
-        let theme = {
-            let _t = guard("theme");
-            bounded("theme", async { read_theme() }).await
-        };
-        let session_domain = {
-            let _t = guard("session");
-            bounded("session", read_session(&system)).await
-        };
-        let notifications = {
-            let _t = guard("notifications");
-            bounded("notifications", read_notifications(&session)).await
-        };
-        let tray = {
-            let _t = guard("tray");
-            bounded("tray", read_tray(&session)).await
-        };
-        let audio = {
-            let _t = guard("audio");
-            bounded("audio", async { audio::read_audio() }).await
-        };
-        let apps = {
-            let _t = guard("apps");
-            bounded("apps", async { read_apps() }).await
-        };
+        // Fase 1c: leituras independentes em paralelo, dentro do MESMO
+        // `zbus::block_on` — nenhum runtime/conexão novo por domínio.
+        let (
+            network,
+            bluetooth,
+            power,
+            brightness,
+            night_light,
+            theme,
+            session_domain,
+            notifications,
+            tray,
+            audio,
+            apps,
+        ) = futures_util::join!(
+            async {
+                let _t = guard("network");
+                bounded("network", read_network(&system)).await
+            },
+            async {
+                let _t = guard("bluetooth");
+                bounded("bluetooth", read_bluetooth(&system)).await
+            },
+            async {
+                let _t = guard("power");
+                bounded("power", read_power(&system)).await
+            },
+            async {
+                let _t = guard("brightness");
+                bounded("brightness", async { read_brightness() }).await
+            },
+            async {
+                let _t = guard("night_light");
+                bounded("night_light", read_night_light(&session)).await
+            },
+            async {
+                let _t = guard("theme");
+                bounded("theme", async { read_theme() }).await
+            },
+            async {
+                let _t = guard("session");
+                bounded("session", read_session(&system)).await
+            },
+            async {
+                let _t = guard("notifications");
+                bounded("notifications", read_notifications(&session)).await
+            },
+            async {
+                let _t = guard("tray");
+                bounded("tray", read_tray(&session)).await
+            },
+            async {
+                let _t = guard("audio");
+                bounded("audio", async { audio::read_audio() }).await
+            },
+            async {
+                let _t = guard("apps");
+                bounded("apps", async { read_apps() }).await
+            },
+        );
         Snapshot {
             network,
             bluetooth,
