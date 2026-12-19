@@ -1462,7 +1462,7 @@ async fn read_night_light(conn: &Result<Connection, zbus::Error>) -> Service<Nig
 
 /// Tema: somente leitura da preferência do sistema. Escrita (`setScheme`)
 /// continua `unsupported` — a aparência do shell é política da web.
-fn read_theme() -> Service<ThemeSnapshot> {
+pub fn read_theme() -> Service<ThemeSnapshot> {
     let scheme = match gsettings("org.gnome.desktop.interface", "color-scheme") {
         Ok(value) => value,
         Err(error) => return failed("color-scheme", error),

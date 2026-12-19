@@ -4632,7 +4632,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // liberaria o nome do backend.
         *portal_for_thread.lock().expect("célula de portal") =
             portal.as_ref().map(|service| service.queue.clone());
-        let mut last_scheme: Option<String> = None;
+        // Fase 1f: o portal Settings responde desde o boot. `gsettings` é
+        // síncrono e barato; ler o tema ANTES do primeiro `collect()` evita
+        // que o frontend caia em backends GNOME/GTK ausentes e espere por eles
+        // enquanto os domínios D-Bus carregam.
+        let mut last_scheme = shellkit_services::read_theme()
+            .data
+            .map(|data| data.scheme.clone());
+        if let Some(service) = &portal {
+            match shellkit_services::update_settings(&service.settings, last_scheme.clone()) {
+                Ok(()) => log!("[m5] settings portal boot: scheme={last_scheme:?}"),
+                Err(error) => log!("[m5] settings portal boot: {error}"),
+            }
+        }
         loop {
             // Fase 1d: cada domínio viaja sozinho e é publicado pelo loop
             // principal no ato da chegada, sem esperar o ciclo inteiro.
