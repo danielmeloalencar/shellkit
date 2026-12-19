@@ -607,7 +607,7 @@ struct Shell {
     /// Serviços de sistema lidos numa thread própria (M5 passo 3): o loop
     /// principal só drena o canal e publica quando o snapshot muda.
     services: shellkit_services::Snapshot,
-    service_rx: Receiver<shellkit_services::Snapshot>,
+    service_rx: Receiver<shellkit_services::ServiceUpdate>,
     /// T4: pedidos de captura do backend Screenshot (thread de serviços);
     /// cada um vira uma thread de captura própria (`capture::spawn_capture`).
     capture_rx: Receiver<shellkit_services::CaptureRequest>,
@@ -662,19 +662,12 @@ impl Shell {
         serde_json::to_value(snapshot).expect("snapshot serializável")
     }
 
-    /// Drena leituras da thread de serviços. Só marca o estado sujo quando o
-    /// snapshot realmente mudou, evitando `state.replace` a cada polling.
+    /// Drena leituras prontas da thread de serviços. Cada domínio é publicado
+    /// por `state.set` no ato da chegada; nenhum `state.replace` é disparado
+    /// aqui (ele continua sendo o caminho do boot).
     fn drain_services(&mut self) {
-        while let Ok(snapshot) = self.service_rx.try_recv() {
-            let new = serde_json::to_value(&snapshot).expect("serviços serializáveis");
-            let old = serde_json::to_value(&self.services).expect("serviços serializáveis");
-            if new != old {
-                let mut log_value = new.clone();
-                redact_pairing_secret(&mut log_value);
-                self.services = snapshot;
-                log!("[m5] services changed: {log_value}");
-                self.mark_dirty();
-            }
+        while let Ok(update) = self.service_rx.try_recv() {
+            publish_service_update(&self.shell_state, &mut self.services, update);
         }
     }
 
@@ -3243,6 +3236,42 @@ fn audio_action_rpc_error(error: shellkit_services::AudioActionError) -> RpcErr 
     }
 }
 
+/// Publica UMA leitura de serviço assim que ela chega (Fase 1d/M5). O estado
+/// do Rust é atualizado primeiro; a web recebe `state.set` apenas pelo(s)
+/// domínio(s) da ponte que a leitura alimenta. `state.replace` continua sendo
+/// o caminho do boot — aqui não marcamos dirty.
+fn publish_service_update(
+    state: &ShellState,
+    services: &mut shellkit_services::Snapshot,
+    update: shellkit_services::ServiceUpdate,
+) {
+    let domains = update.domains();
+    update.apply(services);
+    if domains.is_empty() {
+        return;
+    }
+    let mut protocol: shellkit_protocol::domain::ShellSnapshot =
+        serde_json::from_value(state.snapshot()).expect("snapshot do contrato");
+    shellkit_state::bridge(services, &mut protocol);
+    let published = serde_json::to_value(protocol).expect("snapshot serializável");
+    for domain in domains {
+        let value = published.get(*domain).cloned().unwrap_or_default();
+        let mut current = state.snapshot();
+        if current.get(*domain) == Some(&value) {
+            continue;
+        }
+        current[*domain] = value.clone();
+        state.set_snapshot(current);
+        state.push_event(
+            "state.set",
+            serde_json::json!({ "op": "set", "path": [domain], "value": value.clone() }),
+        );
+        let mut log_value = value;
+        redact_pairing_secret(&mut log_value);
+        log!("[m5] service domain published: {domain} value={log_value}");
+    }
+}
+
 /// Publica o domínio de áudio relido depois de uma escrita. A web nunca usa o
 /// valor pedido como estado autoritativo; o servidor é relido pelo provider.
 fn publish_audio_snapshot(
@@ -4590,30 +4619,46 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             portal.as_ref().map(|service| service.queue.clone());
         let mut last_scheme: Option<String> = None;
         loop {
-            let mut snapshot = shellkit_services::collect();
-            if let Some(service) = &notifications {
-                if let Some(data) = snapshot.notifications.data.as_mut() {
-                    data.owned_by_shellkit = service.owned;
-                    data.list = service.server.active();
-                    data.dnd = service.server.dnd();
+            // Fase 1d: cada domínio viaja sozinho e é publicado pelo loop
+            // principal no ato da chegada, sem esperar o ciclo inteiro.
+            let mut scheme_from_collect: Option<String> = None;
+            for mut update in shellkit_services::collect_updates() {
+                match &mut update {
+                    shellkit_services::ServiceUpdate::Notifications(service) => {
+                        if let (Some(data), Some(server)) = (service.data.as_mut(), &notifications)
+                        {
+                            data.owned_by_shellkit = server.owned;
+                            data.list = server.server.active();
+                            data.dnd = server.server.dnd();
+                        }
+                    }
+                    shellkit_services::ServiceUpdate::Tray(service) => {
+                        if let Some(data) = service.data.as_mut() {
+                            if let Some(watcher) = &tray {
+                                data.owned_by_shellkit = watcher.owned;
+                                data.items = watcher.read_items();
+                            }
+                        } else {
+                            log!(
+                                "[m5] tray merge: serviço sem leitura (status={:?})",
+                                service.status
+                            );
+                        }
+                    }
+                    shellkit_services::ServiceUpdate::Theme(service) => {
+                        scheme_from_collect = service.data.as_ref().map(|data| data.scheme.clone());
+                    }
+                    _ => {}
                 }
-            }
-            if let Some(service) = &tray {
-                if let Some(data) = snapshot.tray.data.as_mut() {
-                    data.owned_by_shellkit = service.owned;
-                    data.items = service.read_items();
-                } else {
-                    log!(
-                        "[m5] tray merge: serviço sem leitura (status={:?})",
-                        snapshot.tray.status
-                    );
+                if service_tx.send(update).is_err() {
+                    return; // canal fechado: o processo está saindo
                 }
             }
             // T2: o portal Settings reflete o tema realmente lido; mudança
             // emite SettingChanged só das chaves que se moveram. Tema
             // indisponível ⇒ esquema None (nenhuma chave servida).
             if let Some(service) = &portal {
-                let scheme = snapshot.theme.data.as_ref().map(|data| data.scheme.clone());
+                let scheme = scheme_from_collect;
                 if scheme != last_scheme {
                     match shellkit_services::update_settings(&service.settings, scheme.clone()) {
                         Ok(()) => log!("[m5] settings portal: scheme={scheme:?}"),
@@ -4621,9 +4666,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                     last_scheme = scheme;
                 }
-            }
-            if service_tx.send(snapshot).is_err() {
-                break; // canal fechado: o processo está saindo
             }
             // O watcher de áudio acelera a próxima leitura após mudanças reais;
             // o timeout de 3 s continua como ressincronização se `subscribe` cair.
@@ -4915,7 +4957,7 @@ mod cli_tests {
 
 #[cfg(test)]
 mod rpc_service_tests {
-    use super::{register_rpc, AppCatalog, NotificationsCell, WebCommand};
+    use super::{publish_service_update, register_rpc, AppCatalog, NotificationsCell, WebCommand};
     use shellkit_web::shell_protocol::ShellState;
     use std::sync::{Arc, Mutex};
 
@@ -5585,5 +5627,41 @@ mod rpc_service_tests {
             .dispatch("portal.answer", serde_json::json!({"id": id2, "paths": []}))
             .expect_err("paths vazio");
         assert_eq!(error.error.code, "invalid_params");
+    }
+
+    /// Fase 1d: uma leitura publica `state.set` só no domínio da ponte que
+    /// alimenta, sem `state.replace` e sem mexer em domínios do compositor.
+    #[test]
+    fn service_update_publica_state_set_por_dominio() {
+        let state = state_with_services();
+        let empty = shellkit_state::empty_snapshot();
+        state.set_snapshot(serde_json::to_value(empty).expect("snapshot vazio"));
+        let mut services = shellkit_services::Snapshot::loading();
+        let theme = shellkit_services::Service {
+            status: shellkit_services::ServiceStatus::Ready,
+            supported: true,
+            data: Some(shellkit_services::ThemeSnapshot {
+                scheme: "dark".into(),
+                follow_system: false,
+                accent: None,
+            }),
+            reason: None,
+        };
+        publish_service_update(
+            &state,
+            &mut services,
+            shellkit_services::ServiceUpdate::Theme(theme),
+        );
+        assert_eq!(state.snapshot()["theme"]["scheme"], "dark");
+        assert!(state.snapshot()["windows"].is_object());
+        let events = state.events_since(0);
+        let patch = events
+            .iter()
+            .find(|event| event.kind == "state.set")
+            .expect("state.set");
+        assert_eq!(patch.payload["op"], "set");
+        assert_eq!(patch.payload["path"], serde_json::json!(["theme"]));
+        assert_eq!(patch.payload["value"]["scheme"], "dark");
+        assert!(!events.iter().any(|event| event.kind == "state.replace"));
     }
 }

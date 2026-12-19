@@ -331,6 +331,77 @@ impl Snapshot {
     }
 }
 
+/// Uma leitura de domínio pronta para publicação imediata (Fase 1d/M5).
+/// Cada variante carrega o `Service<T>` real; a web recebe `state.set` por
+/// domínio assim que a leitura termina, sem esperar o snapshot inteiro.
+#[derive(Debug, Clone, Serialize)]
+pub enum ServiceUpdate {
+    Network(Service<NetworkSnapshot>),
+    Bluetooth(Service<BluetoothSnapshot>),
+    Power(Service<PowerSnapshot>),
+    Brightness(Service<BrightnessSnapshot>),
+    NightLight(Service<NightLightSnapshot>),
+    Theme(Service<ThemeSnapshot>),
+    Session(Service<SessionSnapshot>),
+    Notifications(Service<NotificationSnapshot>),
+    Tray(Service<TraySnapshot>),
+    Audio(Service<AudioSnapshot>),
+    Apps(Service<AppsSnapshot>),
+}
+
+impl ServiceUpdate {
+    /// Domínios do contrato que esta leitura alimenta. `network` alimenta
+    /// `connectivity` **e** `wifi`; `session`/`apps` não são domínios da ponte
+    /// (são do compositor/catálogo) e por isso não geram `state.set`.
+    pub fn domains(&self) -> &'static [&'static str] {
+        match self {
+            Self::Network(_) => &["connectivity", "wifi"],
+            Self::Bluetooth(_) => &["bluetooth"],
+            Self::Power(_) => &["power"],
+            Self::Brightness(_) => &["brightness"],
+            Self::NightLight(_) => &["night_light"],
+            Self::Theme(_) => &["theme"],
+            Self::Session(_) | Self::Apps(_) => &[],
+            Self::Notifications(_) => &["notifications"],
+            Self::Tray(_) => &["tray"],
+            Self::Audio(_) => &["audio"],
+        }
+    }
+
+    /// Publica a leitura no snapshot autoritativo do Rust.
+    pub fn apply(&self, snapshot: &mut Snapshot) {
+        match self {
+            Self::Network(value) => snapshot.network = value.clone(),
+            Self::Bluetooth(value) => snapshot.bluetooth = value.clone(),
+            Self::Power(value) => snapshot.power = value.clone(),
+            Self::Brightness(value) => snapshot.brightness = value.clone(),
+            Self::NightLight(value) => snapshot.night_light = value.clone(),
+            Self::Theme(value) => snapshot.theme = value.clone(),
+            Self::Session(value) => snapshot.session = value.clone(),
+            Self::Notifications(value) => snapshot.notifications = value.clone(),
+            Self::Tray(value) => snapshot.tray = value.clone(),
+            Self::Audio(value) => snapshot.audio = value.clone(),
+            Self::Apps(value) => snapshot.apps = value.clone(),
+        }
+    }
+
+    /// Notificação em tempo real (Fase 1e): monta o domínio a partir do
+    /// estado REAL do nosso servidor, sem copiar lista de outra sessão.
+    pub fn notifications(owner: String, list: Vec<NotificationRecord>, dnd: bool) -> Self {
+        Self::Notifications(Service {
+            status: ServiceStatus::Ready,
+            supported: true,
+            data: Some(NotificationSnapshot {
+                owner,
+                owned_by_shellkit: true,
+                list,
+                dnd,
+            }),
+            reason: None,
+        })
+    }
+}
+
 /// Build an uncached proxy: cached properties would freeze values from a
 /// service that does not emit `PropertiesChanged` (domicile decision, S5 plan).
 async fn uncached<'a>(
@@ -1581,9 +1652,10 @@ impl Drop for TimingGuard {
     }
 }
 
-/// Read every service. One `zbus::block_on` drives both bus connections, as
-/// recommended by zbus 6 (Context7 `/z-galaxy/zbus`, upgrading-to-6).
-pub fn collect() -> Snapshot {
+/// Lê todos os domínio uma vez e devolve o snapshot chego **e** as leituras
+/// individuais para publicação incremental. Um `zbus::block_on` dirige as duas
+/// conexões (Context7 `/z-galaxy/zbus`, upgrading-to-6).
+fn read_all() -> (Snapshot, Vec<ServiceUpdate>) {
     let timing = std::env::var_os("SHELLKIT_SVC_TIMING").is_some();
     let guard = |domain| {
         timing.then(|| TimingGuard {
@@ -1655,20 +1727,44 @@ pub fn collect() -> Snapshot {
                 bounded("apps", async { read_apps() }).await
             },
         );
-        Snapshot {
-            network,
-            bluetooth,
-            power,
-            brightness,
-            night_light,
-            theme,
-            session: session_domain,
-            notifications,
-            tray,
-            audio,
-            apps,
-        }
+        let snapshot = Snapshot {
+            network: network.clone(),
+            bluetooth: bluetooth.clone(),
+            power: power.clone(),
+            brightness: brightness.clone(),
+            night_light: night_light.clone(),
+            theme: theme.clone(),
+            session: session_domain.clone(),
+            notifications: notifications.clone(),
+            tray: tray.clone(),
+            audio: audio.clone(),
+            apps: apps.clone(),
+        };
+        let updates = vec![
+            ServiceUpdate::Network(network),
+            ServiceUpdate::Bluetooth(bluetooth),
+            ServiceUpdate::Power(power),
+            ServiceUpdate::Brightness(brightness),
+            ServiceUpdate::NightLight(night_light),
+            ServiceUpdate::Theme(theme),
+            ServiceUpdate::Session(session_domain),
+            ServiceUpdate::Notifications(notifications),
+            ServiceUpdate::Tray(tray),
+            ServiceUpdate::Audio(audio),
+            ServiceUpdate::Apps(apps),
+        ];
+        (snapshot, updates)
     })
+}
+
+/// API de sempre: snapshot completo (boot, testes, exemplos).
+pub fn collect() -> Snapshot {
+    read_all().0
+}
+
+/// Leituras individuais, na ordem em que ficaram prontas no `join!`.
+pub fn collect_updates() -> Vec<ServiceUpdate> {
+    read_all().1
 }
 
 #[cfg(test)]
@@ -1754,6 +1850,44 @@ mod tests {
         assert_eq!(unknown.scheme, "auto");
         assert!(unknown.follow_system);
         assert!(unknown.accent.is_none());
+    }
+
+    /// Cada atualização altera SOMENTE o domínio correspondente no snapshot
+    /// autoritativo; `network` publica dois domínios da ponte, `session`/`apps`
+    /// nenhum (não são domínios da ponte).
+    #[test]
+    fn service_update_aplica_apenas_o_proprio_dominio() {
+        let mut snapshot = Snapshot::loading();
+        let theme = Service {
+            status: ServiceStatus::Ready,
+            supported: true,
+            data: Some(ThemeSnapshot {
+                scheme: "dark".into(),
+                follow_system: false,
+                accent: None,
+            }),
+            reason: None,
+        };
+        let update = ServiceUpdate::Theme(theme.clone());
+        assert_eq!(update.domains(), &["theme"]);
+        update.apply(&mut snapshot);
+        assert_eq!(snapshot.theme.data.unwrap().scheme, "dark");
+        assert!(snapshot.bluetooth.reason.as_deref() == Some("não carregado"));
+
+        assert_eq!(
+            ServiceUpdate::Network(Service::unavailable("x")).domains(),
+            &["connectivity", "wifi"]
+        );
+        assert!(
+            ServiceUpdate::Session(Service::unavailable("x"))
+                .domains()
+                .is_empty()
+        );
+        assert!(
+            ServiceUpdate::Apps(Service::unavailable("x"))
+                .domains()
+                .is_empty()
+        );
     }
 
     /// Estouro vira `unavailable` com razão "timeout", nunca `Err`/throw
