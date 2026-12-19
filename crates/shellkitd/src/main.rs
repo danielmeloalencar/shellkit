@@ -3256,6 +3256,23 @@ fn publish_service_update(
     let published = serde_json::to_value(protocol).expect("snapshot serializável");
     for domain in domains {
         let value = published.get(*domain).cloned().unwrap_or_default();
+        // Latência medida do ato do `Notify` (epoch ms no registro) até a
+        // publicação na web — critério de aceite < 300 ms da Fase 1e.
+        if *domain == "notifications" {
+            if let Some(time) = value
+                .get("list")
+                .and_then(|list| list.as_array())
+                .and_then(|list| list.last())
+                .and_then(|record| record.get("time"))
+                .and_then(|time| time.as_u64())
+            {
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_millis() as u64;
+                log!("[m5] notifications latency ms={}", now.saturating_sub(time));
+            }
+        }
         let mut current = state.snapshot();
         if current.get(*domain) == Some(&value) {
             continue;

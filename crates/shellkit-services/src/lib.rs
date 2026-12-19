@@ -1635,6 +1635,23 @@ fn bounded<T>(
     bounded_with(DOMAIN_TIMEOUT, domain, future)
 }
 
+/// Leituras síncronas (`pactl`, `gsettings`, sysfs, XDG) NÃO podem rodar dentro
+/// do executor do `zbus::block_on`: um `pactl` travado por 23 s impediu o timer
+/// de 2 s e todos os outros domínios viraram `unavailable` (run
+/// `tty-20261219-023355.log`). Uma thread comum por leitura — não um runtime
+/// novo — mantém o executor livre para os timers e as leituras D-Bus.
+fn blocking<T, F>(read: F) -> impl std::future::Future<Output = T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    let (tx, rx) = futures_channel::oneshot::channel::<T>();
+    std::thread::spawn(move || {
+        let _ = tx.send(read());
+    });
+    async move { rx.await.expect("thread de leitura de serviço") }
+}
+
 /// Medição da Fase 0/M5: tempo por domínio em `collect()`. Só emite quando
 /// `SHELLKIT_SVC_TIMING` está definido; a imprecisão é a de `Instant` (nanos).
 struct TimingGuard {
@@ -1696,7 +1713,7 @@ fn read_all() -> (Snapshot, Vec<ServiceUpdate>) {
             },
             async {
                 let _t = guard("brightness");
-                bounded("brightness", async { read_brightness() }).await
+                bounded("brightness", blocking(read_brightness)).await
             },
             async {
                 let _t = guard("night_light");
@@ -1704,7 +1721,7 @@ fn read_all() -> (Snapshot, Vec<ServiceUpdate>) {
             },
             async {
                 let _t = guard("theme");
-                bounded("theme", async { read_theme() }).await
+                bounded("theme", blocking(read_theme)).await
             },
             async {
                 let _t = guard("session");
@@ -1720,11 +1737,11 @@ fn read_all() -> (Snapshot, Vec<ServiceUpdate>) {
             },
             async {
                 let _t = guard("audio");
-                bounded("audio", async { audio::read_audio() }).await
+                bounded("audio", blocking(audio::read_audio)).await
             },
             async {
                 let _t = guard("apps");
-                bounded("apps", async { read_apps() }).await
+                bounded("apps", blocking(read_apps)).await
             },
         );
         let snapshot = Snapshot {
@@ -1888,6 +1905,31 @@ mod tests {
                 .domains()
                 .is_empty()
         );
+    }
+
+    /// Uma leitura bloqueante não pode travar os timers dos outros domínios
+    /// (bug da run `tty-20261219-023355.log`: `pactl` por 23 s virou três
+    /// domínios `null` apesar do timeout de 2 s).
+    #[test]
+    fn leitura_bloqueante_nao_trava_os_outros_dominios() {
+        let (slow, quick) = zbus::block_on(async {
+            let slow = bounded_with::<()>(
+                std::time::Duration::from_millis(20),
+                "lento",
+                blocking(|| {
+                    std::thread::sleep(std::time::Duration::from_millis(200));
+                    Service::unavailable("leitura lenta")
+                }),
+            );
+            let quick = bounded_with::<()>(
+                std::time::Duration::from_millis(500),
+                "rapido",
+                futures_util::future::ready(Service::unavailable("pronto")),
+            );
+            futures_util::join!(slow, quick)
+        });
+        assert_eq!(slow.reason.as_deref(), Some("timeout de 0 s em lento"));
+        assert_eq!(quick.reason.as_deref(), Some("pronto"));
     }
 
     /// Estouro vira `unavailable` com razão "timeout", nunca `Err`/throw
