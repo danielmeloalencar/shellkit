@@ -38,7 +38,11 @@ pub struct NotificationRecord {
     pub time: u64,
 }
 
-#[derive(Debug, Default)]
+/// Aviso de mudança para o loop de serviços (Fase 1e/M5): chamado no ato de
+/// `Notify`/`Close`/`clear`/DND, sem esperar o ciclo de `collect()`.
+pub type NotificationChangeListener = Arc<dyn Fn() + Send + Sync>;
+
+#[derive(Default)]
 struct NotificationsState {
     next_id: AtomicU32,
     active: Mutex<Vec<NotificationRecord>>,
@@ -49,6 +53,16 @@ struct NotificationsState {
     /// `ActionInvoked` fora de chamadas D-Bus (preenchida por `serve`).
     /// Ausente em testes só-de-estado: a emissão vira no-op.
     connection: Mutex<Option<Connection>>,
+    change: Mutex<Option<NotificationChangeListener>>,
+}
+
+impl std::fmt::Debug for NotificationsState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NotificationsState")
+            .field("active", &self.active)
+            .field("dnd", &self.dnd)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Handle compartilhável: o ObjectServer serve um clone e o `shellkitd` lê o
@@ -74,6 +88,26 @@ impl NotificationsServer {
 
     pub fn set_dnd(&self, value: bool) {
         self.state.dnd.store(value, Ordering::Relaxed);
+        self.emit_changed();
+    }
+
+    /// Registra (ou remove) o aviso de mudança usado pelo `shellkitd` para
+    /// publicar o domínio `notifications` em tempo real.
+    pub fn set_change_listener(&self, listener: Option<NotificationChangeListener>) {
+        *self.state.change.lock().expect("listener de notificações") = listener;
+    }
+
+    /// Avisa sem segurar a lista: o listener relê `active()`/`dnd()` por Arc.
+    fn emit_changed(&self) {
+        let listener = self
+            .state
+            .change
+            .lock()
+            .expect("listener de notificações")
+            .clone();
+        if let Some(listener) = listener {
+            listener();
+        }
     }
 
     /// Se `id` está ativo (para erro tipado honesto antes de emitir).
@@ -101,9 +135,13 @@ impl NotificationsServer {
     /// Remove todas as ativas, devolvendo os ids em ordem de chegada (RPC
     /// `notifications.clear`).
     pub fn remove_all(&self) -> Vec<u32> {
-        let mut active = self.state.active.lock().expect("lista de notificações");
-        let ids = active.iter().map(|record| record.id).collect();
-        active.clear();
+        let ids = {
+            let mut active = self.state.active.lock().expect("lista de notificações");
+            let ids = active.iter().map(|record| record.id).collect();
+            active.clear();
+            ids
+        };
+        self.emit_changed();
         ids
     }
 
@@ -162,40 +200,48 @@ impl NotificationsServer {
         body: &str,
         actions: Vec<String>,
     ) -> u32 {
-        let mut active = self.state.active.lock().expect("lista de notificações");
-        if replaces_id != 0
-            && let Some(record) = active.iter_mut().find(|record| record.id == replaces_id)
-        {
-            record.app_name = app_name.to_owned();
-            record.summary = summary.to_owned();
-            record.body = body.to_owned();
-            record.actions = actions;
-            return replaces_id;
-        }
-        let id = self.state.next_id.fetch_add(1, Ordering::Relaxed) + 1;
-        let time = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|since| since.as_millis() as u64)
-            .unwrap_or(0);
-        active.push(NotificationRecord {
-            id,
-            app_name: app_name.to_owned(),
-            summary: summary.to_owned(),
-            body: body.to_owned(),
-            actions,
-            time,
-        });
+        let id = {
+            let mut active = self.state.active.lock().expect("lista de notificações");
+            if replaces_id != 0
+                && let Some(record) = active.iter_mut().find(|record| record.id == replaces_id)
+            {
+                record.app_name = app_name.to_owned();
+                record.summary = summary.to_owned();
+                record.body = body.to_owned();
+                record.actions = actions;
+                replaces_id
+            } else {
+                let id = self.state.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+                let time = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|since| since.as_millis() as u64)
+                    .unwrap_or(0);
+                active.push(NotificationRecord {
+                    id,
+                    app_name: app_name.to_owned(),
+                    summary: summary.to_owned(),
+                    body: body.to_owned(),
+                    actions,
+                    time,
+                });
+                id
+            }
+        };
+        self.emit_changed();
         id
     }
 
     fn remove_record(&self, id: u32) -> zbus::fdo::Result<()> {
-        let mut active = self.state.active.lock().expect("lista de notificações");
-        let Some(index) = active.iter().position(|record| record.id == id) else {
-            return Err(zbus::fdo::Error::InvalidArgs(format!(
-                "id {id} inexistente"
-            )));
-        };
-        active.remove(index);
+        {
+            let mut active = self.state.active.lock().expect("lista de notificações");
+            let Some(index) = active.iter().position(|record| record.id == id) else {
+                return Err(zbus::fdo::Error::InvalidArgs(format!(
+                    "id {id} inexistente"
+                )));
+            };
+            active.remove(index);
+        }
+        self.emit_changed();
         Ok(())
     }
 }
@@ -280,6 +326,8 @@ pub struct NotificationsService {
     _connection: Connection,
     pub server: NotificationsServer,
     pub owned: bool,
+    /// Nome único do nosso dono no bus (`GetNameOwner` do contrato).
+    pub owner: String,
 }
 
 /// Bloqueia a thread chamadora: conecta na sessão, serve a interface e tenta
@@ -289,10 +337,15 @@ pub fn start_notifications_service() -> zbus::Result<NotificationsService> {
         let connection = Connection::session().await?;
         let server = NotificationsServer::default();
         let owned = serve(&connection, server.clone()).await?;
+        let owner = connection
+            .unique_name()
+            .map(ToString::to_string)
+            .unwrap_or_else(|| NOTIFICATIONS_NAME.to_string());
         Ok(NotificationsService {
             _connection: connection,
             server,
             owned,
+            owner,
         })
     })
 }
@@ -319,7 +372,28 @@ pub fn spawn_emit_action(server: NotificationsServer, id: u32, action: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::AtomicUsize;
     use zbus::Proxy;
+
+    /// O listener dispara no ato de `Notify`/`Close`/`clear`/DND — sem ciclo
+    /// de `collect()` — e nunca segura o cadeado da lista ao ser chamado.
+    #[test]
+    fn listener_de_mudanca_dispara_em_cada_acao() {
+        let server = NotificationsServer::default();
+        let calls = Arc::new(AtomicUsize::new(0));
+        let counter = calls.clone();
+        server.set_change_listener(Some(Arc::new(move || {
+            counter.fetch_add(1, Ordering::Relaxed);
+        })));
+        let id = server.push("app", "oi", "corpo", vec![]);
+        assert_eq!(server.active().len(), 1);
+        server.remove(id).expect("remover");
+        let id = server.push("app", "segundo", "", vec![]);
+        server.remove_all();
+        assert!(id > 0);
+        server.set_dnd(true);
+        assert_eq!(calls.load(Ordering::Relaxed), 5);
+    }
 
     /// Nome próprio por processo: nunca disputa o nome real com o GNOME.
     fn test_name() -> String {

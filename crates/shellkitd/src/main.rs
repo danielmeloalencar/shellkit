@@ -4563,6 +4563,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .expect("célula de notificações") = notifications
             .as_ref()
             .map(|service| (service.server.clone(), service.owned));
+        // Fase 1e: `Notify`/`Close`/`clear`/DND publicam o domínio no ato,
+        // pelo mesmo canal de atualizações — o loop principal aplica no
+        // próximo frame, sem esperar o ciclo de 3 s do `collect()`.
+        if let Some(service) = &notifications {
+            let tx = service_tx.clone();
+            let owner = service.owner.clone();
+            let server = service.server.clone();
+            service.server.set_change_listener(Some(Arc::new(move || {
+                let _ = tx.send(shellkit_services::ServiceUpdate::notifications(
+                    owner.clone(),
+                    server.active(),
+                    server.dnd(),
+                ));
+            })));
+        }
         let tray = match shellkit_services::start_tray_service() {
             Ok(service) => {
                 log!("[m5] tray watcher: owned={}", service.owned);
@@ -4959,7 +4974,9 @@ mod cli_tests {
 mod rpc_service_tests {
     use super::{publish_service_update, register_rpc, AppCatalog, NotificationsCell, WebCommand};
     use shellkit_web::shell_protocol::ShellState;
+    use std::sync::mpsc;
     use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
 
     fn state_with_commands() -> (Arc<ShellState>, Arc<Mutex<Vec<WebCommand>>>) {
         let state = ShellState::new("/tmp", "x");
@@ -5627,6 +5644,34 @@ mod rpc_service_tests {
             .dispatch("portal.answer", serde_json::json!({"id": id2, "paths": []}))
             .expect_err("paths vazio");
         assert_eq!(error.error.code, "invalid_params");
+    }
+
+    /// Fase 1e: o aviso do servidor chega ao canal no mesmo ato do `Notify`,
+    /// muito antes do ciclo de 3 s do `collect()`.
+    #[test]
+    fn notificacao_em_tempo_real_gera_service_update() {
+        let (tx, rx) = mpsc::channel();
+        let server = shellkit_services::NotificationsServer::default();
+        let listener_server = server.clone();
+        server.set_change_listener(Some(Arc::new(move || {
+            let _ = tx.send(shellkit_services::ServiceUpdate::notifications(
+                ":1.0".to_string(),
+                listener_server.active(),
+                listener_server.dnd(),
+            ));
+        })));
+        let started = Instant::now();
+        server.push("app", "oi", "corpo", vec![]);
+        let update = rx
+            .recv_timeout(Duration::from_millis(300))
+            .expect("atualização imediata");
+        assert!(started.elapsed() < Duration::from_millis(300));
+        match update {
+            shellkit_services::ServiceUpdate::Notifications(service) => {
+                assert_eq!(service.data.expect("dados reais").list.len(), 1);
+            }
+            other => panic!("domínio errado: {other:?}"),
+        }
     }
 
     /// Fase 1d: uma leitura publica `state.set` só no domínio da ponte que

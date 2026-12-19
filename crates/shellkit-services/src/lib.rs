@@ -22,9 +22,9 @@ pub use bluetooth::{
     BluetoothPairingAgent, BluetoothPairingRequest,
 };
 pub use notifications::{
-    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH, NotificationRecord, NotificationsServer,
-    NotificationsService, serve as serve_notifications, spawn_emit_action, spawn_emit_closed,
-    start_notifications_service,
+    NOTIFICATIONS_NAME, NOTIFICATIONS_PATH, NotificationChangeListener, NotificationRecord,
+    NotificationsServer, NotificationsService, serve as serve_notifications, spawn_emit_action,
+    spawn_emit_closed, start_notifications_service,
 };
 pub use portals::{
     BACKEND_NAME, CaptureRequest, FileAnswer, FileChooser, FileChooserMode, FileChooserRequest,
