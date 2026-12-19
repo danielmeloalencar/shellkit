@@ -327,6 +327,18 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   `docs/evidence/M5/fase1-gates-20261219.md`. **Não executado:** prova visual
   na tty3 com o binário novo (`bbc72f86…ca`), gate de < 300 ms fim-a-fim e
   revalidação dos apps/portais.
+- **M5 FASE 2 — INVESTIGAÇÃO ESTÁTICA DO AMBIENTE DE APPS (2026-12-19).**
+  Causa apontada (sem launch físico): `crates/shellkitd/src/apps.rs:110-116`
+  injeta `WAYLAND_DISPLAY`/`XDG_CURRENT_DESKTOP=shellkit` só em apps que o
+  shell inicia; apps ativados por D-Bus (gnome-text-editor, gnome-clocks,
+  kwrite, gnome-disks) herdam o ambiente da ativação, e
+  `tools/test-tty.sh:321-322` nunca chama
+  `dbus-update-activation-environment` — `systemctl --user show-environment`
+  traz `WAYLAND_DISPLAY=wayland-0`/`XDG_CURRENT_DESKTOP=GNOME`. Além disso
+  `tools/portal-routing.sh status` mostra `portals.conf` ausente e
+  `UseIn=shellkit` sem efeito. Correção proposta (env no D-Bus/systemd +
+  cleanup), **não aplicada**: depends da prova A/B na tty3. Evidência:
+  `docs/evidence/M5/fase2-app-environment-static-20261219.md`.
 - **M5 TTY — SESSÃO USUÁRIO+LOGIND (2026-12-18, ADR-0026, supersede o 0025).**
   A sessão TTY passa a rodar o `shellkitd` como o **usuário logado no getty**,
   sem `sudo`/`openvt`: o libseat/logind concede DRM master, o VT e o input, e o
