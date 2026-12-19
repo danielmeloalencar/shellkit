@@ -1484,24 +1484,93 @@ fn read_apps() -> Service<AppsSnapshot> {
     }
 }
 
+/// Medição da Fase 0/M5: tempo por domínio em `collect()`. Só emite quando
+/// `SHELLKIT_SVC_TIMING` está definido; a imprecisão é a de `Instant` (nanos).
+struct TimingGuard {
+    domain: &'static str,
+    started: std::time::Instant,
+}
+
+impl Drop for TimingGuard {
+    fn drop(&mut self) {
+        eprintln!(
+            "[m5-svc] dominio={} ms={}",
+            self.domain,
+            self.started.elapsed().as_secs_f64() * 1000.0
+        );
+    }
+}
+
 /// Read every service. One `zbus::block_on` drives both bus connections, as
 /// recommended by zbus 6 (Context7 `/z-galaxy/zbus`, upgrading-to-6).
 pub fn collect() -> Snapshot {
+    let timing = std::env::var_os("SHELLKIT_SVC_TIMING").is_some();
+    let guard = |domain| {
+        timing.then(|| TimingGuard {
+            domain,
+            started: std::time::Instant::now(),
+        })
+    };
     zbus::block_on(async {
+        let _total = guard("total");
         let system = Connection::system().await;
         let session = Connection::session().await;
+        let network = {
+            let _t = guard("network");
+            read_network(&system).await
+        };
+        let bluetooth = {
+            let _t = guard("bluetooth");
+            read_bluetooth().await
+        };
+        let power = {
+            let _t = guard("power");
+            read_power(&system).await
+        };
+        let brightness = {
+            let _t = guard("brightness");
+            read_brightness()
+        };
+        let night_light = {
+            let _t = guard("night_light");
+            read_night_light(&session).await
+        };
+        let theme = {
+            let _t = guard("theme");
+            read_theme()
+        };
+        let session_domain = {
+            let _t = guard("session");
+            read_session(&system).await
+        };
+        let notifications = {
+            let _t = guard("notifications");
+            read_notifications(&session).await
+        };
+        let tray = {
+            let _t = guard("tray");
+            read_tray(&session).await
+        };
+        let audio = {
+            let _t = guard("audio");
+            audio::read_audio()
+        };
+        let apps = {
+            let _t = guard("apps");
+            read_apps()
+        };
         Snapshot {
-            network: read_network(&system).await,
-            bluetooth: read_bluetooth().await,
-            power: read_power(&system).await,
-            brightness: read_brightness(),
-            night_light: read_night_light(&session).await,
-            theme: read_theme(),
-            session: read_session(&system).await,
-            notifications: read_notifications(&session).await,
-            tray: read_tray(&session).await,
-            audio: audio::read_audio(),
-            apps: read_apps(),
+            network,
+            bluetooth,
+            power,
+            brightness,
+            night_light,
+            theme,
+            session: session_domain,
+            notifications,
+            tray,
+            audio,
+            apps,
         }
     })
 }
