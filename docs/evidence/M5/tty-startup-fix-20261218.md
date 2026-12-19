@@ -102,15 +102,38 @@ segundos (exceto bluetooth, que continua `unavailable` com razão honesta
 enquanto `org.bluez` não estiver rodando). Isso é **comportamento correto
 e honesto** — a SPEC 7.3 exige `supported: false` com razão, nunca throw.
 
-## Riscos residuais
+## Riscos residuais — CORRIGIDO em 2026-12-19 (Fase 1/M5)
 
-- Bluetooth continua demorando 25 s na thread de serviços para reportar
-  `unavailable`. Isso não bloqueia mais a UI, mas a primeira leitura real
-  de serviços leva ~25 s. Aceitável porque:
-  - A UI carrega instantaneamente.
-  - O estado "não carregado" → "unavailable com razão" é honesto.
-  - Quando o usuário ligar o Bluetooth, a thread de serviços detecta via
-    `subscribe`/`polling` e atualiza.
+A avaliação anterior ("25 s, aceitável porque a UI carrega") estava **errada
+e incompleta**. A medição instrumentada na tty3
+(`docs/evidence/M4/tty-20261219-021022.log`, binário
+`715c350b…e81772`) mostrou `bluetooth ms=50000.12` — **duas** ativações de
+25 s (`RegisterAgent` + `GetManagedObjects`) — e `total ms=50329.85`.
 
-- Se outros serviços (NetworkManager, UPower, logind) tiverem problemas
-  semelhantes, o mesmo padrão se aplica: não bloquear o thread principal.
+O custo real de ~50 s **governava dados que o usuário vê**, não só o boot:
+
+- o domínio `notifications` (com `owned=true` no mesmo log) só era publicado
+  depois dos 50 s, e cada `notify-send` demorava >1 min para aparecer porque
+  só entrava no próximo `collect()`;
+- o portal Settings ficava com `values(None)` durante os 50 s, então o
+  frontend tentava os backends GNOME/GTK ausentes e apps GTK4/Qt esperavam
+  pelos timeouts deles.
+
+Portanto **não é aceitável**: startup não bloqueante resolveu só o primeiro
+sintoma (`load_status@203`), não a latência dos dados. Correções entregues na
+Fase 1 (evidência `docs/evidence/M5/fase1-gates-20261219.md`):
+
+1. guarda `ListNames` antes de qualquer método em nome ausente (bluetooth,
+   NetworkManager, UPower/PPD e logind) — `unavailable` imediato e honesto;
+2. timeout de 2 s por domínio (justificado: pior domínio sadio medido 311,9 ms);
+3. leituras em paralelo em um único `zbus::block_on`;
+4. publicação incremental por domínio via `state.set` (boot mantém
+   `state.replace`);
+5. notificações publicadas no ato do `Notify`/`Close`/DND;
+6. tema lido por `gsettings` antes do primeiro `collect()` para o portal
+   Settings responder desde o boot.
+
+Medição local pós-correção: `total ms=24,4` (antes 50.069 ms) e nenhum domínio
+acima de 24 ms. Permanece pendente a re-validação física na tty3 com o
+binário novo (marcadores `[m5] settings portal boot` e
+`[m5] service domain published`).

@@ -1,11 +1,16 @@
 # STATE
 
-Atualizado: 2026-12-18 (UTC) · Sessão: **ADR-0026 — pivot da sessão TTY para
+Atualizado: 2026-12-19 (UTC) · Sessão: **M5 Fases 0/1 — snapshot de serviços
+incremental e não bloqueante. ADR-0026 — pivot da sessão TTY para
 usuário + logind: o `shellkitd` roda como o usuário logado no getty (sem
 sudo/openvt), o libseat/logind concede DRM master/VT/input, e o shellkit é o
 dono de `org.freedesktop.Notifications`. O ADR-0025 (bus privado + `setpriv`)
-foi superseded e seu código removido. Pendente: re-validação física do caminho
-KMS sem privilégio na tty3 + confirmação de `owned=true`**. Sessão anterior:
+foi superseded e seu código removido. **ADR-0026 VALIDADO na tty3** em
+2026-12-19: `docs/evidence/M4/tty-20261219-021022.log` registra
+`notifications server: owned=true`, `tray watcher: owned=true`,
+`portal backend: owned=true`, áudio `ready` (`pactl subscribe ativo`) e o
+caminho KMS sem privilégio com teardown — ver também
+`docs/evidence/M4/tty-20261217-195044.log`. Sessão anterior:
 ADR-0025 — áudio e notificações do Quick Settings corrigidos na TTY (bus D-Bus
 privado dono do usuário + `pactl` rebaixado via `setpriv`); end-to-end pendente
 de run TTY do dono. O backend escolhido foi CLI
@@ -27,7 +32,13 @@ principal que travava ~51 s no timeout de ativação D-Bus do `org.bluez`
 `shellkit-services` e usado no `shellkitd` como estado inicial. Thread de
 serviços faz a primeira leitura real assincronamente. Evidência:
 `docs/evidence/M5/tty-startup-fix-20261218.md`. Startup nested: 0,2 s
-(`load_status@203 HeadParsed` vs 51 s antes).
+(`load_status@203 HeadParsed` vs 51 s antes). **Insuficiente:** a Fase 0 mediu
+na tty3 `bluetooth=50.000,1 ms` e `total=50.329,9 ms` — o custo de ~50 s
+governava notificações e portal Settings, não só o boot. Corrigido na Fase 1
+(guarda `ListNames`, timeout 2 s, paralelismo, `state.set` por domínio, aviso
+de notificação em tempo real e tema no boot); medição local pós-fix:
+`total=24,4 ms`. Evidência: `docs/evidence/M5/phase0-timing-20261218.md` e
+`docs/evidence/M5/fase1-gates-20261219.md`.
 
 ## Tarefa atual
 
@@ -57,23 +68,23 @@ deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-Validar na TTY o ADR-0026 (sessão usuário+logind). Fluxo: **deslogar do GNOME**
-(deixar a tela de login do GDM na tty2, para o `gnome-shell` soltar o nome de
-notificações), `Ctrl+Alt+F3` → login do getty → `./tools/test-tty-quick.sh`
-**sem sudo**. O log (`docs/evidence/M4/tty-<timestamp>.log`) deve mostrar
-`[m5] notifications server: owned=true`, `tray watcher: owned=true`,
-`portal backend: owned=true` e áudio `ready`; um `notify-send` num app lançado
-pelo shell deve aparecer no Quick Settings. Isso também **re-valida o caminho
-KMS sem privilégio** (master, modeset, troca de VT, teardown, input), antes
-root. Se o logind não conceder master ao usuário, vamos investigar libseat/logind
-antes de qualquer fallback. Depois: brilho real quando houver
-`/sys/class/backlight`, ou fechar as dívidas de cliente. A implementação
-de áudio passou por leitura real, sete RPCs reaplicando o estado atual e
-releitura; nenhuma alteração audível/roteamento não idempotente foi executada sem
-aprovação. Brilho permanece somente
-leitura/supported:false nesta máquina. Testes de hardware verificam suas
-pré-condições: etapas Wi-Fi dependentes de rádio/AP fazem SKIP honesto, sem
-ligar dispositivos; o workspace passa sem flags de skip.
+**ADR-0026 já validado** (`tty-20261219-021022.log`: `owned=true` nos três
+nomes, áudio `ready`, KMS sem privilégio/teardown). Próximo passo agora é a
+**re-validação física da Fase 1** com o binário novo SHA-256
+`bbc72f86d30314df065943157ab8ad5ea1c7be88c28b7c967304dacef358b9ca`
+(contém `service domain published`): deslogar do GNOME, `Ctrl+Alt+F3`, login do
+getty e `SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh`
+**sem sudo**. Conferir no log `docs/evidence/M4/tty-<timestamp>.log`:
+`[m5] settings portal boot: scheme=Some("dark")` antes do primeiro
+`service domain published`, domínios publicados em < 1 s, nenhum bloco de
+~50 s, `notify-send` visível no Quick Settings em < 300 ms, Quick Settings
+populado na primeira abertura e portais/áudio sem regressão. Medição local já
+mostra `total=24,4 ms`; a prova visual/tty3 das novas rotas é **NÃO
+EXECUTADA**. Depois, se os apps GTK4/Qt continuarem sem abrir, seguir a Fase 2
+(com `WAYLAND_DEBUG=1`, `tools/portal-routing.sh status` e A/B de ambiente;
+mudança do modelo de sessão exige ADR). Brilho permanece somente
+leitura/supported:false nesta máquina; testes de hardware continuam com SKIP
+honesto quando a pré-condição falta.
 
 ## Bloqueio do passo 7 (clipboard) — diagnosticado e corrigido em 2026-12-14
 
@@ -299,6 +310,23 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 
 ## Feito (com evidência)
 
+- **M5 FASE 0/1 — SNAPSHOT INCREMENTAL E NÃO BLOQUEANTE (2026-12-19).**
+  Fase 0: instrumentação `[m5-svc] dominio=X ms=Y` em `collect()` e medição
+  REAL na tty3 pelo dono (`docs/evidence/M4/tty-20261219-021022.log`, hash do
+  binário confere): `bluetooth=50.000,1 ms` (duas ativações de 25 s:
+  `RegisterAgent` + `GetManagedObjects`), `total=50.329,9 ms`; nenhum outro
+  domínio com timeout. Fase 1: (a) guarda `ListNames` em bluetooth, NM,
+  UPower/PPD e logind, (b) timeout de 2 s por domínio (pior sadio medido
+  311,9 ms), (c) `join!` num único `zbus::block_on`, (d) `ServiceUpdate` +
+  `state.set` por domínio (boot segue `state.replace`), (e) listener de
+  notificações publicando no ato do `Notify`/`Close`/DND, (f) gsettings lido
+  antes do primeiro `collect()` para o portal Settings responder desde o
+  boot. Medição local pós-fix `total=24,4 ms`; 174 testes, clippy, fmt-gate,
+  ledger 537/0, sdk-ci, no-readback estático e diff-check verdes. Evidência:
+  `docs/evidence/M5/phase0-timing-20261218.md` e
+  `docs/evidence/M5/fase1-gates-20261219.md`. **Não executado:** prova visual
+  na tty3 com o binário novo (`bbc72f86…ca`), gate de < 300 ms fim-a-fim e
+  revalidação dos apps/portais.
 - **M5 TTY — SESSÃO USUÁRIO+LOGIND (2026-12-18, ADR-0026, supersede o 0025).**
   A sessão TTY passa a rodar o `shellkitd` como o **usuário logado no getty**,
   sem `sudo`/`openvt`: o libseat/logind concede DRM master, o VT e o input, e o
@@ -1277,42 +1305,6 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
 - Critério (c) do S1 (reinício após `notify_crashed`) ficou **PARCIAL**: recriar-`WebView` + reidratar demonstrado, mas o gatilho real (`ConstellationToEmbedderMsg::Panic`, servo.rs:939-945) não tem rota pública limpa em processo único. Não bloqueia (SPEC: só bloqueia layout básico/loop); recuperação de falha completa fica com o handshake S2 (feito: `shell.hello` + seq/snapshot) + decisão sobre multiprocess (só com ADR).
 - `no-readback.sh`: estático + runtime gleam/glow **FECHADO no harness G3** (`no-readback-run14.log`, EXIT=0; controle negativo com duas detecções e trace normal com zero), repetido no `shellkitd` no P1 e revalidado localmente na trilha dos filtros M4 (controle 2, caminho normal 0, 506 submits). A validação de produto RELEASE/SPEC 6.4 permanece um gate separado da depuração de teardown.
 - Flake de teardown: SIGSEGV (exit 139) só nas runs com caminho de falha (S1 runs 2–9; runs de debug do S2); sucesso sai limpo. Monitorar no S3.
-
-## Próxima ação exata
-
-**Bloco portais 2 — T1: filtros do spec + withdraw no FileChooser.**
-Parse de `filters` `a(sa(us))`/`current_filter` `(sa(us))` em
-`crates/shellkit-services/src/portals.rs` (assinaturas confirmadas no
-frontend 1.20.3, `file-chooser.c:328-365`); publicar os filtros no evento
-`portal.request`; `portal.answer` aceita o filtro selecionado e os results
-incluem `current_filter` (`file-chooser.c:100-107`); `Request.Close` ⇒
-evento `portal.withdraw {id}` para a web fechar o diálogo; diálogo demo no
-minimal com seletor. Testes no bus real + gates. Depois T2 (Settings),
-T3 (roteamento, ADR-0024), T4 (captura via `image_copy_capture` sob
-`dev-screenshot`), T5 (provas físicas via frontend + decisão Flatpak).
-Plano completo: `docs/M5/PLAN.md`, seção "Bloco portais 2".
-
-Depois: validar a rota `GetLayout` contra um item de tray real (app com tray,
-por exemplo Telegram) — implementada, mas sem item real nesta máquina; e o
-passo 8 (gates finais + `docs/M5/REPORT.md` com veredito).
-Escolher o backend de áudio com decisão humana (OQ-10) antes de implementar
-`useAudio` de escrita. Nenhuma ação de escrita em hardware sem teste real.
-Não executar `./tools/test-m4-final.sh`, não repetir run NVIDIA e não alterar
-gates. O estado técnico do M4 está em
-`docs/evidence/M4/final-physical-acceptance-20261214.md`.
-
-Critérios já avaliados nas runs `012802`/`012909`:
-
-- passes: teardown sem `EINVAL`/restore/drop-master, exit 0, dmabuf/GPU,
-  input→present p95 ≤ 50 ms, jitter ≤ 0,04 ms, perdas com fonte declarada;
-- falha: commit→present p95 41,69/41,62 ms e 45,66/45,58 ms contra gate 33,4 ms
-  e alvo 16,67 ms;
-- não provado: pause/resume manual, drag offset e sequência DRM válida.
-
-Gates offline permanecem verdes: fmt, clippy `-D warnings`, 39 testes
-`shellkitd`, 49 testes DRM, sdk-ci, ledger 0 falhas, integridade da série e
-no-readback estático+runtime no release. ADR-0013/0016/0017/0018/0019/0020
-permanecem; nenhum gate foi reescrito.
 
 ## Decisões tomadas
 

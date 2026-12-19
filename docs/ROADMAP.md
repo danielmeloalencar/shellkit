@@ -15,7 +15,7 @@ Legenda: `NÃO INICIADO`, `EM ANDAMENTO`, `BLOQUEADO`, `CONCLUÍDO`. Só marque 
 | M2 | Apresentação zero-copy | G | **CONCLUÍDO** (S3 = GO parcial: zero-copy e frame clock provados, jitter medido; topologia=proxy com ADR-0003 ACEITO; soak PARCIAL enquadrado pela OQ-6/ADR-0011; **G2 FECHADO**) | 2026-12-05 |
 | M3 | Janelas de clientes na cena | G | **CONCLUÍDO 2026-12-07 (GATE G3 FECHADO); S6/P1 ANTES DE M4** (run14 GO: `foot`+texto, dmabuf, input e época visíveis simultaneamente e validados; 1.000 commits/3 buffers; release pós-unlock; input 0 px; no-readback estático+runtime gleam/glow; série limpa 0001–0005, 590/600; `docs/spikes/S4b/REPORT-G3.md`) | 2026-12-07 |
 | M4 | Sessão real (DRM, multi-saída) | M | **PULADO POR DECISÃO HUMANA — NÃO GO (ADR-0021)**: teardown limpo, dmabuf/GPU e no-readback provados nas runs `012802`/`012909`; commit→present p95 41,6–45,7 ms reprova o gate 33,4 ms; gates inalterados. OQ-8 e OQ-9 ficam como pendências para retomada | 2026-12-14 |
-| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 = GO: snapshot real de 9 serviços; clipboard aprovado; DnD app↔app + desktop→app texto via ADR-0022; ações notificações+power; **bloco portais 2 COMPLETO**: FileChooser filtros/withdraw, Settings, captura via image_copy_capture, roteamento ADR-0024 (OQ-12 resolvido) — tudo provado via frontend real, **critério "app Flatpak abre o diálogo" FECHADO com org.kde.kwrite** + aceite do dono; notificações com nome próprio PROVADAS ponta a ponta em bus isolado (UI real + sinais `uu`; `notification-proof.sh` VERDE + aceite manual com `notify-send` no `foot`); quick settings Wi-Fi com `setWifiEnabled` real idempotente + `RequestScan` físico aceito e contrato `wifi.*` corrigido após prova com placa, feedback visual aprovado, connect/disconnect PROVADOS fisicamente; senha digitada + `wifi.forget`/`saved`/`known`; BlueZ com ciclo completo aprovado sem GNOME (descoberta persistente, Agent1 DisplayYesNo, Pair e RemoveDevice físicos; Device1 ausente após Desparear); PPD com três perfis reais e destaque ativo por snapshot aprovados, backlight ausente; OQ-10 resolvida com CLI `pactl`, áudio rico/sete ações, perfis de placa com nomes amigáveis e ✓ único **APROVADOS pelo dono** (`audio-profiles-approval-20261217.txt`); dívidas: GTK4/TextEditor congela e gedit nativo) | 2026-12-17 |
+| M5 | Serviços de sistema e integração | G | **EM ANDAMENTO** (S5 = GO: snapshot real de 9 serviços; clipboard aprovado; DnD app↔app + desktop→app texto via ADR-0022; ações notificações+power; **bloco portais 2 COMPLETO**: FileChooser filtros/withdraw, Settings, captura via image_copy_capture, roteamento ADR-0024 (OQ-12 resolvido) — tudo provado via frontend real, **critério "app Flatpak abre o diálogo" FECHADO com org.kde.kwrite** + aceite do dono; notificações com nome próprio PROVADAS ponta a ponta em bus isolado (UI real + sinais `uu`; `notification-proof.sh` VERDE + aceite manual com `notify-send` no `foot`); quick settings Wi-Fi com `setWifiEnabled` real idempotente + `RequestScan` físico aceito e contrato `wifi.*` corrigido após prova com placa, feedback visual aprovado, connect/disconnect PROVADOS fisicamente; senha digitada + `wifi.forget`/`saved`/`known`; BlueZ com ciclo completo aprovado sem GNOME (descoberta persistente, Agent1 DisplayYesNo, Pair e RemoveDevice físicos; Device1 ausente após Desparear); PPD com três perfis reais e destaque ativo por snapshot aprovados, backlight ausente; OQ-10 resolvida com CLI `pactl`, áudio rico/sete ações, perfis de placa com nomes amigáveis e ✓ único **APROVADOS pelo dono** (`audio-profiles-approval-20261217.txt`); dívidas: GTK4/TextEditor congela e gedit nativo; **dívida de latência de UI medida na Fase 0**: `bluetooth=50.000,1 ms`, `total=50.329,9 ms` na tty3 — notificações e portal Settings governados por esse ciclo; Fase 1 corrigida, revalidação física pendente) | 2026-12-19 |
 | M6 | Segurança de sessão: login, lock, idle | M | NÃO INICIADO | |
 | M7 | API estável, acessibilidade, documentação | M | NÃO INICIADO | |
 | M8 | Exemplos e release candidate | M | NÃO INICIADO | |
@@ -168,6 +168,16 @@ Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
     Quick Settings e perfis de placa com nomes amigáveis; **aceite manual aprovado**
     (`docs/evidence/M5/audio-profiles-approval-20261217.txt`)
 
+
+- [x] **Dívida de latência de UI — medida e corrigida na Fase 1 (2026-12-19).**
+  Fase 0 (`docs/evidence/M5/phase0-timing-20261218.md`): `collect()` sequencial
+  publicava o primeiro dado real só depois de 50 s na tty3; `bluetooth`
+  consumia 50.000,1 ms (2 × `service_start_timeout=25000ms`) e o total
+  50.329,9 ms — atraso governava notificações e portal Settings, não apenas o
+  boot. Fase 1: guarda de nome, timeout 2 s, paralelismo, `state.set` por
+  domínio, notify em tempo real e tema no boot; `total` local caiu para 24,4 ms
+  (`docs/evidence/M5/fase1-gates-20261219.md`). **Revalidação física e aceite
+  de < 300 ms ainda pendentes** — não marcar como fechado antes da prova na tty3.
 
 Saída: quick settings, notificações e tray funcionando em sessão real, e um app Flatpak abre o diálogo de arquivo.
 
