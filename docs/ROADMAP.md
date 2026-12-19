@@ -176,8 +176,11 @@ Evidência: `docs/evidence/M4/final-physical-acceptance-20261214.md`,
   50.329,9 ms — atraso governava notificações e portal Settings, não apenas o
   boot. Fase 1: guarda de nome, timeout 2 s, paralelismo, `state.set` por
   domínio, notify em tempo real e tema no boot; `total` local caiu para 24,4 ms
-  (`docs/evidence/M5/fase1-gates-20261219.md`). **Revalidação física e aceite
-  de < 300 ms ainda pendentes** — não marcar como fechado antes da prova na tty3.
+  (`docs/evidence/M5/fase1-gates-20261219.md`). **Revalidado na tty3
+  (`tty-20261219-024204.log`): 20 ciclos de 11,7–13,3 ms e zero domínios
+  `null` — latência de UI fechada. Falta o aceite de < 300 ms de notificação:
+  a run teve `owned=false` (GNOME ainda dono do nome), então o critério não
+  foi exercido; exige run com GNOME deslogado.**
 
 Saída: quick settings, notificações e tray funcionando em sessão real, e um app Flatpak abre o diálogo de arquivo.
 

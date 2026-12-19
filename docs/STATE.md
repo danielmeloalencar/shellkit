@@ -68,24 +68,20 @@ deslocada; gedit nativo — follow-up separado.
 
 ## Próxima ação exata
 
-**ADR-0026 já validado** (`tty-20261219-021022.log`: `owned=true` nos três
-nomes, áudio `ready`, KMS sem privilégio/teardown). Próximo passo agora é a
-**re-validação física da Fase 1** com o binário novo SHA-256
-`8094df318f5a79019ed3dee9c1440a2bb38323213e2022f35938bdd32e16db9b`
-(contém `blocking()` + `[m5] notifications latency ms`): deslogar do GNOME,
-`Ctrl+Alt+F3`, login do getty e
-`SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh`
-**sem sudo**. A run anterior (`tty-20261219-023355.log`, binário `51929a71…b1`)
-provou boot/portal/paralelismo, mas registrou `audio ms=23.032` travando o
-executor e jogando `connectivity`/`wifi`/`power` para `null` — corrigido em
-`3500fb6` e documentado em `docs/evidence/M5/fase1-tty-validation-20261219.md`.
-Conferir agora no log `docs/evidence/M4/tty-<timestamp>.log`:
-`[m5] settings portal boot: scheme=Some("dark")` antes do primeiro
-`service domain published`, nenhum ciclo acima de 5 s, nenhum domínio caindo a
-`null` por timeout, `[m5] notifications latency ms` < 300 após `notify-send`,
-Quick Settings populado na primeira abertura e portais/áudio sem regressão.
-Medição local pós-correção: `total=13,15 ms`. A prova visual/tty3 da correção
-é **NÃO EXECUTADA**. Depois, se os apps GTK4/Qt continuarem sem abrir, seguir a Fase 2
+**ADR-0026 já validado** (`tty-20261219-021022.log`). A Fase 1 foi revalidada
+em `tty-20261219-024204.log` com o binário
+`8094df318f5a79019ed3dee9c1440a2bb38323213e2022f35938bdd32e16db9b`: 20 ciclos
+entre 11,7 e 13,3 ms, zero domínios caindo a `null`, portal Settings no boot —
+latência fechada. **Falta só o critério de notificações**: o log registra
+`notifications server: owned=false` e `listener desligado: nome não é nosso`
+porque o `gnome-shell` (pid 2243) ainda era dono de
+`org.freedesktop.Notifications` (`GetNameOwner` → `:1.37`). Próxima ação:
+**deslogar do GNOME** (deixar GDM na tty2), `Ctrl+Alt+F3`, login do getty, rodar
+`SHELLKIT_SVC_TIMING=1 SHELLKIT_SECONDS=120 ./tools/test-tty-quick.sh` sem sudo
+com o MESMO binário e disparar `notify-send` depois do boot; conferir
+`notifications server: owned=true` e `[m5] notifications latency ms` < 300.
+Evidência: `docs/evidence/M5/fase1-final-tty-validation-20261219.md`. Depois, se
+os apps GTK4/Qt continuarem sem abrir, seguir a Fase 2
 (com `WAYLAND_DEBUG=1`, `tools/portal-routing.sh status` e A/B de ambiente;
 mudança do modelo de sessão exige ADR). Brilho permanece somente
 leitura/supported:false nesta máquina; testes de hardware continuam com SKIP
@@ -336,9 +332,12 @@ M0 foi **CONCLUÍDO** (sessões anteriores): gate G1 registrado (ADRs 0001/0002/
   sdk-ci, no-readback estático e diff-check verdes. Evidência:
   `docs/evidence/M5/phase0-timing-20261218.md`,
   `docs/evidence/M5/fase1-gates-20261219.md` e
-  `docs/evidence/M5/fase1-tty-validation-20261219.md`. **Não executado:** prova
-  visual na tty3 com o binário `8094df31…9b`, gate de < 300 ms fim-a-fim e
-  revalidação dos apps/portais.
+  `docs/evidence/M5/fase1-tty-validation-20261219.md`. Validação final na tty3
+  (`tty-20261219-024204.log`, mesmo binário): 20 ciclos de 11,7–13,3 ms, zero
+  domínios `null`, portal no boot — **latência fechada**. Notificações seguem
+  **NÃO EXECUTADAS** porque `owned=false` (gnome-shell vivo, `GetNameOwner` →
+  `:1.37`); requer run com GNOME deslogado. Evidência:
+  `docs/evidence/M5/fase1-final-tty-validation-20261219.md`.
 - **M5 FASE 2 — INVESTIGAÇÃO ESTÁTICA DO AMBIENTE DE APPS (2026-12-19).**
   Causa apontada (sem launch físico): `crates/shellkitd/src/apps.rs:110-116`
   injeta `WAYLAND_DISPLAY`/`XDG_CURRENT_DESKTOP=shellkit` só em apps que o
