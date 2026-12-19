@@ -3256,8 +3256,13 @@ fn publish_service_update(
     let published = serde_json::to_value(protocol).expect("snapshot serializável");
     for domain in domains {
         let value = published.get(*domain).cloned().unwrap_or_default();
-        // Latência medida do ato do `Notify` (epoch ms no registro) até a
-        // publicação na web — critério de aceite < 300 ms da Fase 1e.
+        let mut current = state.snapshot();
+        if current.get(*domain) == Some(&value) {
+            continue; // sem publicação nova: não imprimir "latência" da idade
+        }
+        // Latência do ato do `Notify` (epoch ms no registro) até a publicação
+        // REAL na web — critério < 300 ms da Fase 1e. Fica depois do dedupe:
+        // logs anteriores imprimiam a idade da notificação a cada 3 s.
         if *domain == "notifications" {
             if let Some(time) = value
                 .get("list")
@@ -3272,10 +3277,6 @@ fn publish_service_update(
                     .as_millis() as u64;
                 log!("[m5] notifications latency ms={}", now.saturating_sub(time));
             }
-        }
-        let mut current = state.snapshot();
-        if current.get(*domain) == Some(&value) {
-            continue;
         }
         current[*domain] = value.clone();
         state.set_snapshot(current);
@@ -5728,10 +5729,16 @@ mod rpc_service_tests {
         publish_service_update(
             &state,
             &mut services,
-            shellkit_services::ServiceUpdate::Theme(theme),
+            shellkit_services::ServiceUpdate::Theme(theme.clone()),
         );
         assert_eq!(state.snapshot()["theme"]["scheme"], "dark");
         assert!(state.snapshot()["windows"].is_object());
+        // Repetir a mesma leitura não publica de novo (nem reimprime latência).
+        publish_service_update(
+            &state,
+            &mut services,
+            shellkit_services::ServiceUpdate::Theme(theme),
+        );
         let events = state.events_since(0);
         let patch = events
             .iter()
@@ -5740,6 +5747,13 @@ mod rpc_service_tests {
         assert_eq!(patch.payload["op"], "set");
         assert_eq!(patch.payload["path"], serde_json::json!(["theme"]));
         assert_eq!(patch.payload["value"]["scheme"], "dark");
+        assert_eq!(
+            events
+                .iter()
+                .filter(|event| event.kind == "state.set")
+                .count(),
+            1
+        );
         assert!(!events.iter().any(|event| event.kind == "state.replace"));
     }
 }
